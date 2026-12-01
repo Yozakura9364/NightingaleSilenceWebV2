@@ -19,7 +19,7 @@
           :label="label"
           :markers="markers"
           :selected-id="highlightId"
-          :background="ISLAND_MAP_BACKGROUND"
+          :backgrounds="ISLAND_MAP_BACKGROUNDS"
           :size-factor="ISLAND_MAP_SIZE_FACTOR"
           @select="emit('update:highlightId', $event)"
         />
@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import IslandInteractiveMap, { type IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
-import { ISLAND_MAP_BACKGROUND, ISLAND_MAP_SIZE_FACTOR } from '@/lib/island/map'
+import { ISLAND_MAP_BACKGROUNDS, ISLAND_MAP_SIZE_FACTOR } from '@/lib/island/map'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 

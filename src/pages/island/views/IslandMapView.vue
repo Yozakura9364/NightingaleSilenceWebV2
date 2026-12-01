@@ -25,7 +25,7 @@
         :label="t(islandTextKeys.mapTitle)"
         :markers="visibleMarkers"
         :selected-id="selectedId"
-        :background="ISLAND_MAP_BACKGROUND"
+        :backgrounds="ISLAND_MAP_BACKGROUNDS"
         :size-factor="ISLAND_MAP_SIZE_FACTOR"
         @select="select"
       />
@@ -37,7 +37,7 @@
 import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import IslandInteractiveMap, { type IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
-import { ISLAND_MAP_BACKGROUND, ISLAND_MAP_SIZE_FACTOR } from '@/lib/island/map'
+import { ISLAND_MAP_BACKGROUNDS, ISLAND_MAP_SIZE_FACTOR } from '@/lib/island/map'
 import { loadIslandMapMarkers, type IslandMapMarkerData } from '@/services/island/islandMarkers'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'

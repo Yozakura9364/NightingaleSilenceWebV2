@@ -121,6 +121,14 @@ checkList('materials.json', 'materials', materials.materials)
 checkList('materials.json', 'tools', materials.tools)
 checkList('materials.json', 'categories', materials.categories)
 checkList('materials.json', 'manualRecipes', materials.manualRecipes, { requireNames: false })
+for (const material of materials.materials) {
+  if (material.gathering?.map !== undefined) {
+    assert(
+      material.gathering.map === 0 || material.gathering.map === 1,
+      `materials.json: invalid gathering map ${material.gathering.map} on ${material.id}`
+    )
+  }
+}
 for (const recipe of materials.manualRecipes) {
   assert(
     recipe.product || (Array.isArray(recipe.materials) && recipe.materials.length),

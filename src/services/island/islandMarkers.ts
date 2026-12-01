@@ -1,6 +1,8 @@
 // 岛屿地图统一标记数据：动物（含刷新状态高亮）+ 可采集素材。
 // 名称随当前语言解析；坐标为游戏内 0-42 刻度（TC 桥接）。
+// mapId 区分地表/山洞图层（MJIGatheringItem.Map：0 主岛 / 1 洞窟）。
 import { animalSpawnWindowState, currentEorzeaMinuteOfDay } from '@/lib/island/animals'
+import type { IslandMapId } from '@/lib/island/map'
 import { pickIslandName } from '@/lib/island/localization'
 import type { IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
 import { loadIslandAnimals, loadIslandMaterials } from './islandApi'
@@ -25,6 +27,7 @@ export async function loadIslandMapMarkers(locale: IslandUiLocale): Promise<Isla
       return {
         id: `a-${animal.id}`,
         kind: 'animal' as const,
+        mapId: 'surface' as const,
         icon: animal.icon,
         name: pickIslandName(animal.names, locale) || animal.id,
         x: animal.spawn!.x,
@@ -38,6 +41,7 @@ export async function loadIslandMapMarkers(locale: IslandUiLocale): Promise<Isla
     .map((material) => ({
       id: `g-${material.id}`,
       kind: 'gather' as const,
+      mapId: (material.gathering!.map === 1 ? 'cave' : 'surface') as IslandMapId,
       icon: material.icon,
       name: pickIslandName(material.names, locale) || material.id,
       x: material.gathering!.x!,

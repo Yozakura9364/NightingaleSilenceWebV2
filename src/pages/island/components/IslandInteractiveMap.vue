@@ -1,5 +1,18 @@
 <template>
   <div class="island-imap">
+    <div class="island-imap__toggle" role="group" :aria-label="t(islandTextKeys.mapToggleAria)">
+      <button
+        v-for="option in mapOptions"
+        :key="option.id"
+        type="button"
+        class="island-imap__toggle-btn"
+        :class="{ 'island-imap__toggle-btn--active': activeMap === option.id }"
+        :aria-pressed="activeMap === option.id"
+        @click="setActiveMap(option.id)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
     <div
       ref="viewport"
       class="island-imap__viewport"
@@ -17,11 +30,11 @@
         :style="{
           transform: `translate(${tx}px, ${ty}px) scale(${scale})`,
           '--marker-scale': `${1 / scale}`,
-          backgroundImage: background ? `url(${background})` : undefined
+          backgroundImage: `url(${backgrounds[activeMap]})`
         }"
       >
         <button
-          v-for="marker in markers"
+          v-for="marker in visibleMarkers"
           :key="marker.id"
           type="button"
           class="island-imap__marker"
@@ -49,8 +62,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
+import type { IslandMapId } from '@/lib/island/map'
 import { islandCoordToPercent } from '@/lib/island/map'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
@@ -58,6 +72,8 @@ import { useLocale } from '@/stores/locale'
 export interface IslandInteractiveMarker {
   id: string
   kind: 'animal' | 'gather'
+  /** 标记所属图层；缺省视为地表 */
+  mapId?: IslandMapId
   icon: number | null
   name: string
   x: number
@@ -70,12 +86,11 @@ const props = withDefaults(
     label: string
     markers: IslandInteractiveMarker[]
     selectedId?: string
-    background?: string
+    backgrounds: Record<IslandMapId, string>
     sizeFactor?: number
   }>(),
   {
     selectedId: undefined,
-    background: undefined,
     sizeFactor: 100
   }
 )
@@ -96,12 +111,40 @@ let lastY = 0
 const MIN_SCALE = 1
 const MAX_SCALE = 4
 
+const activeMap = ref<IslandMapId>('surface')
+const mapOptions = computed(() => [
+  { id: 'surface' as const, label: t(islandTextKeys.mapSurface) },
+  { id: 'cave' as const, label: t(islandTextKeys.mapCave) }
+])
+
+const visibleMarkers = computed(() =>
+  props.markers.filter((marker) => (marker.mapId ?? 'surface') === activeMap.value)
+)
+
+const selected = computed(() => props.markers.find((marker) => marker.id === props.selectedId) ?? null)
+
+// 外部高亮（弹窗定位）变化时，自动切到该标记所属图层；
+// immediate：弹窗挂载时 selectedId 已有值，也必须生效。
+watch(
+  () => props.selectedId,
+  (id) => {
+    if (!id) return
+    const marker = props.markers.find((entry) => entry.id === id)
+    if (marker) activeMap.value = marker.mapId ?? 'surface'
+  },
+  { immediate: true }
+)
+
+function setActiveMap(id: IslandMapId) {
+  if (activeMap.value === id) return
+  activeMap.value = id
+  emit('select', null)
+}
+
 function percent(coord: number) {
   const raw = islandCoordToPercent(coord, props.sizeFactor)
   return Math.min(100, Math.max(0, raw))
 }
-
-const selected = computed(() => props.markers.find((marker) => marker.id === props.selectedId) ?? null)
 
 function kindLabel(kind: string) {
   return kind === 'animal' ? t(islandTextKeys.mapKindAnimal) : t(islandTextKeys.mapKindGathering)
@@ -151,9 +194,33 @@ function resetView() {
   tx.value = 0
   ty.value = 0
 }
+
+// 切换图层时重置缩放，避免旧缩放状态误导。
+watch(activeMap, () => {
+  resetView()
+})
 </script>
 
 <style scoped>
+.island-imap__toggle {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.island-imap__toggle-btn {
+  padding: 4px 14px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 6px;
+  background: var(--ns-color-surface-solid);
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.island-imap__toggle-btn--active {
+  border-color: var(--ns-color-accent-strong);
+  background: var(--ns-color-accent-soft);
+  color: var(--ns-color-text);
+}
 .island-imap__viewport {
   position: relative;
   width: 100%;

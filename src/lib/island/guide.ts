@@ -58,8 +58,8 @@ export const ISLAND_GUIDES: IslandGuideEntry[] = [
         en: 'Prioritize tools that open new material pools: R3 hammer (ores), R5 shovel (clay/tinsand), R6 scythe (sugarcane/cotton/hemp), R7 gig (fish), R8 beakaxe (quartz/iron).'
       },
       {
-        zh: '钢锤 R13 是洞窟采集的门槛；洞窟开放（R12 探查工具）后再补页岩/辉光矿/秘银等高级素材。',
-        en: 'The R13 steel hammer gates cave gathering; after the R12 spelunking tools open Mountain Hollow, farm shale, spectrine and mythril there.'
+        zh: '钢锤 R13 是洞窟采集的门槛；洞窟开放（R12 探查工具）后再补石炭/堆积岩/灯火茸等洞窟素材（「山洞」图层可查位置）。',
+        en: 'The R13 steel hammer gates cave gathering; after the R12 spelunking tools open Mountain Hollow, farm coal, shale and luminous variants there (check the Cave map layer for spots).'
       },
       {
         zh: '工具大多由工房手工配方制作且只需做一次；按「开发等级」页提示满足额外条件（例如铁斧还需 III 级设施与 4 个地标）。',
