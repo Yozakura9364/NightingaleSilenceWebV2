@@ -20,7 +20,7 @@
       "de": "de"
     },
     "source_mode": "batch",
-    "source_batch_id": "05e0b7df587c39e9dcc96d3b136cb548319091d61b078211f49a4f8f2f5833ec",
+    "source_batch_id": "c5202a687606a5b1fbb76254ac1aaf6f23e104685bf0f3c4f4db32d615932915",
     "item_sources": {
       "zh": {
         "locale": "chs",
@@ -46,17 +46,17 @@
         "path": "csv/ja/Item.csv",
         "sha256": "6f3fe9dd2260f5cc072998426cce596c0d21f00a2668619f99199ec89e254668",
         "repository": "InfSein/ffxiv-datamining-mixed",
-        "revision": "2e3a10255badeeec1d9bd347665b45c6a5b635e9",
-        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/Item.csv"
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6",
+        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Item.csv"
       },
       "ko": {
         "locale": "ko",
         "sheet": "Item",
         "path": "csv/ko/Item.csv",
-        "sha256": "aebc37a270f51d3b6c7bafa84286392665d36d93ea274ac1788da91c683a4b6d",
+        "sha256": "1eef89584fac12ea0958cebb114693981464768ed90b285005b02844aaac9c00",
         "repository": "Ra-Workspace/ffxiv-datamining-ko",
-        "revision": "f23bc92dab1559ed779c7fbd3c422047e352665b",
-        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/Item.csv"
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca",
+        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Item.csv"
       },
       "tc": {
         "locale": "tc",
@@ -111,8 +111,8 @@
         "path": "csv/ja/Stain.csv",
         "sha256": "0373f79073e74f99924946df2d5f468e81b6b6d1e1b21c4074b56484e496b8f6",
         "repository": "InfSein/ffxiv-datamining-mixed",
-        "revision": "2e3a10255badeeec1d9bd347665b45c6a5b635e9",
-        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/Stain.csv"
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6",
+        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Stain.csv"
       },
       "ko": {
         "locale": "ko",
@@ -120,8 +120,8 @@
         "path": "csv/ko/Stain.csv",
         "sha256": "f32967a4eb44d52ae675e004b00ad9186c3509fa58c6a2f531e7ff78df2c5386",
         "repository": "Ra-Workspace/ffxiv-datamining-ko",
-        "revision": "f23bc92dab1559ed779c7fbd3c422047e352665b",
-        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/Stain.csv"
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca",
+        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Stain.csv"
       },
       "tc": {
         "locale": "tc",
@@ -174,19 +174,19 @@
         "locale": "ja",
         "sheet": "Addon",
         "path": "csv/ja/Addon.csv",
-        "sha256": "685e5090d38fa8be4782b8ab8126d335439b1873d836dece3aae84de73d2a791",
+        "sha256": "4349e3469de616e2b285129352424867a806f52bed0e8d94cf7421f09dacfc50",
         "repository": "InfSein/ffxiv-datamining-mixed",
-        "revision": "2e3a10255badeeec1d9bd347665b45c6a5b635e9",
-        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/Addon.csv"
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6",
+        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Addon.csv"
       },
       "ko": {
         "locale": "ko",
         "sheet": "Addon",
         "path": "csv/ko/Addon.csv",
-        "sha256": "865659074490122ffdd09fef2df7f139a4e3c055b83e6d0140ca12d1c6f9d366",
+        "sha256": "50c9ec7b3e50f2ba8a241dffe93d069b1bfffc182b7b0b3689dc51e8f339dd8c",
         "repository": "Ra-Workspace/ffxiv-datamining-ko",
-        "revision": "f23bc92dab1559ed779c7fbd3c422047e352665b",
-        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/Addon.csv"
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca",
+        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Addon.csv"
       },
       "tc": {
         "locale": "tc",
@@ -241,8 +241,8 @@
         "path": "csv/ja/Glasses.csv",
         "sha256": "98b8f8c42acd5bcc89894a484a3d218d3572a6102ab9dac2d8049c21539e4f26",
         "repository": "InfSein/ffxiv-datamining-mixed",
-        "revision": "2e3a10255badeeec1d9bd347665b45c6a5b635e9",
-        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/Glasses.csv"
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6",
+        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Glasses.csv"
       },
       "ko": {
         "locale": "ko",
@@ -250,8 +250,8 @@
         "path": "csv/ko/Glasses.csv",
         "sha256": "a6de864b75e6257c67f82ea50992df9173fd28d843799755ec90d2631f1b0098",
         "repository": "Ra-Workspace/ffxiv-datamining-ko",
-        "revision": "f23bc92dab1559ed779c7fbd3c422047e352665b",
-        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/Glasses.csv"
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca",
+        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Glasses.csv"
       },
       "tc": {
         "locale": "tc",
@@ -306,8 +306,8 @@
         "path": "csv/ja/Ornament.csv",
         "sha256": "76e14893c76aec708b0aa345af288857e8e24b636db786b8182c0eb041b9a470",
         "repository": "InfSein/ffxiv-datamining-mixed",
-        "revision": "2e3a10255badeeec1d9bd347665b45c6a5b635e9",
-        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/Ornament.csv"
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6",
+        "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Ornament.csv"
       },
       "ko": {
         "locale": "ko",
@@ -315,8 +315,8 @@
         "path": "csv/ko/Ornament.csv",
         "sha256": "47a3483c786c1f2912329d17b5015ee628b76387f46b9d628cd05a529a308bb3",
         "repository": "Ra-Workspace/ffxiv-datamining-ko",
-        "revision": "f23bc92dab1559ed779c7fbd3c422047e352665b",
-        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/Ornament.csv"
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca",
+        "url": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Ornament.csv"
       },
       "tc": {
         "locale": "tc",

@@ -1,9 +1,9 @@
 {
   "schemaVersion": "ffxiv.dyeCatalog.v1",
-  "generatedAt": "2026-11-25T19:14:13.497347+00:00",
+  "generatedAt": "2026-12-01T09:50:44.093459+00:00",
   "source": {
     "note": "FFXIV 染剂分类共享数据（general/extra1/extra2/storeSpecial），供时尚品鉴等模块消费；原 NSArmoire 模块产物，2026-08-01 迁入 ffxiv 共享层。",
-    "source_batch_id": "05e0b7df587c39e9dcc96d3b136cb548319091d61b078211f49a4f8f2f5833ec",
+    "source_batch_id": "c5202a687606a5b1fbb76254ac1aaf6f23e104685bf0f3c4f4db32d615932915",
     "stain": {
       "locale": "chs",
       "sheet": "Stain",
