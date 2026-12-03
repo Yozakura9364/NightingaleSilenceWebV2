@@ -93,6 +93,12 @@ export const islandTextKeys = {
   ranksProgressTitle: 'island.ranksProgressTitle',
   ranksMax: 'island.ranksMax',
   ranksNoUnlock: 'island.ranksNoUnlock',
+  ranksPrefixBuild: 'island.ranksPrefixBuild',
+  ranksPrefixTool: 'island.ranksPrefixTool',
+  ranksPrefixGather: 'island.ranksPrefixGather',
+  ranksPrefixSeed: 'island.ranksPrefixSeed',
+  ranksPrefixItem: 'island.ranksPrefixItem',
+  ranksExpLine: 'island.ranksExpLine',
   searchPlaceholder: 'island.searchPlaceholder',
   noResults: 'island.noResults'
 } as const

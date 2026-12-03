@@ -248,13 +248,17 @@ export interface IslandProgressStep {
 
 /** 逐级解锁条目（feature 为事实性说明文本，其余为数据解析出的物品/设施） */
 export interface IslandRankUnlock {
-  kind: 'tool' | 'seed' | 'gather' | 'build' | 'feature'
+  kind: 'tool' | 'seed' | 'gather' | 'build' | 'plot' | 'item' | 'feature'
   icon: number | null
   name?: string
   names?: IslandLocaleNames
   text?: { zh: string; en: string }
   /** kind=build 时携带：建造/改建所需素材明细 */
   materials?: IslandMaterialEntry[]
+  /** kind=gather 时携带：所需采集工具名称（行内小字） */
+  toolNames?: IslandLocaleNames | null
+  /** kind=plot/item 时携带：行动说明（zh/en 草稿） */
+  note?: { zh: string; en: string } | null
 }
 
 export interface IslandRanksFile extends IslandDataFileBase {

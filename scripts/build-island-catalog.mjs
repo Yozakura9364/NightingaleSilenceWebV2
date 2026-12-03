@@ -741,6 +741,30 @@ function resolveRankUnlock(entry) {
   if (entry.type === 'feature') {
     return { kind: 'feature', text: { zh: entry.zh, en: entry.en } }
   }
+  // 设施条目（耕地/牧场等）：无物品图标，用客户端无人岛标识图标 + 手写七语直传。
+  if (entry.type === 'plot') {
+    return {
+      kind: 'plot',
+      icon: entry.icon ?? null,
+      name: entry.names?.zh ?? '',
+      names: entry.names ?? {},
+      note: entry.note ?? null
+    }
+  }
+  // 捕获道具等制作物品：走物品表解析七语名称与图标，note 为行动说明。
+  if (entry.type === 'item') {
+    const itemEntryNames = itemNames.get(String(entry.itemId))
+    if (!Object.keys(itemEntryNames ?? {}).length) {
+      return null
+    }
+    return {
+      kind: 'item',
+      icon: itemIcons.get(String(entry.itemId)) ?? null,
+      name: displayName(itemEntryNames),
+      names: itemEntryNames,
+      note: entry.note ?? null
+    }
+  }
   let resolved = null
   if (entry.type === 'tool') {
     resolved = toolsByItemId.get(entry.itemId)
@@ -770,6 +794,16 @@ function resolveRankUnlock(entry) {
       name: resolved.name || displayName(resolved.names || {}),
       names: resolved.names || {},
       materials: resolved.materials
+    }
+  }
+  if (entry.type === 'gather') {
+    // 采集物标注所需采集工具（物品按工具门槛随工具等级解锁，页面行内小字展示）。
+    return {
+      kind: entry.type,
+      icon: resolved.icon ?? null,
+      name: resolved.name || displayName(resolved.names || {}),
+      names: resolved.names || {},
+      toolNames: resolved.tool?.names ?? null
     }
   }
   return {

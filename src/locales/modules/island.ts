@@ -97,6 +97,12 @@ export const islandUiMessages: UiMessageMap = {
   'island.ranksProgressTitle': msg({ zh: '岛屿进程', en: 'Island Visions', ja: '開拓ビジョン', ko: '개척 비전', fr: 'Visions de l’île', de: 'Insel-Visionen' }),
   'island.ranksMax': msg({ zh: '已满级', en: 'Max', ja: '最大', ko: '최대', fr: 'Max', de: 'Max' }),
   'island.ranksNoUnlock': msg({ zh: '本等级无新增解锁', en: 'No new unlocks at this rank', ja: 'このランクの新規解放はなし', ko: '이 랭크의 신규 해금 없음', fr: 'Aucun déblocage à ce rang', de: 'Keine neuen Freischaltungen auf dieser Stufe' }),
+  'island.ranksPrefixBuild': msg({ zh: '解锁建筑', en: 'Unlock building', ja: '建築を解放', ko: '건축 해금', fr: 'Débloque le bâtiment', de: 'Gebäude freigeschaltet' }),
+  'island.ranksPrefixTool': msg({ zh: '解锁开拓工具', en: 'Unlock Islekeep tool', ja: '開拓道具を解放', ko: '개척 도구 해금', fr: "Débloque l'outil", de: 'Werkzeug freigeschaltet' }),
+  'island.ranksPrefixGather': msg({ zh: '解锁采集物', en: 'Unlock gatherable', ja: '採集物を解放', ko: '채집물 해금', fr: 'Débloque la ressource', de: 'Sammelobjekt freigeschaltet' }),
+  'island.ranksPrefixSeed': msg({ zh: '解锁种子', en: 'Unlock seeds', ja: '種子を解放', ko: '씨앗 해금', fr: 'Débloque les graines', de: 'Saatgut freigeschaltet' }),
+  'island.ranksPrefixItem': msg({ zh: '解锁道具', en: 'Unlock item', ja: 'アイテムを解放', ko: '아이템 해금', fr: "Débloque l'objet", de: 'Gegenstand freigeschaltet' }),
+  'island.ranksExpLine': msg({ zh: '至下一级需要 {count} 经验', en: '{count} XP to next rank', ja: '次のランクまで {count}', ko: '다음 랭크까지 {count}', fr: '{count} PX pour le rang suivant', de: '{count} EP bis zum nächsten Rang' }),
   'island.searchPlaceholder': msg({ zh: '搜索名称…', en: 'Search by name…', ja: '名前で検索…', ko: '이름으로 검색…', fr: 'Rechercher par nom…', de: 'Nach Name suchen…' }),
   'island.noResults': msg({ zh: '没有匹配的结果', en: 'No matching results', ja: '該当する結果がありません', ko: '일치하는 결과가 없습니다', fr: 'Aucun résultat correspondant', de: 'Keine passenden Ergebnisse' })
 }

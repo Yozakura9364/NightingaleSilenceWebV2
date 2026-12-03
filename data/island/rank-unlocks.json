@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ffxiv.island.rankUnlocks.v1",
-  "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标，feature 为事实性机制说明（AI 依据 wiki 起草，待维护者审校）。",
+  "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标；item 为捕获用制作道具（itemId 走物品表解析，note 为行动说明）；plot 为耕地/牧场等无物品图标的设施条目（icon 用客户端无人岛标识图标 063949 起，names 手写七语）；feature 为纯机制说明（AI 依据 wiki 起草待审校；2026-12-03 按用户行式格式拆为单事实条目，R1 引导任务行由 quests 数据渲染故不重复保留）。",
   "source": [
     {
       "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Sanctuary",
@@ -16,11 +16,12 @@
   "ranks": {
     "1": [
       { "type": "build", "match": "cozy cabin i" },
-      { "type": "tool", "itemId": "37679" },
-      { "type": "feature", "zh": "通过引导任务开启无人岛开拓", "en": "Unlock the island via the intro quest (Seeking Sanctuary)" }
+      { "type": "tool", "itemId": "37679" }
     ],
     "2": [
-      { "type": "feature", "zh": "可建造耕地与牧场；可制作简易捕网（捕捉小型动物）", "en": "Cropland & Pasture buildable; craft Makeshift Net for small animals" }
+      { "type": "plot", "icon": 63950, "names": { "zh": "耕地", "en": "Cropland", "ja": "畑", "ko": "밭", "tc": "耕地", "fr": "Champ", "de": "Acker" } },
+      { "type": "plot", "icon": 63949, "names": { "zh": "牧场", "en": "Pasture", "ja": "牧場", "ko": "목장", "tc": "牧場", "fr": "Pâturage", "de": "Weide" } },
+      { "type": "item", "itemId": "37615", "note": { "zh": "可捕捉小型牧场动物", "en": "Captures small pasture animals" } }
     ],
     "3": [
       { "type": "build", "match": "workshop i" },
@@ -28,13 +29,16 @@
       { "type": "gather", "itemId": "37564" },
       { "type": "gather", "itemId": "37565" },
       { "type": "gather", "itemId": "37566" },
-      { "type": "feature", "zh": "解锁寻路者机关 Mk.I（设施用地 I/II）；牧场可放出宠物", "en": "Pathfinder Mk. I (facility plots I/II); minion release at pasture" }
+      { "type": "feature", "zh": "解锁寻路者机关 Mk.I（设施用地 I/II）", "en": "Pathfinder Mk. I (facility plots I/II)" },
+      { "type": "feature", "zh": "可在牧场放出迷你宠（装饰宠物，非牧场动物）", "en": "Minions (cosmetic pets, not pasture animals) can be released at pasture" }
     ],
     "4": [
       { "type": "build", "match": "cozy cabin ii" },
       { "type": "build", "match": "quixotic windmill" },
       { "type": "build", "match": "towering tree fort" },
-      { "type": "feature", "zh": "可升级耕地 II 与牧场 II（至多 10 只动物）；开放访客来访", "en": "Cropland II & Pasture II (10 animals); visitor access" }
+      { "type": "plot", "icon": 63950, "names": { "zh": "耕地 II", "en": "Cropland II", "ja": "畑 II", "ko": "밭 II", "tc": "耕地 II", "fr": "Champ II", "de": "Acker II" }, "note": { "zh": "牧场容量提升至 10 只", "en": "Raises pasture capacity to 10 animals" } },
+      { "type": "plot", "icon": 63949, "names": { "zh": "牧场 II", "en": "Pasture II", "ja": "牧場 II", "ko": "목장 II", "tc": "牧場 II", "fr": "Pâturage II", "de": "Weide II" } },
+      { "type": "feature", "zh": "开放访客来访", "en": "Visitor access open" }
     ],
     "5": [
       { "type": "build", "match": "granary i" },
@@ -53,7 +57,8 @@
       { "type": "gather", "itemId": "37567" },
       { "type": "gather", "itemId": "37568" },
       { "type": "gather", "itemId": "37569" },
-      { "type": "feature", "zh": "开拓工房 II：青船币收益 +10%；可制作简易围栏（捕捉中型动物）", "en": "Workshop II (+10% Seafarer's Cowries); Makeshift Restraint for medium animals" }
+      { "type": "feature", "zh": "开拓工房 II：青船币收益 +10%", "en": "Workshop II (+10% Seafarer's Cowries)" },
+      { "type": "item", "itemId": "37616", "note": { "zh": "可捕捉中型牧场动物", "en": "Captures medium pasture animals" } }
     ],
     "7": [
       { "type": "build", "match": "cozy cabin iii" },
@@ -67,7 +72,9 @@
       { "type": "seed", "itemId": "37589" },
       { "type": "seed", "itemId": "37590" },
       { "type": "seed", "itemId": "37592" },
-      { "type": "feature", "zh": "耕地 III 与牧场 III（至多 20 只动物）；耕作/畜牧魔偶工具解锁自动照料（需 III 级设施）", "en": "Cropland III & Pasture III (20 animals); Cropworker's/Pastureworker's Tools unlock automation (needs tier III)" }
+      { "type": "plot", "icon": 63950, "names": { "zh": "耕地 III", "en": "Cropland III", "ja": "畑 III", "ko": "밭 III", "tc": "耕地 III", "fr": "Champ III", "de": "Acker III" }, "note": { "zh": "牧场容量提升至 20 只", "en": "Raises pasture capacity to 20 animals" } },
+      { "type": "plot", "icon": 63949, "names": { "zh": "牧场 III", "en": "Pasture III", "ja": "牧場 III", "ko": "목장 III", "tc": "牧場 III", "fr": "Pâturage III", "de": "Weide III" } },
+      { "type": "feature", "zh": "耕作/畜牧魔偶工具解锁自动照料（需 III 级设施）", "en": "Cropworker's/Pastureworker's Tools unlock automation (needs tier III)" }
     ],
     "8": [
       { "type": "build", "match": "workshop iii" },
@@ -76,7 +83,8 @@
       { "type": "gather", "itemId": "37573" },
       { "type": "gather", "itemId": "37572" },
       { "type": "gather", "itemId": "37574" },
-      { "type": "feature", "zh": "开拓工房 III：青船币收益 +20%；可制作简易安眠香（捕捉大型动物）", "en": "Workshop III (+20%); Makeshift Soporific for large animals" }
+      { "type": "feature", "zh": "开拓工房 III：青船币收益 +20%", "en": "Workshop III (+20% Seafarer's Cowries)" },
+      { "type": "item", "itemId": "37617", "note": { "zh": "可捕捉大型牧场动物", "en": "Captures large pasture animals" } }
     ],
     "9": [
       { "type": "build", "match": "lominsan lighthouse" },
@@ -86,7 +94,8 @@
       { "type": "gather", "itemId": "39225" },
       { "type": "gather", "itemId": "39226" },
       { "type": "gather", "itemId": "39227" },
-      { "type": "feature", "zh": "寻路者机关 Mk.V（地标 IV）；铁斧的制作还需小岛木屋/耕地/牧场达 III 级且建成 4 个地标", "en": "Pathfinder Mk. V (Landmark IV); Iron Hatchet additionally requires tier-III cabin/cropland/pasture and four landmarks" }
+      { "type": "feature", "zh": "寻路者机关 Mk.V（地标 IV）", "en": "Pathfinder Mk. V (Landmark IV)" },
+      { "type": "feature", "zh": "铁斧的制作还需小岛木屋/耕地/牧场达 III 级且建成 4 个地标", "en": "Iron Hatchet additionally requires tier-III cabin/cropland/pasture and four landmarks" }
     ],
     "10": [
       { "type": "gather", "itemId": "39228" },
@@ -101,7 +110,7 @@
       { "type": "gather", "itemId": "39889" },
       { "type": "gather", "itemId": "39887" },
       { "type": "gather", "itemId": "39892" },
-      { "type": "feature", "zh": "洞穴探查魔偶工具 → 开放深山洞窟采集区与第二个挖矿魔偶", "en": "Spelunking Tools unlock the Mountain Hollow area and a second digging mammet" }
+      { "type": "feature", "zh": "洞穴探查魔偶工具：开放深山洞窟采集区与第二个挖矿魔偶", "en": "Spelunking Tools unlock the Mountain Hollow area and a second digging mammet" }
     ],
     "13": [
       { "type": "build", "match": "cozy cabin iv" },
@@ -118,14 +127,16 @@
       { "type": "seed", "itemId": "39896" },
       { "type": "seed", "itemId": "39897" },
       { "type": "seed", "itemId": "39898" },
-      { "type": "feature", "zh": "开拓工房 IV：青船币收益 +30%", "en": "Workshop IV (+30%)" }
+      { "type": "feature", "zh": "开拓工房 IV：青船币收益 +30%", "en": "Workshop IV (+30% Seafarer's Cowries)" }
     ],
     "15": [
       { "type": "build", "match": "quaint clock tower" },
       { "type": "build", "match": "uncharted course" },
       { "type": "gather", "itemId": "41631" },
       { "type": "gather", "itemId": "41633" },
-      { "type": "feature", "zh": "寻路者机关 Mk.VI（设施 VI / 地标 V）；高级洞穴探查工具 → 富矿脉采集区与第三个挖矿魔偶；家具柜幻化上限 90、宠物栏 50", "en": "Pathfinder Mk. VI (Facility VI/Landmark V); Splendiferous Spelunking Tools unlock the Mother Lode; furnishing glamour cap 90, minion slots 50" }
+      { "type": "feature", "zh": "寻路者机关 Mk.VI（设施 VI / 地标 V）", "en": "Pathfinder Mk. VI (Facility VI/Landmark V)" },
+      { "type": "feature", "zh": "高级洞穴探查工具：开放富矿脉采集区与第三个挖矿魔偶", "en": "Splendiferous Spelunking Tools unlock the Mother Lode and a third digging mammet" },
+      { "type": "feature", "zh": "家具柜幻化上限 90、宠物栏 50", "en": "Furnishing glamour cap 90, minion slots 50" }
     ],
     "17": [
       { "type": "build", "match": "cozy cabin v" },
@@ -146,7 +157,8 @@
       { "type": "build", "match": "workshop v" },
       { "type": "build", "match": "sanctuary sanctuary" },
       { "type": "build", "match": "aetherial arbor" },
-      { "type": "feature", "zh": "开拓工房 V：青船币收益 +40%；解锁妖精委托（Felicitous Favors）", "en": "Workshop V (+40%); Felicitous Favors unlocked" }
+      { "type": "feature", "zh": "开拓工房 V：青船币收益 +40%", "en": "Workshop V (+40% Seafarer's Cowries)" },
+      { "type": "feature", "zh": "解锁妖精委托（Felicitous Favors）", "en": "Felicitous Favors unlocked" }
     ],
     "20": [
       { "type": "feature", "zh": "可制作完美捕网/围栏/安眠香（捕获成功率更高）", "en": "Flawless Net/Restraints/Soporifics craftable" }

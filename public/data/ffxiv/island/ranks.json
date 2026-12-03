@@ -26,7 +26,7 @@
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-12-03T09:34:55.473Z",
+  "generatedAt": "2026-12-03T14:03:33.199Z",
   "ranks": [
     {
       "rank": 1,
@@ -1297,21 +1297,55 @@
           "fr": "Hache en pierre de pionnier",
           "de": "Steinaxt des Insulaners"
         }
-      },
-      {
-        "kind": "feature",
-        "text": {
-          "zh": "通过引导任务开启无人岛开拓",
-          "en": "Unlock the island via the intro quest (Seeking Sanctuary)"
-        }
       }
     ],
     "2": [
       {
-        "kind": "feature",
-        "text": {
-          "zh": "可建造耕地与牧场；可制作简易捕网（捕捉小型动物）",
-          "en": "Cropland & Pasture buildable; craft Makeshift Net for small animals"
+        "kind": "plot",
+        "icon": 63950,
+        "name": "耕地",
+        "names": {
+          "zh": "耕地",
+          "en": "Cropland",
+          "ja": "畑",
+          "ko": "밭",
+          "tc": "耕地",
+          "fr": "Champ",
+          "de": "Acker"
+        },
+        "note": null
+      },
+      {
+        "kind": "plot",
+        "icon": 63949,
+        "name": "牧场",
+        "names": {
+          "zh": "牧场",
+          "en": "Pasture",
+          "ja": "牧場",
+          "ko": "목장",
+          "tc": "牧場",
+          "fr": "Pâturage",
+          "de": "Weide"
+        },
+        "note": null
+      },
+      {
+        "kind": "item",
+        "icon": 23717,
+        "name": "捕兽网",
+        "names": {
+          "zh": "捕兽网",
+          "en": "Makeshift Net",
+          "ja": "捕獲網",
+          "ko": "포획망",
+          "tc": "捕獸網",
+          "fr": "Filet de capture",
+          "de": "Selbstgemachtes Netz"
+        },
+        "note": {
+          "zh": "可捕捉小型牧场动物",
+          "en": "Captures small pasture animals"
         }
       }
     ],
@@ -1438,6 +1472,15 @@
           "tc": "無人島銅礦",
           "fr": "Minerai de cuivre insulaire",
           "de": "Insel-Kupfererz"
+        },
+        "toolNames": {
+          "zh": "开拓用石锤",
+          "en": "Islekeep's Stone Hammer",
+          "ja": "開拓用ストーンハンマー",
+          "ko": "개척용 돌망치",
+          "tc": "開拓用石錘",
+          "fr": "Marteau en pierre de pionnier",
+          "de": "Steinhammer des Insulaners"
         }
       },
       {
@@ -1452,6 +1495,15 @@
           "tc": "無人島石灰岩",
           "fr": "Pierre calcaire insulaire",
           "de": "Insel-Kalkstein"
+        },
+        "toolNames": {
+          "zh": "开拓用石锤",
+          "en": "Islekeep's Stone Hammer",
+          "ja": "開拓用ストーンハンマー",
+          "ko": "개척용 돌망치",
+          "tc": "開拓用石錘",
+          "fr": "Marteau en pierre de pionnier",
+          "de": "Steinhammer des Insulaners"
         }
       },
       {
@@ -1466,13 +1518,29 @@
           "tc": "無人島岩鹽",
           "fr": "Sel gemme insulaire",
           "de": "Insel-Steinsalz"
+        },
+        "toolNames": {
+          "zh": "开拓用石锤",
+          "en": "Islekeep's Stone Hammer",
+          "ja": "開拓用ストーンハンマー",
+          "ko": "개척용 돌망치",
+          "tc": "開拓用石錘",
+          "fr": "Marteau en pierre de pionnier",
+          "de": "Steinhammer des Insulaners"
         }
       },
       {
         "kind": "feature",
         "text": {
-          "zh": "解锁寻路者机关 Mk.I（设施用地 I/II）；牧场可放出宠物",
-          "en": "Pathfinder Mk. I (facility plots I/II); minion release at pasture"
+          "zh": "解锁寻路者机关 Mk.I（设施用地 I/II）",
+          "en": "Pathfinder Mk. I (facility plots I/II)"
+        }
+      },
+      {
+        "kind": "feature",
+        "text": {
+          "zh": "可在牧场放出迷你宠（装饰宠物，非牧场动物）",
+          "en": "Minions (cosmetic pets, not pasture animals) can be released at pasture"
         }
       }
     ],
@@ -1766,10 +1834,43 @@
         ]
       },
       {
+        "kind": "plot",
+        "icon": 63950,
+        "name": "耕地 II",
+        "names": {
+          "zh": "耕地 II",
+          "en": "Cropland II",
+          "ja": "畑 II",
+          "ko": "밭 II",
+          "tc": "耕地 II",
+          "fr": "Champ II",
+          "de": "Acker II"
+        },
+        "note": {
+          "zh": "牧场容量提升至 10 只",
+          "en": "Raises pasture capacity to 10 animals"
+        }
+      },
+      {
+        "kind": "plot",
+        "icon": 63949,
+        "name": "牧场 II",
+        "names": {
+          "zh": "牧场 II",
+          "en": "Pasture II",
+          "ja": "牧場 II",
+          "ko": "목장 II",
+          "tc": "牧場 II",
+          "fr": "Pâturage II",
+          "de": "Weide II"
+        },
+        "note": null
+      },
+      {
         "kind": "feature",
         "text": {
-          "zh": "可升级耕地 II 与牧场 II（至多 10 只动物）；开放访客来访",
-          "en": "Cropland II & Pasture II (10 animals); visitor access"
+          "zh": "开放访客来访",
+          "en": "Visitor access open"
         }
       }
     ],
@@ -1992,6 +2093,15 @@
           "tc": "無人島黏土",
           "fr": "Argile insulaire",
           "de": "Insel-Lehm"
+        },
+        "toolNames": {
+          "zh": "开拓用铜铲",
+          "en": "Islekeep's Shovel",
+          "ja": "開拓用シャベル",
+          "ko": "개척용 삽",
+          "tc": "開拓用銅鏟",
+          "fr": "Pelle de pionnier",
+          "de": "Schaufel des Insulaners"
         }
       },
       {
@@ -2006,6 +2116,15 @@
           "tc": "無人島錫砂",
           "fr": "Cassitérite insulaire",
           "de": "Insel-Zinnsand"
+        },
+        "toolNames": {
+          "zh": "开拓用铜铲",
+          "en": "Islekeep's Shovel",
+          "ja": "開拓用シャベル",
+          "ko": "개척용 삽",
+          "tc": "開拓用銅鏟",
+          "fr": "Pelle de pionnier",
+          "de": "Schaufel des Insulaners"
         }
       },
       {
@@ -2020,6 +2139,15 @@
           "tc": "海島新薯的芽塊",
           "fr": "Tubercules de popoto exotique",
           "de": "Paradiestoffel-Knollen"
+        },
+        "toolNames": {
+          "zh": "开拓用铜铲",
+          "en": "Islekeep's Shovel",
+          "ja": "開拓用シャベル",
+          "ko": "개척용 삽",
+          "tc": "開拓用銅鏟",
+          "fr": "Pelle de pionnier",
+          "de": "Schaufel des Insulaners"
         }
       },
       {
@@ -2263,6 +2391,15 @@
           "tc": "無人島甘蔗",
           "fr": "Canne à sucre insulaire",
           "de": "Insel-Zuckerrohr"
+        },
+        "toolNames": {
+          "zh": "开拓用铜镰",
+          "en": "Islekeep's Copper Scythe",
+          "ja": "開拓用カッパーサイズ",
+          "ko": "개척용 구리낫",
+          "tc": "開拓用銅鐮",
+          "fr": "Faux en cuivre de pionnier",
+          "de": "Kupfersense des Insulaners"
         }
       },
       {
@@ -2277,6 +2414,15 @@
           "tc": "無人島棉花",
           "fr": "Fleur de coton insulaire",
           "de": "Insel-Baumwollkapsel"
+        },
+        "toolNames": {
+          "zh": "开拓用铜镰",
+          "en": "Islekeep's Copper Scythe",
+          "ja": "開拓用カッパーサイズ",
+          "ko": "개척용 구리낫",
+          "tc": "開拓用銅鐮",
+          "fr": "Faux en cuivre de pionnier",
+          "de": "Kupfersense des Insulaners"
         }
       },
       {
@@ -2291,13 +2437,40 @@
           "tc": "無人島麻",
           "fr": "Chanvre insulaire",
           "de": "Insel-Hanf"
+        },
+        "toolNames": {
+          "zh": "开拓用铜镰",
+          "en": "Islekeep's Copper Scythe",
+          "ja": "開拓用カッパーサイズ",
+          "ko": "개척용 구리낫",
+          "tc": "開拓用銅鐮",
+          "fr": "Faux en cuivre de pionnier",
+          "de": "Kupfersense des Insulaners"
         }
       },
       {
         "kind": "feature",
         "text": {
-          "zh": "开拓工房 II：青船币收益 +10%；可制作简易围栏（捕捉中型动物）",
-          "en": "Workshop II (+10% Seafarer's Cowries); Makeshift Restraint for medium animals"
+          "zh": "开拓工房 II：青船币收益 +10%",
+          "en": "Workshop II (+10% Seafarer's Cowries)"
+        }
+      },
+      {
+        "kind": "item",
+        "icon": 23720,
+        "name": "捕兽绳",
+        "names": {
+          "zh": "捕兽绳",
+          "en": "Makeshift Restraint",
+          "ja": "捕獲縄",
+          "ko": "포획줄",
+          "tc": "捕獸繩",
+          "fr": "Lasso de capture",
+          "de": "Selbstgemachtes Seil"
+        },
+        "note": {
+          "zh": "可捕捉中型牧场动物",
+          "en": "Captures medium pasture animals"
         }
       }
     ],
@@ -2424,6 +2597,15 @@
           "tc": "無人島海水魚",
           "fr": "Poisson de mer insulaire",
           "de": "Insel-Fisch"
+        },
+        "toolNames": {
+          "zh": "开拓用青铜渔叉",
+          "en": "Islekeep's Bronze Gig",
+          "ja": "開拓用ブロンズギグ",
+          "ko": "개척용 청동작살",
+          "tc": "開拓用青銅魚叉",
+          "fr": "Harpon en bronze de pionnier",
+          "de": "Bronzeharpune des Insulaners"
         }
       },
       {
@@ -2438,6 +2620,15 @@
           "tc": "無人島烏賊",
           "fr": "Calmar insulaire",
           "de": "Insel-Kalmar"
+        },
+        "toolNames": {
+          "zh": "开拓用青铜渔叉",
+          "en": "Islekeep's Bronze Gig",
+          "ja": "開拓用ブロンズギグ",
+          "ko": "개척용 청동작살",
+          "tc": "開拓用青銅魚叉",
+          "fr": "Harpon en bronze de pionnier",
+          "de": "Bronzeharpune des Insulaners"
         }
       },
       {
@@ -2452,6 +2643,15 @@
           "tc": "無人島水母",
           "fr": "Méduse insulaire",
           "de": "Insel-Qualle"
+        },
+        "toolNames": {
+          "zh": "开拓用青铜渔叉",
+          "en": "Islekeep's Bronze Gig",
+          "ja": "開拓用ブロンズギグ",
+          "ko": "개척용 청동작살",
+          "tc": "開拓用青銅魚叉",
+          "fr": "Harpon en bronze de pionnier",
+          "de": "Bronzeharpune des Insulaners"
         }
       },
       {
@@ -2539,10 +2739,43 @@
         }
       },
       {
+        "kind": "plot",
+        "icon": 63950,
+        "name": "耕地 III",
+        "names": {
+          "zh": "耕地 III",
+          "en": "Cropland III",
+          "ja": "畑 III",
+          "ko": "밭 III",
+          "tc": "耕地 III",
+          "fr": "Champ III",
+          "de": "Acker III"
+        },
+        "note": {
+          "zh": "牧场容量提升至 20 只",
+          "en": "Raises pasture capacity to 20 animals"
+        }
+      },
+      {
+        "kind": "plot",
+        "icon": 63949,
+        "name": "牧场 III",
+        "names": {
+          "zh": "牧场 III",
+          "en": "Pasture III",
+          "ja": "牧場 III",
+          "ko": "목장 III",
+          "tc": "牧場 III",
+          "fr": "Pâturage III",
+          "de": "Weide III"
+        },
+        "note": null
+      },
+      {
         "kind": "feature",
         "text": {
-          "zh": "耕地 III 与牧场 III（至多 20 只动物）；耕作/畜牧魔偶工具解锁自动照料（需 III 级设施）",
-          "en": "Cropland III & Pasture III (20 animals); Cropworker's/Pastureworker's Tools unlock automation (needs tier III)"
+          "zh": "耕作/畜牧魔偶工具解锁自动照料（需 III 级设施）",
+          "en": "Cropworker's/Pastureworker's Tools unlock automation (needs tier III)"
         }
       }
     ],
@@ -2765,6 +2998,15 @@
           "tc": "無人島石英",
           "fr": "Quartz insulaire",
           "de": "Insel-Quarz"
+        },
+        "toolNames": {
+          "zh": "开拓用鹤嘴锄",
+          "en": "Islekeep's Bronze Beakaxe",
+          "ja": "開拓用ブロンズピック",
+          "ko": "개척용 청동곡괭이",
+          "tc": "開拓用十字鎬",
+          "fr": "Pioche en bronze de pionnier",
+          "de": "Bronze-Spitzhacke des Insulaners"
         }
       },
       {
@@ -2779,6 +3021,15 @@
           "tc": "無人島鐵礦",
           "fr": "Minerai de fer insulaire",
           "de": "Insel-Eisenerz"
+        },
+        "toolNames": {
+          "zh": "开拓用鹤嘴锄",
+          "en": "Islekeep's Bronze Beakaxe",
+          "ja": "開拓用ブロンズピック",
+          "ko": "개척용 청동곡괭이",
+          "tc": "開拓用十字鎬",
+          "fr": "Pioche en bronze de pionnier",
+          "de": "Bronze-Spitzhacke des Insulaners"
         }
       },
       {
@@ -2793,13 +3044,40 @@
           "tc": "無人島花崗岩",
           "fr": "Granite insulaire",
           "de": "Insel-Granit"
+        },
+        "toolNames": {
+          "zh": "开拓用鹤嘴锄",
+          "en": "Islekeep's Bronze Beakaxe",
+          "ja": "開拓用ブロンズピック",
+          "ko": "개척용 청동곡괭이",
+          "tc": "開拓用十字鎬",
+          "fr": "Pioche en bronze de pionnier",
+          "de": "Bronze-Spitzhacke des Insulaners"
         }
       },
       {
         "kind": "feature",
         "text": {
-          "zh": "开拓工房 III：青船币收益 +20%；可制作简易安眠香（捕捉大型动物）",
-          "en": "Workshop III (+20%); Makeshift Soporific for large animals"
+          "zh": "开拓工房 III：青船币收益 +20%",
+          "en": "Workshop III (+20% Seafarer's Cowries)"
+        }
+      },
+      {
+        "kind": "item",
+        "icon": 23721,
+        "name": "捕兽用催眠球",
+        "names": {
+          "zh": "捕兽用催眠球",
+          "en": "Makeshift Soporific",
+          "ja": "捕獲睡眠玉",
+          "ko": "포획 수면제",
+          "tc": "捕獸用催眠球",
+          "fr": "Balle hypodermique",
+          "de": "Selbstgemachter Schlafköder"
+        },
+        "note": {
+          "zh": "可捕捉大型牧场动物",
+          "en": "Captures large pasture animals"
         }
       }
     ],
@@ -3022,6 +3300,15 @@
           "tc": "無人島天然樹脂",
           "fr": "Résine insulaire",
           "de": "Insel-Naturharz"
+        },
+        "toolNames": {
+          "zh": "开拓用黑铁手斧",
+          "en": "Islekeep's Iron Hatchet",
+          "ja": "開拓用アイアンハチェット",
+          "ko": "개척용 손도끼",
+          "tc": "開拓用鐵斧",
+          "fr": "Hachette en fer de pionnier",
+          "de": "Eisenaxt des Insulaners"
         }
       },
       {
@@ -3036,6 +3323,15 @@
           "tc": "無人島椰子",
           "fr": "Noix de coco insulaire",
           "de": "Insel-Kokosnuss"
+        },
+        "toolNames": {
+          "zh": "开拓用黑铁手斧",
+          "en": "Islekeep's Iron Hatchet",
+          "ja": "開拓用アイアンハチェット",
+          "ko": "개척용 손도끼",
+          "tc": "開拓用鐵斧",
+          "fr": "Hachette en fer de pionnier",
+          "de": "Eisenaxt des Insulaners"
         }
       },
       {
@@ -3050,6 +3346,15 @@
           "tc": "無人島蜂巢",
           "fr": "Ruche d'abeilles insulaires",
           "de": "Insel-Bienenwabe"
+        },
+        "toolNames": {
+          "zh": "开拓用黑铁手斧",
+          "en": "Islekeep's Iron Hatchet",
+          "ja": "開拓用アイアンハチェット",
+          "ko": "개척용 손도끼",
+          "tc": "開拓用鐵斧",
+          "fr": "Hachette en fer de pionnier",
+          "de": "Eisenaxt des Insulaners"
         }
       },
       {
@@ -3064,13 +3369,29 @@
           "tc": "無人島木化石",
           "fr": "Bois opalisé insulaire",
           "de": "Insel-Holzopal"
+        },
+        "toolNames": {
+          "zh": "开拓用黑铁手斧",
+          "en": "Islekeep's Iron Hatchet",
+          "ja": "開拓用アイアンハチェット",
+          "ko": "개척용 손도끼",
+          "tc": "開拓用鐵斧",
+          "fr": "Hachette en fer de pionnier",
+          "de": "Eisenaxt des Insulaners"
         }
       },
       {
         "kind": "feature",
         "text": {
-          "zh": "寻路者机关 Mk.V（地标 IV）；铁斧的制作还需小岛木屋/耕地/牧场达 III 级且建成 4 个地标",
-          "en": "Pathfinder Mk. V (Landmark IV); Iron Hatchet additionally requires tier-III cabin/cropland/pasture and four landmarks"
+          "zh": "寻路者机关 Mk.V（地标 IV）",
+          "en": "Pathfinder Mk. V (Landmark IV)"
+        }
+      },
+      {
+        "kind": "feature",
+        "text": {
+          "zh": "铁斧的制作还需小岛木屋/耕地/牧场达 III 级且建成 4 个地标",
+          "en": "Iron Hatchet additionally requires tier-III cabin/cropland/pasture and four landmarks"
         }
       }
     ],
@@ -3087,7 +3408,8 @@
           "tc": "無人島色彩繽紛的花",
           "fr": "Fleur multicolore insulaire",
           "de": "Bunte Insel-Blumen"
-        }
+        },
+        "toolNames": null
       },
       {
         "kind": "feature",
@@ -3236,7 +3558,8 @@
           "tc": "無人島燈火茸",
           "fr": "Agaric luisant insulaire",
           "de": "Insel-Leuchtpilz"
-        }
+        },
+        "toolNames": null
       },
       {
         "kind": "gather",
@@ -3250,6 +3573,15 @@
           "tc": "無人島石炭",
           "fr": "Charbon insulaire",
           "de": "Insel-Steinkohle"
+        },
+        "toolNames": {
+          "zh": "开拓用石锤",
+          "en": "Islekeep's Stone Hammer",
+          "ja": "開拓用ストーンハンマー",
+          "ko": "개척용 돌망치",
+          "tc": "開拓用石錘",
+          "fr": "Marteau en pierre de pionnier",
+          "de": "Steinhammer des Insulaners"
         }
       },
       {
@@ -3264,12 +3596,21 @@
           "tc": "無人島氣泡水",
           "fr": "Eau pétillante insulaire",
           "de": "Insel-Sprudelwasser"
+        },
+        "toolNames": {
+          "zh": "开拓用石锤",
+          "en": "Islekeep's Stone Hammer",
+          "ja": "開拓用ストーンハンマー",
+          "ko": "개척용 돌망치",
+          "tc": "開拓用石錘",
+          "fr": "Marteau en pierre de pionnier",
+          "de": "Steinhammer des Insulaners"
         }
       },
       {
         "kind": "feature",
         "text": {
-          "zh": "洞穴探查魔偶工具 → 开放深山洞窟采集区与第二个挖矿魔偶",
+          "zh": "洞穴探查魔偶工具：开放深山洞窟采集区与第二个挖矿魔偶",
           "en": "Spelunking Tools unlock the Mountain Hollow area and a second digging mammet"
         }
       }
@@ -3493,6 +3834,15 @@
           "tc": "無人島堆積岩",
           "fr": "Schiste insulaire",
           "de": "Insel-Schiefer"
+        },
+        "toolNames": {
+          "zh": "开拓用钢锤",
+          "en": "Islekeep's Steel Hammer",
+          "ja": "開拓用スチールハンマー",
+          "ko": "개척용 강철 망치",
+          "tc": "開拓用鋼錘",
+          "fr": "Marteau en acier de pionnier",
+          "de": "Stahlhammer des Insulaners"
         }
       },
       {
@@ -3507,6 +3857,15 @@
           "tc": "無人島幻影石",
           "fr": "Spectrite insulaire",
           "de": "Insel-Spektrinit"
+        },
+        "toolNames": {
+          "zh": "开拓用钢锤",
+          "en": "Islekeep's Steel Hammer",
+          "ja": "開拓用スチールハンマー",
+          "ko": "개척용 강철 망치",
+          "tc": "開拓用鋼錘",
+          "fr": "Marteau en acier de pionnier",
+          "de": "Stahlhammer des Insulaners"
         }
       },
       {
@@ -3521,6 +3880,15 @@
           "tc": "無人島靈銀礦",
           "fr": "Minerai de mithril insulaire",
           "de": "Insel-Mithrilerz"
+        },
+        "toolNames": {
+          "zh": "开拓用钢锤",
+          "en": "Islekeep's Steel Hammer",
+          "ja": "開拓用スチールハンマー",
+          "ko": "개척용 강철 망치",
+          "tc": "開拓用鋼錘",
+          "fr": "Marteau en acier de pionnier",
+          "de": "Stahlhammer des Insulaners"
         }
       },
       {
@@ -3535,6 +3903,15 @@
           "tc": "無人島大理石",
           "fr": "Marbre insulaire",
           "de": "Insel-Marmor"
+        },
+        "toolNames": {
+          "zh": "开拓用钢锤",
+          "en": "Islekeep's Steel Hammer",
+          "ja": "開拓用スチールハンマー",
+          "ko": "개척용 강철 망치",
+          "tc": "開拓用鋼錘",
+          "fr": "Marteau en acier de pionnier",
+          "de": "Stahlhammer des Insulaners"
         }
       }
     ],
@@ -3695,7 +4072,7 @@
         "kind": "feature",
         "text": {
           "zh": "开拓工房 IV：青船币收益 +30%",
-          "en": "Workshop IV (+30%)"
+          "en": "Workshop IV (+30% Seafarer's Cowries)"
         }
       }
     ],
@@ -3904,6 +4281,15 @@
           "tc": "無人島黃銅礦",
           "fr": "Minerai de cuivre jaune insulaire",
           "de": "Insel-Kupferkies"
+        },
+        "toolNames": {
+          "zh": "开拓用鹤嘴锄",
+          "en": "Islekeep's Bronze Beakaxe",
+          "ja": "開拓用ブロンズピック",
+          "ko": "개척용 청동곡괭이",
+          "tc": "開拓用十字鎬",
+          "fr": "Pioche en bronze de pionnier",
+          "de": "Bronze-Spitzhacke des Insulaners"
         }
       },
       {
@@ -3918,13 +4304,28 @@
           "tc": "無人島鷹眼砂",
           "fr": "Sable d'œil-de-faucon insulaire",
           "de": "Insel-Falkenaugensand"
+        },
+        "toolNames": null
+      },
+      {
+        "kind": "feature",
+        "text": {
+          "zh": "寻路者机关 Mk.VI（设施 VI / 地标 V）",
+          "en": "Pathfinder Mk. VI (Facility VI/Landmark V)"
         }
       },
       {
         "kind": "feature",
         "text": {
-          "zh": "寻路者机关 Mk.VI（设施 VI / 地标 V）；高级洞穴探查工具 → 富矿脉采集区与第三个挖矿魔偶；家具柜幻化上限 90、宠物栏 50",
-          "en": "Pathfinder Mk. VI (Facility VI/Landmark V); Splendiferous Spelunking Tools unlock the Mother Lode; furnishing glamour cap 90, minion slots 50"
+          "zh": "高级洞穴探查工具：开放富矿脉采集区与第三个挖矿魔偶",
+          "en": "Splendiferous Spelunking Tools unlock the Mother Lode and a third digging mammet"
+        }
+      },
+      {
+        "kind": "feature",
+        "text": {
+          "zh": "家具柜幻化上限 90、宠物栏 50",
+          "en": "Furnishing glamour cap 90, minion slots 50"
         }
       }
     ],
@@ -4065,6 +4466,15 @@
           "tc": "無人島金礦",
           "fr": "Minerai d'or insulaire",
           "de": "Insel-Golderz"
+        },
+        "toolNames": {
+          "zh": "开拓用秘银鹤嘴锄",
+          "en": "Islekeep's Mythril Pickaxe",
+          "ja": "開拓用ミスリルピック",
+          "ko": "개척용 미스릴 곡괭이",
+          "tc": "開拓用秘銀十字鎬",
+          "fr": "Pioche en mithril de pionnier",
+          "de": "Mithril-Spitzhacke des Insulaners"
         }
       },
       {
@@ -4079,6 +4489,15 @@
           "tc": "無人島翠銀沙",
           "fr": "Sable de durium insulaire",
           "de": "Insel-Duriumsand"
+        },
+        "toolNames": {
+          "zh": "开拓用秘银鹤嘴锄",
+          "en": "Islekeep's Mythril Pickaxe",
+          "ja": "開拓用ミスリルピック",
+          "ko": "개척용 미스릴 곡괭이",
+          "tc": "開拓用秘銀十字鎬",
+          "fr": "Pioche en mithril de pionnier",
+          "de": "Mithril-Spitzhacke des Insulaners"
         }
       },
       {
@@ -4093,6 +4512,15 @@
           "tc": "無人島水晶層",
           "fr": "Cristal insulaire",
           "de": "Insel-Kristallformation"
+        },
+        "toolNames": {
+          "zh": "开拓用凿子",
+          "en": "Islekeep's Chisel",
+          "ja": "開拓用チズル",
+          "ko": "개척용 끌",
+          "tc": "開拓用鑿子",
+          "fr": "Burin de pionnier",
+          "de": "Meißel des Insulaners"
         }
       }
     ],
@@ -4542,8 +4970,15 @@
       {
         "kind": "feature",
         "text": {
-          "zh": "开拓工房 V：青船币收益 +40%；解锁妖精委托（Felicitous Favors）",
-          "en": "Workshop V (+40%); Felicitous Favors unlocked"
+          "zh": "开拓工房 V：青船币收益 +40%",
+          "en": "Workshop V (+40% Seafarer's Cowries)"
+        }
+      },
+      {
+        "kind": "feature",
+        "text": {
+          "zh": "解锁妖精委托（Felicitous Favors）",
+          "en": "Felicitous Favors unlocked"
         }
       }
     ],
