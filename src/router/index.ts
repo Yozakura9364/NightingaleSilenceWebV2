@@ -167,7 +167,7 @@ const router = createRouter({
       path: siteRoutes.housing,
       name: 'ffxiv-housing',
       meta: { titleKey: housingTool?.titleKey ?? 'housing.title' },
-      component: loadLocalizedPage(['housing'], () => import('@/pages/ffxiv/housing/HousingPage.vue'))
+      component: loadLocalizedPage(['housing', 'ffxiv'], () => import('@/pages/ffxiv/housing/HousingPage.vue'))
     },
     {
       path: siteRoutes.island,

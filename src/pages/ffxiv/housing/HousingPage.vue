@@ -1,6 +1,7 @@
 <template>
   <main class="ns-page housing-page">
     <div class="ns-page-shell housing-shell">
+      <HousingLotteryClock />
       <header class="housing-header">
         <div class="housing-header__top">
           <h1 class="housing-header__title">{{ t(housingTextKeys.title) }}</h1>
@@ -171,6 +172,7 @@ import type {
 } from './components/HousingFilterBar.vue'
 import HousingPlotBar from './components/HousingPlotBar.vue'
 import HousingPreferences from './components/HousingPreferences.vue'
+import HousingLotteryClock from './components/HousingLotteryClock.vue'
 
 interface HousingFilters {
   group: HousingGroupFilter
@@ -232,9 +234,10 @@ onBeforeUnmount(() => {
 function readStoredRegion(): HousingRegionKey {
   try {
     const raw = localStorage.getItem('ns-housing:region')
-    return raw === 'cn' ? 'cn' : 'global'
+    // 默认国服：与首页时钟卡片的默认区域一致，未存储过才回退国服
+    return raw === 'global' ? 'global' : 'cn'
   } catch {
-    return 'global'
+    return 'cn'
   }
 }
 
