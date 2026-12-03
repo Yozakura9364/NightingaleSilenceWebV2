@@ -4,35 +4,54 @@
       <IslandItemIcon :icon="icon ?? null" :alt="title" />
       <strong>{{ title }}</strong>
       <small v-for="tag in tags" :key="tag">{{ tag }}</small>
+      <small v-if="currency" class="island-codex-row__currency">
+        <IslandItemIcon :icon="currency.icon" :alt="currency.name" />
+        {{ currency.price }}
+        <span class="island-codex-row__currency-name">{{ currency.name }}</span>
+      </small>
     </div>
-    <div v-if="meta.length" class="island-codex-row__meta">
+    <div v-if="meta.length || materialList.length || locationText" class="island-codex-row__meta">
+      <span v-if="materialList.length" class="island-codex-row__materials">
+        <span v-for="entry in materialList" :key="entry.name" class="island-codex-row__material">
+          <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
+          {{ entry.name }} ×{{ entry.amount }}
+        </span>
+      </span>
       <span v-for="entry in meta" :key="entry">{{ entry }}</span>
+      <button
+        v-if="locationText"
+        type="button"
+        class="island-codex-row__locate"
+        @click.stop="emit('map', mapTarget)"
+      >
+        {{ locationText }}
+      </button>
     </div>
-    <button
-      v-if="mapTarget"
-      type="button"
-      class="island-codex-row__locate"
-      @click.stop="emit('map', mapTarget)"
-    >
-      {{ t(islandTextKeys.mapMarkerLabel) }}
-    </button>
   </article>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
+import { formatIslandLocationLink } from '@/lib/island/animalLabels'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     icon?: number | null
     title: string
     tags?: string[]
     meta?: string[]
     mapTarget?: string
+    /** 可点击坐标 (x, y)：与「在地图上查看」合并为一个坐标链接 */
+    location?: { x: number; y: number } | null
+    /** 货币价格：图标 + 数量 + 货币名（青船币/绿岛币/猫耳小员票据等） */
+    currency?: { icon: number | null; name: string; price: number } | null
+    /** 材料清单：图标 + 名称 ×数量（工具配方/工房制品） */
+    materialList?: { icon?: number | null; name: string; amount: number }[]
   }>(),
-  { tags: () => [], meta: () => [], mapTarget: '' }
+  { tags: () => [], meta: () => [], mapTarget: '', location: null, currency: null, materialList: () => [] }
 )
 
 const emit = defineEmits<{
@@ -40,6 +59,12 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocale()
+
+const locationText = computed(() =>
+  props.location && props.mapTarget
+    ? formatIslandLocationLink(t(islandTextKeys.locationLink), props.location.x, props.location.y)
+    : ''
+)
 </script>
 
 <style scoped>
@@ -64,6 +89,35 @@ const { t } = useLocale()
   color: var(--ns-color-text-muted);
   font-size: 13px;
 }
+.island-codex-row__currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ns-color-text);
+}
+.island-codex-row__currency :deep(.island-icon) {
+  width: 20px;
+  height: 20px;
+}
+.island-codex-row__currency-name {
+  color: var(--ns-color-text-muted);
+}
+.island-codex-row__materials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.island-codex-row__material {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.island-codex-row__material :deep(.island-icon) {
+  width: 20px;
+  height: 20px;
+}
 .island-codex-row__meta {
   display: flex;
   flex-wrap: wrap;
@@ -72,7 +126,6 @@ const { t } = useLocale()
   font-size: 13px;
 }
 .island-codex-row__locate {
-  justify-self: start;
   border: 0;
   padding: 0;
   background: none;

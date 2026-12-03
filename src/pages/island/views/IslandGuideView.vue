@@ -41,6 +41,7 @@ const locale = computed(() => (current.value === 'zh-CN' ? 'zh' : 'en'))
 </script>
 
 <style scoped>
+@import './island-view-shared.css';
 .island-guide__list {
   display: grid;
   gap: 16px;

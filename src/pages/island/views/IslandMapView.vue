@@ -20,6 +20,17 @@
         >
           {{ t(islandTextKeys.mapFilterGathering) }} ({{ gatherMarkers.length }})
         </button>
+        <button
+          v-for="option in mapOptions"
+          :key="option.id"
+          type="button"
+          class="island-map-page__filter"
+          :class="{ 'island-map-page__filter--on': activeMap === option.id }"
+          :aria-pressed="activeMap === option.id"
+          @click="activeMap = option.id"
+        >
+          {{ option.label }}
+        </button>
       </div>
       <IslandInteractiveMap
         :label="t(islandTextKeys.mapTitle)"
@@ -27,6 +38,9 @@
         :selected-id="selectedId"
         :backgrounds="ISLAND_MAP_BACKGROUNDS"
         :size-factor="ISLAND_MAP_SIZE_FACTOR"
+        hide-toggle
+        :map-id="activeMap"
+        @update:map-id="activeMap = $event"
         @select="select"
       />
     </template>
@@ -37,7 +51,7 @@
 import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import IslandInteractiveMap, { type IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
-import { ISLAND_MAP_BACKGROUNDS, ISLAND_MAP_SIZE_FACTOR } from '@/lib/island/map'
+import { ISLAND_MAP_BACKGROUNDS, ISLAND_MAP_SIZE_FACTOR, type IslandMapId } from '@/lib/island/map'
 import { loadIslandMapMarkers, type IslandMapMarkerData } from '@/services/island/islandMarkers'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
@@ -49,6 +63,12 @@ const markerData = ref<IslandMapMarkerData>({ animals: [], gathering: [] })
 const showAnimals = ref(true)
 const showGathering = ref(true)
 const selectedId = ref('')
+const activeMap = ref<IslandMapId>('surface')
+
+const mapOptions = computed(() => [
+  { id: 'surface' as const, label: t(islandTextKeys.mapSurface) },
+  { id: 'cave' as const, label: t(islandTextKeys.mapCave) }
+])
 
 const animalMarkers = computed<IslandInteractiveMarker[]>(() => markerData.value.animals)
 const gatherMarkers = computed<IslandInteractiveMarker[]>(() => markerData.value.gathering)
@@ -80,6 +100,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+@import './island-view-shared.css';
 .island-map-page__note {
   margin: 0;
   color: var(--ns-color-text-muted);

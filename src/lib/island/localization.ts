@@ -33,6 +33,14 @@ export function formatIslandMaterialList(
     .join(islandListSeparator(locale))
 }
 
+/** 剥离游戏文本里的排版标记（<Color…>/<Unknown14>…），只留正文。 */
+export function stripIslandTextMarkup(value: string): string {
+  return value
+    .replace(/<Unknown14>.*?<\/Unknown14>/g, '')
+    .replace(/<\/?Color[^>]*>/g, '')
+    .trim()
+}
+
 export function pickIslandName(
   names: IslandLocaleNames | null | undefined,
   locale: IslandUiLocale

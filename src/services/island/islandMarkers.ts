@@ -2,6 +2,7 @@
 // 名称随当前语言解析；坐标为游戏内 0-42 刻度（TC 桥接）。
 // mapId 区分地表/山洞图层（MJIGatheringItem.Map：0 主岛 / 1 洞窟）。
 import { animalSpawnWindowState, currentEorzeaMinuteOfDay } from '@/lib/island/animals'
+import { isRareIslandAnimal } from '@/lib/island/animalLabels'
 import type { IslandMapId } from '@/lib/island/map'
 import { pickIslandName } from '@/lib/island/localization'
 import type { IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
@@ -27,12 +28,20 @@ export async function loadIslandMapMarkers(locale: IslandUiLocale): Promise<Isla
       return {
         id: `a-${animal.id}`,
         kind: 'animal' as const,
-        mapId: 'surface' as const,
+        mapId: animal.spawn!.area === 'cave' ? ('cave' as const) : ('surface' as const),
         icon: animal.icon,
         name: pickIslandName(animal.names, locale) || animal.id,
         x: animal.spawn!.x,
         y: animal.spawn!.y,
-        highlight: animal.rarity >= 3 || active
+        highlight: isRareIslandAnimal(animal.rarity) || active,
+        animalInfo: {
+          size: animal.size,
+          rarity: animal.rarity,
+          rewardNames: animal.rewards.map((reward) => reward.names),
+          weatherNames: animal.spawn?.weather?.names ?? null,
+          spawnHour: animal.spawn?.spawnHour,
+          durationHours: animal.spawn?.durationHours
+        }
       }
     })
 

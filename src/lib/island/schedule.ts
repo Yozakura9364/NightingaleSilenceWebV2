@@ -23,7 +23,7 @@ export interface ScheduleProduct {
   hours: number
   value: number
   levelReq: number
-  materials: { name: string; amount: number }[]
+  materials: { name: string; amount: number; icon?: number | null }[]
 }
 
 export interface PlannedCraft {

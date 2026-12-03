@@ -1,39 +1,60 @@
 <template>
   <section class="island-view">
-    <IslandFilterBar v-model="query" :count="matchCount" :total="totalCount" />
-    <p class="island-codex__note">{{ t(islandTextKeys.codexNote) }}</p>
+    <IslandFilterBar v-model="query" />
     <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
 
     <template v-if="!loading && !error">
+      <!-- 口袋四标签：开拓素材 / 耕作物资 / 畜产物资 / 其他（按游戏 MATERIAL POUCH 顺序） -->
+      <div class="island-codex__tabs" role="tablist" :aria-label="t(islandTextKeys.sectionMaterials)">
+        <button
+          v-for="tab in pouchTabs"
+          :key="tab.id"
+          type="button"
+          class="island-codex__tab"
+          :class="{ 'island-codex__tab--active': activePouchTab === tab.id }"
+          role="tab"
+          :aria-selected="activePouchTab === tab.id"
+          @click="activePouchTab = tab.id"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
       <div
-        v-for="group in groups"
-        :key="group.title"
-        class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact"
+        v-for="section in pouchSections"
+        :key="section.title"
+        class="island-codex__pouch-group"
       >
-        <h2>
-          {{ group.title }}
-          <small v-if="group.count !== undefined">{{ group.count }}</small>
-          <span
-            v-for="currency in group.currencies ?? []"
-            :key="currency.itemId"
-            class="island-codex__currency"
-            :title="currency.name"
+        <h3>{{ section.title }} <small>{{ section.entries.length }}</small></h3>
+        <div class="island-codex__icon-grid" role="listbox" :aria-label="section.title">
+          <button
+            v-for="entry in section.entries"
+            :key="entry.id"
+            type="button"
+            class="island-codex__icon-btn"
+            :class="{ 'island-codex__icon-btn--selected': selectedPouchId === entry.id }"
+            role="option"
+            :aria-selected="selectedPouchId === entry.id"
+            :title="entry.tooltip"
+            @click="togglePouchSelect(entry.id)"
           >
-            <IslandItemIcon :icon="currency.icon" :alt="currency.name" />
-            {{ currency.name }}
-          </span>
-        </h2>
-        <p v-if="group.note" class="island-codex__note">{{ group.note }}</p>
-        <AppStatus v-if="!group.rows.length" tone="warning" :message="t(islandTextKeys.noResults)" />
-        <div v-else class="island-codex__list">
-          <IslandCodexRow
-            v-for="row in group.rows"
-            :key="row.key"
-            v-bind="row.props"
-            @map="openMaterialMap"
-          />
+            <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
+          </button>
         </div>
       </div>
+      <AppStatus
+        v-if="!pouchSections.length"
+        tone="warning"
+        :message="t(islandTextKeys.noResults)"
+      />
+
+      <!-- 选中图标后展开的详情卡（CodexRow 自带卡片边框，不再包一层面板） -->
+      <IslandCodexRow
+        v-if="selectedPouchRow"
+        v-bind="selectedPouchRow"
+        class="island-codex__detail"
+        @map="openMaterialMap"
+      />
     </template>
 
     <IslandMapModal
@@ -55,37 +76,26 @@ import IslandFilterBar from '@/pages/island/components/IslandFilterBar.vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import IslandMapModal from '@/pages/island/components/IslandMapModal.vue'
 import type { IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
-import { formatIslandMaterialList, islandListSeparator, pickIslandName } from '@/lib/island/localization'
+import { formatIslandLocationLink } from '@/lib/island/animalLabels'
+import { formatIslandMaterialList, pickIslandName } from '@/lib/island/localization'
 import { loadIslandMapMarkers, type IslandMapMarkerData } from '@/services/island/islandMarkers'
 import type {
-  IslandBuildingsFile,
   IslandCropsFile,
-  IslandCurrency,
-  IslandGranaryFile,
+  IslandMaterial,
   IslandMaterialsFile,
-  IslandShopFile,
+  IslandTool,
   IslandWorkshopFile
 } from '@/lib/island/types'
-import {
-  loadIslandBuildings,
-  loadIslandCrops,
-  loadIslandGranary,
-  loadIslandMaterials,
-  loadIslandShop,
-  loadIslandWorkshop
-} from '@/services/island/islandApi'
-import { islandTextKeys } from '@/locales/keys/island'
+import { loadIslandCrops, loadIslandMaterials, loadIslandWorkshop } from '@/services/island/islandApi'
+import { islandTextKeys, type IslandTextKey } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
 const { t, current } = useLocale()
 const loading = ref(true)
 const error = ref(false)
 const materialsFile = ref<IslandMaterialsFile | null>(null)
-const workshopFile = ref<IslandWorkshopFile | null>(null)
 const cropsFile = ref<IslandCropsFile | null>(null)
-const buildingsFile = ref<IslandBuildingsFile | null>(null)
-const granaryFile = ref<IslandGranaryFile | null>(null)
-const shopFile = ref<IslandShopFile | null>(null)
+const workshopFile = ref<IslandWorkshopFile | null>(null)
 const query = ref('')
 const mapModalOpen = ref(false)
 const modalHighlight = ref('')
@@ -116,220 +126,244 @@ interface CodexRowProps {
   tags?: string[]
   meta?: string[]
   mapTarget?: string
+  location?: { x: number; y: number } | null
+  currency?: { icon: number | null; name: string; price: number } | null
+  /** 材料清单（图标化展示）：工具配方 / 工房制品 */
+  materialList?: { icon?: number | null; name: string; amount: number }[]
 }
 
-interface CodexGroup {
+// ---- 口袋四标签（游戏 MATERIAL POUCH 顺序）----
+
+type PouchTabId = 'surface' | 'farming' | 'ranching' | 'misc' | 'workshop'
+
+interface PouchEntry {
+  /** materials.json 素材 id */
+  id: string
+  icon: number | null
+  name: string
+  tooltip: string
+  row: CodexRowProps
+}
+
+interface PouchSection {
   title: string
-  rows: { key: string; props: CodexRowProps }[]
-  count?: number
-  /** 分组货币标注（工房/商店显示涉及的货币） */
-  currencies?: IslandCurrency[]
-  /** 分组补充说明（农田常量、谷仓数据边界等） */
-  note?: string
+  entries: PouchEntry[]
 }
 
-const groups = computed<CodexGroup[]>(() => {
-  const materials = materialsFile.value
-  const workshop = workshopFile.value
-  const crops = cropsFile.value
-  const buildings = buildingsFile.value
-  const shop = shopFile.value
-  if (!materials || !workshop || !crops || !buildings || !shop) {
-    return []
+/** 标签 → 游戏小节 → materials.json 分类 id（组内顺序 = 数据顺序 = 游戏内顺序） */
+const POUCH_TAB_SECTIONS: Record<PouchTabId, { titleKey: IslandTextKey; categoryIds: string[] }[]> = {
+  surface: [{ titleKey: islandTextKeys.pouchTabSurface, categoryIds: ['1'] }],
+  farming: [
+    { titleKey: islandTextKeys.pouchSeeds, categoryIds: ['3'] },
+    { titleKey: islandTextKeys.pouchProduce, categoryIds: ['4'] }
+  ],
+  ranching: [
+    { titleKey: islandTextKeys.pouchRanchMaterials, categoryIds: ['5'] },
+    { titleKey: islandTextKeys.pouchFeed, categoryIds: ['6'] },
+    { titleKey: islandTextKeys.pouchCaptureTools, categoryIds: ['7'] }
+  ],
+  // “其他”= 开拓工具小节（materials.json tools，游戏按 MJIKeyItem 全量展示）
+  //  + 动态收纳未被上面标签覆盖的分类（当前为猫耳小员票据）
+  misc: [],
+  // “工房商品”非游戏口袋标签：列出全部制品，详情卡给材料/工时/特性
+  workshop: []
+}
+
+const activePouchTab = ref<PouchTabId>('surface')
+const selectedPouchId = ref('')
+
+const pouchTabs = computed(() => [
+  { id: 'surface' as PouchTabId, label: t(islandTextKeys.pouchTabSurface) },
+  { id: 'farming' as PouchTabId, label: t(islandTextKeys.pouchTabFarming) },
+  { id: 'ranching' as PouchTabId, label: t(islandTextKeys.pouchTabRanching) },
+  { id: 'misc' as PouchTabId, label: t(islandTextKeys.pouchTabMisc) },
+  { id: 'workshop' as PouchTabId, label: t(islandTextKeys.pouchTabWorkshop) }
+])
+
+/** 种子 itemId → 商店购买解锁等级（crops.json 桥接，materials.json 无此字段） */
+const seedRankByItemId = computed(() => {
+  const map = new Map<string, number | null>()
+  for (const crop of cropsFile.value?.crops ?? []) {
+    map.set(crop.seedItemId, crop.seedUnlockRank)
   }
-  const name = (names: Record<string, string>, fallback = '') => pickIslandName(names, current.value) || fallback
-
-  const materialRows = materials.materials
-    .filter((material) => matches(material.names, material.id))
-    .map((material) => ({
-      key: `m-${material.id}`,
-      props: {
-        icon: material.icon,
-        title: name(material.names, material.id),
-        tags: [
-          name(
-            materials.categories.find((category) => category.id === material.categoryId)?.names ?? {},
-            ''
-          )
-        ].filter(Boolean),
-        meta: [
-          material.tool
-            ? `${t(islandTextKeys.colTool)}: ${name(material.tool.names)}` +
-              (material.tool.unlockRank
-                ? `（${t(islandTextKeys.unlockRankLabel)} ${material.tool.unlockRank}）`
-                : '')
-            : '',
-          material.gathering?.x != null && material.gathering?.y != null
-            ? `${t(islandTextKeys.animalsPositionLabel)} (${material.gathering.x.toFixed(1)}, ${material.gathering.y.toFixed(1)})`
-            : ''
-        ].filter(Boolean),
-        mapTarget:
-          material.gathering?.x != null && material.gathering?.y != null
-            ? `m-${material.id}`
-            : ''
-      }
-    }))
-
-  const toolRows = materials.tools
-    .filter((tool) => matches(tool.names, tool.id))
-    .map((tool) => ({
-      key: `t-${tool.id}`,
-      props: {
-        icon: tool.icon,
-        title: name(tool.names, tool.id),
-        tags: [],
-        meta: [
-          tool.unlockRank
-            ? `${t(islandTextKeys.unlockRankLabel)} ${tool.unlockRank}`
-            : ''
-        ].filter(Boolean)
-      }
-    }))
-
-  const manualRows = materials.manualRecipes
-    .filter((recipe) => matches(recipe.product?.names, recipe.id))
-    .map((recipe) => ({
-      key: `r-${recipe.id}`,
-      props: {
-        icon: recipe.product?.icon ?? null,
-        title: recipe.product ? name(recipe.product.names, recipe.id) : recipe.id,
-        tags: recipe.keyItem ? [name(recipe.keyItem.names)] : [],
-        meta: [formatIslandMaterialList(recipe.materials, current.value)]
-      }
-    }))
-
-  const themeNames = new Map(workshop.themes.map((theme) => [theme.id, name(theme.names)]))
-  const workshopRows = workshop.products
-    .filter((product) => matches(product.names, product.id))
-    .map((product) => ({
-      key: `w-${product.id}`,
-      props: {
-        icon: product.icon,
-        title: name(product.names, product.id),
-        tags: product.themeIds.map((id) => themeNames.get(id) ?? id).slice(0, 2),
-        meta: [
-          `${t(islandTextKeys.colLevelReq)} ${product.levelReq}`,
-          `${product.hours} ${t(islandTextKeys.workshopHoursUnit)}`,
-          `${product.value}`,
-          formatIslandMaterialList(product.materials, current.value)
-        ]
-      }
-    }))
-
-  const cropRows = crops.crops
-    .filter((crop) => matches(crop.seedNames, crop.id))
-    .map((crop) => ({
-      key: `c-${crop.id}`,
-      props: {
-        icon: crop.seedIcon,
-        title: name(crop.seedNames, crop.id),
-        tags: [
-          ...(crop.seedUnlockRank
-            ? [`${t(islandTextKeys.unlockRankLabel)} ${crop.seedUnlockRank}`]
-            : []),
-          ...(crop.crop ? [`${t(islandTextKeys.colHarvest)}: ${name(crop.crop.names)}`] : [])
-        ],
-        meta: []
-      }
-    }))
-
-  const structureRows = (structures: typeof buildings.buildings, prefix: string) =>
-    structures
-      .filter((structure) => matches(structure.names, structure.id))
-      .map((structure) => ({
-        key: `${prefix}-${structure.id}`,
-        props: {
-          icon: structure.icon,
-          title: name(structure.names, structure.id),
-          tags: [],
-          meta: [formatIslandMaterialList(structure.materials, current.value)]
-        }
-      }))
-
-  const shopRows = shop.items
-    .filter((item) => matches(item.names, item.id))
-    .map((item) => ({
-      key: `s-${item.id}`,
-      props: {
-        icon: item.icon,
-        title: name(item.names, item.id),
-        tags: [],
-        meta: [
-          `${pickIslandName(shop.currencies?.[item.currencyId]?.names ?? {}, current.value) || item.currencyId} ${item.price}`
-        ]
-      }
-    }))
-
-  const separator = islandListSeparator(current.value)
-  const granaryRows = (granaryFile.value?.destinations ?? [])
-    .filter((destination) => matches(destination.areaNames, String(destination.area)))
-    .map((destination) => ({
-      key: `gr-${destination.area}`,
-      props: {
-        icon: destination.rareMaterials[0]?.icon ?? null,
-        title: pickIslandName(destination.areaNames, current.value) || destination.name,
-        tags: destination.rareMaterials.map((rare) => pickIslandName(rare.names, current.value)),
-        meta: [
-          destination.materials.length
-            ? destination.materials
-                .map((material) => pickIslandName(material.names, current.value))
-                .join(separator)
-            : ''
-        ].filter(Boolean)
-      }
-    }))
-
-  const definedGroups: CodexGroup[] = [
-    { title: t(islandTextKeys.sectionMaterials), rows: materialRows, count: materials.materials.length },
-    { title: t(islandTextKeys.sectionGatheringTools), rows: toolRows, count: materials.tools.length },
-    { title: t(islandTextKeys.sectionManualRecipes), rows: manualRows, count: materials.manualRecipes.length },
-    { title: t(islandTextKeys.sectionWorkshop), rows: workshopRows, count: workshop.products.length, currencies: [workshop.currency] },
-    {
-      title: t(islandTextKeys.sectionCrops),
-      rows: cropRows,
-      count: crops.crops.length,
-      note: crops.growth ? (current.value === 'zh-CN' ? crops.growth.noteZh : crops.growth.noteEn) : undefined
-    },
-    {
-      title: t(islandTextKeys.sectionGranary),
-      rows: granaryRows,
-      count: granaryFile.value?.destinations.length ?? 0,
-      note: t(islandTextKeys.granaryNote)
-    },
-    { title: t(islandTextKeys.sectionBuildings), rows: structureRows(buildings.buildings, 'b'), count: buildings.buildings.length },
-    { title: t(islandTextKeys.sectionLandmarks), rows: structureRows(buildings.landmarks, 'l'), count: buildings.landmarks.length },
-    {
-      title: t(islandTextKeys.sectionShop),
-      rows: shopRows,
-      count: shop.items.length,
-      currencies: Object.values(shop.currencies ?? {})
-    }
-  ]
-  return definedGroups
+  return map
 })
 
-const matchCount = computed(() => groups.value.reduce((sum, group) => sum + group.rows.length, 0))
-const totalCount = computed(() =>
-  groups.value.reduce((sum, group) => sum + (group.count ?? group.rows.length), 0)
-)
+function toPouchEntry(material: IslandMaterial, materials: IslandMaterialsFile): PouchEntry {
+  const category = materials.categories.find((item) => item.id === material.categoryId)
+  const meta = [
+    material.tool
+      ? `${t(islandTextKeys.colTool)}: ${pickIslandName(material.tool.names, current.value)}` +
+        (material.tool.unlockRank
+          ? `（${t(islandTextKeys.unlockRankLabel)} ${material.tool.unlockRank}）`
+          : '')
+      : ''
+  ].filter(Boolean)
+  // 谷仓远征稀有素材：无采集行，来源 = 目的地
+  if (material.granarySource) {
+    meta.push(
+      `${t(islandTextKeys.granarySourceLabel)}: ${t(islandTextKeys.granaryName)} · ${pickIslandName(material.granarySource.names, current.value) || material.granarySource.name}`
+    )
+  }
+  // 种子补充商店解锁等级
+  if (material.categoryId === '3') {
+    const rank = seedRankByItemId.value.get(material.itemId)
+    if (rank) {
+      meta.push(`${t(islandTextKeys.unlockRankLabel)} ${rank}`)
+    }
+  }
+  const location =
+    material.gathering?.x != null && material.gathering?.y != null
+      ? { x: material.gathering.x, y: material.gathering.y }
+      : null
+  const row: CodexRowProps = {
+    icon: material.icon,
+    title: pickIslandName(material.names, current.value) || material.id,
+    tags: category ? [pickIslandName(category.names, current.value) || category.name] : [],
+    meta,
+    location,
+    mapTarget: location ? `m-${material.id}` : ''
+  }
+  const tooltipParts = [row.title, ...(row.tags ?? []), ...meta]
+  if (location) {
+    tooltipParts.push(formatIslandLocationLink(t(islandTextKeys.locationLink), location.x, location.y))
+  }
+  return { id: material.id, icon: material.icon, name: row.title, tooltip: tooltipParts.join('\n'), row }
+}
+
+/** 工具 → 图标条目（“其他”标签“开拓工具”小节；游戏顺序 = MJIKeyItem Sort）。详情卡附制作材料。 */
+function toolToPouchEntry(tool: IslandTool, materials: IslandMaterialsFile): PouchEntry {
+  const meta = [tool.unlockRank ? `${t(islandTextKeys.unlockRankLabel)} ${tool.unlockRank}` : ''].filter(
+    Boolean
+  )
+  // 配方经 manualRecipes.keyItem 关联（MJIKeyItem → MJIRecipeMaterial）
+  const recipe = materials.manualRecipes.find((entry) => entry.keyItem?.itemId === tool.itemId)
+  const materialList = (recipe?.materials ?? []).map((material) => ({
+    icon: material.icon,
+    name: pickIslandName(material.names, current.value) || material.name,
+    amount: material.amount
+  }))
+  const row: CodexRowProps = {
+    icon: tool.icon,
+    title: pickIslandName(tool.names, current.value) || tool.name,
+    tags: [],
+    meta,
+    materialList
+  }
+  const tooltipParts = [row.title, ...meta]
+  return { id: `t-${tool.id}`, icon: tool.icon, name: row.title, tooltip: tooltipParts.join('\n'), row }
+}
+
+/** 工房制品 → 图标条目（详情卡：所需材料 / 工时 / 特性主题） */
+function productToPouchEntry(
+  product: IslandWorkshopFile['products'][number],
+  themeNames: Map<string, string>
+): PouchEntry {
+  const meta = [`${product.hours} ${t(islandTextKeys.workshopHoursUnit)}`]
+  const materialList = product.materials.map((material) => ({
+    icon: material.icon,
+    name: pickIslandName(material.names, current.value) || material.name,
+    amount: material.amount
+  }))
+  const tags = product.themeIds.map((id) => themeNames.get(id) ?? id)
+  const row: CodexRowProps = {
+    icon: product.icon,
+    title: pickIslandName(product.names, current.value) || product.name,
+    tags,
+    meta,
+    materialList
+  }
+  const tooltipParts = [
+    row.title,
+    ...tags,
+    ...meta,
+    formatIslandMaterialList(product.materials, current.value)
+  ]
+  return { id: `w-${product.id}`, icon: product.icon, name: row.title, tooltip: tooltipParts.join('\n'), row }
+}
+
+const pouchSections = computed<PouchSection[]>(() => {
+  const materials = materialsFile.value
+  if (!materials) {
+    return []
+  }
+  const byCategory: Record<string, PouchEntry[]> = {}
+  for (const material of materials.materials) {
+    if (!matches(material.names, material.id)) {
+      continue
+    }
+    const bucket = byCategory[material.categoryId] ?? (byCategory[material.categoryId] = [])
+    bucket.push(toPouchEntry(material, materials))
+  }
+  if (activePouchTab.value === 'workshop') {
+    const workshop = workshopFile.value
+    if (!workshop) {
+      return []
+    }
+    const themeNames = new Map(
+      workshop.themes.map((theme) => [theme.id, pickIslandName(theme.names, current.value) || theme.name])
+    )
+    const entries = workshop.products
+      .filter((product) => matches(product.names, product.name))
+      .map((product) => productToPouchEntry(product, themeNames))
+    return entries.length
+      ? [{ title: t(islandTextKeys.pouchTabWorkshop), entries }]
+      : []
+  }
+  if (activePouchTab.value === 'misc') {
+    // 游戏その他标签：開拓ツール小节 + 未覆盖分类（票据等）
+    const covered = new Set(
+      Object.values(POUCH_TAB_SECTIONS).flatMap((sections) => sections.flatMap((section) => section.categoryIds))
+    )
+    const leftovers = materials.categories
+      .map((category) => category.id)
+      .filter((id) => !covered.has(id))
+      .flatMap((id) => byCategory[id] ?? [])
+    const toolEntries = materials.tools
+      .filter((tool) => matches(tool.names, tool.name))
+      .map((tool) => toolToPouchEntry(tool, materials))
+    const sections: PouchSection[] = []
+    if (toolEntries.length) {
+      sections.push({ title: t(islandTextKeys.pouchTools), entries: toolEntries })
+    }
+    if (leftovers.length) {
+      sections.push({ title: t(islandTextKeys.pouchMiscSection), entries: leftovers })
+    }
+    return sections
+  }
+  return POUCH_TAB_SECTIONS[activePouchTab.value]
+    .map((section) => ({
+      title: t(section.titleKey),
+      entries: section.categoryIds.flatMap((id) => byCategory[id] ?? [])
+    }))
+    .filter((section) => section.entries.length > 0)
+})
+
+const selectedPouchRow = computed<CodexRowProps | null>(() => {
+  for (const section of pouchSections.value) {
+    const entry = section.entries.find((candidate) => candidate.id === selectedPouchId.value)
+    if (entry) {
+      return entry.row
+    }
+  }
+  return null
+})
+
+function togglePouchSelect(id: string) {
+  selectedPouchId.value = selectedPouchId.value === id ? '' : id
+}
 
 onMounted(async () => {
   try {
-    const [materials, workshop, crops, buildings, granary, shop, markerData] = await Promise.all([
+    const [materials, crops, workshop, markerData] = await Promise.all([
       loadIslandMaterials(),
-      loadIslandWorkshop(),
       loadIslandCrops(),
-      loadIslandBuildings(),
-      loadIslandGranary(),
-      loadIslandShop(),
+      loadIslandWorkshop(),
       loadIslandMapMarkers(current.value)
     ])
     materialsFile.value = materials
-    workshopFile.value = workshop
     cropsFile.value = crops
-    buildingsFile.value = buildings
-    granaryFile.value = granary
-    shopFile.value = shop
+    workshopFile.value = workshop
     modalMarkers.value = markerData
   } catch {
     error.value = true
@@ -340,30 +374,59 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.island-codex__note {
-  margin: 0;
-  color: var(--ns-color-text-muted);
-  font-size: 14px;
+@import './island-view-shared.css';
+.island-codex__detail {
+  margin-top: 2px;
 }
-.island-codex__list {
-  display: grid;
+.island-codex__tabs {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
 }
-.island-codex__list :deep(h2) {
-  margin: 0;
+.island-codex__tab {
+  padding: 7px 14px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 8px;
+  background: var(--ns-color-surface-solid);
+  color: var(--ns-color-text);
+  font-family: var(--ns-font-ui);
+  font-size: 14px;
+  cursor: pointer;
 }
-.island-codex__currency {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 10px;
+.island-codex__tab--active {
+  border-color: var(--ns-color-accent-strong);
+  color: var(--ns-color-accent-strong);
+  font-weight: 600;
+}
+.island-codex__pouch-group h3 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+.island-codex__pouch-group h3 small {
+  margin-left: 6px;
   color: var(--ns-color-text-muted);
   font-size: 13px;
   font-weight: normal;
 }
-.island-codex__currency :deep(.island-icon) {
-  width: 20px;
-  height: 20px;
+.island-codex__icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.island-codex__icon-btn {
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 8px;
+  background: var(--ns-color-surface-solid);
+  cursor: pointer;
+}
+.island-codex__icon-btn :deep(.island-icon) {
+  width: 42px;
+  height: 42px;
+}
+.island-codex__icon-btn--selected {
+  box-shadow: 0 0 0 2px var(--ns-color-accent-strong);
 }
 </style>

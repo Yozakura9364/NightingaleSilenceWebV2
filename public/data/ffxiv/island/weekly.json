@@ -2,7 +2,7 @@
   "schemaVersion": "ffxiv.island.weekly.v1",
   "version": 1,
   "source": {
-    "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/chs/MJICraftworksObject.csv",
+    "url": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/chs/MJICraftworksObject.csv",
     "locale": "zh",
     "locales": [
       "zh",
@@ -14,19 +14,19 @@
       "de"
     ],
     "urls": {
-      "zh": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/chs/MJICraftworksObject.csv",
-      "en": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/en/MJICraftworksObject.csv",
-      "ja": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/MJICraftworksObject.csv",
-      "ko": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/MJICraftworksObject.csv",
+      "zh": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/chs/MJICraftworksObject.csv",
+      "en": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/en/MJICraftworksObject.csv",
+      "ja": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/MJICraftworksObject.csv",
+      "ko": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/MJICraftworksObject.csv",
       "tc": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/MJICraftworksObject.csv",
-      "fr": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/fr/MJICraftworksObject.csv",
-      "de": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/de/MJICraftworksObject.csv"
+      "fr": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/fr/MJICraftworksObject.csv",
+      "de": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/de/MJICraftworksObject.csv"
     },
-    "source_batch_id": "ab7c6761d292ac0273ff514129355851650d83c1fb870f6cc8e5dcf64c8ca3b8",
+    "source_batch_id": "6c0442cfcc45569d0306456eff3523bae518e85996f087d55650dc2307f02db0",
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-11-23T15:26:27.180Z",
+  "generatedAt": "2026-12-03T09:34:55.473Z",
   "rotation": [
     {
       "id": "0",

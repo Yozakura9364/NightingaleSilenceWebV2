@@ -8,7 +8,6 @@
       :aria-label="t(islandTextKeys.searchPlaceholder)"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
-    <span v-if="count !== total" class="island-filter__count">{{ count }} / {{ total }}</span>
   </div>
 </template>
 
@@ -18,8 +17,6 @@ import { useLocale } from '@/stores/locale'
 
 defineProps<{
   modelValue: string
-  count: number
-  total: number
 }>()
 
 const emit = defineEmits<{
@@ -33,7 +30,6 @@ const { t } = useLocale()
 .island-filter {
   display: flex;
   align-items: center;
-  gap: 10px;
 }
 .island-filter__input {
   flex: 1;
@@ -49,11 +45,5 @@ const { t } = useLocale()
 .island-filter__input:focus-visible {
   border-color: var(--ns-color-accent-strong);
   outline: 0;
-}
-.island-filter__count {
-  flex-shrink: 0;
-  color: var(--ns-color-text-muted);
-  font-size: 13px;
-  white-space: nowrap;
 }
 </style>

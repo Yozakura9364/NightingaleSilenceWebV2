@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ffxiv.island.animalSpawnMap.v1",
-  "note": "MJIAnimals 行 → 岛上刷新坐标/时段/天气 的手工桥接：刷新窗口不在游戏 CSV 中，映射取自社区核对数据。",
+  "note": "MJIAnimals 行 → 岛上刷新坐标/时段/天气 的手工桥接：刷新窗口不在游戏 CSV 中，映射取自社区核对数据。 area=cave 表示山洞（深山洞窟）出没动物，缺省为地表。",
   "source": {
     "url": "https://github.com/ffxiv-teamcraft/ffxiv-teamcraft/blob/master/apps/client/src/app/pages/island-animals/animals-spawn-data.ts",
     "project": "ffxiv-teamcraft",
@@ -180,13 +180,15 @@
     },
     "33": {
       "x": 26,
-      "y": 20
+      "y": 20,
+      "area": "cave"
     },
     "34": {
       "x": 28,
       "y": 16,
       "spawn": 21,
-      "duration": 3
+      "duration": 3,
+      "area": "cave"
     },
     "35": {
       "x": 16,
@@ -202,7 +204,8 @@
       "y": 18,
       "weather": 4,
       "spawn": 0,
-      "duration": 3
+      "duration": 3,
+      "area": "cave"
     },
     "38": {
       "x": 20,

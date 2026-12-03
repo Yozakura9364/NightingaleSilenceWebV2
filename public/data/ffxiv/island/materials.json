@@ -2,7 +2,7 @@
   "schemaVersion": "ffxiv.island.materials.v1",
   "version": 1,
   "source": {
-    "url": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/chs/MJICraftworksObject.csv",
+    "url": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/chs/MJICraftworksObject.csv",
     "locale": "zh",
     "locales": [
       "zh",
@@ -14,19 +14,19 @@
       "de"
     ],
     "urls": {
-      "zh": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/chs/MJICraftworksObject.csv",
-      "en": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/en/MJICraftworksObject.csv",
-      "ja": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/ja/MJICraftworksObject.csv",
-      "ko": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/f23bc92dab1559ed779c7fbd3c422047e352665b/csv/MJICraftworksObject.csv",
+      "zh": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/chs/MJICraftworksObject.csv",
+      "en": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/en/MJICraftworksObject.csv",
+      "ja": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/MJICraftworksObject.csv",
+      "ko": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/MJICraftworksObject.csv",
       "tc": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/MJICraftworksObject.csv",
-      "fr": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/fr/MJICraftworksObject.csv",
-      "de": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/2e3a10255badeeec1d9bd347665b45c6a5b635e9/de/MJICraftworksObject.csv"
+      "fr": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/fr/MJICraftworksObject.csv",
+      "de": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/1d21489284aeb75c53f168ba35d713096e3c3a34/de/MJICraftworksObject.csv"
     },
-    "source_batch_id": "ab7c6761d292ac0273ff514129355851650d83c1fb870f6cc8e5dcf64c8ca3b8",
+    "source_batch_id": "6c0442cfcc45569d0306456eff3523bae518e85996f087d55650dc2307f02db0",
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-11-23T15:26:27.180Z",
+  "generatedAt": "2026-12-03T09:34:55.473Z",
   "materials": [
     {
       "id": "0",
@@ -965,7 +965,20 @@
       "categoryId": "1",
       "toolId": null,
       "tool": null,
-      "gathering": null
+      "gathering": null,
+      "granarySource": {
+        "area": 1,
+        "name": "草原",
+        "names": {
+          "zh": "草原",
+          "en": "Meandering Meadows",
+          "ja": "草原",
+          "ko": "초원",
+          "tc": "草原",
+          "fr": "Prairie verdoyante",
+          "de": "Freie Flur"
+        }
+      }
     },
     {
       "id": "28",
@@ -984,7 +997,20 @@
       "categoryId": "1",
       "toolId": null,
       "tool": null,
-      "gathering": null
+      "gathering": null,
+      "granarySource": {
+        "area": 2,
+        "name": "溪流",
+        "names": {
+          "zh": "溪流",
+          "en": "Fatal Falls",
+          "ja": "渓流",
+          "ko": "시냇물",
+          "tc": "溪流",
+          "fr": "Ruisseau cristallin",
+          "de": "Schnellender Strom"
+        }
+      }
     },
     {
       "id": "29",
@@ -1003,7 +1029,20 @@
       "categoryId": "1",
       "toolId": null,
       "tool": null,
-      "gathering": null
+      "gathering": null,
+      "granarySource": {
+        "area": 3,
+        "name": "森林",
+        "names": {
+          "zh": "森林",
+          "en": "Wild Woods",
+          "ja": "森林",
+          "ko": "삼림",
+          "tc": "森林",
+          "fr": "Bois sauvages",
+          "de": "Weiter Wald"
+        }
+      }
     },
     {
       "id": "30",
@@ -1022,7 +1061,20 @@
       "categoryId": "1",
       "toolId": null,
       "tool": null,
-      "gathering": null
+      "gathering": null,
+      "granarySource": {
+        "area": 4,
+        "name": "沙滩",
+        "names": {
+          "zh": "沙滩",
+          "en": "Bending Beaches",
+          "ja": "浜辺",
+          "ko": "해변",
+          "tc": "沙灘",
+          "fr": "Plage sablonneuse",
+          "de": "Sandiger Strand"
+        }
+      }
     },
     {
       "id": "31",
@@ -1041,7 +1093,20 @@
       "categoryId": "1",
       "toolId": null,
       "tool": null,
-      "gathering": null
+      "gathering": null,
+      "granarySource": {
+        "area": 5,
+        "name": "山",
+        "names": {
+          "zh": "山",
+          "en": "Mossy Mountains",
+          "ja": "山",
+          "ko": "산",
+          "tc": "山",
+          "fr": "Montagne moussue",
+          "de": "Böiger Berg"
+        }
+      }
     },
     {
       "id": "32",
@@ -1777,7 +1842,7 @@
       "categoryId": "1",
       "toolId": "7",
       "tool": {
-        "id": "7",
+        "id": "13",
         "keyItemId": "13",
         "itemId": "39233",
         "icon": 38121,
@@ -1817,7 +1882,7 @@
       "categoryId": "1",
       "toolId": "7",
       "tool": {
-        "id": "7",
+        "id": "13",
         "keyItemId": "13",
         "itemId": "39233",
         "icon": 38121,
@@ -1857,7 +1922,7 @@
       "categoryId": "1",
       "toolId": "7",
       "tool": {
-        "id": "7",
+        "id": "13",
         "keyItemId": "13",
         "itemId": "39233",
         "icon": 38121,
@@ -1897,7 +1962,7 @@
       "categoryId": "1",
       "toolId": "7",
       "tool": {
-        "id": "7",
+        "id": "13",
         "keyItemId": "13",
         "itemId": "39233",
         "icon": 38121,
@@ -2077,7 +2142,7 @@
       "categoryId": "1",
       "toolId": "8",
       "tool": {
-        "id": "8",
+        "id": "14",
         "keyItemId": "14",
         "itemId": "39903",
         "icon": 23734,
@@ -2141,7 +2206,7 @@
       "categoryId": "1",
       "toolId": "8",
       "tool": {
-        "id": "8",
+        "id": "14",
         "keyItemId": "14",
         "itemId": "39903",
         "icon": 23734,
@@ -2181,7 +2246,7 @@
       "categoryId": "1",
       "toolId": "8",
       "tool": {
-        "id": "8",
+        "id": "14",
         "keyItemId": "14",
         "itemId": "39903",
         "icon": 23734,
@@ -2261,7 +2326,7 @@
       "categoryId": "1",
       "toolId": "8",
       "tool": {
-        "id": "8",
+        "id": "14",
         "keyItemId": "14",
         "itemId": "39903",
         "icon": 23734,
@@ -2301,7 +2366,20 @@
       "categoryId": "1",
       "toolId": null,
       "tool": null,
-      "gathering": null
+      "gathering": null,
+      "granarySource": {
+        "area": 6,
+        "name": "洞窟",
+        "names": {
+          "zh": "洞窟",
+          "en": "Crumbling Caverns",
+          "ja": "洞窟",
+          "ko": "동굴",
+          "tc": "洞窟",
+          "fr": "Caverne croulante",
+          "de": "Heulende Höhlen"
+        }
+      }
     },
     {
       "id": "84",
@@ -2472,7 +2550,7 @@
       "categoryId": "1",
       "toolId": "9",
       "tool": {
-        "id": "9",
+        "id": "17",
         "keyItemId": "17",
         "itemId": "41646",
         "icon": 38027,
@@ -2552,7 +2630,7 @@
       "categoryId": "1",
       "toolId": "9",
       "tool": {
-        "id": "9",
+        "id": "17",
         "keyItemId": "17",
         "itemId": "41646",
         "icon": 38027,
@@ -2616,7 +2694,7 @@
       "categoryId": "1",
       "toolId": "10",
       "tool": {
-        "id": "10",
+        "id": "18",
         "keyItemId": "18",
         "itemId": "41647",
         "icon": 23739,
@@ -2972,7 +3050,7 @@
       "unlockRank": 8
     },
     {
-      "id": "7",
+      "id": "13",
       "keyItemId": "13",
       "itemId": "39233",
       "icon": 38121,
@@ -2989,7 +3067,7 @@
       "unlockRank": 9
     },
     {
-      "id": "8",
+      "id": "14",
       "keyItemId": "14",
       "itemId": "39903",
       "icon": 23734,
@@ -3006,7 +3084,7 @@
       "unlockRank": 13
     },
     {
-      "id": "9",
+      "id": "17",
       "keyItemId": "17",
       "itemId": "41646",
       "icon": 38027,
@@ -3023,7 +3101,7 @@
       "unlockRank": 17
     },
     {
-      "id": "10",
+      "id": "18",
       "keyItemId": "18",
       "itemId": "41647",
       "icon": 23739,
@@ -3038,6 +3116,159 @@
         "de": "Meißel des Insulaners"
       },
       "unlockRank": 17
+    },
+    {
+      "id": "7",
+      "keyItemId": "7",
+      "itemId": "37685",
+      "icon": 23724,
+      "name": "魔法人偶用耕种设备",
+      "names": {
+        "zh": "魔法人偶用耕种设备",
+        "en": "Mammet-sized Cropworker's Tools",
+        "ja": "魔法人形用の耕作装備",
+        "ko": "마법인형용 경작 장비",
+        "tc": "魔法人偶用耕種設備",
+        "fr": "Outils de cultivateur taille réduite",
+        "de": "Feldarbeiter-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "8",
+      "keyItemId": "8",
+      "itemId": "37686",
+      "icon": 23723,
+      "name": "魔法人偶用饲养设备",
+      "names": {
+        "zh": "魔法人偶用饲养设备",
+        "en": "Mammet-sized Pastureworker's Tools",
+        "ja": "魔法人形用の飼育装備",
+        "ko": "마법인형용 사육 장비",
+        "tc": "魔法人偶用飼養設備",
+        "fr": "Outils de curateur taille réduite",
+        "de": "Tierpfleger-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "9",
+      "keyItemId": "9",
+      "itemId": "37687",
+      "icon": 23722,
+      "name": "魔法人偶用开拓设备",
+      "names": {
+        "zh": "魔法人偶用开拓设备",
+        "en": "Basic Mammet-sized Builder's Tools",
+        "ja": "魔法人形用の開拓装備",
+        "ko": "마법인형용 개척 장비",
+        "tc": "魔法人偶用開拓設備",
+        "fr": "Outils de pionnier taille réduite",
+        "de": "Schlichte Bauarbeiter-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "10",
+      "keyItemId": "10",
+      "itemId": "37688",
+      "icon": 23722,
+      "name": "真厉害级魔法人偶用开拓设备",
+      "names": {
+        "zh": "真厉害级魔法人偶用开拓设备",
+        "en": "Better Mammet-sized Builder's Tools",
+        "ja": "魔法人形用のすごい開拓装備",
+        "ko": "마법인형용 굉장한 개척 장비",
+        "tc": "真厲害級魔法人偶用開拓設備",
+        "fr": "Outils de pionnier de bonne qualité taille réduite",
+        "de": "Bessere Bauarbeiter-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "11",
+      "keyItemId": "11",
+      "itemId": "37689",
+      "icon": 23722,
+      "name": "十分厉害级魔法人偶用开拓设备",
+      "names": {
+        "zh": "十分厉害级魔法人偶用开拓设备",
+        "en": "Best Mammet-sized Builder's Tools",
+        "ja": "魔法人形用のものすごい開拓装備",
+        "ko": "마법인형용 엄청난 개척 장비",
+        "tc": "十分厲害級魔法人偶用開拓設備",
+        "fr": "Outils de pionnier de très bonne qualité taille réduite",
+        "de": "Beste Bauarbeiter-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "12",
+      "keyItemId": "12",
+      "itemId": "37690",
+      "icon": 23722,
+      "name": "非常厉害级魔法人偶用开拓设备",
+      "names": {
+        "zh": "非常厉害级魔法人偶用开拓设备",
+        "en": "Bestest Mammet-sized Builder's Tools",
+        "ja": "魔法人形用のすぺしゃるな開拓装備",
+        "ko": "마법인형용 특별한 개척 장비",
+        "tc": "非常厲害級魔法人偶用開拓設備",
+        "fr": "Outils de pionnier d'excellente qualité taille réduite",
+        "de": "Allerbeste Bauarbeiter-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "15",
+      "keyItemId": "15",
+      "itemId": "39904",
+      "icon": 23722,
+      "name": "魔法人偶用碎岩设备",
+      "names": {
+        "zh": "魔法人偶用碎岩设备",
+        "en": "Mammet-sized Spelunking Tools",
+        "ja": "魔法人形用の砕岩装備",
+        "ko": "마법인형용 암석 분쇄기",
+        "tc": "魔法人偶用碎岩設備",
+        "fr": "Outils de forage taille réduite",
+        "de": "Felsbrecher-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "16",
+      "keyItemId": "16",
+      "itemId": "39905",
+      "icon": 23722,
+      "name": "空前绝后级魔法人偶用开拓设备",
+      "names": {
+        "zh": "空前绝后级魔法人偶用开拓设备",
+        "en": "Bestestest Mammet-sized Builder's Tools",
+        "ja": "魔法人形用のくうぜんぜつごな開拓装備",
+        "ko": "마법인형용 전무후무한 개척 장비",
+        "tc": "空前絕後級魔法人偶用開拓設備",
+        "fr": "Outils de pionnier de qualité exceptionnelle taille réduite",
+        "de": "Allerallerbeste Bauarbeiter-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
+    },
+    {
+      "id": "19",
+      "keyItemId": "19",
+      "itemId": "41648",
+      "icon": 23722,
+      "name": "真厉害级魔法人偶用碎岩设备",
+      "names": {
+        "zh": "真厉害级魔法人偶用碎岩设备",
+        "en": "Splendiferous Mammet-sized Spelunking Tools",
+        "ja": "魔法人形用のすごい砕岩装備",
+        "ko": "마법인형용 굉장한 암석 분쇄기",
+        "tc": "真厲害級魔法人偶用碎岩設備",
+        "fr": "Outils de forage supérieurs taille réduite",
+        "de": "Fantastische Felsbrecher-Ausstattung in Marionettengröße"
+      },
+      "unlockRank": null
     }
   ],
   "categories": [
@@ -4972,7 +5203,7 @@
           "ja": "魔法人形用のくうぜんぜつごな開拓装備",
           "ko": "마법인형용 전무후무한 개척 장비",
           "tc": "空前絕後級魔法人偶用開拓設備",
-          "fr": "Outils de pionnier de qualité ex<SoftHyphen/>cep<SoftHyphen/>tion<SoftHyphen/>nelle taille réduite",
+          "fr": "Outils de pionnier de qualité exceptionnelle taille réduite",
           "de": "Allerallerbeste Bauarbeiter-Ausstattung in Marionettengröße"
         }
       },

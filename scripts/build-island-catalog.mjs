@@ -356,7 +356,12 @@ function toolInfo(toolId) {
   if (!tool || !isFilled(tool.Item)) {
     return null
   }
-  const keyItem = keyItemByKey.get(tool.Item)
+  return keyItemToolInfo(tool.Item)
+}
+
+/** MJIKeyItem.key → 工具信息（采集工具与人偶设备共用物品解析）。 */
+function keyItemToolInfo(keyItemId) {
+  const keyItem = keyItemByKey.get(String(keyItemId))
   const itemId = keyItem?.Item ?? ''
   const names = itemId ? itemNames.get(itemId) || {} : {}
   if (!Object.keys(names).length) {
@@ -364,8 +369,8 @@ function toolInfo(toolId) {
   }
   const unlockRank = toolUnlockRanks[itemId]
   return {
-    id: tool.key,
-    keyItemId: tool.Item,
+    id: keyItemId,
+    keyItemId: String(keyItemId),
     itemId,
     icon: itemIcons.get(itemId) ?? null,
     name: displayName(names),
@@ -405,8 +410,12 @@ const materials = materialRows
   })
   .filter(Boolean)
 
-const tools = [...toolByKey.values()]
-  .map((row) => toolInfo(row.key))
+// 工具图鉴 = MJIKeyItem 全量（key 1-19：10 采集工具 + 9 魔法人偶设备）；
+// MJIGatheringTool 只覆盖采集侧，游戏口袋“その他”标签按 MJIKeyItem 全部展示。
+const tools = [...keyItemByKey.values()]
+  .filter((row) => isFilled(row.Item) && row.key !== '0')
+  .sort((a, b) => num(a.Sort) - num(b.Sort))
+  .map((row) => keyItemToolInfo(row.key))
   .filter(Boolean)
 
 const categories = [...categoryByKey.values()]
@@ -626,6 +635,10 @@ const animals = (await table('chs', 'MJIAnimals')).rows
         spawn.spawnHour = spawnRecord.spawn
         spawn.durationHours = spawnRecord.duration
       }
+      // 出没区域：cave = 山洞（深山洞窟），缺省地表。
+      if (spawnRecord.area === 'cave') {
+        spawn.area = 'cave'
+      }
     }
     return {
       id: row.key,
@@ -747,6 +760,16 @@ function resolveRankUnlock(entry) {
       icon: resolved.seedIcon,
       name: resolved.seedName,
       names: resolved.seedNames
+    }
+  }
+  if (entry.type === 'build') {
+    // 建造/改建素材明细：开发等级页展开显示（含主建筑木屋 I~V 阶段链）。
+    return {
+      kind: entry.type,
+      icon: resolved.icon ?? null,
+      name: resolved.name || displayName(resolved.names || {}),
+      names: resolved.names || {},
+      materials: resolved.materials
     }
   }
   return {
@@ -970,6 +993,24 @@ for (const row of granaryTableRows) {
   }
 }
 const granary = [...granaryDestinations.values()].sort((a, b) => a.area - b.area)
+
+// 稀有素材来源回填：cat1 中无采集行的素材只能通过谷仓远征获取（wiki 实锤），
+// 按目的地 Rare Material 反查标注 granarySource（目的地名 + 七语）。
+const granarySourceByItemId = new Map()
+for (const destination of granary) {
+  for (const rare of destination.rareMaterials) {
+    granarySourceByItemId.set(rare.itemId, {
+      area: destination.area,
+      name: destination.name,
+      names: destination.areaNames
+    })
+  }
+}
+for (const material of materials) {
+  if (!material.gathering && granarySourceByItemId.has(material.itemId)) {
+    material.granarySource = granarySourceByItemId.get(material.itemId)
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Provenance 与输出

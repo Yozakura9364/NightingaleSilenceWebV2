@@ -1,6 +1,6 @@
 <template>
   <section class="island-view">
-    <IslandFilterBar v-model="query" :count="filteredItemCount" :total="totalItemCount" />
+    <IslandFilterBar v-model="query" />
     <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
     <template v-else-if="!loading">
       <div
@@ -20,6 +20,7 @@
             :title="itemName(item)"
             :tags="itemTags(item)"
             :meta="itemMeta(item)"
+            :currency="itemCurrency(item)"
           />
         </div>
       </div>
@@ -119,14 +120,6 @@ const filteredAchievements = computed(() =>
   achievements.value.filter((achievement) => matchesName(achievement.names, achievement.id))
 )
 
-const filteredItemCount = computed(() =>
-  filteredShops.value.reduce((sum, shop) => sum + shop.items.length, 0) + filteredAchievements.value.length
-)
-const totalItemCount = computed(
-  () =>
-    shops.value.reduce((sum, shop) => sum + shop.items.length, 0) + achievements.value.length
-)
-
 function shopLabel(shop: IslandRewardShop) {
   if (current.value === 'zh-CN' && shop.label?.zh) {
     return shop.label.zh
@@ -140,17 +133,21 @@ function itemName(item: IslandRewardItem) {
 
 function itemTags(item: IslandRewardItem): string[] {
   const tags: string[] = []
-  if (item.currency) {
-    tags.push(`${item.price} ${pickIslandName(item.currency.names, current.value)}`)
-  }
   const seedRank = seedUnlockByItemId.value.get(item.itemId)
   if (seedRank) {
     tags.push(`${t(islandTextKeys.unlockRankLabel)} ${seedRank}`)
   }
-  if (item.patch) {
-    tags.push(item.patch)
-  }
   return tags
+}
+
+/** 货币价格：图标 + 数量（青船币/绿岛币/猫耳小员票据），由 CodexRow 图标化展示。 */
+function itemCurrency(item: IslandRewardItem) {
+  if (!item.currency) return null
+  return {
+    icon: item.currency.icon,
+    name: pickIslandName(item.currency.names, current.value) || item.currency.name,
+    price: item.price
+  }
 }
 
 function itemMeta(item: IslandRewardItem): string[] {
@@ -183,6 +180,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+@import './island-view-shared.css';
 .island-rewards__achievement {
   padding: 10px 14px;
   border: 1px solid var(--ns-color-border);

@@ -113,12 +113,12 @@ export const ISLAND_GUIDES: IslandGuideEntry[] = [
         en: 'The Pasture Animals tab shows a live ET clock and catchable count; each animal lists its ET spawn window, weather requirement, coordinates and next-spawn countdown.'
       },
       {
-        zh: '体型与产物决定收益：先用图标和稀有度筛出目标动物，再点「在地图上查看」弹出交互地图确认位置。',
-        en: 'Size and leavings drive value: filter by icon and rarity, then use “Show on map” to open the interactive map and confirm the location.'
+        zh: '动物分常驻的普通动物和限定时段/天气的稀有动物：先筛出目标稀有动物，再点坐标（无人岛（x, y））弹出交互地图确认位置。',
+        en: 'Animals split into always-present common ones and rare ones tied to time or weather: pick your rare targets first, then click the coordinates (Island (x, y)) to open the interactive map and confirm the location.'
       },
       {
-        zh: '捕网/围栏/安眠香对应小/中/大型动物，都是手工配方；成功率更高的完美版本在 20 级解锁。',
-        en: 'Nets, restraints and soporifics map to small/medium/large animals and are handmade recipes; the flawless versions with higher catch rate unlock at rank 20.'
+        zh: '捕获工具按体型三档区分：小型用捕兽网、中型用捕兽绳、大型用捕兽用催眠球，均为工房手工配方；成功率更高的高级版本在 20 级解锁。',
+        en: 'Capture tools follow the three size tiers: nets for small animals, restraints for medium, soporifics for large — all workshop recipes; the flawless versions with higher catch rate unlock at rank 20.'
       },
       {
         zh: '无人岛天气与艾欧泽亚时间同源：计划捕捉前先看是否处于出没窗口和指定天气，再安排等待。',

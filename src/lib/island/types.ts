@@ -61,6 +61,8 @@ export interface IslandMaterial {
     y: number | null
     radius: number | null
   } | null
+  /** 稀有素材来源：无采集行的素材经谷仓远征获取（按目的地 Rare Material 反查） */
+  granarySource?: { area: number; name: string; names: IslandLocaleNames }
 }
 
 export interface IslandTool {
@@ -160,18 +162,6 @@ export interface IslandWorkshopFile extends IslandDataFileBase {
   tensionLevels: IslandTensionLevel[]
 }
 
-/** 每周轮换（weekly.json）：100 行人气轮换表；行→周映射为服务器侧逻辑。 */
-export interface IslandRotationRow {
-  id: string
-  /** 工房制品 id → 人气档位（1 非常高 … 4 低） */
-  values: Record<string, number>
-}
-
-export interface IslandWeeklyFile extends IslandDataFileBase {
-  schemaVersion: 'ffxiv.island.weekly.v1'
-  rotation: IslandRotationRow[]
-}
-
 /** 动物刷新信息（来自登记来源的手工桥接；时段为艾欧泽亚时间） */
 export interface IslandAnimalSpawn {
   x: number
@@ -181,6 +171,8 @@ export interface IslandAnimalSpawn {
   spawnHour?: number
   /** 持续 ET 小时数 */
   durationHours?: number
+  /** 出没区域：cave = 山洞（深山洞窟），缺省地表 */
+  area?: 'cave'
 }
 
 /** 牧场动物（animals.json） */
@@ -191,7 +183,9 @@ export interface IslandAnimal {
   icon: number | null
   name: string
   names: IslandLocaleNames
+  /** MJIAnimals.Size：1 小型（捕兽网）/ 2 中型（捕兽绳）/ 3 大型（捕兽用催眠球） */
   size: number
+  /** MJIAnimals.Rarity：1 常驻普通；2 单一时段或天气条件；3 时段+天气双条件。2/3 社区口径均视为稀有 */
   rarity: number
   rewards: IslandNamedRef[]
   spawn: IslandAnimalSpawn | null
@@ -259,6 +253,8 @@ export interface IslandRankUnlock {
   name?: string
   names?: IslandLocaleNames
   text?: { zh: string; en: string }
+  /** kind=build 时携带：建造/改建所需素材明细 */
+  materials?: IslandMaterialEntry[]
 }
 
 export interface IslandRanksFile extends IslandDataFileBase {

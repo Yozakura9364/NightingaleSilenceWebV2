@@ -15,16 +15,14 @@
           </option>
         </select>
       </label>
-    </div>
-
-    <div class="island-planner__total">
-      <strong>{{ t(islandTextKeys.scheduleWeeklyTotal) }}:</strong>
-      <span v-if="currency" class="island-planner__currency" :title="currency.name">
-        <IslandItemIcon :icon="currency.icon" :alt="currency.name" />
-      </span>
-      <strong>{{ plan.weeklyEstimatedTotal }}</strong>
-      <small v-if="currency" class="island-planner__currency-name">{{ currency.name }}</small>
-      <small class="island-planner__assumption">{{ t(islandTextKeys.scheduleAssumptionNote) }}</small>
+      <div class="island-planner__total">
+        <strong>{{ t(islandTextKeys.scheduleWeeklyTotal) }}:</strong>
+        <span v-if="currency" class="island-planner__currency" :title="currency.name">
+          <IslandItemIcon :icon="currency.icon" :alt="currency.name" />
+        </span>
+        <strong>{{ plan.weeklyEstimatedTotal }}</strong>
+        <small v-if="currency" class="island-planner__currency-name">{{ currency.name }}</small>
+      </div>
     </div>
 
     <div
@@ -47,18 +45,24 @@
               v-for="(craft, index) in workshop.crafts"
               :key="`${craft.productId}-${index}`"
               class="island-planner__craft"
+              :title="craftTooltip(craft)"
             >
               <IslandItemIcon :icon="craft.icon" :alt="craft.name" />
               <span class="island-planner__craft-name">{{ craft.name }}</span>
-              <small>{{ craft.hours }}{{ t(islandTextKeys.workshopHoursUnit) }} · {{ craft.estimatedValue }}</small>
+              <small class="island-planner__craft-meta">{{ craft.hours }}{{ t(islandTextKeys.workshopHoursUnit) }}</small>
             </span>
           </div>
         </div>
       </div>
-      <div v-if="!cycle.rest" class="island-planner__materials">
-        <span>{{ t(islandTextKeys.scheduleMaterials) }}:</span>
-        <span v-for="(amount, name) in cycle.materialTotals" :key="name">
-          {{ name }} ×{{ amount }}
+      <div
+        v-if="!cycle.rest"
+        class="island-planner__materials"
+        :title="cycleMaterialsTooltip(cycle)"
+      >
+        <span class="island-planner__materials-label">{{ t(islandTextKeys.scheduleMaterials) }}:</span>
+        <span v-for="entry in cycleMaterialEntries(cycle)" :key="entry.name" class="island-planner__material">
+          <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
+          {{ entry.name }} ×{{ entry.amount }}
         </span>
       </div>
     </div>
@@ -68,8 +72,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
-import { planWeeklySchedule, type IslandPopularityLevel, type ScheduleProduct, type WeeklyPlan } from '@/lib/island/schedule'
-import type { IslandCurrency } from '@/lib/island/types'
+import {
+  planWeeklySchedule,
+  type IslandPopularityLevel,
+  type PlannedCraft,
+  type ScheduleProduct,
+  type WeeklyPlan
+} from '@/lib/island/schedule'
+import type { IslandCurrency, IslandWorkshopTheme } from '@/lib/island/types'
+import { pickIslandName } from '@/lib/island/localization'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
@@ -79,6 +90,10 @@ const props = defineProps<{
   popularityRatios: Record<IslandPopularityLevel, number>
   grooveBonuses: number[]
   currency: IslandCurrency | null
+  /** 主题（物品特性）名称表，来自 workshop.json.themes */
+  themes: IslandWorkshopTheme[]
+  /** 制品 id → themeIds，来自 workshop.json.products */
+  productThemeIds: Record<string, string[]>
   workshopLevel: number
   restCycle: number
 }>()
@@ -88,7 +103,7 @@ const emit = defineEmits<{
   'update:restCycle': [value: number]
 }>()
 
-const { t } = useLocale()
+const { t, current } = useLocale()
 
 const plan = computed<WeeklyPlan>(() =>
   planWeeklySchedule(props.products, {
@@ -99,6 +114,56 @@ const plan = computed<WeeklyPlan>(() =>
     restCycle: props.restCycle
   })
 )
+
+const themeNameById = computed(() =>
+  new Map(props.themes.map((theme) => [theme.id, pickIslandName(theme.names, current.value) || theme.id]))
+)
+
+/** 物品特性（岛產品特性），如「日用品・动物制品」。 */
+function craftTraits(craft: PlannedCraft): string[] {
+  return (props.productThemeIds[craft.productId] ?? [])
+    .map((themeId) => themeNameById.value.get(themeId) ?? '')
+    .filter(Boolean)
+}
+
+/** 卡片 tooltip：特性 + 期望价值。 */
+function craftTooltip(craft: PlannedCraft): string {
+  const parts = [craft.name]
+  const traits = craftTraits(craft)
+  if (traits.length) parts.push(traits.join('・'))
+  parts.push(`${craft.hours}${t(islandTextKeys.workshopHoursUnit)} · ${t(islandTextKeys.scheduleEstimatedValue)} ${craft.estimatedValue}`)
+  return parts.join('\n')
+}
+
+interface MaterialEntry {
+  name: string
+  amount: number
+  icon: number | null
+}
+
+const materialIconByName = computed(() => {
+  const map = new Map<string, number | null>()
+  for (const product of props.products) {
+    for (const material of product.materials) {
+      if (!map.has(material.name)) map.set(material.name, material.icon ?? null)
+    }
+  }
+  return map
+})
+
+/** 材料合计按名称排序并附图标。 */
+function cycleMaterialEntries(cycle: { materialTotals: Record<string, number> }): MaterialEntry[] {
+  return Object.entries(cycle.materialTotals)
+    .map(([name, amount]) => ({ name, amount, icon: materialIconByName.value.get(name) ?? null }))
+    .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'zh'))
+}
+
+/** 材料合计 tooltip：逐行「名称 ×数量」。 */
+function cycleMaterialsTooltip(cycle: { materialTotals: Record<string, number> }): string {
+  return cycleMaterialEntries(cycle)
+    .map((entry) => `${entry.name} ×${entry.amount}`)
+    .join('\n')
+}
 </script>
 
 <style scoped>
@@ -109,6 +174,7 @@ const plan = computed<WeeklyPlan>(() =>
 .island-planner__filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 16px;
 }
 .island-planner__filters label {
@@ -128,9 +194,9 @@ const plan = computed<WeeklyPlan>(() =>
 }
 .island-planner__total {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
+  margin-left: auto;
   font-size: 16px;
 }
 .island-planner__total strong:last-of-type {
@@ -165,17 +231,32 @@ const plan = computed<WeeklyPlan>(() =>
 }
 .island-planner__workshops {
   display: grid;
+  /* 桌面 4 工房并排；窄屏降为 2×2 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  align-items: start;
+}
+.island-planner__workshop {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 8px 10px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 6px;
 }
 .island-planner__workshop h4 {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 13px;
   color: var(--ns-color-text-muted);
 }
 .island-planner__crafts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 1080px) {
+  .island-planner__workshops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .island-planner__craft {
   display: inline-flex;
@@ -186,20 +267,33 @@ const plan = computed<WeeklyPlan>(() =>
   border-radius: 6px;
   background: var(--ns-color-surface-solid);
   font-size: 13px;
-}
-.island-planner__craft small {
-  color: var(--ns-color-text-muted);
+  cursor: help;
 }
 .island-planner__craft-name {
   max-width: 160px;
   overflow-wrap: anywhere;
 }
+.island-planner__craft-meta {
+  flex-shrink: 0;
+  color: var(--ns-color-text-muted);
+}
 .island-planner__materials {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px 14px;
   margin-top: 8px;
   color: var(--ns-color-text-muted);
   font-size: 13px;
+  cursor: help;
+}
+.island-planner__material {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.island-planner__material :deep(.island-icon) {
+  width: 20px;
+  height: 20px;
 }
 </style>

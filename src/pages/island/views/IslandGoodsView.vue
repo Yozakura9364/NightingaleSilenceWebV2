@@ -12,13 +12,12 @@
     </a>
 
     <div class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
-      <h2>{{ t(islandTextKeys.sectionPopularity) }}</h2>
+      <h2>{{ t(islandTextKeys.sectionDynamic) }}</h2>
       <p class="island-goods__note">{{ t(islandTextKeys.weeklyResetNote) }}</p>
+      <p class="island-goods__note">{{ t(islandTextKeys.scheduleDynamicHint) }}</p>
       <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
       <template v-if="!loading && !error">
-        <h3>{{ t(islandTextKeys.weeklyIdentifyTitle) }}</h3>
-        <p class="island-goods__note">{{ t(islandTextKeys.weeklyIdentifyHint) }}</p>
-        <p class="island-goods__note">{{ t(islandTextKeys.weeklyServerNote) }}</p>
+        <h3>{{ t(islandTextKeys.weeklyManualTitle) }}</h3>
         <div class="island-goods__identify">
           <label class="island-goods__field">
             <span>{{ t(islandTextKeys.weeklyAddProduct) }}</span>
@@ -36,81 +35,43 @@
               type="button"
               class="island-goods__level"
               :disabled="!selectedProduct"
-              @click="addConstraint(level)"
+              @click="setPopularity(level)"
             >
               {{ levelLabel(level) }}
+              <small v-if="popularityRatios[level]" class="island-goods__level-ratio">
+                {{ Math.round(popularityRatios[level] * 100) }}%
+              </small>
             </button>
           </div>
         </div>
         <div v-if="constraintEntries.length" class="island-goods__constraints">
-          <span class="island-goods__constraints-label">{{ t(islandTextKeys.weeklyConstraints) }}</span>
           <button
             v-for="entry in constraintEntries"
             :key="entry.productId"
             type="button"
             class="island-goods__chip"
+            :aria-label="`${entry.name} ${levelLabel(entry.level)} - ${t(islandTextKeys.weeklyClear)}`"
             @click="removeConstraint(entry.productId)"
           >
+            <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
             {{ entry.name }} · {{ levelLabel(entry.level) }} ✕
           </button>
-          <button type="button" class="island-goods__clear" @click="clearConstraints">
-            {{ t(islandTextKeys.weeklyClear) }}
-          </button>
-        </div>
-        <p
-          v-if="constraintEntries.length"
-          class="island-goods__result"
-          :class="{ 'island-goods__result--unique': matches.length === 1 }"
-        >
-          <template v-if="matches.length === 1">{{ t(islandTextKeys.weeklyMatchUnique) }} · {{ t(islandTextKeys.weeklyRowLabel) }} #{{ matches[0].id }}</template>
-          <template v-else-if="matches.length">{{ t(islandTextKeys.weeklyMatches) }}: {{ matches.map((row) => '#' + row.id).join(' / ') }}</template>
-          <template v-else>{{ t(islandTextKeys.weeklyNoMatch) }}</template>
-        </p>
-
-        <div v-if="matches.length" class="island-goods__grid-wrap ns-workbench-panel ns-workbench-panel--soft ns-workbench-panel--compact">
-          <h3 v-if="matches.length === 1">
-            {{ t(islandTextKeys.weeklyRowLabel) }} #{{ matches[0].id }} · {{ t(islandTextKeys.weeklyPopularity) }}
-          </h3>
-          <div class="island-goods__grid">
-            <button
-              v-for="product in levelSortedProducts"
-              :key="product.id"
-              type="button"
-              class="island-goods__cell"
-              :data-level="levelOf(matchRow, product.id)"
-              @click="toggleConstraint(product.id)"
-            >
-              <IslandItemIcon :icon="product.icon" :alt="nameOf(product)" />
-              <span class="island-goods__cell-name">{{ nameOf(product) }}</span>
-              <span class="island-goods__cell-level">{{ levelLabel(levelOf(matchRow, product.id)) }}</span>
-            </button>
-          </div>
         </div>
 
-        <details class="island-goods__anchors ns-workbench-panel ns-workbench-panel--soft ns-workbench-panel--compact">
-          <summary>{{ t(islandTextKeys.weeklyAnchorsTitle) }}</summary>
-          <p class="island-goods__note">{{ t(islandTextKeys.weeklyAnchorNote) }}</p>
-          <ul class="island-goods__anchor-list">
-            <li v-for="anchor in anchors" :key="anchor.week">
-              {{ anchor.weekStart }} → {{ t(islandTextKeys.weeklyRowLabel) }} #{{ anchor.rotationId }}
-              <span v-if="anchor.confidence === 'partial'">※</span>
-            </li>
-          </ul>
-        </details>
-
-        <div v-if="matches.length" class="island-goods__planner ns-workbench-panel ns-workbench-panel--soft ns-workbench-panel--compact">
+        <div class="island-goods__planner">
           <h3>{{ t(islandTextKeys.scheduleTitle) }}</h3>
           <IslandRotationPlanner
             v-model:workshop-level="workshopLevel"
             v-model:rest-cycle="restCycle"
             :products="plannerProducts"
-            :popularity="plannerPopularity"
+            :popularity="constraints"
             :popularity-ratios="popularityRatios"
             :groove-bonuses="grooveBonuses"
             :currency="currency"
+            :themes="workshopFile?.themes ?? []"
+            :product-theme-ids="productThemeIds"
           />
         </div>
-        <p v-else class="island-goods__note">{{ t(islandTextKeys.scheduleRotationMissing) }}</p>
       </template>
     </div>
 
@@ -129,12 +90,14 @@
           </h3>
           <div class="island-goods__routes">
             <div v-for="(route, routeIndex) in phase.routes" :key="routeIndex" class="island-goods__route">
-              <small>{{ t(islandTextKeys.phaseRoutesLabel) }} {{ routeIndex + 1 }}</small>
+              <h4>{{ t(islandTextKeys.phaseRoutesLabel) }} {{ routeIndex + 1 }}</h4>
               <div class="island-goods__route-crafts">
                 <span v-for="(craft, craftIndex) in route" :key="craftIndex" class="island-goods__route-craft">
                   <IslandItemIcon :icon="craft.icon" :alt="craft.name" />
-                  <span>{{ craft.name }}</span>
-                  <small v-if="craft.hours">{{ craft.hours }}{{ t(islandTextKeys.workshopHoursUnit) }}</small>
+                  <span class="island-goods__route-craft-name">{{ craft.name }}</span>
+                  <small v-if="craft.hours" class="island-goods__route-craft-meta">
+                    {{ craft.hours }}{{ t(islandTextKeys.workshopHoursUnit) }}
+                  </small>
                 </span>
               </div>
             </div>
@@ -154,14 +117,10 @@ import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import IslandRotationPlanner from '@/pages/island/components/IslandRotationPlanner.vue'
-import {
-  ISLAND_ROTATION_ANCHORS,
-  identifyRotationRows,
-  type IslandPopularityLevel
-} from '@/lib/island/weekly'
+import type { IslandPopularityLevel } from '@/lib/island/schedule'
 import { islandListSeparator, pickIslandName } from '@/lib/island/localization'
-import type { IslandRotationRow, IslandWorkshopFile, IslandWorkshopProduct } from '@/lib/island/types'
-import { loadIslandWeekly, loadIslandWorkshop } from '@/services/island/islandApi'
+import type { IslandWorkshopFile, IslandWorkshopProduct } from '@/lib/island/types'
+import { loadIslandWorkshop } from '@/services/island/islandApi'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
@@ -169,14 +128,12 @@ const { t, current } = useLocale()
 const loading = ref(true)
 const error = ref(false)
 const workshopFile = ref<IslandWorkshopFile | null>(null)
-const rotation = ref<IslandRotationRow[]>([])
 const selectedProduct = ref('')
 const constraints = ref<Record<string, IslandPopularityLevel>>({})
 const workshopLevel = ref(4)
 const restCycle = ref(2)
 
 const NGA_REFERENCE_URL = 'https://bbs.nga.cn/read.php?tid=34810413'
-const anchors = ISLAND_ROTATION_ANCHORS
 const POPULARITY_LEVELS = [1, 2, 3, 4] as const
 
 const products = computed<IslandWorkshopProduct[]>(() => workshopFile.value?.products ?? [])
@@ -196,48 +153,22 @@ function levelLabel(level: number) {
   return t(islandTextKeys.popularityLow)
 }
 
-const matches = computed(() => identifyRotationRows(rotation.value, constraints.value))
-const matchRow = computed(() => matches.value[0])
-
 const constraintEntries = computed(() =>
   Object.entries(constraints.value).map(([productId, level]) => ({
     productId,
     level,
+    icon: productById.value.get(productId)?.icon ?? null,
     name: productById.value.get(productId) ? nameOf(productById.value.get(productId)!) : productId
   }))
 )
 
-const levelSortedProducts = computed(() => {
-  const row = matchRow.value
-  if (!row) {
-    return products.value
-  }
-  return [...products.value].sort(
-    (a, b) => (row.values[a.id] ?? 9) - (row.values[b.id] ?? 9) || a.id.localeCompare(b.id, 'en', { numeric: true })
-  )
-})
-
-function levelOf(row: IslandRotationRow | undefined, productId: string): number {
-  return row?.values[productId] ?? 3
-}
-
-function addConstraint(level: IslandPopularityLevel) {
+// 设置制品的本周人气档位；再次选中同制品可覆盖原档位。
+function setPopularity(level: IslandPopularityLevel) {
   if (!selectedProduct.value) {
     return
   }
   constraints.value = { ...constraints.value, [selectedProduct.value]: level }
   selectedProduct.value = ''
-}
-
-function toggleConstraint(productId: string) {
-  const next = { ...constraints.value }
-  const level = next[productId]
-  if (level === undefined || level >= 4) {
-    delete next[productId]
-  } else {
-    next[productId] = (level + 1) as IslandPopularityLevel
-  }
-  constraints.value = next
 }
 
 function removeConstraint(productId: string) {
@@ -246,11 +177,7 @@ function removeConstraint(productId: string) {
   constraints.value = next
 }
 
-function clearConstraints() {
-  constraints.value = {}
-}
-
-// 规划器数据：周期作业使用已识别轮换行（未识别按普通档估算）。
+// 规划器数据：周期作业使用用户设置的人气档位（未设置的制品按普通档估算）。
 const plannerProducts = computed(() => {
   const file = workshopFile.value
   if (!file) {
@@ -266,23 +193,10 @@ const plannerProducts = computed(() => {
     levelReq: product.levelReq,
     materials: product.materials.map((material) => ({
       name: pickIslandName(material.names, current.value) || material.itemId,
-      amount: material.amount
+      amount: material.amount,
+      icon: material.icon
     }))
   }))
-})
-
-const plannerPopularity = computed<Record<string, IslandPopularityLevel>>(() => {
-  const row = matchRow.value
-  if (!row) {
-    return {}
-  }
-  const result: Record<string, IslandPopularityLevel> = {}
-  for (const [productId, level] of Object.entries(row.values)) {
-    if (level >= 1 && level <= 4) {
-      result[productId] = level as IslandPopularityLevel
-    }
-  }
-  return result
 })
 
 const popularityRatios = computed<Record<IslandPopularityLevel, number>>(() => {
@@ -300,15 +214,22 @@ const grooveBonuses = computed(() =>
   (workshopFile.value?.tensionLevels ?? []).map((level) => level.bonus)
 )
 
+// 制品 id → 主题（物品特性）id 列表，供排程卡片显示特性。
+const productThemeIds = computed<Record<string, string[]>>(() => {
+  const map: Record<string, string[]> = {}
+  for (const product of workshopFile.value?.products ?? []) {
+    map[product.id] = product.themeIds
+  }
+  return map
+})
+
 const phaseRanks = computed(() => workshopFile.value?.phaseRoutes.ranks ?? [])
 const phaseNotes = computed(() => workshopFile.value?.phaseRoutes.notes ?? [])
 const listSeparator = computed(() => islandListSeparator(current.value))
 
 onMounted(async () => {
   try {
-    const [workshop, weekly] = await Promise.all([loadIslandWorkshop(), loadIslandWeekly()])
-    workshopFile.value = workshop
-    rotation.value = weekly.rotation
+    workshopFile.value = await loadIslandWorkshop()
   } catch {
     error.value = true
   } finally {
@@ -318,6 +239,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+@import './island-view-shared.css';
 .island-goods__reference {
   display: flex;
   flex-wrap: wrap;
@@ -410,12 +332,11 @@ section h3 {
   align-items: center;
   gap: 8px;
 }
-.island-goods__constraints-label {
-  color: var(--ns-color-text-muted);
-  font-size: 13px;
-}
 .island-goods__chip {
-  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
   border: 1px solid var(--ns-color-border-strong);
   border-radius: 6px;
   background: var(--ns-color-surface-solid);
@@ -424,67 +345,18 @@ section h3 {
   font-size: 13px;
   cursor: pointer;
 }
-.island-goods__clear {
-  border: 0;
-  background: none;
-  color: var(--ns-color-accent-strong);
-  font-size: 13px;
-  cursor: pointer;
-  text-decoration: underline;
+.island-goods__chip :deep(.island-icon) {
+  width: 20px;
+  height: 20px;
 }
-.island-goods__result {
-  margin: 0;
-  font-size: 15px;
+.island-goods__level {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
 }
-.island-goods__result--unique {
-  color: var(--ns-color-accent-strong);
-  font-weight: 600;
-}
-.island-goods__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
-}
-.island-goods__cell {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 6px;
-  background: var(--ns-color-surface-solid);
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-.island-goods__cell[data-level='1'] {
-  border-color: var(--ns-color-accent-strong);
-}
-.island-goods__cell[data-level='4'] {
-  opacity: 0.75;
-}
-.island-goods__cell-name {
-  min-width: 0;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.island-goods__cell-level {
-  flex-shrink: 0;
+.island-goods__level-ratio {
   color: var(--ns-color-text-muted);
-  font-size: 12px;
-}
-.island-goods__anchors summary {
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--ns-color-text-muted);
-}
-.island-goods__anchor-list {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 11px;
 }
 .island-goods__planner {
   margin-top: 10px;
@@ -511,18 +383,27 @@ section h3 {
 }
 .island-goods__routes {
   display: grid;
+  /* 与动态作业排程卡一致：路线竖向堆叠；宽屏 4 路线并排，窄屏降为 2×2/单列 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  align-items: start;
 }
-.island-goods__route > small {
-  display: block;
-  margin-bottom: 4px;
+.island-goods__route {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 8px 10px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 6px;
+}
+.island-goods__route h4 {
+  margin: 0;
+  font-size: 13px;
   color: var(--ns-color-text-muted);
-  font-size: 12px;
 }
 .island-goods__route-crafts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  gap: 6px;
 }
 .island-goods__route-craft {
   display: inline-flex;
@@ -534,8 +415,23 @@ section h3 {
   background: var(--ns-color-surface-solid);
   font-size: 13px;
 }
-.island-goods__route-craft small {
+.island-goods__route-craft-name {
+  max-width: 160px;
+  overflow-wrap: anywhere;
+}
+.island-goods__route-craft-meta {
+  flex-shrink: 0;
   color: var(--ns-color-text-muted);
+}
+@media (max-width: 1080px) {
+  .island-goods__routes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .island-goods__routes {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 760px) {
   .island-goods__field select {
