@@ -16,6 +16,7 @@ export type RoutePath =
   | '/ffxiv/island/rewards'
   | '/ffxiv/island/guide'
   | '/ffxiv/island/ranks'
+  | '/ffxiv/gear-coffer'
   | '/ffxiv/glamour'
   | '/ffxiv/glamour/template'
   | '/ffxiv/glamour/equipinfo'
@@ -121,6 +122,7 @@ export const siteRoutes = {
   islandRewards: '/ffxiv/island/rewards',
   islandGuide: '/ffxiv/island/guide',
   islandRanks: '/ffxiv/island/ranks',
+  gearCoffer: '/ffxiv/gear-coffer',
   glamour: '/ffxiv/glamour',
   glamourTemplate: '/ffxiv/glamour/template',
   glamourEquipInfo: '/ffxiv/glamour/equipinfo',
@@ -258,6 +260,14 @@ export const ffxivTools: ToolEntry[] = [
     titleKey: textKeys.islandTitle,
     projectName: 'NSIsland',
     route: siteRoutes.island,
+    summaryKey: textKeys.placeholder,
+    statusLabelKey: textKeys.placeholder
+  },
+  {
+    id: 'gearCoffer',
+    titleKey: textKeys.gearCofferTitle,
+    projectName: 'Gear Coffer',
+    route: siteRoutes.gearCoffer,
     summaryKey: textKeys.placeholder,
     statusLabelKey: textKeys.placeholder
   },

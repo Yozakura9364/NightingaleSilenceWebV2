@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "schemaVersion": "ffxiv.gearCoffer.sources.v1",
+  "generatedAt": "2026-12-03T19:41:42.521Z",
+  "source": {
+    "url": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Item.csv",
+    "locale": "zh",
+    "locales": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "tc",
+      "fr",
+      "de"
+    ],
+    "urls": {
+      "zh": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Item.csv",
+      "en": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/en/Item.csv",
+      "ja": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Item.csv",
+      "ko": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Item.csv",
+      "tc": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/Item.csv",
+      "fr": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/fr/Item.csv",
+      "de": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/de/Item.csv"
+    },
+    "contentsMethod": "derived-ilvl-slot",
+    "source_mode": "hybrid",
+    "source_batch_id": "c5202a687606a5b1fbb76254ac1aaf6f23e104685bf0f3c4f4db32d615932915"
+  },
+  "files": {
+    "zh": {
+      "Item": {
+        "locale": "chs",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Item.csv",
+        "sha256": "8e52b1224108c0af8743b81058865f9161e8ce7135d00e91e423f101eaba5909",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "Quest": {
+        "locale": "chs",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Quest.csv",
+        "sha256": "ad840807faa07d139e12bc1a3bf103df416953b73d14083eaee4b6793732e6e7",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "Leve": {
+        "locale": "chs",
+        "sheet": "Leve",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/chs/Leve.csv",
+        "sha256": "e7412b7af1a20ff16661f91e6c99c3a379fea6d576f664f484752946895a4440",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "CraftLeve": {
+        "locale": "chs",
+        "sheet": "CraftLeve",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/chs/CraftLeve.csv",
+        "sha256": "4a677a2bec13edc34ddfffce06917b68a64ba6d91213f4c840bb51c605b91c26",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "GCSupplyDuty": {
+        "locale": "chs",
+        "sheet": "GCSupplyDuty",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/chs/GCSupplyDuty.csv",
+        "sha256": "f440005e7f9f8d87dd435b0d4be256d108b5583dae33c9d11578d249994c4b9e",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "ClassJobCategory": {
+        "locale": "chs",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/ClassJobCategory.csv",
+        "sha256": "b771d5fc828205f1efcd0b9f4d84a558db99cfb976723c0ef2ad9a85c3c8dc5d",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "BaseParam": {
+        "locale": "chs",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/chs/BaseParam.csv",
+        "sha256": "2a6631bc368d96d7b4add9fc15b65ab39a8bdd2e86dd61428194be5f566b8f88",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "PlaceName": {
+        "locale": "chs",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/PlaceName.csv",
+        "sha256": "9ae420531a3496577706f9a4fd0aca86ce327e5a818244de44573ec9296b9e36",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      }
+    },
+    "en": {
+      "Item": {
+        "locale": "en",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/en/Item.csv",
+        "sha256": "d77735c7dd4fc531a31b38f48305a06e01b755da5724d09be76a5740bf5c356a",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "Quest": {
+        "locale": "en",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/en/Quest.csv",
+        "sha256": "2fc5da084bf0c52005a4d69183841d8922f8e488cf2224c238fb1110ed382ed3",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "Leve": {
+        "locale": "en",
+        "sheet": "Leve",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/en/Leve.csv",
+        "sha256": "208595a41364211bf0c2602a02fecb88914890174d1ab2738f5305c262905edc",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "ClassJobCategory": {
+        "locale": "en",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/en/ClassJobCategory.csv",
+        "sha256": "bba35cd8e5328b7a143fdd83b57b9f1e3bf08434dc7b264366b25f66651ddbe2",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "BaseParam": {
+        "locale": "en",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/en/BaseParam.csv",
+        "sha256": "4f0610c748b1d6a0a66faebb9de82bef230883bdbbd1ef4525c567fab729004a",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "PlaceName": {
+        "locale": "en",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/en/PlaceName.csv",
+        "sha256": "e0e753897df7441367efd7914b6bc9bf167161152021856813b5313d80118b99",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      }
+    },
+    "ja": {
+      "Item": {
+        "locale": "ja",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Item.csv",
+        "sha256": "6f3fe9dd2260f5cc072998426cce596c0d21f00a2668619f99199ec89e254668",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "Quest": {
+        "locale": "ja",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/Quest.csv",
+        "sha256": "394a358f0493d2e4e1e8a9c75fd6d8fe64a4e83b7af013c40039c925a1d8ceae",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "ClassJobCategory": {
+        "locale": "ja",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/ClassJobCategory.csv",
+        "sha256": "9cc75ec52d6cc7251c3b5b05f1191fcaabc7c7c54980171ca6513992d3e06039",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "BaseParam": {
+        "locale": "ja",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/BaseParam.csv",
+        "sha256": "70f56be54d09b258b29026ac27192c709bcdec3abfe63df80eecb3f270387f75",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "PlaceName": {
+        "locale": "ja",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/ja/PlaceName.csv",
+        "sha256": "713c94fcd62a72fda8b0cf5311280c5a40fd3655d88673a2df149bf579d24831",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      }
+    },
+    "ko": {
+      "Item": {
+        "locale": "ko",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Item.csv",
+        "sha256": "1eef89584fac12ea0958cebb114693981464768ed90b285005b02844aaac9c00",
+        "repository": "Ra-Workspace/ffxiv-datamining-ko",
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca"
+      },
+      "Quest": {
+        "locale": "ko",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/Quest.csv",
+        "sha256": "2e959088c1908439b205c6e248142a4a84279da4bacdc37c7778474137df2156",
+        "repository": "Ra-Workspace/ffxiv-datamining-ko",
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca"
+      },
+      "ClassJobCategory": {
+        "locale": "ko",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/ClassJobCategory.csv",
+        "sha256": "d91d4bf977cf029f860cd0c93110f2a2b3cb8491c01e106a13cedb2ba493fec1",
+        "repository": "Ra-Workspace/ffxiv-datamining-ko",
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca"
+      },
+      "BaseParam": {
+        "locale": "ko",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/BaseParam.csv",
+        "sha256": "dcb0581a4ded8e151f454ee8dce74e43aa08f31e0f4c26bba860cf20188a470c",
+        "repository": "Ra-Workspace/ffxiv-datamining-ko",
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca"
+      },
+      "PlaceName": {
+        "locale": "ko",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/Ra-Workspace/ffxiv-datamining-ko/6785cef83d62da676610c413f547744f1c3967ca/csv/PlaceName.csv",
+        "sha256": "affbfd7a8c911b360dbe9d1cfe315455bd014fe4dede1954394931669675e176",
+        "repository": "Ra-Workspace/ffxiv-datamining-ko",
+        "revision": "6785cef83d62da676610c413f547744f1c3967ca"
+      }
+    },
+    "tc": {
+      "Item": {
+        "locale": "tc",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/Item.csv",
+        "sha256": "f60cc66cfc99bf1ff485bd012c29909e934e1f9c4f037a81d0eab94e17385559",
+        "repository": "thewakingsands/ffxiv-datamining-tc",
+        "revision": "8adc04cbe4eb469017025a80d9a439451805523d"
+      },
+      "Quest": {
+        "locale": "tc",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/Quest.csv",
+        "sha256": "a4a2d5630787ec7d09f69836f58ea841aad6544413e53bcf32e309317abba8b6",
+        "repository": "thewakingsands/ffxiv-datamining-tc",
+        "revision": "8adc04cbe4eb469017025a80d9a439451805523d"
+      },
+      "ClassJobCategory": {
+        "locale": "tc",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/ClassJobCategory.csv",
+        "sha256": "fb4faa6f7446fae06b087307220c748e93e31e163ff1ab61f7f432b0d80487d1",
+        "repository": "thewakingsands/ffxiv-datamining-tc",
+        "revision": "8adc04cbe4eb469017025a80d9a439451805523d"
+      },
+      "BaseParam": {
+        "locale": "tc",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/BaseParam.csv",
+        "sha256": "f0cbcca0a491d695663d85c264ef4bbd8cfca19f1bb591e43daf40a59d40a61f",
+        "repository": "thewakingsands/ffxiv-datamining-tc",
+        "revision": "8adc04cbe4eb469017025a80d9a439451805523d"
+      },
+      "PlaceName": {
+        "locale": "tc",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/thewakingsands/ffxiv-datamining-tc/8adc04cbe4eb469017025a80d9a439451805523d/PlaceName.csv",
+        "sha256": "894dd7adc57d67db537256701324c9348af4e0739f1b04110f4c942d3827832c",
+        "repository": "thewakingsands/ffxiv-datamining-tc",
+        "revision": "8adc04cbe4eb469017025a80d9a439451805523d"
+      }
+    },
+    "fr": {
+      "Item": {
+        "locale": "fr",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/fr/Item.csv",
+        "sha256": "c9b90eca68ca2c61bc0ea680828878b94c866b2cc6e05be2a8d8b175bbe72774",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "Quest": {
+        "locale": "fr",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/fr/Quest.csv",
+        "sha256": "c2a69f78c291c9bdb13df79a0b44d0392a976e5c1acec5c22bae925211f6f705",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "ClassJobCategory": {
+        "locale": "fr",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/fr/ClassJobCategory.csv",
+        "sha256": "096167f35ad1bcfe7a1951b0ee4f3345397a588489ebf15e538730ded559b461",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "BaseParam": {
+        "locale": "fr",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/fr/BaseParam.csv",
+        "sha256": "d2558d83b0019fd60aaf302081779d2050181fdf11f95c33c0763e5d91fa929e",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "PlaceName": {
+        "locale": "fr",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/fr/PlaceName.csv",
+        "sha256": "ba24359aa1078a996f4f9ba500cfc0d1e2b8730145c4aae1dcdf3082b08ec8bf",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      }
+    },
+    "de": {
+      "Item": {
+        "locale": "de",
+        "sheet": "Item",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/de/Item.csv",
+        "sha256": "e5c2f6c1866c0d3be773ec49dbe7d3274608ce639be534ebe50df3727ea4dd7f",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "Quest": {
+        "locale": "de",
+        "sheet": "Quest",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/de/Quest.csv",
+        "sha256": "e28ff63fc685e37de3306f0af8f77aa1a5c9062d4a460623c4300ef0ab547ae7",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "ClassJobCategory": {
+        "locale": "de",
+        "sheet": "ClassJobCategory",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/de/ClassJobCategory.csv",
+        "sha256": "ed7324aa8b805fda92b47840b09be3968883fabd560c091997edbde4da39a959",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      },
+      "BaseParam": {
+        "locale": "de",
+        "sheet": "BaseParam",
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/de/BaseParam.csv",
+        "sha256": "56ce6845b4f7e67e0edb8c5b1d1cd5843f13e788b76237fd193a9c0abecaea15",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
+      },
+      "PlaceName": {
+        "locale": "de",
+        "sheet": "PlaceName",
+        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/de/PlaceName.csv",
+        "sha256": "0df85eb3da7c784a7ee58a3ce27ebef343858b4b0ee9bdac2c9e46917295131c",
+        "repository": "Yozakura9364/ffxiv-datamining",
+        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+      }
+    }
+  },
+  "notes": {
+    "contentsMethod": "derived-ilvl-slot",
+    "contentsMethodNote": "开箱内容物按（品级+槽位+可精制+战斗装备）推导；Loot 表尚未接入，待工作台补提取后切换为精确内容物。",
+    "gcSupplySemantics": "gcSupplyRows 为 GCSupplyDuty 行号与类型列原始引用，行=等级带、类型列语义（三大军团）待游戏内校准。",
+    "questNameLocales": [
+      "zh",
+      "en"
+    ],
+    "questNameLocalesNote": "理符与任务名称仅拉取 zh/en，其余语言展示时回退中文。",
+    "mainStoryGenres": [
+      8,
+      11,
+      13
+    ]
+  }
+}

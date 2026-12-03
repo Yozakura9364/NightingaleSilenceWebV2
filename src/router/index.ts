@@ -18,6 +18,7 @@ const silenceCategory = getCategory('silence')
 const itemCardTool = getFfxivTool('itemCard')
 const housingTool = getFfxivTool('housing')
 const islandTool = getFfxivTool('island')
+const gearCofferTool = getFfxivTool('gearCoffer')
 const glamourTool = getFfxivTool('glamour')
 const plateTool = getFfxivTool('plate')
 const armoireTool = getFfxivTool('armoire')
@@ -211,6 +212,12 @@ const router = createRouter({
           component: () => import('@/pages/island/views/IslandRanksView.vue')
         }
       ]
+    },
+    {
+      path: siteRoutes.gearCoffer,
+      name: 'ffxiv-gear-coffer',
+      meta: { titleKey: gearCofferTool?.titleKey ?? 'gearCoffer.title' },
+      component: loadLocalizedPage(['gearCoffer'], () => import('@/pages/gear-coffer/GearCofferPage.vue'))
     },
     {
       path: siteRoutes.glamour,

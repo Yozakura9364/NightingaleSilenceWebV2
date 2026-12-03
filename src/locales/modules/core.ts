@@ -182,6 +182,12 @@ export const coreUiMessages: UiMessageMap = {
     ja: '無人島',
     ko: '무인도'
   }),
+  'ffxiv.tool.gearCoffer.title': msg({
+    zh: '装备箱',
+    en: 'Gear Coffer',
+    ja: '装備箱',
+    ko: '장비 상자'
+  }),
   'ffxiv.tool.fashionCheck.summary': msg({
     zh: '本周方案',
     en: 'Weekly solutions',

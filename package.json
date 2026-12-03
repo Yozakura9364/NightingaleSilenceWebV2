@@ -26,6 +26,8 @@
     "check:item-card-emotes": "node scripts/check-item-card-emotes.mjs",
     "build:island-catalog": "node scripts/build-island-catalog.mjs",
     "check:island-catalog": "node scripts/check-island-catalog.mjs",
+    "build:gear-coffer-catalog": "node scripts/build-gear-coffer-catalog.mjs",
+    "check:gear-coffer-catalog": "node scripts/check-gear-coffer-catalog.mjs",
     "build:fashion-check-history": "node scripts/fashion-check/build-history.mjs",
     "check:fashion-check-history": "node scripts/fashion-check/check-history.mjs",
     "build:fashion-check-tags": "node scripts/fashion-check/build-tag-database.mjs",

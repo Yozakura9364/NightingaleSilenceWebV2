@@ -15,6 +15,8 @@ const messageLoaders: Partial<Record<UiMessageModuleName, UiMessageLoader>> = {
   fashionCheck: () =>
     import('@/locales/modules/fashionCheck').then((module) => module.fashionCheckUiMessages),
   island: () => import('@/locales/modules/island').then((module) => module.islandUiMessages),
+  gearCoffer: () =>
+    import('@/locales/modules/gearCoffer').then((module) => module.gearCofferUiMessages),
   ...(isContentStudioEnabled
     ? {
         contentStudio: () =>
