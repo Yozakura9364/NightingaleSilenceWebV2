@@ -95,9 +95,16 @@
           </span>
         </div>
         <div class="island-view__meta">
-          <span>
+          <span class="island-animals__rewards">
             {{ t(islandTextKeys.colRewards) }}:
-            {{ selectedEntry.animal.rewards.map((reward) => pickIslandName(reward.names, current)).join(listSeparator) }}
+            <span
+              v-for="reward in selectedEntry.animal.rewards"
+              :key="reward.itemId"
+              class="island-animals__reward"
+            >
+              <IslandItemIcon :icon="reward.icon" :alt="pickIslandName(reward.names, current)" />
+              {{ pickIslandName(reward.names, current) }}
+            </span>
           </span>
         </div>
         <div class="island-view__meta">
@@ -162,7 +169,7 @@ import {
   formatEorzeaMinutes,
   formatSpawnWindow
 } from '@/lib/island/animals'
-import { islandListSeparator, pickIslandName } from '@/lib/island/localization'
+import { pickIslandName } from '@/lib/island/localization'
 import type { IslandAnimal } from '@/lib/island/types'
 import { loadIslandAnimals } from '@/services/island/islandApi'
 import { loadIslandMapMarkers, type IslandMapMarkerData } from '@/services/island/islandMarkers'
@@ -186,7 +193,6 @@ const modalMarkerList = computed<IslandInteractiveMarker[]>(() => [
 ])
 let timerId: number | undefined
 
-const listSeparator = computed(() => islandListSeparator(current.value))
 const eorzeaMinute = computed(() => currentEorzeaMinuteOfDay(nowMs.value))
 const etClock = computed(() => formatEorzeaMinutes(eorzeaMinute.value))
 
@@ -432,6 +438,21 @@ onBeforeUnmount(() => {
 .island-animals__tool-icon {
   width: 18px;
   height: 18px;
+}
+.island-animals__rewards {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.island-animals__reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.island-animals__reward :deep(.island-icon) {
+  width: 20px;
+  height: 20px;
 }
 .island-animals__rarity {
   color: var(--ns-color-text-muted);
