@@ -52,7 +52,9 @@
     --ns-font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
     --ns-font-ui: var(--ns-font-sans);
     --ns-font-pixel: var(--ns-font-decorative);
-    --ns-font-data: var(--ns-font-ui);
+    /* 数据数字（倒计时/价格/日期）用雅黑优先：西文字体如 Trebuchet MS 的数字风格偏老派，
+       与整体 UI 不搭；雅黑数字等宽感强、与中文正文同源。逐字符回退机制下不影响四语。 */
+    --ns-font-data: 'Microsoft YaHei', 'PingFang SC', sans-serif;
     --ns-font-display: var(--ns-font-pixel);
 
     --ns-radius-xs: 6px;
