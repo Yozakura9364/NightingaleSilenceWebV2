@@ -102,6 +102,7 @@
 12. `gh` 身份检查必须与实际 push 在同一执行边界中完成；沙箱内检查不能代表宿主机 keyring 或沙箱外状态。
 13. 账号不匹配或认证失败时，只能停止并报告。未经我针对凭据操作的明确授权，不得执行 `gh auth login`、`gh auth logout`、`gh auth switch`、读取凭据、删除凭据或自动重试认证。
 14. 经我明确要求启动认证时，只允许一个可见且可追踪的流程，必须记录 PID，并在成功、失败、超时或中止后清理本次启动的进程。事故复盘和完整规程见 `docs/ai/GIT_AUTH_INCIDENT_POSTMORTEM.md`。
+15. 多会话共享同一工作区和 Git 索引时，提交前必须先检查 `git diff --cached --name-only`：若存在其他会话已暂存的条目，禁止裸 `git commit`（会把共享索引全部暂存内容扫进同一个 commit）。只提交本任务完整文件时使用 `git commit --only <本任务路径>`（pathspec 提交，不影响索引其余部分）；只提交共享文件中的部分 hunk 时，使用临时索引管道：`GIT_INDEX_FILE=<临时文件>` + `git read-tree HEAD` + `git apply --cached <补丁>` + `git write-tree` + `git commit-tree` + 带旧值的 CAS `git update-ref`，提交后用 `git reset -- <路径>` 把真实索引同步到新 HEAD，保持其他会话的暂存状态不变。
 
 ## CSS 和组件规则
 
