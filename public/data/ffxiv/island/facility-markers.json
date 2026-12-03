@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "ffxiv.island.facility-markers.v1",
+  "version": 1,
+  "source": {
+    "note": "无人岛地图固定设施标识（客户端图标 63956 起，带框地图标识）；坐标暂为手工桥接，待客户端表数据确认后回填；x/y=null 时前端不渲染。图标与设施的对应关系为按图标内容的初步推断，待核对。",
+    "confirmed": false
+  },
+  "facilities": [
+    {
+      "id": "pasture",
+      "icon": 63956,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "牧场",
+        "en": "Pasture",
+        "ja": "牧場",
+        "ko": "목장",
+        "tc": "牧場",
+        "fr": "Pâturage",
+        "de": "Weide"
+      }
+    },
+    {
+      "id": "farmland",
+      "icon": 63957,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "农田",
+        "en": "Farmland",
+        "ja": "畑",
+        "ko": "밭",
+        "tc": "農田",
+        "fr": "Champ",
+        "de": "Acker"
+      }
+    },
+    {
+      "id": "cave",
+      "icon": 63958,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "洞窟入口",
+        "en": "Cave Entrance",
+        "ja": "洞窟入口",
+        "ko": "동굴 입구",
+        "tc": "洞窟入口",
+        "fr": "Entrée de la grotte",
+        "de": "Höhleneingang"
+      }
+    },
+    {
+      "id": "windmill",
+      "icon": 63959,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "风车",
+        "en": "Windmill",
+        "ja": "風車",
+        "ko": "풍차",
+        "tc": "風車",
+        "fr": "Moulin à vent",
+        "de": "Windmühle"
+      }
+    },
+    {
+      "id": "workshop",
+      "icon": 63960,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "工房",
+        "en": "Workshop",
+        "ja": "工房",
+        "ko": "공방",
+        "tc": "工房",
+        "fr": "Atelier",
+        "de": "Werkstatt"
+      }
+    },
+    {
+      "id": "watermill",
+      "icon": 63961,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "水车",
+        "en": "Watermill",
+        "ja": "水車",
+        "ko": "물레방아",
+        "tc": "水車",
+        "fr": "Roue à eau",
+        "de": "Wassermühle"
+      }
+    },
+    {
+      "id": "granary",
+      "icon": 63962,
+      "mapId": "surface",
+      "x": null,
+      "y": null,
+      "names": {
+        "zh": "谷仓",
+        "en": "Granary",
+        "ja": "穀倉",
+        "ko": "곡창",
+        "tc": "穀倉",
+        "fr": "Grenier",
+        "de": "Kornspeicher"
+      }
+    }
+  ]
+}

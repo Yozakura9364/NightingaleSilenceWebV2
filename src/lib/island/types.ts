@@ -350,3 +350,24 @@ export interface IslandShopFile extends IslandDataFileBase {
   categories: IslandPouchCategory[]
   items: IslandShopItem[]
 }
+
+/** 地图固定设施标识（facility-markers.json；手工桥接，图标 = 客户端无人岛地图标识 63956 起） */
+export interface IslandFacilityMarker {
+  id: string
+  /** 带框地图标识图标 id（如 63956 牧场） */
+  icon: number
+  /** 标识所在图层；缺省地表 */
+  mapId?: 'surface' | 'cave'
+  /** x/y 为 null 时前端不渲染（坐标待客户端数据确认后回填） */
+  x: number | null
+  y: number | null
+  names: IslandLocaleNames
+}
+
+/** 手工维护的公开 JSON（非生成器产物）；坐标来源确认后可迁移生成器驱动 */
+export interface IslandFacilityMarkersFile {
+  version: number
+  schemaVersion: 'ffxiv.island.facility-markers.v1'
+  source: { note: string; confirmed: boolean }
+  facilities: IslandFacilityMarker[]
+}

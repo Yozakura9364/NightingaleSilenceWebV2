@@ -7,6 +7,7 @@ import type {
   IslandAnimalsFile,
   IslandBuildingsFile,
   IslandCropsFile,
+  IslandFacilityMarkersFile,
   IslandGranaryFile,
   IslandMaterialsFile,
   IslandRanksFile,
@@ -70,4 +71,12 @@ export function loadIslandAchievements(signal?: AbortSignal) {
 
 export function loadIslandGranary(signal?: AbortSignal) {
   return loadIslandFile<IslandGranaryFile>('granary', signal)
+}
+
+// 设施标识为手工维护的公开 JSON（非生成器产物），不走 loadIslandFile 文件名联合类型。
+export async function loadIslandFacilityMarkers(signal?: AbortSignal): Promise<IslandFacilityMarkersFile> {
+  const { api } = useFetch()
+  return api<IslandFacilityMarkersFile>(resolvePublicDataPath('ffxiv/island/facility-markers.json'), {
+    signal
+  })
 }

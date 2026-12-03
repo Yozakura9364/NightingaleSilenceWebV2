@@ -33,8 +33,18 @@
           backgroundImage: `url(${backgrounds[activeMap]})`
         }"
       >
+        <!-- 固定设施标识：非交互展示，先渲染使其位于交互标记下层 -->
+        <span
+          v-for="marker in visibleFacilityMarkers"
+          :key="marker.id"
+          class="island-imap__marker island-imap__marker--facility"
+          :style="{ left: `${percent(marker.x)}%`, top: `${percent(marker.y)}%` }"
+          :title="marker.name"
+        >
+          <IslandItemIcon :icon="marker.icon" :alt="marker.name" />
+        </span>
         <button
-          v-for="marker in visibleMarkers"
+          v-for="marker in visibleInteractiveMarkers"
           :key="marker.id"
           type="button"
           class="island-imap__marker"
@@ -122,7 +132,7 @@ export interface IslandMarkerAnimalInfo {
 
 export interface IslandInteractiveMarker {
   id: string
-  kind: 'animal' | 'gather'
+  kind: 'animal' | 'gather' | 'facility'
   /** 标记所属图层；缺省视为地表 */
   mapId?: IslandMapId
   icon: number | null
@@ -181,6 +191,13 @@ const mapOptions = computed(() => [
 
 const visibleMarkers = computed(() =>
   props.markers.filter((marker) => (marker.mapId ?? 'surface') === activeMap.value)
+)
+// 设施标识与交互标记同列表装配，仅渲染形态不同
+const visibleFacilityMarkers = computed(() =>
+  visibleMarkers.value.filter((marker) => marker.kind === 'facility')
+)
+const visibleInteractiveMarkers = computed(() =>
+  visibleMarkers.value.filter((marker) => marker.kind !== 'facility')
 )
 
 const selected = computed(() => props.markers.find((marker) => marker.id === props.selectedId) ?? null)
@@ -359,6 +376,13 @@ watch(activeMap, () => {
   height: 34px;
   /* 稀有动物图标描边（无底色圆圈，只加轮廓） */
   filter: drop-shadow(0 0 1px var(--ns-color-border-strong));
+}
+.island-imap__marker--facility {
+  /* 非交互展示：默认光标，不拦截点击（拖拽/缩放事件穿透到平面） */
+  cursor: default;
+}
+.island-imap__marker--facility :deep(.island-icon) {
+  filter: none;
 }
 .island-imap__marker--rare :deep(.island-icon) {
   filter: drop-shadow(0 0 2px var(--ns-color-accent-strong));

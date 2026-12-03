@@ -59,7 +59,7 @@ import { useLocale } from '@/stores/locale'
 const { t, current } = useLocale()
 const loading = ref(true)
 const error = ref(false)
-const markerData = ref<IslandMapMarkerData>({ animals: [], gathering: [] })
+const markerData = ref<IslandMapMarkerData>({ animals: [], gathering: [], facilities: [] })
 const showAnimals = ref(true)
 const showGathering = ref(true)
 const selectedId = ref('')
@@ -75,6 +75,8 @@ const gatherMarkers = computed<IslandInteractiveMarker[]>(() => markerData.value
 
 const visibleMarkers = computed(() => {
   const list: IslandInteractiveMarker[] = []
+  // 设施标识不参与动物/采集筛选，始终展示
+  list.push(...markerData.value.facilities)
   if (showAnimals.value) {
     list.push(...animalMarkers.value)
   }

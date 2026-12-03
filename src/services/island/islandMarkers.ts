@@ -6,16 +6,22 @@ import { isRareIslandAnimal } from '@/lib/island/animalLabels'
 import type { IslandMapId } from '@/lib/island/map'
 import { pickIslandName } from '@/lib/island/localization'
 import type { IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
-import { loadIslandAnimals, loadIslandMaterials } from './islandApi'
+import { loadIslandAnimals, loadIslandFacilityMarkers, loadIslandMaterials } from './islandApi'
 import type { IslandUiLocale } from '@/lib/island/localization'
 
 export interface IslandMapMarkerData {
   animals: IslandInteractiveMarker[]
   gathering: IslandInteractiveMarker[]
+  facilities: IslandInteractiveMarker[]
 }
 
 export async function loadIslandMapMarkers(locale: IslandUiLocale): Promise<IslandMapMarkerData> {
-  const [animalsFile, materialsFile] = await Promise.all([loadIslandAnimals(), loadIslandMaterials()])
+  const [animalsFile, materialsFile, facilityFile] = await Promise.all([
+    loadIslandAnimals(),
+    loadIslandMaterials(),
+    // 设施标识手工桥接失败不阻断主标记：容错降级为空列表
+    loadIslandFacilityMarkers().catch(() => null)
+  ])
   const et = currentEorzeaMinuteOfDay(Date.now())
 
   const animals: IslandInteractiveMarker[] = animalsFile.animals
@@ -57,5 +63,18 @@ export async function loadIslandMapMarkers(locale: IslandUiLocale): Promise<Isla
       y: material.gathering!.y!
     }))
 
-  return { animals, gathering }
+  // 固定设施标识：x/y 未回填（null）时跳过；非交互展示
+  const facilities: IslandInteractiveMarker[] = (facilityFile?.facilities ?? [])
+    .filter((facility) => facility.x != null && facility.y != null)
+    .map((facility) => ({
+      id: `f-${facility.id}`,
+      kind: 'facility' as const,
+      mapId: (facility.mapId ?? 'surface') as IslandMapId,
+      icon: facility.icon,
+      name: pickIslandName(facility.names, locale) || facility.id,
+      x: facility.x!,
+      y: facility.y!
+    }))
+
+  return { animals, gathering, facilities }
 }

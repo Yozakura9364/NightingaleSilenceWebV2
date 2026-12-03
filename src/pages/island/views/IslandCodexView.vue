@@ -99,8 +99,9 @@ const workshopFile = ref<IslandWorkshopFile | null>(null)
 const query = ref('')
 const mapModalOpen = ref(false)
 const modalHighlight = ref('')
-const modalMarkers = ref<IslandMapMarkerData>({ animals: [], gathering: [] })
+const modalMarkers = ref<IslandMapMarkerData>({ animals: [], gathering: [], facilities: [] })
 const modalMarkerList = computed<IslandInteractiveMarker[]>(() => [
+  ...modalMarkers.value.facilities,
   ...modalMarkers.value.animals,
   ...modalMarkers.value.gathering
 ])

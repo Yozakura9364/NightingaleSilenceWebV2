@@ -178,8 +178,9 @@ const keyword = ref('')
 const selectedId = ref('')
 const modalOpen = ref(false)
 const modalHighlight = ref('')
-const modalMarkers = ref<IslandMapMarkerData>({ animals: [], gathering: [] })
+const modalMarkers = ref<IslandMapMarkerData>({ animals: [], gathering: [], facilities: [] })
 const modalMarkerList = computed<IslandInteractiveMarker[]>(() => [
+  ...modalMarkers.value.facilities,
   ...modalMarkers.value.animals,
   ...modalMarkers.value.gathering
 ])
