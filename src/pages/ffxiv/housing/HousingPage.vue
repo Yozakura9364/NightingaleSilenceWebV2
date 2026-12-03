@@ -189,7 +189,7 @@ const loading = ref(false)
 const error = ref(false)
 const now = ref(Date.now())
 // 三个筛选字段通过 defineModel 双向绑定，整体保持 ref 响应性
-const filters = ref<HousingFilters>({ group: 'district', size: 'all', audience: 'all', cycle: 'all' })
+const filters = ref<HousingFilters>({ group: 'district', size: 'all', audience: 'all', cycle: 'current' })
 // 心仪地块偏好：命中当前服务器在售地块时自动置顶
 const preferences = ref<PlotPreference[]>(loadPreferences())
 watch(preferences, (value) => savePreferences(value), { deep: true })

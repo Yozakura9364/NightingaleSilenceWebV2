@@ -1,4 +1,4 @@
-import { msg } from '@/locales/messageHelpers'
+import { msg, same } from '@/locales/messageHelpers'
 import type { UiMessageMap } from '@/locales/types'
 
 export const housingUiMessages: UiMessageMap = {
@@ -152,24 +152,9 @@ export const housingUiMessages: UiMessageMap = {
     ja: '次回',
     ko: '다음 회차'
   }),
-  'housing.sizeSmall': msg({
-    zh: '小型',
-    en: 'Small',
-    ja: '小',
-    ko: '소형'
-  }),
-  'housing.sizeMedium': msg({
-    zh: '中型',
-    en: 'Medium',
-    ja: '中',
-    ko: '중형'
-  }),
-  'housing.sizeLarge': msg({
-    zh: '大型',
-    en: 'Large',
-    ja: '大',
-    ko: '대형'
-  }),
+  'housing.sizeSmall': same('S'),
+  'housing.sizeMedium': same('M'),
+  'housing.sizeLarge': same('L'),
   'housing.sizeMediumLarge': msg({
     zh: 'M/L',
     en: 'M/L',
