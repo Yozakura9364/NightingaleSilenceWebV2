@@ -50,6 +50,9 @@ export const islandUiMessages: UiMessageMap = {
   'island.favorTokenSummary': msg({ zh: '完成所选委托预计获得猫耳小员票据 {min}–{max}', en: 'Completed favors grant an estimated {min}–{max} Felicitous Tokens', ja: '選択した依頼の達成で見込みフェリシトゥス トークン {min}–{max}', ko: '선택한 의뢰 완료 시 예상 고양이 귀 도우미 교환권 {min}–{max}', fr: 'Les faveurs terminées rapportent environ {min}–{max} jetons de félicité', de: 'Abgeschlossene Aufträge bringen schätzungsweise {min}–{max} Zeichen der Zufriedenheit' }),
   'island.favorTokenBonusNote': msg({ zh: '三条全部完成另有 +20', en: '+20 extra for completing all three', ja: '3件すべて達成でさらに +20', ko: '3개 모두 완료 시 추가 +20', fr: '+20 supplémentaires pour les trois terminées', de: '+20 extra für alle drei' }),
   'island.favorLevelWarn': msg({ zh: '有委托制品无法排入当前作业（数据可能已更新），请重新选择', en: 'Some favor products cannot be scheduled (data may have changed), please re-select', ja: 'スケジュールに組み込めない依頼品があります（データ更新の可能性）。選び直してください', ko: '스케줄에 넣을 수 없는 의뢰 품목이 있습니다(데이터가 갱신되었을 수 있음). 다시 선택해 주세요', fr: 'Certains produits demandés ne peuvent être planifiés (données peut-être mises à jour), veuillez rechoisir', de: 'Manche Auftragsprodukte sind nicht planbar (Daten evtl. veraltet), bitte neu wählen' }),
+  'island.codexProducersLabel': msg({ zh: '产出动物', en: 'Producers', ja: '産出動物', ko: '산출 동물', fr: 'Animaux producteurs', de: 'Erzeugertiere' }),
+  'island.produceRolePrimary': msg({ zh: '主', en: 'main', ja: '主', ko: '주산물', fr: 'principal', de: 'Haupt' }),
+  'island.produceRoleByproduct': msg({ zh: '副', en: 'rare', ja: '副', ko: '부산물', fr: 'secondaire', de: 'Neben' }),
 
   'island.scheduleTitle': msg({ zh: '工房作业排程', en: 'Workshop Agenda', ja: '工房スケジュール', ko: '공방 스케줄', fr: 'Agenda de l’atelier', de: 'Werkstatt-Agenda' }),
   'island.scheduleReferenceLabel': msg({ zh: '参考资料', en: 'Reference', ja: '参考資料', ko: '참고 자료', fr: 'Référence', de: 'Referenz' }),

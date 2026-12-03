@@ -77,16 +77,26 @@ import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import IslandMapModal from '@/pages/island/components/IslandMapModal.vue'
 import type { IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
 import { formatIslandLocationLink } from '@/lib/island/animalLabels'
-import { formatIslandMaterialList, pickIslandName } from '@/lib/island/localization'
+import {
+  formatIslandMaterialList,
+  formatIslandProducerList,
+  pickIslandName
+} from '@/lib/island/localization'
 import { loadIslandMapMarkers, type IslandMapMarkerData } from '@/services/island/islandMarkers'
 import type {
+  IslandAnimalsFile,
   IslandCropsFile,
   IslandMaterial,
   IslandMaterialsFile,
   IslandTool,
   IslandWorkshopFile
 } from '@/lib/island/types'
-import { loadIslandCrops, loadIslandMaterials, loadIslandWorkshop } from '@/services/island/islandApi'
+import {
+  loadIslandAnimals,
+  loadIslandCrops,
+  loadIslandMaterials,
+  loadIslandWorkshop
+} from '@/services/island/islandApi'
 import { islandTextKeys, type IslandTextKey } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
@@ -96,6 +106,7 @@ const error = ref(false)
 const materialsFile = ref<IslandMaterialsFile | null>(null)
 const cropsFile = ref<IslandCropsFile | null>(null)
 const workshopFile = ref<IslandWorkshopFile | null>(null)
+const animalsFile = ref<IslandAnimalsFile | null>(null)
 const query = ref('')
 const mapModalOpen = ref(false)
 const modalHighlight = ref('')
@@ -131,6 +142,8 @@ interface CodexRowProps {
   currency?: { icon: number | null; name: string; price: number } | null
   /** 材料清单（图标化展示）：工具配方 / 工房制品 */
   materialList?: { icon?: number | null; name: string; amount: number }[]
+  /** 产出动物（畜产素材）：name + role（primary=MJIAnimals Reward[0] 主产物，secondary=Reward[1] 副产物） */
+  producers?: { name: string; role: 'primary' | 'secondary' }[]
 }
 
 // ---- 口袋四标签（游戏 MATERIAL POUCH 顺序）----
@@ -190,6 +203,24 @@ const seedRankByItemId = computed(() => {
   return map
 })
 
+/**
+ * 产物 itemId → 产出动物列表（animals.json rewards，顺序 = 游戏内动物顺序）。
+ * rewards[0] = 主产物（常态产出）、rewards[1] = 副产物（概率产出）。
+ */
+const producersByItemId = computed(() => {
+  const map = new Map<string, { name: string; role: 'primary' | 'secondary' }[]>()
+  for (const animal of animalsFile.value?.animals ?? []) {
+    animal.rewards?.forEach((reward, index) => {
+      if (!reward?.itemId) {
+        return
+      }
+      const list = map.get(reward.itemId) ?? (map.set(reward.itemId, []), map.get(reward.itemId)!)
+      list.push({ name: pickIslandName(animal.names, current.value) || animal.name, role: index === 0 ? 'primary' : 'secondary' })
+    })
+  }
+  return map
+})
+
 function toPouchEntry(material: IslandMaterial, materials: IslandMaterialsFile): PouchEntry {
   const category = materials.categories.find((item) => item.id === material.categoryId)
   const meta = [
@@ -213,6 +244,9 @@ function toPouchEntry(material: IslandMaterial, materials: IslandMaterialsFile):
       meta.push(`${t(islandTextKeys.unlockRankLabel)} ${rank}`)
     }
   }
+  // 畜产素材：标注产出动物与主/副产物（animals.json rewards 顺序即游戏内动物顺序）
+  const producers =
+    material.categoryId === '5' ? (producersByItemId.value.get(material.itemId) ?? []) : []
   const location =
     material.gathering?.x != null && material.gathering?.y != null
       ? { x: material.gathering.x, y: material.gathering.y }
@@ -223,9 +257,21 @@ function toPouchEntry(material: IslandMaterial, materials: IslandMaterialsFile):
     tags: category ? [pickIslandName(category.names, current.value) || category.name] : [],
     meta,
     location,
-    mapTarget: location ? `m-${material.id}` : ''
+    mapTarget: location ? `m-${material.id}` : '',
+    producers: producers.length ? producers : undefined
   }
   const tooltipParts = [row.title, ...(row.tags ?? []), ...meta]
+  if (producers.length) {
+    tooltipParts.push(
+      `${t(islandTextKeys.codexProducersLabel)}: ` +
+        formatIslandProducerList(
+          producers,
+          current.value,
+          t(islandTextKeys.produceRolePrimary),
+          t(islandTextKeys.produceRoleByproduct)
+        )
+    )
+  }
   if (location) {
     tooltipParts.push(formatIslandLocationLink(t(islandTextKeys.locationLink), location.x, location.y))
   }
@@ -356,15 +402,17 @@ function togglePouchSelect(id: string) {
 
 onMounted(async () => {
   try {
-    const [materials, crops, workshop, markerData] = await Promise.all([
+    const [materials, crops, workshop, animals, markerData] = await Promise.all([
       loadIslandMaterials(),
       loadIslandCrops(),
       loadIslandWorkshop(),
+      loadIslandAnimals(),
       loadIslandMapMarkers(current.value)
     ])
     materialsFile.value = materials
     cropsFile.value = crops
     workshopFile.value = workshop
+    animalsFile.value = animals
     modalMarkers.value = markerData
   } catch {
     error.value = true

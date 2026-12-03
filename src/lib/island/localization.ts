@@ -33,6 +33,22 @@ export function formatIslandMaterialList(
     .join(islandListSeparator(locale))
 }
 
+/** 产出动物列表的本地化拼接：`奥猴（主）、巨水牛（副）`；中日用全角括号，其余半角。 */
+export function formatIslandProducerList(
+  entries: ReadonlyArray<{ name: string; role: 'primary' | 'secondary' }>,
+  locale: IslandUiLocale,
+  primaryLabel: string,
+  byproductLabel: string
+): string {
+  const cjk = locale === 'zh-CN' || locale === 'ja' || locale === 'ko'
+  return entries
+    .map((entry) => {
+      const role = entry.role === 'primary' ? primaryLabel : byproductLabel
+      return cjk ? `${entry.name}（${role}）` : `${entry.name} (${role})`
+    })
+    .join(islandListSeparator(locale))
+}
+
 /** 剥离游戏文本里的排版标记（<Color…>/<Unknown14>…），只留正文。 */
 export function stripIslandTextMarkup(value: string): string {
   return value

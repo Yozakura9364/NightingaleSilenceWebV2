@@ -10,12 +10,18 @@
         <span class="island-codex-row__currency-name">{{ currency.name }}</span>
       </small>
     </div>
-    <div v-if="meta.length || materialList.length || locationText" class="island-codex-row__meta">
+    <div
+      v-if="meta.length || materialList.length || producers.length || locationText"
+      class="island-codex-row__meta"
+    >
       <span v-if="materialList.length" class="island-codex-row__materials">
         <span v-for="entry in materialList" :key="entry.name" class="island-codex-row__material">
           <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
           {{ entry.name }} ×{{ entry.amount }}
         </span>
+      </span>
+      <span v-if="producers.length" class="island-codex-row__producers">
+        {{ producersLabel }}: {{ producersText }}
       </span>
       <span v-for="entry in meta" :key="entry">{{ entry }}</span>
       <button
@@ -34,6 +40,7 @@
 import { computed } from 'vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import { formatIslandLocationLink } from '@/lib/island/animalLabels'
+import { formatIslandProducerList } from '@/lib/island/localization'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
@@ -50,15 +57,36 @@ const props = withDefaults(
     currency?: { icon: number | null; name: string; price: number } | null
     /** 材料清单：图标 + 名称 ×数量（工具配方/工房制品） */
     materialList?: { icon?: number | null; name: string; amount: number }[]
+    /** 产出动物（畜产素材）：name + role（primary=主产物，secondary=副产物） */
+    producers?: { name: string; role: 'primary' | 'secondary' }[]
   }>(),
-  { tags: () => [], meta: () => [], mapTarget: '', location: null, currency: null, materialList: () => [] }
+  {
+    tags: () => [],
+    meta: () => [],
+    mapTarget: '',
+    location: null,
+    currency: null,
+    materialList: () => [],
+    producers: () => []
+  }
 )
 
 const emit = defineEmits<{
   map: [rowKey: string]
 }>()
 
-const { t } = useLocale()
+const { t, current } = useLocale()
+
+const producersLabel = computed(() => t(islandTextKeys.codexProducersLabel))
+
+const producersText = computed(() =>
+  formatIslandProducerList(
+    props.producers,
+    current.value,
+    t(islandTextKeys.produceRolePrimary),
+    t(islandTextKeys.produceRoleByproduct)
+  )
+)
 
 const locationText = computed(() =>
   props.location && props.mapTarget
@@ -124,6 +152,9 @@ const locationText = computed(() =>
   gap: 6px 14px;
   color: var(--ns-color-text-muted);
   font-size: 13px;
+}
+.island-codex-row__producers {
+  overflow-wrap: anywhere;
 }
 .island-codex-row__locate {
   border: 0;
