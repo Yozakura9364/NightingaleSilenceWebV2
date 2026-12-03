@@ -29,7 +29,9 @@
 
       <form class="housing-preferences__form" @submit.prevent="add">
         <select v-model="draftDistrict" :aria-label="t(housingTextKeys.prefDistrictLabel)">
-          <option v-for="(key, slug) in districts" :key="slug" :value="slug">{{ t(key) }}</option>
+          <option v-for="district in districts" :key="district.slug" :value="district.slug">
+            {{ t(district.nameKey) }}
+          </option>
         </select>
         <select v-model="draftWard" :aria-label="t(housingTextKeys.wardLabel)">
           <option :value="null">{{ t(housingTextKeys.prefWardAll) }}</option>
@@ -53,7 +55,7 @@
 import { ref } from 'vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { useLocale } from '@/stores/locale'
-import { districtNameKeyBySlug } from '@/lib/housing/regions'
+import { districtNameKeyBySlug, districtOptions } from '@/lib/housing/regions'
 import type { PlotPreference } from '@/lib/housing/housingCache'
 
 const props = defineProps<{
@@ -66,7 +68,7 @@ const emit = defineEmits<{
 
 const { t } = useLocale()
 const open = ref(false)
-const districts = districtNameKeyBySlug
+const districts = districtOptions
 const draftDistrict = ref('mist')
 const draftWard = ref<number | null>(null)
 const draftPlot = ref<number | null>(null)

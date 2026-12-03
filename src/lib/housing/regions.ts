@@ -84,6 +84,18 @@ export const districtNameKeyBySlug: Record<string, string> = {
   empyreum: 'housing.district.empyreum'
 }
 
+/**
+ * 心仪地块下拉用的去重选项：表内两套别名 slug（the- 前缀 / 下划线）共享同一译名，
+ * 直接遍历 districtNameKeyBySlug 会导致选项重名，这里只保留 5 个唯一住宅区。
+ */
+export const districtOptions: ReadonlyArray<{ slug: string; nameKey: string }> = [
+  { slug: 'mist', nameKey: districtNameKeyBySlug.mist },
+  { slug: 'lavender_beds', nameKey: districtNameKeyBySlug.lavender_beds },
+  { slug: 'goblet', nameKey: districtNameKeyBySlug.goblet },
+  { slug: 'shirogane', nameKey: districtNameKeyBySlug.shirogane },
+  { slug: 'empyreum', nameKey: districtNameKeyBySlug.empyreum }
+]
+
 export function resolveDistrictNameKey(name: string): string | null {
   const slug = name.trim().toLowerCase().replace(/^the\s+/, '').replace(/\s+/g, '-')
   if (slug === 'lavender-beds') {
