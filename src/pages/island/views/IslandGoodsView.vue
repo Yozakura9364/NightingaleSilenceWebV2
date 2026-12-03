@@ -58,6 +58,44 @@
           </button>
         </div>
 
+        <div class="island-goods__favor">
+          <h3>{{ t(islandTextKeys.favorTitle) }}</h3>
+          <p class="island-goods__note">{{ t(islandTextKeys.favorNote) }}</p>
+          <div class="island-goods__favor-picks">
+            <label
+              v-for="slot in FAVOR_SLOTS"
+              :key="slot.key"
+              class="island-goods__field"
+            >
+              <span>{{ t(slot.labelKey) }}</span>
+              <select v-model="favor[slot.key]" :aria-label="t(slot.labelKey)">
+                <option value="">{{ t(islandTextKeys.weeklyAddProduct) }}</option>
+                <option
+                  v-for="product in favorOptions(slot.hours)"
+                  :key="product.id"
+                  :value="product.id"
+                >
+                  {{ nameOf(product) }}
+                </option>
+              </select>
+            </label>
+            <button
+              v-if="favorProductIds.length"
+              type="button"
+              class="island-goods__chip"
+              @click="clearFavor"
+            >
+              {{ t(islandTextKeys.favorClear) }} ✕
+            </button>
+          </div>
+          <p v-if="favorSummary.crafts.length" class="island-goods__note">
+            {{ favorSummaryLine }}
+            <template v-if="favorSummary.complete">
+              {{ t(islandTextKeys.favorTokenBonusNote) }}
+            </template>
+          </p>
+        </div>
+
         <div class="island-goods__planner">
           <h3>{{ t(islandTextKeys.scheduleTitle) }}</h3>
           <IslandRotationPlanner
@@ -70,6 +108,7 @@
             :currency="currency"
             :themes="workshopFile?.themes ?? []"
             :product-theme-ids="productThemeIds"
+            :favor-product-ids="favorProductIds"
           />
         </div>
       </template>
@@ -117,11 +156,13 @@ import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import IslandRotationPlanner from '@/pages/island/components/IslandRotationPlanner.vue'
+import { useWorkshopPlannerState, type WorkshopFavorSelection } from '@/pages/island/composables/useWorkshopPlannerState'
+import { summarizeIslandFavorTokens } from '@/lib/island/favors'
 import type { IslandPopularityLevel } from '@/lib/island/schedule'
 import { islandListSeparator, pickIslandName } from '@/lib/island/localization'
 import type { IslandWorkshopFile, IslandWorkshopProduct } from '@/lib/island/types'
 import { loadIslandWorkshop } from '@/services/island/islandApi'
-import { islandTextKeys } from '@/locales/keys/island'
+import { islandTextKeys, type IslandTextKey } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
 const { t, current } = useLocale()
@@ -129,12 +170,16 @@ const loading = ref(true)
 const error = ref(false)
 const workshopFile = ref<IslandWorkshopFile | null>(null)
 const selectedProduct = ref('')
-const constraints = ref<Record<string, IslandPopularityLevel>>({})
-const workshopLevel = ref(4)
-const restCycle = ref(2)
+// 委托选择/人气档位/等级/休息周期走本地持久化（委托与人气随周二周常逐玩家刷新）
+const { favor, popularity: constraints, workshopLevel, restCycle } = useWorkshopPlannerState()
 
 const NGA_REFERENCE_URL = 'https://bbs.nga.cn/read.php?tid=34810413'
 const POPULARITY_LEVELS = [1, 2, 3, 4] as const
+const FAVOR_SLOTS: { key: keyof WorkshopFavorSelection; hours: number; labelKey: IslandTextKey }[] = [
+  { key: 'h4', hours: 4, labelKey: islandTextKeys.favorSlot4 },
+  { key: 'h6', hours: 6, labelKey: islandTextKeys.favorSlot6 },
+  { key: 'h8', hours: 8, labelKey: islandTextKeys.favorSlot8 }
+]
 
 const products = computed<IslandWorkshopProduct[]>(() => workshopFile.value?.products ?? [])
 
@@ -176,6 +221,32 @@ function removeConstraint(productId: string) {
   delete next[productId]
   constraints.value = next
 }
+
+// 本周委托：4h/6h/8h 各一条（游戏内逐玩家随机，需手动选择；排程会置前保证完成）
+const favorProductIds = computed(() =>
+  [favor.value.h4, favor.value.h6, favor.value.h8].filter(Boolean)
+)
+
+function favorOptions(hours: number) {
+  return products.value.filter((product) => product.hours === hours)
+}
+
+function clearFavor() {
+  favor.value = { h4: '', h6: '', h8: '' }
+}
+
+const favorHours = computed(() =>
+  favorProductIds.value.map((id) => productById.value.get(id)?.hours ?? 0)
+)
+
+const favorSummary = computed(() => summarizeIslandFavorTokens(favorHours.value))
+
+const favorSummaryLine = computed(() => {
+  const template = t(islandTextKeys.favorTokenSummary)
+  return template
+    .replace('{min}', String(favorSummary.value.grandMin))
+    .replace('{max}', String(favorSummary.value.grandMax))
+})
 
 // 规划器数据：周期作业使用用户设置的人气档位（未设置的制品按普通档估算）。
 const plannerProducts = computed(() => {
@@ -360,6 +431,16 @@ section h3 {
 }
 .island-goods__planner {
   margin-top: 10px;
+}
+.island-goods__favor {
+  margin-top: 12px;
+}
+.island-goods__favor-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 8px;
 }
 .island-goods__phases {
   display: grid;

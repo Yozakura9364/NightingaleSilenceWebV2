@@ -24,6 +24,9 @@
         <small v-if="currency" class="island-planner__currency-name">{{ currency.name }}</small>
       </div>
     </div>
+    <p v-if="plan.unscheduledFavorIds.length" class="island-planner__favor-warn">
+      {{ t(islandTextKeys.favorLevelWarn) }}
+    </p>
 
     <div
       v-for="cycle in plan.cycles"
@@ -45,10 +48,12 @@
               v-for="(craft, index) in workshop.crafts"
               :key="`${craft.productId}-${index}`"
               class="island-planner__craft"
+              :class="{ 'island-planner__craft--favor': craft.isFavor }"
               :title="craftTooltip(craft)"
             >
               <IslandItemIcon :icon="craft.icon" :alt="craft.name" />
               <span class="island-planner__craft-name">{{ craft.name }}</span>
+              <small v-if="craft.isFavor" class="island-planner__craft-favor">{{ t(islandTextKeys.favorBadge) }}</small>
               <small class="island-planner__craft-meta">{{ craft.hours }}{{ t(islandTextKeys.workshopHoursUnit) }}</small>
             </span>
           </div>
@@ -94,6 +99,8 @@ const props = defineProps<{
   themes: IslandWorkshopTheme[]
   /** 制品 id → themeIds，来自 workshop.json.products */
   productThemeIds: Record<string, string[]>
+  /** 本周猫耳小员委托制品 id（排程置前保证入选） */
+  favorProductIds?: string[]
   workshopLevel: number
   restCycle: number
 }>()
@@ -111,7 +118,8 @@ const plan = computed<WeeklyPlan>(() =>
     popularityRatios: props.popularityRatios,
     grooveBonuses: props.grooveBonuses,
     workshopLevel: props.workshopLevel,
-    restCycle: props.restCycle
+    restCycle: props.restCycle,
+    favorProductIds: props.favorProductIds ?? []
   })
 )
 
@@ -126,11 +134,12 @@ function craftTraits(craft: PlannedCraft): string[] {
     .filter(Boolean)
 }
 
-/** 卡片 tooltip：特性 + 期望价值。 */
+/** 卡片 tooltip：特性 + 委托标记 + 期望价值。 */
 function craftTooltip(craft: PlannedCraft): string {
   const parts = [craft.name]
   const traits = craftTraits(craft)
   if (traits.length) parts.push(traits.join('・'))
+  if (craft.isFavor) parts.push(t(islandTextKeys.favorBadge))
   parts.push(`${craft.hours}${t(islandTextKeys.workshopHoursUnit)} · ${t(islandTextKeys.scheduleEstimatedValue)} ${craft.estimatedValue}`)
   return parts.join('\n')
 }
@@ -268,6 +277,22 @@ function cycleMaterialsTooltip(cycle: { materialTotals: Record<string, number> }
   background: var(--ns-color-surface-solid);
   font-size: 13px;
   cursor: help;
+}
+.island-planner__craft--favor {
+  border-color: var(--ns-color-accent-strong);
+}
+.island-planner__craft-favor {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--ns-color-accent-strong);
+  border-radius: 6px;
+  color: var(--ns-color-accent-strong);
+  font-size: 11px;
+}
+.island-planner__favor-warn {
+  margin: 0;
+  color: var(--ns-color-warning);
+  font-size: 13px;
 }
 .island-planner__craft-name {
   max-width: 160px;

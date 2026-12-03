@@ -33,6 +33,8 @@ export interface PlannedCraft {
   hours: number
   /** 期望价值（基础价值 × 人气倍率 × 干劲加成，已取整） */
   estimatedValue: number
+  /** 是否为本周猫耳小员委托制品（仅标记，不影响收益估算） */
+  isFavor?: boolean
 }
 
 export interface PlannedWorkshop {
@@ -54,6 +56,8 @@ export interface PlannedCycle {
 export interface WeeklyPlan {
   cycles: PlannedCycle[]
   weeklyEstimatedTotal: number
+  /** 因等级不足等原因无法排入任何队列的委托制品 id */
+  unscheduledFavorIds: string[]
 }
 
 export interface WeeklyPlanOptions {
@@ -71,6 +75,8 @@ export interface WeeklyPlanOptions {
   cycles?: number
   /** 工房数量（默认 4） */
   workshops?: number
+  /** 本周猫耳小员委托制品 id（最多 3 个；置前保证入选，不影响收益估算） */
+  favorProductIds?: string[]
 }
 
 function grooveBonusAt(grooveBonuses: number[], position: number): number {
@@ -92,6 +98,7 @@ function buildQueue(
   sorted: ScheduleProduct[],
   scores: Map<string, number>,
   skipIds: Set<string>,
+  favorIds: Set<string>,
   hoursPerCycle = 24
 ): PlannedCraft[] {
   const crafts: PlannedCraft[] = []
@@ -113,7 +120,8 @@ function buildQueue(
         name: pick.name,
         icon: pick.icon,
         hours: pick.hours,
-        estimatedValue: 0
+        estimatedValue: 0,
+        isFavor: favorIds.has(pick.id) || undefined
       })
       remaining -= pick.hours
       lastId = pick.id
@@ -126,7 +134,8 @@ function buildQueue(
       name: pick.name,
       icon: pick.icon,
       hours: pick.hours,
-      estimatedValue: 0
+      estimatedValue: 0,
+      isFavor: favorIds.has(pick.id) || undefined
     })
     remaining -= pick.hours
     lastId = pick.id
@@ -147,24 +156,35 @@ export function planWeeklySchedule(
     workshopLevel,
     restCycle,
     cycles: cycleCount = 7,
-    workshops: workshopCount = 4
+    workshops: workshopCount = 4,
+    favorProductIds = []
   } = options
 
   const ratioOf = (productId: string) =>
     popularityRatios[popularity[productId] ?? 3] ?? 1
 
-  const eligible = products.filter((product) => product.levelReq <= workshopLevel && product.value > 0)
-  const sorted = [...eligible].sort((a, b) => {
-    const scoreA = a.value * ratioOf(a.id)
-    const scoreB = b.value * ratioOf(b.id)
-    return scoreB - scoreA || b.hours - a.hours
-  })
+  const favorIds = new Set(favorProductIds)
+  // 委托制品由玩家从游戏内选择，必然满足解锁要求：绕过等级过滤保证可排程
+  const eligible = products.filter(
+    (product) =>
+      (product.levelReq <= workshopLevel || favorIds.has(product.id)) && product.value > 0
+  )
   const byId = new Map(eligible.map((product) => [product.id, product]))
-  const scores = new Map(sorted.map((product) => [product.id, product.value * ratioOf(product.id)]))
+  // 无法排入队列的委托制品（本地残留的失效 id 等会被 eligible 过滤掉）
+  const unscheduledFavorIds = favorProductIds.filter((id) => !byId.has(id))
 
-  const primaryQueue = buildQueue(sorted, scores, new Set())
+  const scoreOf = (product: ScheduleProduct) => product.value * ratioOf(product.id)
+  const byScoreDesc = (a: ScheduleProduct, b: ScheduleProduct) =>
+    scoreOf(b) - scoreOf(a) || b.hours - a.hours
+  // 委托制品置前（组内仍按分数序），保证入选主队列且最早完成；收益估算不掺排序权重
+  const favorSorted = eligible.filter((product) => favorIds.has(product.id)).sort(byScoreDesc)
+  const restSorted = eligible.filter((product) => !favorIds.has(product.id)).sort(byScoreDesc)
+  const sorted = [...favorSorted, ...restSorted]
+  const scores = new Map(sorted.map((product) => [product.id, scoreOf(product)]))
+
+  const primaryQueue = buildQueue(sorted, scores, new Set(), favorIds)
   const skipForLast = new Set(primaryQueue.map((craft) => craft.productId))
-  const secondaryQueue = buildQueue(sorted, scores, skipForLast)
+  const secondaryQueue = buildQueue(sorted, scores, skipForLast, favorIds)
 
   const restCycles = new Set([1, restCycle].filter((cycle) => cycle >= 1 && cycle <= cycleCount))
   const cycles: PlannedCycle[] = []
@@ -206,5 +226,5 @@ export function planWeeklySchedule(
     cycles.push({ cycle, rest: false, workshops, materialTotals, estimatedTotal })
   }
 
-  return { cycles, weeklyEstimatedTotal: Math.round(weeklyEstimatedTotal) }
+  return { cycles, weeklyEstimatedTotal: Math.round(weeklyEstimatedTotal), unscheduledFavorIds }
 }
