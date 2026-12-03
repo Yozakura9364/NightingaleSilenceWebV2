@@ -247,12 +247,23 @@ function readInitialServerId(): number {
 }
 
 async function initialize(): Promise<void> {
-  await alignServerIdToRegion()
-  if (region.value === 'global') {
-    await ensureWorlds()
+  if (region.value !== 'global') {
+    // CN 服务器列表是静态数据，同步校验后即可发起地块请求
     alignServerIdToRegion()
   }
-  await loadServerData(true)
+  // 地块请求只依赖 selectedServerId（localStorage/默认值），与世界列表并行拉取，
+  // 避免 paissa 两个慢请求串行叠加拖慢首屏数据
+  const plotsTask = loadServerData(true).catch(() => {})
+  if (region.value === 'global') {
+    await ensureWorlds()
+    const before = selectedServerId.value
+    alignServerIdToRegion()
+    if (selectedServerId.value !== before) {
+      // 记住的服务器在世界列表中不存在：按校正后的服务器重拉地块
+      await loadServerData(true)
+    }
+  }
+  await plotsTask
 }
 
 async function ensureWorlds(): Promise<void> {

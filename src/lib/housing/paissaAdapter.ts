@@ -185,6 +185,11 @@ export async function fetchPaissaWorldPlots(worldId: number): Promise<HousingSer
     timeoutMs: 20000
   })
 
+  // 载荷异常（如对失效 world 返回的残缺结构）按错误处理，避免静默渲染成“没有在售地块”的假空态
+  if (!detail || !Array.isArray(detail.districts)) {
+    throw new Error(`paissa world payload missing districts (world ${worldId})`)
+  }
+
   const plots: HousingPlot[] = []
   let latestUpdatedAt: number | null = null
   const nowMs = Date.now()
