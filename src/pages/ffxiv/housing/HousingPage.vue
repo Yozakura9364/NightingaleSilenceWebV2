@@ -1,7 +1,6 @@
 <template>
   <main class="ns-page housing-page">
     <div class="ns-page-shell housing-shell">
-      <HousingLotteryClock />
       <header class="housing-header">
         <div class="housing-header__top">
           <h1 class="housing-header__title">{{ t(housingTextKeys.title) }}</h1>
@@ -29,6 +28,7 @@
           />
         </div>
         <p class="housing-header__updated">{{ updatedAtText }}</p>
+        <HousingLotteryClock :region="activeRegion" />
       </header>
 
       <HousingFilterBar
