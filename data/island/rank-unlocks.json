@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ffxiv.island.rankUnlocks.v1",
-  "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标；item 为捕获用制作道具（itemId 走物品表解析，note 为行动说明）；plot 为耕地/牧场等无物品图标的设施条目（icon 用客户端无人岛标识图标 063949 起，names 手写七语）；feature 为纯机制说明（AI 依据 wiki 起草待审校；2026-12-03 按用户行式格式拆为单事实条目，R1 引导任务行由 quests 数据渲染故不重复保留）。",
+  "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标；item 为捕获用制作道具（itemId 走物品表解析，note 为行动说明）；plot 为耕地/牧场等无物品图标的设施条目（icon 用客户端无人岛标识图标 063949 起，names 手写七语）；feature 为纯机制说明（AI 依据 wiki 起草待审校；2026-12-03 按用户行式格式拆为单事实条目，R1 引导任务行由 quests 数据渲染故不重复保留）。2026-12-04 按官方客户端文本修正术语：寻路者机关→开拓小员（chs MJIProgress 仅见「开拓小员1号」，Mk.V/VI 无客户端中文名）、妖精委托→猫耳小员委托（猫耳小员 = Felicitous Furball 系官方名）、完美捕网系→高级捕兽系（Item 41643-41645，Flawless 官方中文为「高级」非「完美」）。",
   "source": [
     {
       "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Sanctuary",
@@ -29,7 +29,7 @@
       { "type": "gather", "itemId": "37564" },
       { "type": "gather", "itemId": "37565" },
       { "type": "gather", "itemId": "37566" },
-      { "type": "feature", "zh": "解锁寻路者机关 Mk.I（设施用地 I/II）", "en": "Pathfinder Mk. I (facility plots I/II)" },
+      { "type": "feature", "zh": "解锁开拓小员1号（可开拓设施用地 I/II）", "en": "Pathfinder Mk. I (facility plots I/II developable)" },
       { "type": "feature", "zh": "可在牧场放出迷你宠（装饰宠物，非牧场动物）", "en": "Minions (cosmetic pets, not pasture animals) can be released at pasture" }
     ],
     "4": [
@@ -94,7 +94,7 @@
       { "type": "gather", "itemId": "39225" },
       { "type": "gather", "itemId": "39226" },
       { "type": "gather", "itemId": "39227" },
-      { "type": "feature", "zh": "寻路者机关 Mk.V（地标 IV）", "en": "Pathfinder Mk. V (Landmark IV)" },
+      { "type": "feature", "zh": "可开拓地标用地 IV（新开拓小员进驻）", "en": "Landmark plot IV developable (new pathfinder)" },
       { "type": "feature", "zh": "铁斧的制作还需小岛木屋/耕地/牧场达 III 级且建成 4 个地标", "en": "Iron Hatchet additionally requires tier-III cabin/cropland/pasture and four landmarks" }
     ],
     "10": [
@@ -134,7 +134,7 @@
       { "type": "build", "match": "uncharted course" },
       { "type": "gather", "itemId": "41631" },
       { "type": "gather", "itemId": "41633" },
-      { "type": "feature", "zh": "寻路者机关 Mk.VI（设施 VI / 地标 V）", "en": "Pathfinder Mk. VI (Facility VI/Landmark V)" },
+      { "type": "feature", "zh": "可开拓设施用地 VI 与地标用地 V（新开拓小员进驻）", "en": "Facility plot VI and landmark plot V developable (new pathfinder)" },
       { "type": "feature", "zh": "高级洞穴探查工具：开放富矿脉采集区与第三个挖矿魔偶", "en": "Splendiferous Spelunking Tools unlock the Mother Lode and a third digging mammet" },
       { "type": "feature", "zh": "家具柜幻化上限 90、宠物栏 50", "en": "Furnishing glamour cap 90, minion slots 50" }
     ],
@@ -158,10 +158,11 @@
       { "type": "build", "match": "sanctuary sanctuary" },
       { "type": "build", "match": "aetherial arbor" },
       { "type": "feature", "zh": "开拓工房 V：青船币收益 +40%", "en": "Workshop V (+40% Seafarer's Cowries)" },
-      { "type": "feature", "zh": "解锁妖精委托（Felicitous Favors）", "en": "Felicitous Favors unlocked" }
+      { "type": "feature", "zh": "解锁猫耳小员委托（Felicitous Favors）", "en": "Felicitous Favors unlocked" },
+      { "type": "feature", "zh": "新增货币猫耳小员票据（完成委托获得）", "en": "New currency: Felicitous Tokens (earned from favors)" }
     ],
     "20": [
-      { "type": "feature", "zh": "可制作完美捕网/围栏/安眠香（捕获成功率更高）", "en": "Flawless Net/Restraints/Soporifics craftable" }
+      { "type": "feature", "zh": "可制作高级捕兽网/高级捕兽绳/高级捕兽用催眠球（必定捕获对应体型动物）", "en": "Flawless Net/Restraints/Soporifics craftable (guaranteed capture of matching size)" }
     ]
   }
 }

@@ -1532,8 +1532,8 @@
       {
         "kind": "feature",
         "text": {
-          "zh": "解锁寻路者机关 Mk.I（设施用地 I/II）",
-          "en": "Pathfinder Mk. I (facility plots I/II)"
+          "zh": "解锁开拓小员1号（可开拓设施用地 I/II）",
+          "en": "Pathfinder Mk. I (facility plots I/II developable)"
         }
       },
       {
@@ -3383,8 +3383,8 @@
       {
         "kind": "feature",
         "text": {
-          "zh": "寻路者机关 Mk.V（地标 IV）",
-          "en": "Pathfinder Mk. V (Landmark IV)"
+          "zh": "可开拓地标用地 IV（新开拓小员进驻）",
+          "en": "Landmark plot IV developable (new pathfinder)"
         }
       },
       {
@@ -4310,8 +4310,8 @@
       {
         "kind": "feature",
         "text": {
-          "zh": "寻路者机关 Mk.VI（设施 VI / 地标 V）",
-          "en": "Pathfinder Mk. VI (Facility VI/Landmark V)"
+          "zh": "可开拓设施用地 VI 与地标用地 V（新开拓小员进驻）",
+          "en": "Facility plot VI and landmark plot V developable (new pathfinder)"
         }
       },
       {
@@ -4977,8 +4977,15 @@
       {
         "kind": "feature",
         "text": {
-          "zh": "解锁妖精委托（Felicitous Favors）",
+          "zh": "解锁猫耳小员委托（Felicitous Favors）",
           "en": "Felicitous Favors unlocked"
+        }
+      },
+      {
+        "kind": "feature",
+        "text": {
+          "zh": "新增货币猫耳小员票据（完成委托获得）",
+          "en": "New currency: Felicitous Tokens (earned from favors)"
         }
       }
     ],
@@ -4986,8 +4993,8 @@
       {
         "kind": "feature",
         "text": {
-          "zh": "可制作完美捕网/围栏/安眠香（捕获成功率更高）",
-          "en": "Flawless Net/Restraints/Soporifics craftable"
+          "zh": "可制作高级捕兽网/高级捕兽绳/高级捕兽用催眠球（必定捕获对应体型动物）",
+          "en": "Flawless Net/Restraints/Soporifics craftable (guaranteed capture of matching size)"
         }
       }
     ]
