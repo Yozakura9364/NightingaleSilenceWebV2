@@ -116,6 +116,9 @@ function hasUsage(item: GearCofferContentItem): boolean {
           <span class="gc-contents__status" :class="borderClass(status)">{{ itemStatus(status) }}</span>
         </p>
         <p class="gc-contents__meta">
+          <span>{{ refName(catalog.ref.classJobCategories, item.classJobCategoryId) }}</span>
+        </p>
+        <p class="gc-contents__meta">
           <span>{{ t(gearCofferTextKeys.tooltipEquipLevel).replace('{level}', String(item.equipLevel)) }}</span>
           <span>{{ t(gearCofferTextKeys.tooltipItemLevel).replace('{ilvl}', String(item.itemLevel)) }}</span>
         </p>
