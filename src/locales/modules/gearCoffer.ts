@@ -17,8 +17,6 @@ export const gearCofferUiMessages: UiMessageMap = {
   'gearCoffer.openHint': msg({ zh: '用 {roles} 开', en: 'Open as {roles}', ja: '{roles} で開封', ko: '{roles}로 개봉' }),
   'gearCoffer.moreRoles': msg({ zh: '等 {count} 种', en: '+{count} more', ja: 'ほか{count}種', ko: '외 {count}종' }),
   'gearCoffer.questSource': msg({ zh: '来源任务', en: 'Source quests', ja: '入手クエスト', ko: '획득 퀘스트' }),
-  'gearCoffer.questMain': msg({ zh: '主线', en: 'Main Story', ja: 'メイン', ko: '메인' }),
-  'gearCoffer.questSide': msg({ zh: '支线', en: 'Side Story', ja: 'サブ', ko: '서브' }),
   'gearCoffer.cardClose': msg({ zh: '收起', en: 'Collapse', ja: '閉じる', ko: '접기' }),
   'gearCoffer.cardContents': msg({ zh: '开箱详情', en: 'Coffer contents', ja: '開封内容', ko: '개봉 내용' }),
   'gearCoffer.usageLabel': msg({ zh: '可用于', en: 'Can be turned in for', ja: '納品先', ko: '납품처' }),

@@ -14,8 +14,6 @@ export const gearCofferTextKeys = {
   openHint: 'gearCoffer.openHint',
   moreRoles: 'gearCoffer.moreRoles',
   questSource: 'gearCoffer.questSource',
-  questMain: 'gearCoffer.questMain',
-  questSide: 'gearCoffer.questSide',
   cardClose: 'gearCoffer.cardClose',
   cardContents: 'gearCoffer.cardContents',
   usageLabel: 'gearCoffer.usageLabel',

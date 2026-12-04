@@ -66,6 +66,8 @@ const MAIN_STORY_GENRES = new Set([8, 11, 13])
 const EXPANSION_BY_LEVEL = { 70: 'shb', 80: 'ew', 90: 'dt' }
 
 const tf = (value) => value === '1' || value === 'True'
+// 任务/理符名称清洗：去掉首尾私有区字形（游戏内嵌图标字符 U+E000-F8FF）与空白。
+const cleanGameName = (value) => (value || '').replace(/^[\uE000-\uF8FF\s]+/, '').replace(/[\uE000-\uF8FF\s]+$/, '')
 
 // ---------------------------------------------------------------------------
 // 输入装载
@@ -417,7 +419,7 @@ const leves = new Map()
   for (const row of table.rows) {
     const id = Number(row[idIx] || 0)
     if (!id) continue
-    leves.set(id, { id, level: Number(row[levelIx] || 0), classJobCategoryId: Number(row[cjcIx] || 0) })
+    leves.set(id, { id, level: Number(row[levelIx] || 0), classJobCategoryId: Number(row[cjcIx] || 0), zhName: cleanGameName(row[nameIx]) })
   }
   const enTable = tables.get('en/Leve')
   const enNameIx = fieldIndex(enTable, 'Name')
@@ -429,7 +431,7 @@ const leves = new Map()
   for (const row of table.rows) {
     const id = Number(row[idIx] || 0)
     const leve = leves.get(id)
-    if (leve) leve.zhName = row[nameIx] || ''
+    if (leve && !leve.zhName) leve.zhName = cleanGameName(row[nameIx])
   }
 }
 function leveNames(leve) {
@@ -502,22 +504,22 @@ const itemQuests = new Map() // itemId -> [{questId, kind}]
   }
 }
 
-const questInfo = new Map() // questId -> { names, level, genre, genreKind, place }
+const questInfo = new Map() // questId -> { names, level, genre, genreKind, iconId, place }
 {
   const chs = tables.get('chs/Quest')
   const en = tables.get('en/Quest')
-  const chsIdx = { id: fieldIndex(chs, '#'), name: fieldIndex(chs, 'Name'), level: fieldIndex(chs, 'ClassJobLevel[0]'), genre: fieldIndex(chs, 'JournalGenre'), place: fieldIndex(chs, 'PlaceName') }
+  const chsIdx = { id: fieldIndex(chs, '#'), name: fieldIndex(chs, 'Name'), level: fieldIndex(chs, 'ClassJobLevel[0]'), genre: fieldIndex(chs, 'JournalGenre'), place: fieldIndex(chs, 'PlaceName'), eventIconType: fieldIndex(chs, 'EventIconType') }
   const enIdx = { id: fieldIndex(en, '#'), name: fieldIndex(en, 'Name') }
   const chsNameById = new Map()
   for (const row of chs.rows) {
     const id = row[chsIdx.id]
     if (!id) continue
-    chsNameById.set(id, { zh: row[chsIdx.name] || '' })
+    chsNameById.set(id, { zh: cleanGameName(row[chsIdx.name]) })
   }
   for (const row of en.rows) {
     const id = row[enIdx.id]
     const entry = chsNameById.get(id)
-    if (entry) entry.en = row[enIdx.name] || ''
+    if (entry) entry.en = cleanGameName(row[enIdx.name])
   }
   const chsPlaceById = new Map()
   for (const row of chs.rows) {
@@ -525,17 +527,24 @@ const questInfo = new Map() // questId -> { names, level, genre, genreKind, plac
     if (!id) continue
     chsPlaceById.set(id, Number(row[chsIdx.place] || 0))
   }
+  // 任务类型图标（场标）：主线=071001；非主线 EventIconType=8=蓝色支线 071141
+  // （理符开放/以太银流/区域剧情/职业解锁等，Icon 为 0 的是纯蓝标，带专属图标的也归此类）；
+  // 其余=黄色支线 071021。
   for (const row of chs.rows) {
     const id = row[chsIdx.id]
     if (!id) continue
     const entry = chsNameById.get(id)
     const placeId = chsPlaceById.get(id) || 0
     const genre = Number(row[chsIdx.genre] || 0)
+    const eventIconType = Number(row[chsIdx.eventIconType] || 0)
+    const genreKind = MAIN_STORY_GENRES.has(genre) ? 'main' : 'side'
+    const iconId = genreKind === 'main' ? 71001 : eventIconType === 8 ? 71141 : 71021
     questInfo.set(id, {
       names: bilingualNames({ zh: entry?.zh || '', en: entry?.en || entry?.zh || '' }),
       level: Number(row[chsIdx.level] || 0),
       genre,
-      genreKind: MAIN_STORY_GENRES.has(genre) ? 'main' : 'side',
+      genreKind,
+      iconId,
       placeNames: localizedRefName(placeRef, placeId),
     })
   }

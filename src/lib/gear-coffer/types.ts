@@ -45,6 +45,8 @@ export interface GearCofferQuestSource {
   level: number
   genre: number
   genreKind: 'main' | 'side'
+  /** 任务场标图标（071001=主线 / 071141=蓝色支线 / 071021=黄色支线）。 */
+  iconId: number
   placeNames: GearCofferNames | null
 }
 

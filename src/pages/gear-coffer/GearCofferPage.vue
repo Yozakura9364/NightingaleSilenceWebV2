@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import AppTabs from '@/components/AppTabs.vue'
+import { getFfxivItemIconHr1Url, getFfxivItemIconUrl } from '@/lib/ffxiv/itemIcon'
 import GearCofferBox from '@/pages/gear-coffer/components/GearCofferBox.vue'
 import GearCofferContents from '@/pages/gear-coffer/components/GearCofferContents.vue'
 import type {
@@ -121,11 +122,19 @@ function tooltipStyle(): Record<string, string> {
   return { left: `${tooltip.value.x}px`, top: `${tooltip.value.y}px` }
 }
 
-function cofferQuestSummary(coffer: GearCofferCoffer): string {
-  return coffer.quests
-    .slice(0, 4)
-    .map((quest) => `${localeName(quest.names)}（${quest.genreKind === 'main' ? t(gearCofferTextKeys.questMain) : t(gearCofferTextKeys.questSide)}）`)
-    .join('、')
+function tooltipQuestEntries(coffer: GearCofferCoffer) {
+  return coffer.quests.slice(0, 4).map((quest) => ({
+    iconId: quest.iconId,
+    name: localeName(quest.names)
+  }))
+}
+
+function questMarkerIconUrl(iconId: number): string {
+  return getFfxivItemIconUrl(iconId)
+}
+
+function questMarkerIconFallbackUrl(iconId: number): string {
+  return getFfxivItemIconHr1Url(iconId)
 }
 
 onMounted(async () => {
@@ -210,7 +219,20 @@ onBeforeUnmount(() => {
           {{ fmt(t(gearCofferTextKeys.tierItemLevelLabel), { ilvl: tooltip.coffer.contents[0]?.itemLevel ?? 0 }) }}
         </p>
         <p v-if="tooltip.coffer.quests.length" class="gear-coffer-tooltip__line">
-          <span class="gear-coffer-tooltip__label">{{ t(gearCofferTextKeys.questSource) }}：</span>{{ cofferQuestSummary(tooltip.coffer) }}
+          <span class="gear-coffer-tooltip__label">{{ t(gearCofferTextKeys.questSource) }}：</span>
+          <span
+            v-for="(quest, index) in tooltipQuestEntries(tooltip.coffer)"
+            :key="index"
+            class="gear-coffer-tooltip__quest"
+          >
+            <img
+              class="gear-coffer-tooltip__quest-icon"
+              :src="questMarkerIconUrl(quest.iconId)"
+              :srcset="`${questMarkerIconUrl(quest.iconId)} 1x, ${questMarkerIconFallbackUrl(quest.iconId)} 2x`"
+              alt=""
+            >{{ quest.name }}<template v-if="index < tooltipQuestEntries(tooltip.coffer).length - 1">、</template>
+          </span>
+          <span v-if="tooltip.coffer.quests.length > 4">…</span>
         </p>
       </div>
     </Teleport>
@@ -339,5 +361,13 @@ onBeforeUnmount(() => {
 
 .gear-coffer-tooltip__label {
   opacity: 0.7;
+}
+
+.gear-coffer-tooltip__quest-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -4px;
+  margin-right: 2px;
 }
 </style>

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schemaVersion": "ffxiv.gearCoffer.sources.v1",
-  "generatedAt": "2026-12-04T03:15:35.302Z",
+  "generatedAt": "2026-12-04T08:33:10.620Z",
   "source": {
     "url": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Item.csv",
     "locale": "zh",
@@ -122,10 +122,10 @@
       "ClassJobCategory": {
         "locale": "en",
         "sheet": "ClassJobCategory",
-        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/en/ClassJobCategory.csv",
-        "sha256": "bba35cd8e5328b7a143fdd83b57b9f1e3bf08434dc7b264366b25f66651ddbe2",
-        "repository": "Yozakura9364/ffxiv-datamining",
-        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/en/ClassJobCategory.csv",
+        "sha256": "43c8d53fe0e145817d69e809d74bbbad80c00e78f4604a79932d71f82ada80ad",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
       },
       "BaseParam": {
         "locale": "en",
@@ -290,10 +290,10 @@
       "ClassJobCategory": {
         "locale": "fr",
         "sheet": "ClassJobCategory",
-        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/fr/ClassJobCategory.csv",
-        "sha256": "096167f35ad1bcfe7a1951b0ee4f3345397a588489ebf15e538730ded559b461",
-        "repository": "Yozakura9364/ffxiv-datamining",
-        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/fr/ClassJobCategory.csv",
+        "sha256": "57f233a51692a8f6119fec2f51bafe289d70e55b9ea64f69b78d90a57a8d7db6",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
       },
       "BaseParam": {
         "locale": "fr",
@@ -332,10 +332,10 @@
       "ClassJobCategory": {
         "locale": "de",
         "sheet": "ClassJobCategory",
-        "source": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/de/ClassJobCategory.csv",
-        "sha256": "ed7324aa8b805fda92b47840b09be3968883fabd560c091997edbde4da39a959",
-        "repository": "Yozakura9364/ffxiv-datamining",
-        "revision": "c3eb7afa698bd9b969fd6f80fa6b305611f15eb0"
+        "source": "https://raw.githubusercontent.com/InfSein/ffxiv-datamining-mixed/3e155615d0896d4a3a1e63900c6bf93385c68aa6/de/ClassJobCategory.csv",
+        "sha256": "18abff514fec633aea15a706ee92f3b4610e93ba48182967995841cdbe98cedd",
+        "repository": "InfSein/ffxiv-datamining-mixed",
+        "revision": "3e155615d0896d4a3a1e63900c6bf93385c68aa6"
       },
       "BaseParam": {
         "locale": "de",

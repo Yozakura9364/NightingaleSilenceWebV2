@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schemaVersion": "ffxiv.gearCoffer.catalog.v1",
-  "generatedAt": "2026-12-04T03:15:35.302Z",
+  "generatedAt": "2026-12-04T08:33:10.620Z",
   "source": {
     "url": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Item.csv",
     "locale": "zh",
@@ -68,6 +68,7 @@
                   "level": 70,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "石之家",
                     "en": "The Rising Stones",
@@ -958,6 +959,7 @@
                   "level": 70,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -1319,6 +1321,7 @@
                   "level": 70,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -1657,6 +1660,7 @@
                   "level": 70,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -2009,6 +2013,7 @@
                   "level": 70,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -2379,6 +2384,7 @@
                   "level": 70,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "游末邦",
                     "en": "Eulmore",
@@ -2713,17 +2719,18 @@
                   "questId": "68888",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 肉食欲望",
-                    "en": " A Meating Long Overdue",
-                    "ja": " 肉食欲望",
-                    "ko": " 肉食欲望",
-                    "tc": " 肉食欲望",
-                    "fr": " 肉食欲望",
-                    "de": " 肉食欲望"
+                    "zh": "肉食欲望",
+                    "en": "A Meating Long Overdue",
+                    "ja": "肉食欲望",
+                    "ko": "肉食欲望",
+                    "tc": "肉食欲望",
+                    "fr": "肉食欲望",
+                    "de": "肉食欲望"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -2983,17 +2990,18 @@
                   "questId": "68899",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 爱操心的父亲",
-                    "en": " Mollycoddled Mord",
-                    "ja": " 爱操心的父亲",
-                    "ko": " 爱操心的父亲",
-                    "tc": " 爱操心的父亲",
-                    "fr": " 爱操心的父亲",
-                    "de": " 爱操心的父亲"
+                    "zh": "爱操心的父亲",
+                    "en": "Mollycoddled Mord",
+                    "ja": "爱操心的父亲",
+                    "ko": "爱操心的父亲",
+                    "tc": "爱操心的父亲",
+                    "fr": "爱操心的父亲",
+                    "de": "爱操心的父亲"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -3237,17 +3245,18 @@
                   "questId": "68884",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 寻求防具模特",
-                    "en": " A Fitting Challenge",
-                    "ja": " 寻求防具模特",
-                    "ko": " 寻求防具模特",
-                    "tc": " 寻求防具模特",
-                    "fr": " 寻求防具模特",
-                    "de": " 寻求防具模特"
+                    "zh": "寻求防具模特",
+                    "en": "A Fitting Challenge",
+                    "ja": "寻求防具模特",
+                    "ko": "寻求防具模特",
+                    "tc": "寻求防具模特",
+                    "fr": "寻求防具模特",
+                    "de": "寻求防具模特"
                   },
                   "level": 70,
                   "genre": 132,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -3491,17 +3500,18 @@
                   "questId": "68890",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 力争上游",
-                    "en": " A Feeling in the Belly",
-                    "ja": " 力争上游",
-                    "ko": " 力争上游",
-                    "tc": " 力争上游",
-                    "fr": " 力争上游",
-                    "de": " 力争上游"
+                    "zh": "力争上游",
+                    "en": "A Feeling in the Belly",
+                    "ja": "力争上游",
+                    "ko": "力争上游",
+                    "tc": "力争上游",
+                    "fr": "力争上游",
+                    "de": "力争上游"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -3516,17 +3526,18 @@
                   "questId": "68895",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 金黄麦酒",
-                    "en": " A Drop of Sunshine",
-                    "ja": " 金黄麦酒",
-                    "ko": " 金黄麦酒",
-                    "tc": " 金黄麦酒",
-                    "fr": " 金黄麦酒",
-                    "de": " 金黄麦酒"
+                    "zh": "金黄麦酒",
+                    "en": "A Drop of Sunshine",
+                    "ja": "金黄麦酒",
+                    "ko": "金黄麦酒",
+                    "tc": "金黄麦酒",
+                    "fr": "金黄麦酒",
+                    "de": "金黄麦酒"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -3808,6 +3819,7 @@
                   "level": 72,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -4862,6 +4874,7 @@
                   "level": 72,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -5244,6 +5257,7 @@
                   "level": 72,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -5628,6 +5642,7 @@
                   "level": 72,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -6026,6 +6041,7 @@
                   "level": 72,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -6413,17 +6429,18 @@
                   "questId": "68928",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 名字的意义",
-                    "en": " What's in a Name",
-                    "ja": " 名字的意义",
-                    "ko": " 名字的意义",
-                    "tc": " 名字的意义",
-                    "fr": " 名字的意义",
-                    "de": " 名字的意义"
+                    "zh": "名字的意义",
+                    "en": "What's in a Name",
+                    "ja": "名字的意义",
+                    "ko": "名字的意义",
+                    "tc": "名字的意义",
+                    "fr": "名字的意义",
+                    "de": "名字的意义"
                   },
                   "level": 70,
                   "genre": 137,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -6788,17 +6805,18 @@
                   "questId": "68931",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 寻寻觅觅",
-                    "en": " The Forbidden Lran",
-                    "ja": " 寻寻觅觅",
-                    "ko": " 寻寻觅觅",
-                    "tc": " 寻寻觅觅",
-                    "fr": " 寻寻觅觅",
-                    "de": " 寻寻觅觅"
+                    "zh": "寻寻觅觅",
+                    "en": "The Forbidden Lran",
+                    "ja": "寻寻觅觅",
+                    "ko": "寻寻觅觅",
+                    "tc": "寻寻觅觅",
+                    "fr": "寻寻觅觅",
+                    "de": "寻寻觅觅"
                   },
                   "level": 70,
                   "genre": 137,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -7042,17 +7060,18 @@
                   "questId": "68943",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 可靠的名人！",
-                    "en": " The Dependable Darling",
-                    "ja": " 可靠的名人！",
-                    "ko": " 可靠的名人！",
-                    "tc": " 可靠的名人！",
-                    "fr": " 可靠的名人！",
-                    "de": " 可靠的名人！"
+                    "zh": "可靠的名人！",
+                    "en": "The Dependable Darling",
+                    "ja": "可靠的名人！",
+                    "ko": "可靠的名人！",
+                    "tc": "可靠的名人！",
+                    "fr": "可靠的名人！",
+                    "de": "可靠的名人！"
                   },
                   "level": 70,
                   "genre": 137,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -7312,17 +7331,18 @@
                   "questId": "68927",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 清融街逍遥自在？",
-                    "en": " Inglourious Bath Stewards",
-                    "ja": " 清融街逍遥自在？",
-                    "ko": " 清融街逍遥自在？",
-                    "tc": " 清融街逍遥自在？",
-                    "fr": " 清融街逍遥自在？",
-                    "de": " 清融街逍遥自在？"
+                    "zh": "清融街逍遥自在？",
+                    "en": "Inglourious Bath Stewards",
+                    "ja": "清融街逍遥自在？",
+                    "ko": "清融街逍遥自在？",
+                    "tc": "清融街逍遥自在？",
+                    "fr": "清融街逍遥自在？",
+                    "de": "清融街逍遥自在？"
                   },
                   "level": 70,
                   "genre": 134,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "雷克兰德",
                     "en": "Lakeland",
@@ -7589,17 +7609,18 @@
                   "questId": "68923",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 给严命城的物资",
-                    "en": " You've Got the Tatch",
-                    "ja": " 给严命城的物资",
-                    "ko": " 给严命城的物资",
-                    "tc": " 给严命城的物资",
-                    "fr": " 给严命城的物资",
-                    "de": " 给严命城的物资"
+                    "zh": "给严命城的物资",
+                    "en": "You've Got the Tatch",
+                    "ja": "给严命城的物资",
+                    "ko": "给严命城的物资",
+                    "tc": "给严命城的物资",
+                    "fr": "给严命城的物资",
+                    "de": "给严命城的物资"
                   },
                   "level": 70,
                   "genre": 134,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "雷克兰德",
                     "en": "Lakeland",
@@ -7625,6 +7646,7 @@
                   "level": 73,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "伊尔美格",
                     "en": "Il Mheg",
@@ -7906,6 +7928,7 @@
                   "level": 74,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -8836,6 +8859,7 @@
                   "level": 74,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -9229,6 +9253,7 @@
                   "level": 75,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -9595,6 +9620,7 @@
                   "level": 74,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -9963,6 +9989,7 @@
                   "level": 74,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "雷克兰德",
                     "en": "Lakeland",
@@ -10315,6 +10342,7 @@
                   "level": 74,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -10656,17 +10684,18 @@
                   "questId": "68989",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 告白要在集落外",
-                    "en": " From the Heart",
-                    "ja": " 告白要在集落外",
-                    "ko": " 告白要在集落外",
-                    "tc": " 告白要在集落外",
-                    "fr": " 告白要在集落外",
-                    "de": " 告白要在集落外"
+                    "zh": "告白要在集落外",
+                    "en": "From the Heart",
+                    "ja": "告白要在集落外",
+                    "ko": "告白要在集落外",
+                    "tc": "告白要在集落外",
+                    "fr": "告白要在集落外",
+                    "de": "告白要在集落外"
                   },
                   "level": 70,
                   "genre": 138,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -10917,17 +10946,18 @@
                   "questId": "68982",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 希望幸存的要塞",
-                    "en": " Pick Their Poison",
-                    "ja": " 希望幸存的要塞",
-                    "ko": " 希望幸存的要塞",
-                    "tc": " 希望幸存的要塞",
-                    "fr": " 希望幸存的要塞",
-                    "de": " 希望幸存的要塞"
+                    "zh": "希望幸存的要塞",
+                    "en": "Pick Their Poison",
+                    "ja": "希望幸存的要塞",
+                    "ko": "希望幸存的要塞",
+                    "tc": "希望幸存的要塞",
+                    "fr": "希望幸存的要塞",
+                    "de": "希望幸存的要塞"
                   },
                   "level": 70,
                   "genre": 138,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -11187,17 +11217,18 @@
                   "questId": "68984",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 年轻的导师与粗暴的男子",
-                    "en": " Paved with Good Intentions",
-                    "ja": " 年轻的导师与粗暴的男子",
-                    "ko": " 年轻的导师与粗暴的男子",
-                    "tc": " 年轻的导师与粗暴的男子",
-                    "fr": " 年轻的导师与粗暴的男子",
-                    "de": " 年轻的导师与粗暴的男子"
+                    "zh": "年轻的导师与粗暴的男子",
+                    "en": "Paved with Good Intentions",
+                    "ja": "年轻的导师与粗暴的男子",
+                    "ko": "年轻的导师与粗暴的男子",
+                    "tc": "年轻的导师与粗暴的男子",
+                    "fr": "年轻的导师与粗暴的男子",
+                    "de": "年轻的导师与粗暴的男子"
                   },
                   "level": 70,
                   "genre": 138,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -11455,17 +11486,18 @@
                   "questId": "68992",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 只剩下了她孤独一人",
-                    "en": " On Her Own",
-                    "ja": " 只剩下了她孤独一人",
-                    "ko": " 只剩下了她孤独一人",
-                    "tc": " 只剩下了她孤独一人",
-                    "fr": " 只剩下了她孤独一人",
-                    "de": " 只剩下了她孤独一人"
+                    "zh": "只剩下了她孤独一人",
+                    "en": "On Her Own",
+                    "ja": "只剩下了她孤独一人",
+                    "ko": "只剩下了她孤独一人",
+                    "tc": "只剩下了她孤独一人",
+                    "fr": "只剩下了她孤独一人",
+                    "de": "只剩下了她孤独一人"
                   },
                   "level": 70,
                   "genre": 134,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "雷克兰德",
                     "en": "Lakeland",
@@ -11480,17 +11512,18 @@
                   "questId": "69011",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 古老的祈愿仪式",
-                    "en": " Thoughts and Prayers",
-                    "ja": " 古老的祈愿仪式",
-                    "ko": " 古老的祈愿仪式",
-                    "tc": " 古老的祈愿仪式",
-                    "fr": " 古老的祈愿仪式",
-                    "de": " 古老的祈愿仪式"
+                    "zh": "古老的祈愿仪式",
+                    "en": "Thoughts and Prayers",
+                    "ja": "古老的祈愿仪式",
+                    "ko": "古老的祈愿仪式",
+                    "tc": "古老的祈愿仪式",
+                    "fr": "古老的祈愿仪式",
+                    "de": "古老的祈愿仪式"
                   },
                   "level": 70,
                   "genre": 138,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "拉凯提卡大森林",
                     "en": "The Rak'tika Greatwood",
@@ -11758,6 +11791,7 @@
                   "level": 76,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -12766,6 +12800,7 @@
                   "level": 76,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -13150,6 +13185,7 @@
                   "level": 76,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -13523,17 +13559,18 @@
                   "questId": "69025",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 空房子的地图",
-                    "en": " Shovel or Boogie",
-                    "ja": " 空房子的地图",
-                    "ko": " 空房子的地图",
-                    "tc": " 空房子的地图",
-                    "fr": " 空房子的地图",
-                    "de": " 空房子的地图"
+                    "zh": "空房子的地图",
+                    "en": "Shovel or Boogie",
+                    "ja": "空房子的地图",
+                    "ko": "空房子的地图",
+                    "tc": "空房子的地图",
+                    "fr": "空房子的地图",
+                    "de": "空房子的地图"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -13909,6 +13946,7 @@
                   "level": 76,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -14257,17 +14295,18 @@
                   "questId": "69031",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 旅行者是新手矿工？",
-                    "en": " Whistle While You Shirk",
-                    "ja": " 旅行者是新手矿工？",
-                    "ko": " 旅行者是新手矿工？",
-                    "tc": " 旅行者是新手矿工？",
-                    "fr": " 旅行者是新手矿工？",
-                    "de": " 旅行者是新手矿工？"
+                    "zh": "旅行者是新手矿工？",
+                    "en": "Whistle While You Shirk",
+                    "ja": "旅行者是新手矿工？",
+                    "ko": "旅行者是新手矿工？",
+                    "tc": "旅行者是新手矿工？",
+                    "fr": "旅行者是新手矿工？",
+                    "de": "旅行者是新手矿工？"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -14602,17 +14641,18 @@
                   "questId": "69035",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 在大矿山寻人",
-                    "en": " Big Sister Is Watching You",
-                    "ja": " 在大矿山寻人",
-                    "ko": " 在大矿山寻人",
-                    "tc": " 在大矿山寻人",
-                    "fr": " 在大矿山寻人",
-                    "de": " 在大矿山寻人"
+                    "zh": "在大矿山寻人",
+                    "en": "Big Sister Is Watching You",
+                    "ja": "在大矿山寻人",
+                    "ko": "在大矿山寻人",
+                    "tc": "在大矿山寻人",
+                    "fr": "在大矿山寻人",
+                    "de": "在大矿山寻人"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -14879,17 +14919,18 @@
                   "questId": "69050",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 归还烟斗",
-                    "en": " The Piping of the Dead",
-                    "ja": " 归还烟斗",
-                    "ko": " 归还烟斗",
-                    "tc": " 归还烟斗",
-                    "fr": " 归还烟斗",
-                    "de": " 归还烟斗"
+                    "zh": "归还烟斗",
+                    "en": "The Piping of the Dead",
+                    "ja": "归还烟斗",
+                    "ko": "归还烟斗",
+                    "tc": "归还烟斗",
+                    "fr": "归还烟斗",
+                    "de": "归还烟斗"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -15140,17 +15181,18 @@
                   "questId": "69064",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 尾牵尾",
-                    "en": " The Rutabite at the End of the Tunnel",
-                    "ja": " 尾牵尾",
-                    "ko": " 尾牵尾",
-                    "tc": " 尾牵尾",
-                    "fr": " 尾牵尾",
-                    "de": " 尾牵尾"
+                    "zh": "尾牵尾",
+                    "en": "The Rutabite at the End of the Tunnel",
+                    "ja": "尾牵尾",
+                    "ko": "尾牵尾",
+                    "tc": "尾牵尾",
+                    "fr": "尾牵尾",
+                    "de": "尾牵尾"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -15394,17 +15436,18 @@
                   "questId": "69028",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 找回矿工",
-                    "en": " A Relatively Miner Issue",
-                    "ja": " 找回矿工",
-                    "ko": " 找回矿工",
-                    "tc": " 找回矿工",
-                    "fr": " 找回矿工",
-                    "de": " 找回矿工"
+                    "zh": "找回矿工",
+                    "en": "A Relatively Miner Issue",
+                    "ja": "找回矿工",
+                    "ko": "找回矿工",
+                    "tc": "找回矿工",
+                    "fr": "找回矿工",
+                    "de": "找回矿工"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -15419,17 +15462,18 @@
                   "questId": "69042",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 蛋，要拿",
-                    "en": " The Yolk's on You",
-                    "ja": " 蛋，要拿",
-                    "ko": " 蛋，要拿",
-                    "tc": " 蛋，要拿",
-                    "fr": " 蛋，要拿",
-                    "de": " 蛋，要拿"
+                    "zh": "蛋，要拿",
+                    "en": "The Yolk's on You",
+                    "ja": "蛋，要拿",
+                    "ko": "蛋，要拿",
+                    "tc": "蛋，要拿",
+                    "fr": "蛋，要拿",
+                    "de": "蛋，要拿"
                   },
                   "level": 70,
                   "genre": 136,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "安穆·艾兰",
                     "en": "Amh Araeng",
@@ -15706,6 +15750,7 @@
                   "level": 78,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -16680,17 +16725,18 @@
                   "questId": "69079",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 群龙无首",
-                    "en": " Supplying Estimates",
-                    "ja": " 群龙无首",
-                    "ko": " 群龙无首",
-                    "tc": " 群龙无首",
-                    "fr": " 群龙无首",
-                    "de": " 群龙无首"
+                    "zh": "群龙无首",
+                    "en": "Supplying Estimates",
+                    "ja": "群龙无首",
+                    "ko": "群龙无首",
+                    "tc": "群龙无首",
+                    "fr": "群龙无首",
+                    "de": "群龙无首"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -17082,6 +17128,7 @@
                   "level": 78,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -17462,17 +17509,18 @@
                   "questId": "69087",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 成年矮人也有孩子的烦恼",
-                    "en": " Beneath the Beard",
-                    "ja": " 成年矮人也有孩子的烦恼",
-                    "ko": " 成年矮人也有孩子的烦恼",
-                    "tc": " 成年矮人也有孩子的烦恼",
-                    "fr": " 成年矮人也有孩子的烦恼",
-                    "de": " 成年矮人也有孩子的烦恼"
+                    "zh": "成年矮人也有孩子的烦恼",
+                    "en": "Beneath the Beard",
+                    "ja": "成年矮人也有孩子的烦恼",
+                    "ko": "成年矮人也有孩子的烦恼",
+                    "tc": "成年矮人也有孩子的烦恼",
+                    "fr": "成年矮人也有孩子的烦恼",
+                    "de": "成年矮人也有孩子的烦恼"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -17841,6 +17889,7 @@
                   "level": 78,
                   "genre": 8,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -18212,17 +18261,18 @@
                   "questId": "69076",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 高地的木材筹备",
-                    "en": " Timber for the Taking",
-                    "ja": " 高地的木材筹备",
-                    "ko": " 高地的木材筹备",
-                    "tc": " 高地的木材筹备",
-                    "fr": " 高地的木材筹备",
-                    "de": " 高地的木材筹备"
+                    "zh": "高地的木材筹备",
+                    "en": "Timber for the Taking",
+                    "ja": "高地的木材筹备",
+                    "ko": "高地的木材筹备",
+                    "tc": "高地的木材筹备",
+                    "fr": "高地的木材筹备",
+                    "de": "高地的木材筹备"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -18603,17 +18653,18 @@
                   "questId": "69089",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 捉住钻石小偷",
-                    "en": " Knocking the Knockers",
-                    "ja": " 捉住钻石小偷",
-                    "ko": " 捉住钻石小偷",
-                    "tc": " 捉住钻石小偷",
-                    "fr": " 捉住钻石小偷",
-                    "de": " 捉住钻石小偷"
+                    "zh": "捉住钻石小偷",
+                    "en": "Knocking the Knockers",
+                    "ja": "捉住钻石小偷",
+                    "ko": "捉住钻石小偷",
+                    "tc": "捉住钻石小偷",
+                    "fr": "捉住钻石小偷",
+                    "de": "捉住钻石小偷"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -18864,17 +18915,18 @@
                   "questId": "69120",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 与人类邂逅",
-                    "en": " Scavenger Deep",
-                    "ja": " 与人类邂逅",
-                    "ko": " 与人类邂逅",
-                    "tc": " 与人类邂逅",
-                    "fr": " 与人类邂逅",
-                    "de": " 与人类邂逅"
+                    "zh": "与人类邂逅",
+                    "en": "Scavenger Deep",
+                    "ja": "与人类邂逅",
+                    "ko": "与人类邂逅",
+                    "tc": "与人类邂逅",
+                    "fr": "与人类邂逅",
+                    "de": "与人类邂逅"
                   },
                   "level": 70,
                   "genre": 139,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "黑风海",
                     "en": "The Tempest",
@@ -19141,17 +19193,18 @@
                   "questId": "69100",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 礼轻情意重",
-                    "en": " Simple Gifts",
-                    "ja": " 礼轻情意重",
-                    "ko": " 礼轻情意重",
-                    "tc": " 礼轻情意重",
-                    "fr": " 礼轻情意重",
-                    "de": " 礼轻情意重"
+                    "zh": "礼轻情意重",
+                    "en": "Simple Gifts",
+                    "ja": "礼轻情意重",
+                    "ko": "礼轻情意重",
+                    "tc": "礼轻情意重",
+                    "fr": "礼轻情意重",
+                    "de": "礼轻情意重"
                   },
                   "level": 70,
                   "genre": 132,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "水晶都",
                     "en": "The Crystarium",
@@ -19425,17 +19478,18 @@
                   "questId": "69082",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 坚固的友谊",
-                    "en": " A Rocky Relationship",
-                    "ja": " 坚固的友谊",
-                    "ko": " 坚固的友谊",
-                    "tc": " 坚固的友谊",
-                    "fr": " 坚固的友谊",
-                    "de": " 坚固的友谊"
+                    "zh": "坚固的友谊",
+                    "en": "A Rocky Relationship",
+                    "ja": "坚固的友谊",
+                    "ko": "坚固的友谊",
+                    "tc": "坚固的友谊",
+                    "fr": "坚固的友谊",
+                    "de": "坚固的友谊"
                   },
                   "level": 70,
                   "genre": 135,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "珂露西亚岛",
                     "en": "Kholusia",
@@ -19710,6 +19764,7 @@
                   "level": 80,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "石之家",
                     "en": "The Rising Stones",
@@ -20619,6 +20674,7 @@
                   "level": 80,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -20971,6 +21027,7 @@
                   "level": 80,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -21316,6 +21373,7 @@
                   "level": 80,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "萨维奈岛",
                     "en": "Thavnair",
@@ -21689,17 +21747,18 @@
                   "questId": "69719",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 逃掉的宝石兽",
-                    "en": " Doll Dash",
-                    "ja": " 逃掉的宝石兽",
-                    "ko": " 逃掉的宝石兽",
-                    "tc": " 逃掉的宝石兽",
-                    "fr": " 逃掉的宝石兽",
-                    "de": " 逃掉的宝石兽"
+                    "zh": "逃掉的宝石兽",
+                    "en": "Doll Dash",
+                    "ja": "逃掉的宝石兽",
+                    "ko": "逃掉的宝石兽",
+                    "tc": "逃掉的宝石兽",
+                    "fr": "逃掉的宝石兽",
+                    "de": "逃掉的宝石兽"
                   },
                   "level": 80,
                   "genre": 140,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -22045,6 +22104,7 @@
                   "level": 80,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -22379,17 +22439,18 @@
                   "questId": "69733",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 礼物包含的意义",
-                    "en": " Shelling Out",
-                    "ja": " 礼物包含的意义",
-                    "ko": " 礼物包含的意义",
-                    "tc": " 礼物包含的意义",
-                    "fr": " 礼物包含的意义",
-                    "de": " 礼物包含的意义"
+                    "zh": "礼物包含的意义",
+                    "en": "Shelling Out",
+                    "ja": "礼物包含的意义",
+                    "ko": "礼物包含的意义",
+                    "tc": "礼物包含的意义",
+                    "fr": "礼物包含的意义",
+                    "de": "礼物包含的意义"
                   },
                   "level": 80,
                   "genre": 141,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "萨维奈岛",
                     "en": "Thavnair",
@@ -22633,17 +22694,18 @@
                   "questId": "69728",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 品种改良的世界",
-                    "en": " Learning to Sow",
-                    "ja": " 品种改良的世界",
-                    "ko": " 品种改良的世界",
-                    "tc": " 品种改良的世界",
-                    "fr": " 品种改良的世界",
-                    "de": " 品种改良的世界"
+                    "zh": "品种改良的世界",
+                    "en": "Learning to Sow",
+                    "ja": "品种改良的世界",
+                    "ko": "品种改良的世界",
+                    "tc": "品种改良的世界",
+                    "fr": "品种改良的世界",
+                    "de": "品种改良的世界"
                   },
                   "level": 80,
                   "genre": 142,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -22887,17 +22949,18 @@
                   "questId": "69736",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 向辉石许愿",
-                    "en": " Wish Upon a Crystal",
-                    "ja": " 向辉石许愿",
-                    "ko": " 向辉石许愿",
-                    "tc": " 向辉石许愿",
-                    "fr": " 向辉石许愿",
-                    "de": " 向辉石许愿"
+                    "zh": "向辉石许愿",
+                    "en": "Wish Upon a Crystal",
+                    "ja": "向辉石许愿",
+                    "ko": "向辉石许愿",
+                    "tc": "向辉石许愿",
+                    "fr": "向辉石许愿",
+                    "de": "向辉石许愿"
                   },
                   "level": 80,
                   "genre": 141,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "萨维奈岛",
                     "en": "Thavnair",
@@ -23148,17 +23211,18 @@
                   "questId": "69721",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 吓得不敢送东西的恐怖故事",
-                    "en": " No Laughing Matter",
-                    "ja": " 吓得不敢送东西的恐怖故事",
-                    "ko": " 吓得不敢送东西的恐怖故事",
-                    "tc": " 吓得不敢送东西的恐怖故事",
-                    "fr": " 吓得不敢送东西的恐怖故事",
-                    "de": " 吓得不敢送东西的恐怖故事"
+                    "zh": "吓得不敢送东西的恐怖故事",
+                    "en": "No Laughing Matter",
+                    "ja": "吓得不敢送东西的恐怖故事",
+                    "ko": "吓得不敢送东西的恐怖故事",
+                    "tc": "吓得不敢送东西的恐怖故事",
+                    "fr": "吓得不敢送东西的恐怖故事",
+                    "de": "吓得不敢送东西的恐怖故事"
                   },
                   "level": 80,
                   "genre": 142,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -23173,17 +23237,18 @@
                   "questId": "69732",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 小心扭到腰",
-                    "en": " Fruit Savior",
-                    "ja": " 小心扭到腰",
-                    "ko": " 小心扭到腰",
-                    "tc": " 小心扭到腰",
-                    "fr": " 小心扭到腰",
-                    "de": " 小心扭到腰"
+                    "zh": "小心扭到腰",
+                    "en": "Fruit Savior",
+                    "ja": "小心扭到腰",
+                    "ko": "小心扭到腰",
+                    "tc": "小心扭到腰",
+                    "fr": "小心扭到腰",
+                    "de": "小心扭到腰"
                   },
                   "level": 80,
                   "genre": 141,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "萨维奈岛",
                     "en": "Thavnair",
@@ -23460,6 +23525,7 @@
                   "level": 82,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -24527,6 +24593,7 @@
                   "level": 83,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -24909,6 +24976,7 @@
                   "level": 82,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -25330,6 +25398,7 @@
                   "level": 83,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -25705,6 +25774,7 @@
                   "level": 82,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -26057,6 +26127,7 @@
                   "level": 82,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -26428,17 +26499,18 @@
                   "questId": "69753",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 补给队员与委托",
-                    "en": " Armored Up",
-                    "ja": " 补给队员与委托",
-                    "ko": " 补给队员与委托",
-                    "tc": " 补给队员与委托",
-                    "fr": " 补给队员与委托",
-                    "de": " 补给队员与委托"
+                    "zh": "补给队员与委托",
+                    "en": "Armored Up",
+                    "ja": "补给队员与委托",
+                    "ko": "补给队员与委托",
+                    "tc": "补给队员与委托",
+                    "fr": "补给队员与委托",
+                    "de": "补给队员与委托"
                   },
                   "level": 80,
                   "genre": 144,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -26705,17 +26777,18 @@
                   "questId": "69755",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 确认物资清单",
-                    "en": " Your Inventory Is Not Full",
-                    "ja": " 确认物资清单",
-                    "ko": " 确认物资清单",
-                    "tc": " 确认物资清单",
-                    "fr": " 确认物资清单",
-                    "de": " 确认物资清单"
+                    "zh": "确认物资清单",
+                    "en": "Your Inventory Is Not Full",
+                    "ja": "确认物资清单",
+                    "ko": "确认物资清单",
+                    "tc": "确认物资清单",
+                    "fr": "确认物资清单",
+                    "de": "确认物资清单"
                   },
                   "level": 80,
                   "genre": 144,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -26996,17 +27069,18 @@
                   "questId": "70038",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 不肯离开车站的少年",
-                    "en": " Stranded at the Station",
-                    "ja": " 不肯离开车站的少年",
-                    "ko": " 不肯离开车站的少年",
-                    "tc": " 不肯离开车站的少年",
-                    "fr": " 不肯离开车站的少年",
-                    "de": " 不肯离开车站的少年"
+                    "zh": "不肯离开车站的少年",
+                    "en": "Stranded at the Station",
+                    "ja": "不肯离开车站的少年",
+                    "ko": "不肯离开车站的少年",
+                    "tc": "不肯离开车站的少年",
+                    "fr": "不肯离开车站的少年",
+                    "de": "不肯离开车站的少年"
                   },
                   "level": 80,
                   "genre": 144,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -27287,17 +27361,18 @@
                   "questId": "69746",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 帮助体验学习",
-                    "en": " A Volatile Education",
-                    "ja": " 帮助体验学习",
-                    "ko": " 帮助体验学习",
-                    "tc": " 帮助体验学习",
-                    "fr": " 帮助体验学习",
-                    "de": " 帮助体验学习"
+                    "zh": "帮助体验学习",
+                    "en": "A Volatile Education",
+                    "ja": "帮助体验学习",
+                    "ko": "帮助体验学习",
+                    "tc": "帮助体验学习",
+                    "fr": "帮助体验学习",
+                    "de": "帮助体验学习"
                   },
                   "level": 80,
                   "genre": 140,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -27312,17 +27387,18 @@
                   "questId": "69769",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 帝都的母女",
-                    "en": " Mama, She Is in Rubble Deep",
-                    "ja": " 帝都的母女",
-                    "ko": " 帝都的母女",
-                    "tc": " 帝都的母女",
-                    "fr": " 帝都的母女",
-                    "de": " 帝都的母女"
+                    "zh": "帝都的母女",
+                    "en": "Mama, She Is in Rubble Deep",
+                    "ja": "帝都的母女",
+                    "ko": "帝都的母女",
+                    "tc": "帝都的母女",
+                    "fr": "帝都的母女",
+                    "de": "帝都的母女"
                   },
                   "level": 80,
                   "genre": 144,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "加雷马",
                     "en": "Garlemald",
@@ -27590,6 +27666,7 @@
                   "level": 84,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -28611,6 +28688,7 @@
                   "level": 84,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -28977,6 +29055,7 @@
                   "level": 84,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -29338,6 +29417,7 @@
                   "level": 84,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -29690,6 +29770,7 @@
                   "level": 84,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -30035,6 +30116,7 @@
                   "level": 84,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -30369,17 +30451,18 @@
                   "questId": "69780",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 守护环境的水晶",
-                    "en": " Over the Rainbow Crystal",
-                    "ja": " 守护环境的水晶",
-                    "ko": " 守护环境的水晶",
-                    "tc": " 守护环境的水晶",
-                    "fr": " 守护环境的水晶",
-                    "de": " 守护环境的水晶"
+                    "zh": "守护环境的水晶",
+                    "en": "Over the Rainbow Crystal",
+                    "ja": "守护环境的水晶",
+                    "ko": "守护环境的水晶",
+                    "tc": "守护环境的水晶",
+                    "fr": "守护环境的水晶",
+                    "de": "守护环境的水晶"
                   },
                   "level": 80,
                   "genre": 145,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -30653,17 +30736,18 @@
                   "questId": "69782",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 兔兔族与时装秀",
-                    "en": " Clothes Maketh the Man",
-                    "ja": " 兔兔族与时装秀",
-                    "ko": " 兔兔族与时装秀",
-                    "tc": " 兔兔族与时装秀",
-                    "fr": " 兔兔族与时装秀",
-                    "de": " 兔兔族与时装秀"
+                    "zh": "兔兔族与时装秀",
+                    "en": "Clothes Maketh the Man",
+                    "ja": "兔兔族与时装秀",
+                    "ko": "兔兔族与时装秀",
+                    "tc": "兔兔族与时装秀",
+                    "fr": "兔兔族与时装秀",
+                    "de": "兔兔族与时装秀"
                   },
                   "level": 80,
                   "genre": 145,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -30914,17 +30998,18 @@
                   "questId": "69784",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 占卜不就是为了好结果吗？",
-                    "en": " Unfortunate Fortune-telling",
-                    "ja": " 占卜不就是为了好结果吗？",
-                    "ko": " 占卜不就是为了好结果吗？",
-                    "tc": " 占卜不就是为了好结果吗？",
-                    "fr": " 占卜不就是为了好结果吗？",
-                    "de": " 占卜不就是为了好结果吗？"
+                    "zh": "占卜不就是为了好结果吗？",
+                    "en": "Unfortunate Fortune-telling",
+                    "ja": "占卜不就是为了好结果吗？",
+                    "ko": "占卜不就是为了好结果吗？",
+                    "tc": "占卜不就是为了好结果吗？",
+                    "fr": "占卜不就是为了好结果吗？",
+                    "de": "占卜不就是为了好结果吗？"
                   },
                   "level": 80,
                   "genre": 145,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -31182,17 +31267,18 @@
                   "questId": "69778",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 月面真菌的异常",
-                    "en": " A Strange New Moon",
-                    "ja": " 月面真菌的异常",
-                    "ko": " 月面真菌的异常",
-                    "tc": " 月面真菌的异常",
-                    "fr": " 月面真菌的异常",
-                    "de": " 月面真菌的异常"
+                    "zh": "月面真菌的异常",
+                    "en": "A Strange New Moon",
+                    "ja": "月面真菌的异常",
+                    "ko": "月面真菌的异常",
+                    "tc": "月面真菌的异常",
+                    "fr": "月面真菌的异常",
+                    "de": "月面真菌的异常"
                   },
                   "level": 80,
                   "genre": 145,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -31207,17 +31293,18 @@
                   "questId": "70053",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 我的职业与我日常的生活",
-                    "en": " A Way to Make a Living",
-                    "ja": " 我的职业与我日常的生活",
-                    "ko": " 我的职业与我日常的生活",
-                    "tc": " 我的职业与我日常的生活",
-                    "fr": " 我的职业与我日常的生活",
-                    "de": " 我的职业与我日常的生活"
+                    "zh": "我的职业与我日常的生活",
+                    "en": "A Way to Make a Living",
+                    "ja": "我的职业与我日常的生活",
+                    "ko": "我的职业与我日常的生活",
+                    "tc": "我的职业与我日常的生活",
+                    "fr": "我的职业与我日常的生活",
+                    "de": "我的职业与我日常的生活"
                   },
                   "level": 80,
                   "genre": 145,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "叹息海",
                     "en": "Mare Lamentorum",
@@ -31485,6 +31572,7 @@
                   "level": 86,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "拉札罕",
                     "en": "Radz-at-Han",
@@ -32508,6 +32596,7 @@
                   "level": 87,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -32883,6 +32972,7 @@
                   "level": 86,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -33249,6 +33339,7 @@
                   "level": 86,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -33617,6 +33708,7 @@
                   "level": 86,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -33978,6 +34070,7 @@
                   "level": 86,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -34312,17 +34405,18 @@
                   "questId": "69814",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 小心消化液",
-                    "en": " Digestive Problems",
-                    "ja": " 小心消化液",
-                    "ko": " 小心消化液",
-                    "tc": " 小心消化液",
-                    "fr": " 小心消化液",
-                    "de": " 小心消化液"
+                    "zh": "小心消化液",
+                    "en": "Digestive Problems",
+                    "ja": "小心消化液",
+                    "ko": "小心消化液",
+                    "tc": "小心消化液",
+                    "fr": "小心消化液",
+                    "de": "小心消化液"
                   },
                   "level": 80,
                   "genre": 146,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -34580,17 +34674,18 @@
                   "questId": "69816",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 7只东云猬",
-                    "en": " Sweet Temptations",
-                    "ja": " 7只东云猬",
-                    "ko": " 7只东云猬",
-                    "tc": " 7只东云猬",
-                    "fr": " 7只东云猬",
-                    "de": " 7只东云猬"
+                    "zh": "7只东云猬",
+                    "en": "Sweet Temptations",
+                    "ja": "7只东云猬",
+                    "ko": "7只东云猬",
+                    "tc": "7只东云猬",
+                    "fr": "7只东云猬",
+                    "de": "7只东云猬"
                   },
                   "level": 80,
                   "genre": 146,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -34841,17 +34936,18 @@
                   "questId": "70044",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 参观天测园",
-                    "en": " Touring Anagnorisis, Part II",
-                    "ja": " 参观天测园",
-                    "ko": " 参观天测园",
-                    "tc": " 参观天测园",
-                    "fr": " 参观天测园",
-                    "de": " 参观天测园"
+                    "zh": "参观天测园",
+                    "en": "Touring Anagnorisis, Part II",
+                    "ja": "参观天测园",
+                    "ko": "参观天测园",
+                    "tc": "参观天测园",
+                    "fr": "参观天测园",
+                    "de": "参观天测园"
                   },
                   "level": 80,
                   "genre": 146,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -35102,17 +35198,18 @@
                   "questId": "69812",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 喜欢矿石的黑家伙",
-                    "en": " The Ore the Merrier",
-                    "ja": " 喜欢矿石的黑家伙",
-                    "ko": " 喜欢矿石的黑家伙",
-                    "tc": " 喜欢矿石的黑家伙",
-                    "fr": " 喜欢矿石的黑家伙",
-                    "de": " 喜欢矿石的黑家伙"
+                    "zh": "喜欢矿石的黑家伙",
+                    "en": "The Ore the Merrier",
+                    "ja": "喜欢矿石的黑家伙",
+                    "ko": "喜欢矿石的黑家伙",
+                    "tc": "喜欢矿石的黑家伙",
+                    "fr": "喜欢矿石的黑家伙",
+                    "de": "喜欢矿石的黑家伙"
                   },
                   "level": 80,
                   "genre": 146,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -35127,17 +35224,18 @@
                   "questId": "69825",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 治愈吧迅尾兽",
-                    "en": " Sing, O Mews",
-                    "ja": " 治愈吧迅尾兽",
-                    "ko": " 治愈吧迅尾兽",
-                    "tc": " 治愈吧迅尾兽",
-                    "fr": " 治愈吧迅尾兽",
-                    "de": " 治愈吧迅尾兽"
+                    "zh": "治愈吧迅尾兽",
+                    "en": "Sing, O Mews",
+                    "ja": "治愈吧迅尾兽",
+                    "ko": "治愈吧迅尾兽",
+                    "tc": "治愈吧迅尾兽",
+                    "fr": "治愈吧迅尾兽",
+                    "de": "治愈吧迅尾兽"
                   },
                   "level": 80,
                   "genre": 146,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "厄尔庇斯",
                     "en": "Elpis",
@@ -35405,6 +35503,7 @@
                   "level": 88,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -36465,6 +36564,7 @@
                   "level": 88,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -36840,6 +36940,7 @@
                   "level": 88,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -37222,6 +37323,7 @@
                   "level": 88,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -37597,6 +37699,7 @@
                   "level": 88,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -37965,6 +38068,7 @@
                   "level": 88,
                   "genre": 11,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -38336,17 +38440,18 @@
                   "questId": "69857",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 兔兔族的职业体验",
-                    "en": " A Job for a Loporrit",
-                    "ja": " 兔兔族的职业体验",
-                    "ko": " 兔兔族的职业体验",
-                    "tc": " 兔兔族的职业体验",
-                    "fr": " 兔兔族的职业体验",
-                    "de": " 兔兔族的职业体验"
+                    "zh": "兔兔族的职业体验",
+                    "en": "A Job for a Loporrit",
+                    "ja": "兔兔族的职业体验",
+                    "ko": "兔兔族的职业体验",
+                    "tc": "兔兔族的职业体验",
+                    "fr": "兔兔族的职业体验",
+                    "de": "兔兔族的职业体验"
                   },
                   "level": 80,
                   "genre": 142,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -38590,17 +38695,18 @@
                   "questId": "70020",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 小萨雷安的少年",
-                    "en": " The Lad in Labyrinthos",
-                    "ja": " 小萨雷安的少年",
-                    "ko": " 小萨雷安的少年",
-                    "tc": " 小萨雷安的少年",
-                    "fr": " 小萨雷安的少年",
-                    "de": " 小萨雷安的少年"
+                    "zh": "小萨雷安的少年",
+                    "en": "The Lad in Labyrinthos",
+                    "ja": "小萨雷安的少年",
+                    "ko": "小萨雷安的少年",
+                    "tc": "小萨雷安的少年",
+                    "fr": "小萨雷安的少年",
+                    "de": "小萨雷安的少年"
                   },
                   "level": 80,
                   "genre": 142,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -38858,17 +38964,18 @@
                   "questId": "69866",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 藏头露尾",
-                    "en": " Apple-y Ever After",
-                    "ja": " 藏头露尾",
-                    "ko": " 藏头露尾",
-                    "tc": " 藏头露尾",
-                    "fr": " 藏头露尾",
-                    "de": " 藏头露尾"
+                    "zh": "藏头露尾",
+                    "en": "Apple-y Ever After",
+                    "ja": "藏头露尾",
+                    "ko": "藏头露尾",
+                    "tc": "藏头露尾",
+                    "fr": "藏头露尾",
+                    "de": "藏头露尾"
                   },
                   "level": 80,
                   "genre": 142,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -39135,17 +39242,18 @@
                   "questId": "69853",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 秘密就在木箱中",
-                    "en": " Secret in the Box",
-                    "ja": " 秘密就在木箱中",
-                    "ko": " 秘密就在木箱中",
-                    "tc": " 秘密就在木箱中",
-                    "fr": " 秘密就在木箱中",
-                    "de": " 秘密就在木箱中"
+                    "zh": "秘密就在木箱中",
+                    "en": "Secret in the Box",
+                    "ja": "秘密就在木箱中",
+                    "ko": "秘密就在木箱中",
+                    "tc": "秘密就在木箱中",
+                    "fr": "秘密就在木箱中",
+                    "de": "秘密就在木箱中"
                   },
                   "level": 80,
                   "genre": 140,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "旧萨雷安",
                     "en": "Old Sharlayan",
@@ -39160,17 +39268,18 @@
                   "questId": "69868",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 箱子里的人偶",
-                    "en": " Dolling out Punishment",
-                    "ja": " 箱子里的人偶",
-                    "ko": " 箱子里的人偶",
-                    "tc": " 箱子里的人偶",
-                    "fr": " 箱子里的人偶",
-                    "de": " 箱子里的人偶"
+                    "zh": "箱子里的人偶",
+                    "en": "Dolling out Punishment",
+                    "ja": "箱子里的人偶",
+                    "ko": "箱子里的人偶",
+                    "tc": "箱子里的人偶",
+                    "fr": "箱子里的人偶",
+                    "de": "箱子里的人偶"
                   },
                   "level": 80,
                   "genre": 142,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "迷津",
                     "en": "Labyrinthos",
@@ -39445,6 +39554,7 @@
                   "level": 90,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -40443,17 +40553,18 @@
                   "questId": "70602",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 接触风，了解风",
-                    "en": " Leap into the Unknown",
-                    "ja": " 接触风，了解风",
-                    "ko": " 接触风，了解风",
-                    "tc": " 接触风，了解风",
-                    "fr": " 接触风，了解风",
-                    "de": " 接触风，了解风"
+                    "zh": "接触风，了解风",
+                    "en": "Leap into the Unknown",
+                    "ja": "接触风，了解风",
+                    "ko": "接触风，了解风",
+                    "tc": "接触风，了解风",
+                    "fr": "接触风，了解风",
+                    "de": "接触风，了解风"
                   },
                   "level": 90,
                   "genre": 150,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -40792,6 +40903,7 @@
                   "level": 90,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -41144,6 +41256,7 @@
                   "level": 90,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "奥阔帕恰山",
                     "en": "Urqopacha",
@@ -41478,17 +41591,18 @@
                   "questId": "70554",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 气球上的风景",
-                    "en": " How Far He'll Go",
-                    "ja": " 气球上的风景",
-                    "ko": " 气球上的风景",
-                    "tc": " 气球上的风景",
-                    "fr": " 气球上的风景",
-                    "de": " 气球上的风景"
+                    "zh": "气球上的风景",
+                    "en": "How Far He'll Go",
+                    "ja": "气球上的风景",
+                    "ko": "气球上的风景",
+                    "tc": "气球上的风景",
+                    "fr": "气球上的风景",
+                    "de": "气球上的风景"
                   },
                   "level": 90,
                   "genre": 148,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -41841,6 +41955,7 @@
                   "level": 90,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -42175,17 +42290,18 @@
                   "questId": "70572",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 依靠羊驼的气味追小偷",
-                    "en": " The Reeking Robber",
-                    "ja": " 依靠羊驼的气味追小偷",
-                    "ko": " 依靠羊驼的气味追小偷",
-                    "tc": " 依靠羊驼的气味追小偷",
-                    "fr": " 依靠羊驼的气味追小偷",
-                    "de": " 依靠羊驼的气味追小偷"
+                    "zh": "依靠羊驼的气味追小偷",
+                    "en": "The Reeking Robber",
+                    "ja": "依靠羊驼的气味追小偷",
+                    "ko": "依靠羊驼的气味追小偷",
+                    "tc": "依靠羊驼的气味追小偷",
+                    "fr": "依靠羊驼的气味追小偷",
+                    "de": "依靠羊驼的气味追小偷"
                   },
                   "level": 90,
                   "genre": 149,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "奥阔帕恰山",
                     "en": "Urqopacha",
@@ -42436,17 +42552,18 @@
                   "questId": "70601",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 哈努族与风为舞",
-                    "en": " Secrets of the Wind",
-                    "ja": " 哈努族与风为舞",
-                    "ko": " 哈努族与风为舞",
-                    "tc": " 哈努族与风为舞",
-                    "fr": " 哈努族与风为舞",
-                    "de": " 哈努族与风为舞"
+                    "zh": "哈努族与风为舞",
+                    "en": "Secrets of the Wind",
+                    "ja": "哈努族与风为舞",
+                    "ko": "哈努族与风为舞",
+                    "tc": "哈努族与风为舞",
+                    "fr": "哈努族与风为舞",
+                    "de": "哈努族与风为舞"
                   },
                   "level": 90,
                   "genre": 150,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -42690,17 +42807,18 @@
                   "questId": "70570",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 马黛茶一饮而尽",
-                    "en": " A Blend for Every Taste",
-                    "ja": " 马黛茶一饮而尽",
-                    "ko": " 马黛茶一饮而尽",
-                    "tc": " 马黛茶一饮而尽",
-                    "fr": " 马黛茶一饮而尽",
-                    "de": " 马黛茶一饮而尽"
+                    "zh": "马黛茶一饮而尽",
+                    "en": "A Blend for Every Taste",
+                    "ja": "马黛茶一饮而尽",
+                    "ko": "马黛茶一饮而尽",
+                    "tc": "马黛茶一饮而尽",
+                    "fr": "马黛茶一饮而尽",
+                    "de": "马黛茶一饮而尽"
                   },
                   "level": 90,
                   "genre": 149,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "奥阔帕恰山",
                     "en": "Urqopacha",
@@ -42960,17 +43078,18 @@
                   "questId": "70568",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 真正的传统舞蹈",
-                    "en": " Dirty Dancing",
-                    "ja": " 真正的传统舞蹈",
-                    "ko": " 真正的传统舞蹈",
-                    "tc": " 真正的传统舞蹈",
-                    "fr": " 真正的传统舞蹈",
-                    "de": " 真正的传统舞蹈"
+                    "zh": "真正的传统舞蹈",
+                    "en": "Dirty Dancing",
+                    "ja": "真正的传统舞蹈",
+                    "ko": "真正的传统舞蹈",
+                    "tc": "真正的传统舞蹈",
+                    "fr": "真正的传统舞蹈",
+                    "de": "真正的传统舞蹈"
                   },
                   "level": 90,
                   "genre": 149,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "奥阔帕恰山",
                     "en": "Urqopacha",
@@ -42985,17 +43104,18 @@
                   "questId": "70596",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 防水对策不可忘！",
-                    "en": " A Strong Foundation",
-                    "ja": " 防水对策不可忘！",
-                    "ko": " 防水对策不可忘！",
-                    "tc": " 防水对策不可忘！",
-                    "fr": " 防水对策不可忘！",
-                    "de": " 防水对策不可忘！"
+                    "zh": "防水对策不可忘！",
+                    "en": "A Strong Foundation",
+                    "ja": "防水对策不可忘！",
+                    "ko": "防水对策不可忘！",
+                    "tc": "防水对策不可忘！",
+                    "fr": "防水对策不可忘！",
+                    "de": "防水对策不可忘！"
                   },
                   "level": 90,
                   "genre": 150,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -43256,6 +43376,7 @@
                   "level": 92,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -44344,6 +44465,7 @@
                   "level": 92,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -44710,6 +44832,7 @@
                   "level": 92,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -45085,6 +45208,7 @@
                   "level": 92,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -45490,6 +45614,7 @@
                   "level": 92,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -45849,6 +45974,7 @@
                   "level": 92,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -46229,17 +46355,18 @@
                   "questId": "70579",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 驱魔圣水",
-                    "en": " Putting Out Fires",
-                    "ja": " 驱魔圣水",
-                    "ko": " 驱魔圣水",
-                    "tc": " 驱魔圣水",
-                    "fr": " 驱魔圣水",
-                    "de": " 驱魔圣水"
+                    "zh": "驱魔圣水",
+                    "en": "Putting Out Fires",
+                    "ja": "驱魔圣水",
+                    "ko": "驱魔圣水",
+                    "tc": "驱魔圣水",
+                    "fr": "驱魔圣水",
+                    "de": "驱魔圣水"
                   },
                   "level": 90,
                   "genre": 149,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "奥阔帕恰山",
                     "en": "Urqopacha",
@@ -46490,17 +46617,18 @@
                   "questId": "70624",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 罐子工与看护人的感情",
-                    "en": " Give as Good as You Get",
-                    "ja": " 罐子工与看护人的感情",
-                    "ko": " 罐子工与看护人的感情",
-                    "tc": " 罐子工与看护人的感情",
-                    "fr": " 罐子工与看护人的感情",
-                    "de": " 罐子工与看护人的感情"
+                    "zh": "罐子工与看护人的感情",
+                    "en": "Give as Good as You Get",
+                    "ja": "罐子工与看护人的感情",
+                    "ko": "罐子工与看护人的感情",
+                    "tc": "罐子工与看护人的感情",
+                    "fr": "罐子工与看护人的感情",
+                    "de": "罐子工与看护人的感情"
                   },
                   "level": 90,
                   "genre": 150,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -46751,17 +46879,18 @@
                   "questId": "70616",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 被吹走的货物",
-                    "en": " Lost Property",
-                    "ja": " 被吹走的货物",
-                    "ko": " 被吹走的货物",
-                    "tc": " 被吹走的货物",
-                    "fr": " 被吹走的货物",
-                    "de": " 被吹走的货物"
+                    "zh": "被吹走的货物",
+                    "en": "Lost Property",
+                    "ja": "被吹走的货物",
+                    "ko": "被吹走的货物",
+                    "tc": "被吹走的货物",
+                    "fr": "被吹走的货物",
+                    "de": "被吹走的货物"
                   },
                   "level": 90,
                   "genre": 150,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -47012,17 +47141,18 @@
                   "questId": "70577",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 尤卡巨人族送的花",
-                    "en": " Grandmother's Grave Gift",
-                    "ja": " 尤卡巨人族送的花",
-                    "ko": " 尤卡巨人族送的花",
-                    "tc": " 尤卡巨人族送的花",
-                    "fr": " 尤卡巨人族送的花",
-                    "de": " 尤卡巨人族送的花"
+                    "zh": "尤卡巨人族送的花",
+                    "en": "Grandmother's Grave Gift",
+                    "ja": "尤卡巨人族送的花",
+                    "ko": "尤卡巨人族送的花",
+                    "tc": "尤卡巨人族送的花",
+                    "fr": "尤卡巨人族送的花",
+                    "de": "尤卡巨人族送的花"
                   },
                   "level": 90,
                   "genre": 149,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "奥阔帕恰山",
                     "en": "Urqopacha",
@@ -47037,17 +47167,18 @@
                   "questId": "70610",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 发愁的罐子工护卫",
-                    "en": " Divine Inspiration",
-                    "ja": " 发愁的罐子工护卫",
-                    "ko": " 发愁的罐子工护卫",
-                    "tc": " 发愁的罐子工护卫",
-                    "fr": " 发愁的罐子工护卫",
-                    "de": " 发愁的罐子工护卫"
+                    "zh": "发愁的罐子工护卫",
+                    "en": "Divine Inspiration",
+                    "ja": "发愁的罐子工护卫",
+                    "ko": "发愁的罐子工护卫",
+                    "tc": "发愁的罐子工护卫",
+                    "fr": "发愁的罐子工护卫",
+                    "de": "发愁的罐子工护卫"
                   },
                   "level": 90,
                   "genre": 150,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "克扎玛乌卡湿地",
                     "en": "Kozama'uka",
@@ -47315,6 +47446,7 @@
                   "level": 94,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -48350,6 +48482,7 @@
                   "level": 94,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -48709,6 +48842,7 @@
                   "level": 94,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -49061,6 +49195,7 @@
                   "level": 94,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -49406,6 +49541,7 @@
                   "level": 94,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -49767,6 +49903,7 @@
                   "level": 94,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -50108,17 +50245,18 @@
                   "questId": "70634",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 以森林为生的武器工匠",
-                    "en": " To Forge in the Forest",
-                    "ja": " 以森林为生的武器工匠",
-                    "ko": " 以森林为生的武器工匠",
-                    "tc": " 以森林为生的武器工匠",
-                    "fr": " 以森林为生的武器工匠",
-                    "de": " 以森林为生的武器工匠"
+                    "zh": "以森林为生的武器工匠",
+                    "en": "To Forge in the Forest",
+                    "ja": "以森林为生的武器工匠",
+                    "ko": "以森林为生的武器工匠",
+                    "tc": "以森林为生的武器工匠",
+                    "fr": "以森林为生的武器工匠",
+                    "de": "以森林为生的武器工匠"
                   },
                   "level": 90,
                   "genre": 151,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -50133,17 +50271,18 @@
                   "questId": "70653",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 特制烟雾弹的效果",
-                    "en": " Skill of a Veteran",
-                    "ja": " 特制烟雾弹的效果",
-                    "ko": " 特制烟雾弹的效果",
-                    "tc": " 特制烟雾弹的效果",
-                    "fr": " 特制烟雾弹的效果",
-                    "de": " 特制烟雾弹的效果"
+                    "zh": "特制烟雾弹的效果",
+                    "en": "Skill of a Veteran",
+                    "ja": "特制烟雾弹的效果",
+                    "ko": "特制烟雾弹的效果",
+                    "tc": "特制烟雾弹的效果",
+                    "fr": "特制烟雾弹的效果",
+                    "de": "特制烟雾弹的效果"
                   },
                   "level": 90,
                   "genre": 151,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -50394,17 +50533,18 @@
                   "questId": "70631",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 向武者展示传统技术",
-                    "en": " Hunters with Bite",
-                    "ja": " 向武者展示传统技术",
-                    "ko": " 向武者展示传统技术",
-                    "tc": " 向武者展示传统技术",
-                    "fr": " 向武者展示传统技术",
-                    "de": " 向武者展示传统技术"
+                    "zh": "向武者展示传统技术",
+                    "en": "Hunters with Bite",
+                    "ja": "向武者展示传统技术",
+                    "ko": "向武者展示传统技术",
+                    "tc": "向武者展示传统技术",
+                    "fr": "向武者展示传统技术",
+                    "de": "向武者展示传统技术"
                   },
                   "level": 90,
                   "genre": 151,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -50662,17 +50802,18 @@
                   "questId": "70632",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 遍体鳞伤的废墟",
-                    "en": " Reminders of the Past",
-                    "ja": " 遍体鳞伤的废墟",
-                    "ko": " 遍体鳞伤的废墟",
-                    "tc": " 遍体鳞伤的废墟",
-                    "fr": " 遍体鳞伤的废墟",
-                    "de": " 遍体鳞伤的废墟"
+                    "zh": "遍体鳞伤的废墟",
+                    "en": "Reminders of the Past",
+                    "ja": "遍体鳞伤的废墟",
+                    "ko": "遍体鳞伤的废墟",
+                    "tc": "遍体鳞伤的废墟",
+                    "fr": "遍体鳞伤的废墟",
+                    "de": "遍体鳞伤的废墟"
                   },
                   "level": 90,
                   "genre": 151,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -50916,17 +51057,18 @@
                   "questId": "70628",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 赤血天坑",
-                    "en": " The Crimson Cenote",
-                    "ja": " 赤血天坑",
-                    "ko": " 赤血天坑",
-                    "tc": " 赤血天坑",
-                    "fr": " 赤血天坑",
-                    "de": " 赤血天坑"
+                    "zh": "赤血天坑",
+                    "en": "The Crimson Cenote",
+                    "ja": "赤血天坑",
+                    "ko": "赤血天坑",
+                    "tc": "赤血天坑",
+                    "fr": "赤血天坑",
+                    "de": "赤血天坑"
                   },
                   "level": 90,
                   "genre": 151,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -50941,17 +51083,18 @@
                   "questId": "70649",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 狞豹狩猎团的入团试炼！",
-                    "en": " The Trial Commences",
-                    "ja": " 狞豹狩猎团的入团试炼！",
-                    "ko": " 狞豹狩猎团的入团试炼！",
-                    "tc": " 狞豹狩猎团的入团试炼！",
-                    "fr": " 狞豹狩猎团的入团试炼！",
-                    "de": " 狞豹狩猎团的入团试炼！"
+                    "zh": "狞豹狩猎团的入团试炼！",
+                    "en": "The Trial Commences",
+                    "ja": "狞豹狩猎团的入团试炼！",
+                    "ko": "狞豹狩猎团的入团试炼！",
+                    "tc": "狞豹狩猎团的入团试炼！",
+                    "fr": "狞豹狩猎团的入团试炼！",
+                    "de": "狞豹狩猎团的入团试炼！"
                   },
                   "level": 90,
                   "genre": 151,
                   "genreKind": "side",
+                  "iconId": 71141,
                   "placeNames": {
                     "zh": "亚克特尔树海",
                     "en": "Yak T'el",
@@ -51226,6 +51369,7 @@
                   "level": 96,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -52266,17 +52410,18 @@
                   "questId": "70671",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 小心大蛇",
-                    "en": " Snakes on a Train(line)",
-                    "ja": " 小心大蛇",
-                    "ko": " 小心大蛇",
-                    "tc": " 小心大蛇",
-                    "fr": " 小心大蛇",
-                    "de": " 小心大蛇"
+                    "zh": "小心大蛇",
+                    "en": "Snakes on a Train(line)",
+                    "ja": "小心大蛇",
+                    "ko": "小心大蛇",
+                    "tc": "小心大蛇",
+                    "fr": "小心大蛇",
+                    "de": "小心大蛇"
                   },
                   "level": 90,
                   "genre": 152,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -52661,6 +52806,7 @@
                   "level": 96,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -53025,17 +53171,18 @@
                   "questId": "70565",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 属于图拉尔的行会",
-                    "en": " Guilding the Lily",
-                    "ja": " 属于图拉尔的行会",
-                    "ko": " 属于图拉尔的行会",
-                    "tc": " 属于图拉尔的行会",
-                    "fr": " 属于图拉尔的行会",
-                    "de": " 属于图拉尔的行会"
+                    "zh": "属于图拉尔的行会",
+                    "en": "Guilding the Lily",
+                    "ja": "属于图拉尔的行会",
+                    "ko": "属于图拉尔的行会",
+                    "tc": "属于图拉尔的行会",
+                    "fr": "属于图拉尔的行会",
+                    "de": "属于图拉尔的行会"
                   },
                   "level": 90,
                   "genre": 148,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -53418,6 +53565,7 @@
                   "level": 96,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "金凰大堂",
                     "en": "Sunperch",
@@ -53763,6 +53911,7 @@
                   "level": 96,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "金凰大堂",
                     "en": "Sunperch",
@@ -54120,17 +54269,18 @@
                   "questId": "70658",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 生日的美食",
-                    "en": " Fruitful Endeavors",
-                    "ja": " 生日的美食",
-                    "ko": " 生日的美食",
-                    "tc": " 生日的美食",
-                    "fr": " 生日的美食",
-                    "de": " 生日的美食"
+                    "zh": "生日的美食",
+                    "en": "Fruitful Endeavors",
+                    "ja": "生日的美食",
+                    "ko": "生日的美食",
+                    "tc": "生日的美食",
+                    "fr": "生日的美食",
+                    "de": "生日的美食"
                   },
                   "level": 90,
                   "genre": 152,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -54381,17 +54531,18 @@
                   "questId": "70672",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 黑夜隐于朝日",
-                    "en": " It's a Terrible Ring to Lose",
-                    "ja": " 黑夜隐于朝日",
-                    "ko": " 黑夜隐于朝日",
-                    "tc": " 黑夜隐于朝日",
-                    "fr": " 黑夜隐于朝日",
-                    "de": " 黑夜隐于朝日"
+                    "zh": "黑夜隐于朝日",
+                    "en": "It's a Terrible Ring to Lose",
+                    "ja": "黑夜隐于朝日",
+                    "ko": "黑夜隐于朝日",
+                    "tc": "黑夜隐于朝日",
+                    "fr": "黑夜隐于朝日",
+                    "de": "黑夜隐于朝日"
                   },
                   "level": 90,
                   "genre": 152,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -54642,17 +54793,18 @@
                   "questId": "70563",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 王都的羊驼们",
-                    "en": " A Trying Breed",
-                    "ja": " 王都的羊驼们",
-                    "ko": " 王都的羊驼们",
-                    "tc": " 王都的羊驼们",
-                    "fr": " 王都的羊驼们",
-                    "de": " 王都的羊驼们"
+                    "zh": "王都的羊驼们",
+                    "en": "A Trying Breed",
+                    "ja": "王都的羊驼们",
+                    "ko": "王都的羊驼们",
+                    "tc": "王都的羊驼们",
+                    "fr": "王都的羊驼们",
+                    "de": "王都的羊驼们"
                   },
                   "level": 90,
                   "genre": 148,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "图莱尤拉",
                     "en": "Tuliyollal",
@@ -54896,17 +55048,18 @@
                   "questId": "70660",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 图莱尤拉关门的工作",
-                    "en": " Waiting One's Turn",
-                    "ja": " 图莱尤拉关门的工作",
-                    "ko": " 图莱尤拉关门的工作",
-                    "tc": " 图莱尤拉关门的工作",
-                    "fr": " 图莱尤拉关门的工作",
-                    "de": " 图莱尤拉关门的工作"
+                    "zh": "图莱尤拉关门的工作",
+                    "en": "Waiting One's Turn",
+                    "ja": "图莱尤拉关门的工作",
+                    "ko": "图莱尤拉关门的工作",
+                    "tc": "图莱尤拉关门的工作",
+                    "fr": "图莱尤拉关门的工作",
+                    "de": "图莱尤拉关门的工作"
                   },
                   "level": 90,
                   "genre": 152,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -54921,17 +55074,18 @@
                   "questId": "70663",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 新布料的商品价值",
-                    "en": " Surprising Source of Fiber",
-                    "ja": " 新布料的商品价值",
-                    "ko": " 新布料的商品价值",
-                    "tc": " 新布料的商品价值",
-                    "fr": " 新布料的商品价值",
-                    "de": " 新布料的商品价值"
+                    "zh": "新布料的商品价值",
+                    "en": "Surprising Source of Fiber",
+                    "ja": "新布料的商品价值",
+                    "ko": "新布料的商品价值",
+                    "tc": "新布料的商品价值",
+                    "fr": "新布料的商品价值",
+                    "de": "新布料的商品价值"
                   },
                   "level": 90,
                   "genre": 152,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "夏劳尼荒野",
                     "en": "Shaaloani",
@@ -55215,6 +55369,7 @@
                   "level": 98,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "九号解决方案",
                     "en": "Solution Nine",
@@ -56282,6 +56437,7 @@
                   "level": 98,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "遗产之地",
                     "en": "Heritage Found",
@@ -56650,6 +56806,7 @@
                   "level": 98,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "九号解决方案",
                     "en": "Solution Nine",
@@ -57032,6 +57189,7 @@
                   "level": 98,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "后房",
                     "en": "The Backroom",
@@ -57423,6 +57581,7 @@
                   "level": 98,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "九号解决方案",
                     "en": "Solution Nine",
@@ -57812,6 +57971,7 @@
                   "level": 98,
                   "genre": 13,
                   "genreKind": "main",
+                  "iconId": 71001,
                   "placeNames": {
                     "zh": "遗产之地",
                     "en": "Heritage Found",
@@ -58199,17 +58359,18 @@
                   "questId": "70693",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 特别喜欢重型机械！",
-                    "en": " A Well-oiled Machine",
-                    "ja": " 特别喜欢重型机械！",
-                    "ko": " 特别喜欢重型机械！",
-                    "tc": " 特别喜欢重型机械！",
-                    "fr": " 特别喜欢重型机械！",
-                    "de": " 特别喜欢重型机械！"
+                    "zh": "特别喜欢重型机械！",
+                    "en": "A Well-oiled Machine",
+                    "ja": "特别喜欢重型机械！",
+                    "ko": "特别喜欢重型机械！",
+                    "tc": "特别喜欢重型机械！",
+                    "fr": "特别喜欢重型机械！",
+                    "de": "特别喜欢重型机械！"
                   },
                   "level": 90,
                   "genre": 153,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "遗产之地",
                     "en": "Heritage Found",
@@ -58460,17 +58621,18 @@
                   "questId": "70703",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 迎来送往的忧郁",
-                    "en": " An Usher's Lament",
-                    "ja": " 迎来送往的忧郁",
-                    "ko": " 迎来送往的忧郁",
-                    "tc": " 迎来送往的忧郁",
-                    "fr": " 迎来送往的忧郁",
-                    "de": " 迎来送往的忧郁"
+                    "zh": "迎来送往的忧郁",
+                    "en": "An Usher's Lament",
+                    "ja": "迎来送往的忧郁",
+                    "ko": "迎来送往的忧郁",
+                    "tc": "迎来送往的忧郁",
+                    "fr": "迎来送往的忧郁",
+                    "de": "迎来送往的忧郁"
                   },
                   "level": 90,
                   "genre": 154,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "九号解决方案",
                     "en": "Solution Nine",
@@ -58714,17 +58876,18 @@
                   "questId": "70705",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 不会遗忘的吊唁",
-                    "en": " A Fitting Send-off",
-                    "ja": " 不会遗忘的吊唁",
-                    "ko": " 不会遗忘的吊唁",
-                    "tc": " 不会遗忘的吊唁",
-                    "fr": " 不会遗忘的吊唁",
-                    "de": " 不会遗忘的吊唁"
+                    "zh": "不会遗忘的吊唁",
+                    "en": "A Fitting Send-off",
+                    "ja": "不会遗忘的吊唁",
+                    "ko": "不会遗忘的吊唁",
+                    "tc": "不会遗忘的吊唁",
+                    "fr": "不会遗忘的吊唁",
+                    "de": "不会遗忘的吊唁"
                   },
                   "level": 90,
                   "genre": 154,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "九号解决方案",
                     "en": "Solution Nine",
@@ -58968,17 +59131,18 @@
                   "questId": "70691",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 拾取有价值之物的人",
-                    "en": " History Reforged",
-                    "ja": " 拾取有价值之物的人",
-                    "ko": " 拾取有价值之物的人",
-                    "tc": " 拾取有价值之物的人",
-                    "fr": " 拾取有价值之物的人",
-                    "de": " 拾取有价值之物的人"
+                    "zh": "拾取有价值之物的人",
+                    "en": "History Reforged",
+                    "ja": "拾取有价值之物的人",
+                    "ko": "拾取有价值之物的人",
+                    "tc": "拾取有价值之物的人",
+                    "fr": "拾取有价值之物的人",
+                    "de": "拾取有价值之物的人"
                   },
                   "level": 90,
                   "genre": 153,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "遗产之地",
                     "en": "Heritage Found",
@@ -58993,17 +59157,18 @@
                   "questId": "70708",
                   "kind": "fixed",
                   "names": {
-                    "zh": " 追猫者！",
-                    "en": " Warrior of Light, Wrangler of Cats",
-                    "ja": " 追猫者！",
-                    "ko": " 追猫者！",
-                    "tc": " 追猫者！",
-                    "fr": " 追猫者！",
-                    "de": " 追猫者！"
+                    "zh": "追猫者！",
+                    "en": "Warrior of Light, Wrangler of Cats",
+                    "ja": "追猫者！",
+                    "ko": "追猫者！",
+                    "tc": "追猫者！",
+                    "fr": "追猫者！",
+                    "de": "追猫者！"
                   },
                   "level": 90,
                   "genre": 154,
                   "genreKind": "side",
+                  "iconId": 71021,
                   "placeNames": {
                     "zh": "九号解决方案",
                     "en": "Solution Nine",
