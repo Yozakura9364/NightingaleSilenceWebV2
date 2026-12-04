@@ -439,10 +439,14 @@ onBeforeUnmount(() => {
   z-index: 1;
   pointer-events: none;
   display: grid;
-  grid-template-columns: repeat(2, 92px);
-  grid-template-rows: repeat(4, auto);
   grid-auto-flow: column;
+  grid-auto-columns: 92px;
+  /* Windows 桌面图标逻辑：列优先铺满可用高度，一列放不下才换列 */
+  grid-template-rows: repeat(auto-fill, 92px);
   gap: 12px;
+  /* 可用高度 = 视口 - 标题栏28 - 上下内边距56 - 借用主入口区第二行的 92 */
+  height: calc(100vh - 188px);
+  min-height: 196px;
   margin-top: -92px;
 }
 
