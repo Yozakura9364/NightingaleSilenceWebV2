@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { getFfxivItemIconHr1Url, getFfxivItemIconUrl } from '@/lib/ffxiv/itemIcon'
 import { cofferTurninStatus, statusBorderClass, valuableRoleStatuses, type TurninStatus } from '@/lib/gear-coffer/status'
+import { jobOrderIndex } from '@/lib/gear-coffer/jobNames'
 import type { GearCofferCoffer, GearCofferRole, GearCofferSlot } from '@/lib/gear-coffer/types'
 import { gearCofferTextKeys } from '@/locales/keys/gearCoffer'
 import { useLocale } from '@/stores/locale'
@@ -9,6 +10,7 @@ import { useLocale } from '@/stores/locale'
 const props = defineProps<{
   coffer: GearCofferCoffer
   expanded: boolean
+  jobLabelFor?: (classJobCategoryId: number) => string
 }>()
 
 const emit = defineEmits<{
@@ -54,9 +56,21 @@ const HINT_CLASSES = {
 const HINT_MAX = 3
 
 const boxStatus = computed(() => cofferTurninStatus(props.coffer))
-const valuableRoles = computed(() => valuableRoleStatuses(props.coffer))
-const shownRoles = computed(() => valuableRoles.value.slice(0, HINT_MAX))
-const hiddenRoleCount = computed(() => valuableRoles.value.length - shownRoles.value.length)
+const hintEntries = computed(() => {
+  const entries = valuableRoleStatuses(props.coffer).map((entry) => ({
+    key: entry.key,
+    status: entry.status,
+    label:
+      entry.classJobCategoryId > 0 && props.jobLabelFor
+        ? props.jobLabelFor(entry.classJobCategoryId) || roleLabel('weapon')
+        : roleLabel(entry.role)
+  }))
+  // 武器职业按规范顺序排列；角色组条目保持角色顺序（排序键相等时稳定排序不打乱）。
+  return entries.sort((a, b) => jobOrderIndex(a.label) - jobOrderIndex(b.label))
+})
+const shownHints = computed(() => hintEntries.value.slice(0, HINT_MAX))
+const hiddenHintCount = computed(() => hintEntries.value.length - shownHints.value.length)
+const NONE_KEY = gearCofferTextKeys.hintNone
 const cofferIconFailed = ref(false)
 const cofferIconSrc = computed(() =>
   cofferIconFailed.value ? getFfxivItemIconHr1Url(props.coffer.iconId) : getFfxivItemIconUrl(props.coffer.iconId)
@@ -90,16 +104,16 @@ function hintClass(status: TurninStatus): string {
       <span class="gc-box__slot">{{ slotLabel(coffer.slot) }}</span>
     </button>
     <div class="gc-box__hints">
-      <template v-if="valuableRoles.length">
+      <template v-if="hintEntries.length">
         <span
-          v-for="entry in shownRoles"
-          :key="entry.role"
+          v-for="entry in shownHints"
+          :key="entry.key"
           class="gc-box__hint"
           :class="hintClass(entry.status)"
-        >{{ roleLabel(entry.role) }}</span>
-        <span v-if="hiddenRoleCount > 0" class="gc-box__hint gc-box__hint--more">+{{ hiddenRoleCount }}</span>
+        >{{ entry.label }}</span>
+        <span v-if="hiddenHintCount > 0" class="gc-box__hint gc-box__hint--more">+{{ hiddenHintCount }}</span>
       </template>
-      <span v-else class="gc-box__hint is-hint-none">{{ t(gearCofferTextKeys.hintNone) }}</span>
+      <span v-else class="gc-box__hint is-hint-none">{{ t(NONE_KEY) }}</span>
     </div>
   </div>
 </template>

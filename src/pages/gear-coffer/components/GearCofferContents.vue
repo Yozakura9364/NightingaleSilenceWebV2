@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import GearCofferItemIcon from '@/pages/gear-coffer/components/GearCofferItemIcon.vue'
 import { itemTurninStatus, sortRoles, statusBorderClass, type TurninStatus } from '@/lib/gear-coffer/status'
+import { jobOrderIndex, jobShortName } from '@/lib/gear-coffer/jobNames'
 import type {
   GearCofferCatalogFile,
   GearCofferCoffer,
@@ -43,7 +44,12 @@ const orderedContents = computed(() => {
   for (const role of roles) {
     for (const item of byRole.get(role) || []) list.push({ item, status: itemTurninStatus(item) })
   }
-  for (const item of byRole.get('weapon') || []) list.push({ item, status: itemTurninStatus(item) })
+  // 武器按职业规范顺序（骑士→…→绘灵）排列。
+  const zhCjcName = (id: number) => props.catalog.ref.classJobCategories[String(id)]?.zh || ''
+  const weaponItems = [...(byRole.get('weapon') || [])].sort(
+    (a, b) => jobOrderIndex(jobShortName(zhCjcName(a.classJobCategoryId))) - jobOrderIndex(jobShortName(zhCjcName(b.classJobCategoryId)))
+  )
+  for (const item of weaponItems) list.push({ item, status: itemTurninStatus(item) })
   return list
 })
 

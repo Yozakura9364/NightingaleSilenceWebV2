@@ -12,6 +12,7 @@ import type {
   GearCofferTier
 } from '@/lib/gear-coffer/types'
 import { loadGearCofferCatalog } from '@/services/gear-coffer/gearCofferApi'
+import { jobShortName } from '@/lib/gear-coffer/jobNames'
 import { gearCofferTextKeys } from '@/locales/keys/gearCoffer'
 import { useLocale } from '@/stores/locale'
 
@@ -74,6 +75,11 @@ function localeName(names: GearCofferNames): string {
 function expansionLabel(id: string): string {
   const key = EXPANSION_KEYS[id]
   return key ? t(key) : id
+}
+
+function jobLabelFor(classJobCategoryId: number): string {
+  const entry = catalog.value?.ref.classJobCategories[String(classJobCategoryId)]
+  return jobShortName(entry?.zh || '')
 }
 
 function tierKey(tier: GearCofferTier, coffer: { slot: string }): string {
@@ -178,6 +184,7 @@ onBeforeUnmount(() => {
               :key="coffer.itemId"
               :coffer="coffer"
               :expanded="isExpanded(tier, coffer)"
+              :job-label-for="jobLabelFor"
               @toggle="toggleCoffer(tier, coffer)"
               @inspect="inspectCoffer"
               @dismiss="dismissTooltip"
