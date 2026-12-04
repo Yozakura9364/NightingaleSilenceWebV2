@@ -124,7 +124,7 @@ function tooltipStyle(): Record<string, string> {
 function cofferQuestSummary(coffer: GearCofferCoffer): string {
   return coffer.quests
     .slice(0, 4)
-    .map((quest) => `${quest.genreKind === 'main' ? t(gearCofferTextKeys.questMain) : t(gearCofferTextKeys.questSide)}·${localeName(quest.names)}`)
+    .map((quest) => `${localeName(quest.names)}（${quest.genreKind === 'main' ? t(gearCofferTextKeys.questMain) : t(gearCofferTextKeys.questSide)}）`)
     .join('、')
 }
 

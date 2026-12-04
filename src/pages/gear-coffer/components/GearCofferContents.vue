@@ -116,14 +116,12 @@ function hasUsage(item: GearCofferContentItem): boolean {
           <span class="gc-contents__status" :class="borderClass(status)">{{ itemStatus(status) }}</span>
         </p>
         <p class="gc-contents__meta">
-          {{ roleLabel(item.role) }}
-          <span class="gc-contents__divider">·</span>
-          {{ t(gearCofferTextKeys.tooltipJobs) }}：{{ refName(catalog.ref.classJobCategories, item.classJobCategoryId) }}
+          <span>{{ roleLabel(item.role) }}</span>
+          <span>{{ t(gearCofferTextKeys.tooltipJobs) }}：{{ refName(catalog.ref.classJobCategories, item.classJobCategoryId) }}</span>
         </p>
         <p class="gc-contents__meta">
-          {{ t(gearCofferTextKeys.tooltipEquipLevel).replace('{level}', String(item.equipLevel)) }}
-          <span class="gc-contents__divider">·</span>
-          {{ t(gearCofferTextKeys.tooltipItemLevel).replace('{ilvl}', String(item.itemLevel)) }}
+          <span>{{ t(gearCofferTextKeys.tooltipEquipLevel).replace('{level}', String(item.equipLevel)) }}</span>
+          <span>{{ t(gearCofferTextKeys.tooltipItemLevel).replace('{ilvl}', String(item.itemLevel)) }}</span>
         </p>
         <div class="gc-contents__usage">
           <p class="gc-contents__usage-label">{{ t(gearCofferTextKeys.usageLabel) }}</p>
@@ -231,13 +229,11 @@ function hasUsage(item: GearCofferContentItem): boolean {
 
 .gc-contents__meta {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
   font-size: 13px;
   opacity: 0.8;
-}
-
-.gc-contents__divider {
-  margin: 0 4px;
-  opacity: 0.5;
 }
 
 .gc-contents__usage {
