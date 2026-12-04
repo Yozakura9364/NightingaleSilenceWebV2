@@ -162,17 +162,17 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
 .housing-plot-bar__location {
   min-width: 96px;
   color: var(--ns-color-text);
-  font-family: var(--ns-font-data);
+  font-family: var(--ns-font-ui);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .housing-plot-bar__loc-label {
   color: var(--ns-color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .housing-plot-bar__badge {
