@@ -8,6 +8,7 @@ export type UiMessageModuleName =
   | 'home'
   | 'ffxiv'
   | 'housing'
+  | 'furniture'
   | 'about'
   | 'plate'
   | 'glamour'

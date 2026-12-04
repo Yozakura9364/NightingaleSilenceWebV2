@@ -17,6 +17,7 @@ const ffxivCategory = getCategory('ffxiv')
 const silenceCategory = getCategory('silence')
 const itemCardTool = getFfxivTool('itemCard')
 const housingTool = getFfxivTool('housing')
+const furnitureTool = getFfxivTool('furniture')
 const islandTool = getFfxivTool('island')
 const gearCofferTool = getFfxivTool('gearCoffer')
 const glamourTool = getFfxivTool('glamour')
@@ -148,8 +149,8 @@ const router = createRouter({
       name: 'home',
       meta: { titleKey: siteMeta.zhNameKey, showTaskbar: true },
       component: loadLocalizedPage(
-        // 桌面工具列表含 housing / gearCoffer / island 入口，标题文案需随页加载。
-        ['ffxiv', 'housing', 'island', 'gearCoffer'],
+        // 桌面工具列表含 housing / furniture / gearCoffer / island 入口，标题文案需随页加载。
+        ['ffxiv', 'housing', 'furniture', 'island', 'gearCoffer'],
         () => import('@/pages/style-lab/OsShellPrototype.vue')
       )
     },
@@ -170,6 +171,12 @@ const router = createRouter({
       name: 'ffxiv-housing',
       meta: { titleKey: housingTool?.titleKey ?? 'housing.title' },
       component: loadLocalizedPage(['housing', 'ffxiv'], () => import('@/pages/ffxiv/housing/HousingPage.vue'))
+    },
+    {
+      path: siteRoutes.furniture,
+      name: 'ffxiv-furniture',
+      meta: { titleKey: furnitureTool?.titleKey ?? 'furniture.title' },
+      component: loadLocalizedPage(['furniture'], () => import('@/pages/ffxiv/furniture/FurniturePage.vue'))
     },
     {
       path: siteRoutes.island,

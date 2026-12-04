@@ -2,6 +2,7 @@ import type { Locale } from '@/locales/types'
 import { coreUiMessages } from '@/locales/modules/core'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
 import { housingTextKeys } from '@/locales/keys/housing'
+import { furnitureTextKeys } from '@/locales/keys/furniture'
 import { isSilenceEnabled } from '@/config/features'
 
 export type RoutePath =
@@ -9,6 +10,7 @@ export type RoutePath =
   | '/ffxiv'
   | '/ffxiv/item-card'
   | '/ffxiv/housing'
+  | '/ffxiv/furniture'
   | '/ffxiv/island'
   | '/ffxiv/island/map'
   | '/ffxiv/island/codex'
@@ -115,6 +117,7 @@ export const siteRoutes = {
   ffxiv: '/ffxiv',
   itemCard: '/ffxiv/item-card',
   housing: '/ffxiv/housing',
+  furniture: '/ffxiv/furniture',
   island: '/ffxiv/island',
   islandMap: '/ffxiv/island/map',
   islandCodex: '/ffxiv/island/codex',
@@ -220,6 +223,14 @@ export const ffxivTools: ToolEntry[] = [
     titleKey: housingTextKeys.title,
     projectName: 'Housing Plots',
     route: siteRoutes.housing,
+    summaryKey: textKeys.placeholder,
+    statusLabelKey: textKeys.placeholder
+  },
+  {
+    id: 'furniture',
+    titleKey: furnitureTextKeys.title,
+    projectName: 'Furniture',
+    route: siteRoutes.furniture,
     summaryKey: textKeys.placeholder,
     statusLabelKey: textKeys.placeholder
   },

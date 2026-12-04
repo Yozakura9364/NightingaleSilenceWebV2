@@ -51,8 +51,8 @@ const toolIcons: Record<string, string> = {
   fashionCheck: fashionCheckIcon
 }
 
-// 桌面顺序：原有四个工具在前，本次入口按无人岛 → 装备箱 → 房屋追加。
-// housing / gearCoffer / island 暂无正式桌面图标，图标用 undefined 占位。
+// 桌面顺序：原有四个工具在前，其余按无人岛 → 装备箱 → 房屋 → 家具追加。
+// housing / furniture / gearCoffer / island 暂无正式桌面图标，图标用 undefined 占位。
 const desktopToolOrder = [
   'plate',
   'glamour',
@@ -60,7 +60,8 @@ const desktopToolOrder = [
   'itemCard',
   'island',
   'gearCoffer',
-  'housing'
+  'housing',
+  'furniture'
 ] as const
 
 export const osShellToolPresentations: OsShellToolPresentation[] = desktopToolOrder.map((id) => {
