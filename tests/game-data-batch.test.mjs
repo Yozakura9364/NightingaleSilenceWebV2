@@ -265,6 +265,15 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   const weekly = JSON.parse(await readFile(path.join(output, 'weekly.json'), 'utf8'))
   assert.equal(weekly.rotation.length, 100)
   assert.equal(weekly.rotation[0].values['1'], 3)
+  assert.deepEqual(weekly.cycle.slice(0, 6), ['25', '83', '31', '51', '96', '32'])
+  assert.deepEqual([...weekly.cycle].map(Number).sort((a, b) => a - b), Array.from({ length: 100 }, (_, index) => index))
+  const rotationById = new Map(weekly.rotation.map((row) => [String(row.id), row]))
+  const weeklyBridge = JSON.parse(await readFile(path.join(projectRoot, 'data/island/weekly-cycle.json'), 'utf8'))
+  assert.deepEqual(weekly.cycle, weeklyBridge.patterns.map((pattern) => String(pattern - 1)))
+  assert.equal(weekly.cycleSource.anchorMs, 1661241600000)
+  for (const id of weekly.cycle) {
+    assert.ok(rotationById.has(id), `missing rotation ${id}`)
+  }
   const animals = JSON.parse(await readFile(path.join(output, 'animals.json'), 'utf8'))
   assert.equal(animals.animals.length, 1)
   assert.equal(animals.animals[0].names.zh, 'Lamb-chs')
@@ -305,6 +314,7 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   }
   const sources = JSON.parse(await readFile(path.join(output, 'island-sources.json'), 'utf8'))
   assert.equal(sources.source.source_batch_id, f.manifest.batch_id)
+  assert.ok(sources.bridges.some((bridge) => bridge.schemaVersion === 'ffxiv.island.weeklyCycle.v1' && bridge.anchorMs === 1661241600000))
   execFileSync(process.execPath, ['--import', pathToFileURL(f.preload).href, path.join(projectRoot, 'scripts/check-island-catalog.mjs')], {
     encoding: 'utf8',
     cwd: projectRoot,

@@ -25,7 +25,7 @@
     "source_batch_id": "6c0442cfcc45569d0306456eff3523bae518e85996f087d55650dc2307f02db0",
     "source_mode": "remote"
   },
-  "generatedAt": "2026-12-03T09:34:55.473Z",
+  "generatedAt": "2026-12-03T21:53:12.245Z",
   "files": {
     "zh": {
       "MJIRank": {
@@ -1894,7 +1894,7 @@
     },
     {
       "schemaVersion": "ffxiv.island.rankUnlocks.v1",
-      "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标，feature 为事实性机制说明（AI 依据 wiki 起草，待维护者审校）。",
+      "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标；item 为捕获用制作道具（itemId 走物品表解析，note 为行动说明）；plot 为耕地/牧场等无物品图标的设施条目（icon 用客户端无人岛标识图标 063949 起，names 手写七语）；feature 为纯机制说明（AI 依据 wiki 起草待审校；2026-12-03 按用户行式格式拆为单事实条目，R1 引导任务行由 quests 数据渲染故不重复保留）。2026-12-04 按官方客户端文本修正术语：寻路者机关→开拓小员（chs MJIProgress 仅见「开拓小员1号」，Mk.V/VI 无客户端中文名）、妖精委托→猫耳小员委托（猫耳小员 = Felicitous Furball 系官方名）、完美捕网系→高级捕兽系（Item 41643-41645，Flawless 官方中文为「高级」非「完美」）。",
       "source": [
         {
           "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Sanctuary",
@@ -1940,6 +1940,18 @@
           "fetchedAt": "2026-11-23"
         }
       ]
+    },
+    {
+      "schemaVersion": "ffxiv.island.weeklyCycle.v1",
+      "note": "百周循环；patterns 为上游 pattern code 解码后的首字节，编号 1..100，顺序即循环顺序。其余需求位不采用。",
+      "source": {
+        "url": "https://raw.githubusercontent.com/ffxiv-cyou/ffxiv-island-sanctuary-craftwork/e3fc0e93390ebf4944323075f398bf8a89db849d/web/src/data/pattern.json",
+        "project": "ffxiv-cyou/ffxiv-island-sanctuary-craftwork",
+        "revision": "e3fc0e93390ebf4944323075f398bf8a89db849d",
+        "fetchedAt": "2026-12-04",
+        "role": "用户确认的百周欢迎度循环顺序"
+      },
+      "anchorMs": 1661241600000
     }
   ]
 }

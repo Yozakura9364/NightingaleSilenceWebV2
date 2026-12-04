@@ -59,6 +59,8 @@ const PHASE_ROUTES_URL = new URL('../data/island/workshop-phase-routes.json', im
 const REWARD_GROUPS_URL = new URL('../data/island/reward-shop-groups.json', import.meta.url)
 // 农田生长/收获常量（客户端无字段，wiki 桥接）。
 const CROP_CYCLE_URL = new URL('../data/island/crop-cycle.json', import.meta.url)
+// 百周欢迎度循环（社区确认的周序；patterns 1..100 对应 rotation id 0..99）。
+const WEEKLY_CYCLE_URL = new URL('../data/island/weekly-cycle.json', import.meta.url)
 
 function parseCsv(csv) {
   const rows = []
@@ -265,6 +267,7 @@ const rankUnlocksFile = JSON.parse(await readFile(fileURLToPath(RANK_UNLOCKS_URL
 const phaseRoutesFile = JSON.parse(await readFile(fileURLToPath(PHASE_ROUTES_URL), 'utf8'))
 const rewardGroupsFile = JSON.parse(await readFile(fileURLToPath(REWARD_GROUPS_URL), 'utf8'))
 const cropCycleFile = JSON.parse(await readFile(fileURLToPath(CROP_CYCLE_URL), 'utf8'))
+const weeklyCycleFile = JSON.parse(await readFile(fileURLToPath(WEEKLY_CYCLE_URL), 'utf8'))
 
 // 参考文献登记（社区攻略/维基，非数据来源，供页面展示与文档溯源）。
 const ISLAND_REFERENCES = [
@@ -594,7 +597,7 @@ const tensionLevels = (await table('chs', 'MJICraftworksTension', { preserveEmpt
   bonus: num(row[Object.keys(row).find((field) => field && field !== 'key') || ''])
 }))
 
-// weekly.json —— 100 周人气轮换表（周→行映射为服务器侧逻辑，见模块文档）
+// weekly.json —— 100 种人气模式 + 已确认的百周周序桥接
 const validProductIds = new Set(workshopProducts.map((product) => product.id))
 const weeklyRotation = (await table('chs', 'MJICraftworksPopularity')).rows.map((row) => {
   const values = {}
@@ -606,6 +609,23 @@ const weeklyRotation = (await table('chs', 'MJICraftworksPopularity')).rows.map(
   }
   return { id: row.key, values }
 })
+const weeklyPatterns = weeklyCycleFile.patterns
+if (
+  weeklyCycleFile.schemaVersion !== 'ffxiv.island.weeklyCycle.v1' ||
+  !Number.isInteger(weeklyCycleFile.anchorMs) ||
+  !Array.isArray(weeklyPatterns) ||
+  weeklyPatterns.length !== 100 ||
+  weeklyPatterns.some((pattern) => !Number.isInteger(pattern) || pattern < 1 || pattern > 100) ||
+  new Set(weeklyPatterns).size !== 100
+) {
+  throw new Error('Invalid weekly cycle bridge: expected 100 unique patterns and an anchor')
+}
+const weeklyRotationIds = new Set(weeklyRotation.map((row) => String(row.id)))
+const weeklyCycle = weeklyPatterns.map((pattern) => String(pattern - 1))
+if (weeklyCycle.some((id) => !weeklyRotationIds.has(id))) {
+  throw new Error('Weekly cycle references a missing rotation row')
+}
+const weeklyCycleSource = { ...weeklyCycleFile.source, anchorMs: weeklyCycleFile.anchorMs }
 
 // animals.json —— 牧场动物
 const animals = (await table('chs', 'MJIAnimals')).rows
@@ -1103,11 +1123,12 @@ await writeJson('island-sources.json', {
   files: filesDetail,
   // 参考文献（社区攻略/维基）。
   references: ISLAND_REFERENCES,
-  // 游戏数据之外的手工桥接登记（动物名/刷新时段/解锁等级/采集坐标/等级解锁清单/岛建路线/商店分组/农田常量）。
-  bridges: [animalNameMapFile, animalSpawnMapFile, unlockRanksFile, gatheringCoordsFile, rankUnlocksFile, phaseRoutesFile, cropCycleFile, rewardGroupsFile].map((bridge) => ({
+  // 游戏数据之外的手工桥接登记（动物名/刷新时段/解锁等级/采集坐标/等级解锁清单/岛建路线/商店分组/农田常量/百周周序）。
+  bridges: [animalNameMapFile, animalSpawnMapFile, unlockRanksFile, gatheringCoordsFile, rankUnlocksFile, phaseRoutesFile, cropCycleFile, rewardGroupsFile, weeklyCycleFile].map((bridge) => ({
     schemaVersion: bridge.schemaVersion,
     note: bridge.note,
-    source: bridge.source
+    source: bridge.source,
+    anchorMs: bridge.anchorMs
   }))
 })
 
@@ -1147,7 +1168,9 @@ await writeJson('weekly.json', {
   version: 1,
   source: { ...sharedSource, detail: 'island-sources.json' },
   generatedAt,
-  rotation: weeklyRotation
+  rotation: weeklyRotation,
+  cycle: weeklyCycle,
+  cycleSource: weeklyCycleSource
 })
 
 await writeJson('animals.json', {

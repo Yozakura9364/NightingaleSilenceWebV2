@@ -17,6 +17,31 @@
       <p class="island-goods__note">{{ t(islandTextKeys.scheduleDynamicHint) }}</p>
       <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
       <template v-if="!loading && !error">
+        <div v-if="currentCycle" class="island-goods__cycle">
+          <div class="island-goods__cycle-summary">
+            <strong>{{ cycleModeLabel }} · {{ cycleWeekLabel }} · {{ cyclePatternLabel }}</strong>
+            <small>{{ cycleDateRange }}</small>
+            <a v-if="cycleSourceUrl" :href="cycleSourceUrl" target="_blank" rel="noreferrer">
+              {{ t(islandTextKeys.weeklyCycleSource) }}
+            </a>
+          </div>
+          <div class="island-goods__cycle-actions">
+            <button type="button" :aria-pressed="viewWeek === 'current'" @click="setCycleView('current')">
+              {{ t(islandTextKeys.weeklyCurrent) }}
+            </button>
+            <button type="button" :aria-pressed="viewWeek === 'next'" @click="setCycleView('next')">
+              {{ t(islandTextKeys.weeklyNext) }}
+            </button>
+            <button v-if="popularityMode === 'auto'" type="button" @click="switchToManual">
+              {{ t(islandTextKeys.weeklyManual) }}
+            </button>
+            <button v-else type="button" @click="restoreAuto">
+              {{ t(islandTextKeys.weeklyRestoreAuto) }}
+            </button>
+          </div>
+          <p v-if="viewWeek === 'next'" class="island-goods__note">{{ t(islandTextKeys.weeklyNextPreview) }}</p>
+        </div>
+        <AppStatus v-else tone="warning" :message="t(islandTextKeys.weeklyCycleUnavailable)" />
         <h3>{{ t(islandTextKeys.weeklyManualTitle) }}</h3>
         <div class="island-goods__identify">
           <label class="island-goods__field">
@@ -45,7 +70,7 @@
             </button>
           </div>
         </div>
-        <div v-if="constraintEntries.length" class="island-goods__constraints">
+        <div v-if="popularityMode === 'manual' && constraintEntries.length" class="island-goods__constraints">
           <button
             v-for="entry in constraintEntries"
             :key="entry.productId"
@@ -105,7 +130,7 @@
             v-model:island-rank="islandRank"
             v-model:rest-cycle="restCycle"
             :products="plannerProducts"
-            :popularity="constraints"
+            :popularity="effectivePopularity"
             :popularity-ratios="popularityRatios"
             :workshop-rank-ratio="workshopRankRatio"
             :groove-bonuses="grooveBonuses"
@@ -113,7 +138,7 @@
             :supply-defines="workshopFile?.supplyDefines ?? []"
             :themes="workshopFile?.themes ?? []"
             :product-theme-ids="productThemeIds"
-            :favor-product-ids="favorProductIds"
+            :favor-product-ids="plannerFavorProductIds"
           />
         </div>
       </template>
@@ -157,17 +182,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import IslandWorkshopStatusIcon from '@/pages/island/components/IslandWorkshopStatusIcon.vue'
 import IslandRotationPlanner from '@/pages/island/components/IslandRotationPlanner.vue'
-import { useWorkshopPlannerState, type WorkshopFavorSelection } from '@/pages/island/composables/useWorkshopPlannerState'
+import {
+  resolveManualPopularity,
+  useWorkshopPlannerState,
+  type WorkshopFavorSelection
+} from '@/pages/island/composables/useWorkshopPlannerState'
 import { summarizeIslandFavorTokens } from '@/lib/island/favors'
 import type { IslandPopularityLevel } from '@/lib/island/schedule'
 import { islandListSeparator, pickIslandName } from '@/lib/island/localization'
-import type { IslandWorkshopFile, IslandWorkshopProduct } from '@/lib/island/types'
-import { loadIslandWorkshop } from '@/services/island/islandApi'
+import type { IslandWeeklyFile, IslandWorkshopFile, IslandWorkshopProduct } from '@/lib/island/types'
+import { loadIslandWeekly, loadIslandWorkshop } from '@/services/island/islandApi'
+import { getIslandCycleWeek, getIslandRotationPopularity } from '@/lib/island/weekly'
 import { islandTextKeys, type IslandTextKey } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
@@ -175,9 +205,13 @@ const { t, current } = useLocale()
 const loading = ref(true)
 const error = ref(false)
 const workshopFile = ref<IslandWorkshopFile | null>(null)
+const weeklyFile = ref<IslandWeeklyFile | null>(null)
 const selectedProduct = ref('')
+const viewWeek = ref<'current' | 'next'>('current')
+const nowMs = ref(Date.now())
+let nowTimer: number | undefined
 // 委托选择/人气档位/等级/休息周期走本地持久化（委托与人气随周二周常逐玩家刷新）
-const { favor, popularity: constraints, islandRank, workshopLevel, restCycle } = useWorkshopPlannerState()
+const { favor, popularity: constraints, popularityMode, islandRank, workshopLevel, restCycle } = useWorkshopPlannerState()
 
 const NGA_REFERENCE_URL = 'https://bbs.nga.cn/read.php?tid=34810413'
 const POPULARITY_LEVELS = [1, 2, 3, 4] as const
@@ -192,6 +226,38 @@ const products = computed<IslandWorkshopProduct[]>(() => workshopFile.value?.pro
 const productById = computed(() => new Map(products.value.map((product) => [product.id, product])))
 
 const currency = computed(() => workshopFile.value?.currency ?? null)
+
+const currentCycle = computed(() => {
+  if (!weeklyFile.value) return null
+  return getIslandCycleWeek(weeklyFile.value, nowMs.value, viewWeek.value === 'next' ? 1 : 0)
+})
+
+const cyclePopularity = computed(() => {
+  if (!weeklyFile.value || !currentCycle.value) return null
+  return getIslandRotationPopularity(weeklyFile.value, currentCycle.value.rotationId)
+})
+
+const effectivePopularity = computed(() =>
+  popularityMode.value === 'auto' && cyclePopularity.value ? cyclePopularity.value : constraints.value
+)
+
+const cycleModeLabel = computed(() =>
+  popularityMode.value === 'auto' ? t(islandTextKeys.weeklyAuto) : t(islandTextKeys.weeklyManual)
+)
+const cycleWeekLabel = computed(() =>
+  viewWeek.value === 'next' ? t(islandTextKeys.weeklyNext) : t(islandTextKeys.weeklyCurrent)
+)
+const cyclePatternLabel = computed(() =>
+  currentCycle.value
+    ? t(islandTextKeys.weeklyCycleMode).replace('{id}', String(currentCycle.value.modeId))
+    : ''
+)
+const cycleDateRange = computed(() => {
+  if (!currentCycle.value) return ''
+  const formatter = new Intl.DateTimeFormat(current.value, { month: '2-digit', day: '2-digit' })
+  return `${formatter.format(currentCycle.value.startedAtMs)}–${formatter.format(currentCycle.value.endsAtMs)}`
+})
+const cycleSourceUrl = computed(() => weeklyFile.value?.cycleSource?.url ?? '')
 
 function nameOf(product: IslandWorkshopProduct) {
   return pickIslandName(product.names, current.value)
@@ -213,10 +279,30 @@ const constraintEntries = computed(() =>
   }))
 )
 
-// 设置制品的本周人气档位；再次选中同制品可覆盖原档位。
+function setCycleView(week: 'current' | 'next') {
+  viewWeek.value = week
+  popularityMode.value = 'auto'
+}
+
+// 手动覆盖作用于当前查看的周：从下周预览进入手动时停留在下周，标题与排程保持同一周。
+// 以当前查看周的自动行为底、已有手动值覆盖同名制品，重新进入手动不丢旧值。
+function switchToManual() {
+  constraints.value = resolveManualPopularity(constraints.value, effectivePopularity.value)
+  popularityMode.value = 'manual'
+}
+
+function restoreAuto() {
+  popularityMode.value = 'auto'
+  viewWeek.value = 'current'
+}
+
+// 设置制品的本周人气档位；从自动进入手动时沿用已有手动值，没有手动值时取当前整行快照。
 function setPopularity(level: IslandPopularityLevel) {
   if (!selectedProduct.value) {
     return
+  }
+  if (popularityMode.value === 'auto') {
+    switchToManual()
   }
   constraints.value = { ...constraints.value, [selectedProduct.value]: level }
   selectedProduct.value = ''
@@ -231,6 +317,10 @@ function removeConstraint(productId: string) {
 // 本周委托：4h/6h/8h 各一条（游戏内逐玩家随机，需手动选择；排程会置前保证完成）
 const favorProductIds = computed(() =>
   [favor.value.h4, favor.value.h6, favor.value.h8].filter(Boolean)
+)
+// 委托逐玩家每周刷新，下周预览不沿用本周委托。
+const plannerFavorProductIds = computed(() =>
+  viewWeek.value === 'next' ? [] : favorProductIds.value
 )
 
 function favorOptions(hours: number) {
@@ -313,12 +403,23 @@ const phaseNotes = computed(() => workshopFile.value?.phaseRoutes.notes ?? [])
 const listSeparator = computed(() => islandListSeparator(current.value))
 
 onMounted(async () => {
+  nowTimer = window.setInterval(() => {
+    nowMs.value = Date.now()
+  }, 60000)
   try {
-    workshopFile.value = await loadIslandWorkshop()
+    const [workshop, weekly] = await Promise.all([loadIslandWorkshop(), loadIslandWeekly()])
+    workshopFile.value = workshop
+    weeklyFile.value = weekly
   } catch {
     error.value = true
   } finally {
     loading.value = false
+  }
+})
+
+onUnmounted(() => {
+  if (nowTimer !== undefined) {
+    window.clearInterval(nowTimer)
   }
 })
 </script>
@@ -365,6 +466,54 @@ section h2 {
 section h3 {
   margin: 10px 0 6px;
   font-size: 15px;
+}
+.island-goods__cycle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 6px;
+}
+.island-goods__cycle-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.island-goods__cycle-summary small,
+.island-goods__cycle-summary a {
+  color: var(--ns-color-text-muted);
+  font-size: 12px;
+}
+.island-goods__cycle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.island-goods__cycle-actions button {
+  padding: 5px 9px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 6px;
+  background: var(--ns-color-surface-solid);
+  color: var(--ns-color-text);
+  font-family: var(--ns-font-ui);
+  cursor: pointer;
+}
+.island-goods__cycle-actions button[aria-pressed='true'] {
+  border-color: var(--ns-color-accent-strong);
+  color: var(--ns-color-accent-strong);
+}
+.island-goods__cycle > .island-goods__note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .island-goods__cycle {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .island-goods__note {
   margin: 4px 0;

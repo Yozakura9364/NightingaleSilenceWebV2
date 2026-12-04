@@ -161,6 +161,27 @@ export interface IslandWorkshopFile extends IslandDataFileBase {
   rankRatios: IslandMultiplierEntry[]
   tensionLevels: IslandTensionLevel[]
 }
+export interface IslandRotationRow {
+  id: string
+  values: Record<string, number>
+}
+
+export interface IslandWeeklyCycleSource {
+  url: string
+  project?: string
+  revision?: string
+  fetchedAt: string
+  role?: string
+  anchorMs: number
+}
+
+export interface IslandWeeklyFile extends IslandDataFileBase {
+  schemaVersion: 'ffxiv.island.weekly.v1'
+  rotation: IslandRotationRow[]
+  /** 已确认的百周周序；元素为 rotation id，旧切片可缺省 */
+  cycle?: string[]
+  cycleSource?: IslandWeeklyCycleSource
+}
 
 /** 动物刷新信息（来自登记来源的手工桥接；时段为艾欧泽亚时间） */
 export interface IslandAnimalSpawn {

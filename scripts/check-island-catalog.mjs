@@ -187,12 +187,33 @@ const rotationIds = new Set()
 for (const row of weekly.rotation) {
   assert(String(row.id).trim(), 'weekly.json: rotation row missing id')
   assert(!rotationIds.has(row.id), `weekly.json: duplicate rotation row ${row.id}`)
-  rotationIds.add(row.id)
+  rotationIds.add(String(row.id))
   for (const [productId, value] of Object.entries(row.values)) {
     assert(productIds.has(productId), `weekly.json: rotation row ${row.id} references unknown product ${productId}`)
     assert(value >= 1 && value <= 4, `weekly.json: invalid popularity value on row ${row.id} product ${productId}`)
   }
 }
+const expectedRotationIds = Array.from({ length: 100 }, (_, index) => String(index))
+assert(
+  [...rotationIds].sort((a, b) => Number(a) - Number(b)).join(',') === expectedRotationIds.join(','),
+  'weekly.json: rotation ids must be a complete 0..99 sequence'
+)
+assert(Array.isArray(weekly.cycle) && weekly.cycle.length === 100, 'weekly.json: cycle must have 100 entries')
+assert(
+  weekly.cycle.every((id) => rotationIds.has(String(id))),
+  'weekly.json: cycle references a missing rotation row'
+)
+assert(
+  [...weekly.cycle].map(String).sort((a, b) => Number(a) - Number(b)).join(',') === expectedRotationIds.join(','),
+  'weekly.json: cycle must be a complete 0..99 sequence'
+)
+checkNoLocalPaths('weekly.json', weekly.cycleSource, 'cycleSource')
+const weeklyCycleBridge = (sources.bridges ?? []).find((bridge) => bridge.schemaVersion === 'ffxiv.island.weeklyCycle.v1')
+assert(weeklyCycleBridge, 'island-sources.json: missing weekly cycle bridge')
+assert(
+  weeklyCycleBridge.anchorMs === weekly.cycleSource?.anchorMs && weekly.cycleSource?.anchorMs === 1661241600000,
+  'weekly.json: inconsistent cycle anchor'
+)
 
 const animals = files['animals.json']
 checkList('animals.json', 'animals', animals.animals, { requireNames: false })

@@ -1,10 +1,12 @@
 // 工房作业规划器的本地持久化：本周委托选择、人气档位、开拓/工房等级与休息周期。
-// 委托与人气都随每周二周常刷新且逐玩家不同，手动选择需要跨刷新保留。
+// 委托逐玩家随机，人气全服一致；手动覆盖与自动百周模式需要跨刷新保留。
 import { ref, watch } from 'vue'
 import { safeSetJsonLocalItem } from '@/services/browserStorage'
 import type { IslandPopularityLevel } from '@/lib/island/schedule'
 
 export const WORKSHOP_PLANNER_STORAGE_KEY = 'ns.island.workshopPlanner.v1'
+
+export type WorkshopPopularityMode = 'auto' | 'manual'
 
 /** 本周委托选择：4h/6h/8h 各一条制品 id，空串表示未选 */
 export interface WorkshopFavorSelection {
@@ -37,10 +39,19 @@ function normalizePopularity(value: unknown): Record<string, IslandPopularityLev
   return next
 }
 
+/** 进入手动模式时的档位表：以当前查看周的自动行为底，已有手动值覆盖同名制品，其余保持自动行。 */
+export function resolveManualPopularity(
+  existing: Record<string, IslandPopularityLevel>,
+  snapshot: Record<string, IslandPopularityLevel>
+): Record<string, IslandPopularityLevel> {
+  return { ...snapshot, ...existing }
+}
+
 /** 读取本地存储并返回响应式状态，变更自动写回（损坏数据按默认值处理）。 */
 export function useWorkshopPlannerState() {
   const favor = ref<WorkshopFavorSelection>({ h4: '', h6: '', h8: '' })
   const popularity = ref<Record<string, IslandPopularityLevel>>({})
+  const popularityMode = ref<WorkshopPopularityMode>('auto')
   const islandRank = ref(20)
   const workshopLevel = ref(5)
   const restCycle = ref(2)
@@ -52,6 +63,9 @@ export function useWorkshopPlannerState() {
       if (isRecord(data)) {
         favor.value = normalizeFavor(data.favor)
         popularity.value = normalizePopularity(data.popularity)
+        if (data.popularityMode === 'auto' || data.popularityMode === 'manual') {
+          popularityMode.value = data.popularityMode
+        }
         const rank = Number(data.islandRank)
         if (Number.isInteger(rank) && rank >= 1 && rank <= 20) islandRank.value = rank
         const level = Number(data.workshopLevel)
@@ -65,11 +79,12 @@ export function useWorkshopPlannerState() {
   }
 
   watch(
-    [favor, popularity, islandRank, workshopLevel, restCycle],
+    [favor, popularity, popularityMode, islandRank, workshopLevel, restCycle],
     () => {
       safeSetJsonLocalItem(WORKSHOP_PLANNER_STORAGE_KEY, {
         favor: favor.value,
         popularity: popularity.value,
+        popularityMode: popularityMode.value,
         islandRank: islandRank.value,
         workshopLevel: workshopLevel.value,
         restCycle: restCycle.value
@@ -78,5 +93,5 @@ export function useWorkshopPlannerState() {
     { deep: true }
   )
 
-  return { favor, popularity, islandRank, workshopLevel, restCycle }
+  return { favor, popularity, popularityMode, islandRank, workshopLevel, restCycle }
 }

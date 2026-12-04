@@ -13,12 +13,14 @@ import type {
   IslandRanksFile,
   IslandRewardsFile,
   IslandShopFile,
+  IslandWeeklyFile,
   IslandWorkshopFile
 } from '@/lib/island/types'
 
 export type IslandDataFileName =
   | 'materials'
   | 'workshop'
+  | 'weekly'
   | 'animals'
   | 'crops'
   | 'buildings'
@@ -39,6 +41,10 @@ export function loadIslandMaterials(signal?: AbortSignal) {
 
 export function loadIslandWorkshop(signal?: AbortSignal) {
   return loadIslandFile<IslandWorkshopFile>('workshop', signal)
+}
+
+export function loadIslandWeekly(signal?: AbortSignal) {
+  return loadIslandFile<IslandWeeklyFile>('weekly', signal)
 }
 
 export function loadIslandAnimals(signal?: AbortSignal) {
