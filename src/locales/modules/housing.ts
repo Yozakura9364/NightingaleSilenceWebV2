@@ -329,6 +329,42 @@ export const housingUiMessages: UiMessageMap = {
     ja: '価格',
     ko: '가격'
   }),
+  'housing.priceColumnLabel': msg({
+    zh: '价格(金币)',
+    en: 'Price (Gil)',
+    ja: '価格(ギル)',
+    ko: '가격(길)'
+  }),
+  'housing.column.entries': msg({
+    zh: '报名',
+    en: 'Entries',
+    ja: '応募',
+    ko: '응모'
+  }),
+  'housing.column.remaining': msg({
+    zh: '截止',
+    en: 'Closes',
+    ja: '締切',
+    ko: '마감'
+  }),
+  'housing.column.scan': msg({
+    zh: '扫描',
+    en: 'Scanned',
+    ja: 'スキャン',
+    ko: '스캔'
+  }),
+  'housing.column.plot': msg({
+    zh: '地块',
+    en: 'Plot',
+    ja: '区画',
+    ko: '구획'
+  }),
+  'housing.column.attributes': msg({
+    zh: '属性',
+    en: 'Attributes',
+    ja: '属性',
+    ko: '속성'
+  }),
   'housing.currencyGil': msg({
     zh: '金币',
     en: 'Gil',
@@ -413,6 +449,20 @@ export const housingUiMessages: UiMessageMap = {
     ja: '終了',
     ko: '마감'
   }),
+  'housing.sourceExternal': msg({ zh: '第三方数据', en: 'External data', ja: '外部データ', ko: '외부 데이터' }),
+  'housing.sourceObservations': msg({ zh: '实地观测', en: 'Observations', ja: '観測データ', ko: '관측 데이터' }),
+  'housing.observationEmpty': msg({ zh: '该服务器暂无观测记录', en: 'No observations for this world', ja: 'このワールドの観測記録はありません', ko: '이 월드의 관측 기록이 없습니다' }),
+  'housing.observationStatus': msg({ zh: '观测状态', en: 'Observed status', ja: '観測時の状態', ko: '관측 상태' }),
+  'housing.observationVacant': msg({ zh: '空地', en: 'Vacant', ja: '空き地', ko: '공터' }),
+  'housing.observationOccupied': msg({ zh: '已占用', en: 'Occupied', ja: '入居済み', ko: '입주 완료' }),
+  'housing.observationUnknown': msg({ zh: '未知', en: 'Unknown', ja: '不明', ko: '알 수 없음' }),
+  'housing.observationStale': msg({ zh: '观测已过时', en: 'Stale observation', ja: '古い観測記録', ko: '오래된 관측 기록' }),
+  'housing.observedAt': msg({ zh: '观测时间', en: 'Observed at', ja: '観測時刻', ko: '관측 시간' }),
+  'housing.observationPlotScope': msg({ zh: '地块观测', en: 'Plot observation', ja: '区画単位の観測', ko: '구획 관측' }),
+  'housing.observationWardScope': msg({ zh: '小区观测', en: 'Ward observation', ja: '区単位の観測', ko: '구역 관측' }),
+  'housing.observationPurchase': msg({ zh: '购买方式', en: 'Purchase method', ja: '購入方法', ko: '구매 방식' }),
+  'housing.observationEntries': msg({ zh: '报名数', en: 'Entries', ja: '応募数', ko: '응모 수' }),
+  'housing.observationPhaseEndsAt': msg({ zh: '轮次截止', en: 'Phase ends at', ja: '期間終了時刻', ko: '기간 종료 시간' }),
   'housing.dataSourceLabel': msg({
     zh: '数据来源',
     en: 'Data sources',
@@ -460,5 +510,53 @@ export const housingUiMessages: UiMessageMap = {
     en: 'Empyreum',
     ja: 'エンピリウム',
     ko: '엠파이리움'
+  }),
+  'housing.map.title': msg({
+    zh: '地块地图',
+    en: 'Plot Map',
+    ja: '区画マップ',
+    ko: '구획 지도'
+  }),
+  'housing.map.close': msg({
+    zh: '关闭',
+    en: 'Close',
+    ja: '閉じる',
+    ko: '닫기'
+  }),
+  'housing.map.loading': msg({
+    zh: '地图加载中…',
+    en: 'Loading map…',
+    ja: 'マップ読み込み中…',
+    ko: '지도 로딩 중…'
+  }),
+  'housing.map.loadError': msg({
+    zh: '地图加载失败，请稍后重试',
+    en: 'Failed to load map. Please try again later.',
+    ja: 'マップの読み込みに失敗しました。しばらくしてから再試行してください。',
+    ko: '지도 로딩에 실패했습니다. 잠시 후 다시 시도해 주세요.'
+  }),
+  'housing.tabPlots': msg({
+    zh: '空地查询',
+    en: 'Plots',
+    ja: '空き地検索',
+    ko: '빈 땅 검색'
+  }),
+  'housing.tabDistrictGuide': msg({
+    zh: '住宅区介绍',
+    en: 'District Guide',
+    ja: '住宅区ガイド',
+    ko: '주택구 가이드'
+  }),
+  'housing.guideExpansion': msg({
+    zh: '扩建区',
+    en: 'Expansion',
+    ja: '拡張区',
+    ko: '확장구'
+  }),
+  'housing.guidePlaceholder': msg({
+    zh: '占位用，待编辑',
+    en: 'Placeholder, pending content',
+    ja: 'プレースホルダー、コンテンツ準備中',
+    ko: '플레이스홀더, 콘텐츠 준비 중'
   })
 }

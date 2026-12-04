@@ -7,30 +7,54 @@
           <button
             type="button"
             class="housing-header__refresh"
-            :disabled="loading"
+            :disabled="activeLoading"
             @click="refresh"
           >
-            {{ loading ? t(housingTextKeys.refreshing) : t(housingTextKeys.refresh) }}
+            {{ activeLoading ? t(housingTextKeys.refreshing) : t(housingTextKeys.refresh) }}
           </button>
         </div>
         <div class="housing-header__controls">
           <HousingRegionSwitch
-            :model-value="region"
-            :disabled="loading"
+            :model-value="activeRegion"
+            :disabled="!isObservations && loading"
             @update:model-value="onRegionChange"
           />
           <HousingServerPicker
-            :region="region"
-            :model-value="selectedServerId"
-            :worlds="worlds"
-            :disabled="loading"
+            :region="activeRegion"
+            :model-value="activeServerId"
+            :worlds="isObservations ? [] : worlds"
+            :ungrouped-worlds="isObservations ? observationGlobalWorlds : undefined"
+            :disabled="!isObservations && loading"
+            :include-unlisted-selection="isObservations"
             @update:model-value="onServerChange"
           />
+          <RouterLink class="housing-source-link" :to="sourceLink">
+            {{ t(isObservations ? housingTextKeys.sourceExternal : housingTextKeys.sourceObservations) }}
+          </RouterLink>
         </div>
-        <p class="housing-header__updated">{{ updatedAtText }}</p>
+        <p v-if="!isObservations" class="housing-header__updated">{{ updatedAtText }}</p>
         <HousingLotteryClock :region="activeRegion" />
       </header>
 
+      <AppTabs
+        v-if="!isObservations"
+        :items="housingTabItems"
+        :model-value="housingTab"
+        :aria-label="t(housingTextKeys.tabDistrictGuide)"
+        stretch
+        @update:model-value="housingTab = $event as HousingTab"
+      />
+
+      <HousingObservations
+        v-if="isObservations"
+        :region="activeRegion"
+        :world-id="activeServerId"
+        :refresh-count="observationRefreshCount"
+        :now="now"
+        @loading="observationLoading = $event"
+      />
+      <HousingDistrictGuide v-else-if="housingTab === 'districts'" />
+      <template v-else>
       <HousingFilterBar
         v-model:size="filters.size"
         v-model:audience="filters.audience"
@@ -72,7 +96,15 @@
           </span>
         </h2>
         <div class="housing-district__list">
-          <HousingPlotBar v-for="plot in pinnedPlots" :key="plot.key" :plot="plot" :now="now" />
+          <div class="housing-table-head" aria-hidden="true">
+            <span>{{ t(housingTextKeys.columnPlot) }}</span>
+            <span>{{ t(housingTextKeys.columnAttributes) }}</span>
+            <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
+            <span class="housing-table-head__num">{{ t(housingTextKeys.columnRemaining) }}</span>
+            <span class="housing-table-head__num housing-table-head__num--price">{{ t(housingTextKeys.priceColumnLabel) }}</span>
+            <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
+          </div>
+          <HousingPlotBar v-for="plot in pinnedPlots" :key="plot.key" :plot="plot" :now="now" @show-map="onShowMap" />
         </div>
       </section>
 
@@ -115,11 +147,20 @@
             </button>
           </h2>
           <div v-if="!isCollapsed(group.key)" class="housing-district__list">
+            <div class="housing-table-head" aria-hidden="true">
+              <span>{{ t(housingTextKeys.columnPlot) }}</span>
+              <span>{{ t(housingTextKeys.columnAttributes) }}</span>
+              <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
+              <span class="housing-table-head__num">{{ t(housingTextKeys.columnRemaining) }}</span>
+              <span class="housing-table-head__num housing-table-head__num--price">{{ t(housingTextKeys.priceColumnLabel) }}</span>
+              <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
+            </div>
             <HousingPlotBar
               v-for="plot in group.plots"
               :key="plot.key"
               :plot="plot"
               :now="now"
+              @show-map="onShowMap"
             />
           </div>
         </section>
@@ -129,12 +170,24 @@
         <span class="housing-source__label">{{ t(housingTextKeys.dataSourceLabel) }}</span>
         <span>{{ region === 'global' ? t(housingTextKeys.dataSourcePaissa) : t(housingTextKeys.dataSourceCyou) }}</span>
       </footer>
+      </template>
+
+      <HousingMapModal
+        :open="mapModalOpen"
+        :district-name-key="mapModalDistrictKey"
+        :plots="mapModalPlots"
+        :highlight-plot="mapModalHighlight"
+        @close="mapModalOpen = false"
+      />
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { observationGlobalWorlds, parseObservationSelection } from '@/lib/housing/observations'
+import HousingObservations from './components/HousingObservations.vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { coreTextKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
@@ -173,6 +226,10 @@ import type {
 import HousingPlotBar from './components/HousingPlotBar.vue'
 import HousingPreferences from './components/HousingPreferences.vue'
 import HousingLotteryClock from './components/HousingLotteryClock.vue'
+import HousingDistrictGuide from './components/HousingDistrictGuide.vue'
+import AppTabs from '@/components/AppTabs.vue'
+import HousingMapModal from './components/HousingMapModal.vue'
+import type { HousingPlot } from '@/lib/housing/types'
 
 interface HousingFilters {
   group: HousingGroupFilter
@@ -183,6 +240,21 @@ interface HousingFilters {
 
 const { t } = useLocale()
 
+// 地块地图弹窗状态
+const mapModalOpen = ref(false)
+const mapModalDistrictKey = ref<string | null>(null)
+const mapModalPlots = ref<HousingPlot[]>([])
+const mapModalHighlight = ref<HousingPlot | null>(null)
+
+function onShowMap(plot: HousingPlot): void {
+  mapModalDistrictKey.value = plot.districtNameKey
+  mapModalPlots.value = (serverData.value?.plots ?? []).filter(
+    (p) => p.districtNameKey === plot.districtNameKey
+  )
+  mapModalHighlight.value = plot
+  mapModalOpen.value = true
+}
+
 const region = ref<HousingRegionKey>(readStoredRegion())
 const worlds = ref<HousingWorld[]>([])
 const selectedServerId = ref<number>(readInitialServerId())
@@ -190,6 +262,41 @@ const serverData = ref<HousingServerData | null>(null)
 const loading = ref(false)
 const error = ref(false)
 const now = ref(Date.now())
+const route = useRoute()
+const router = useRouter()
+const isObservations = computed(() => route.query.source === 'observations')
+const observationSelection = computed(() => parseObservationSelection(route.query, region.value))
+const activeRegion = computed(() => isObservations.value ? observationSelection.value.region : region.value)
+const activeServerId = computed(() =>
+  isObservations.value ? observationSelection.value.worldId : selectedServerId.value
+)
+const observationLoading = ref(false)
+const observationRefreshCount = ref(0)
+const activeLoading = computed(() => isObservations.value ? observationLoading.value : loading.value)
+
+type HousingTab = 'plots' | 'districts'
+const housingTab = ref<HousingTab>('plots')
+const housingTabItems = computed(() => [
+  { value: 'plots' as const, label: t(housingTextKeys.tabPlots) },
+  { value: 'districts' as const, label: t(housingTextKeys.tabDistrictGuide) }
+])
+const sourceLink = computed(() => {
+  const query = { ...route.query }
+  if (isObservations.value) {
+    delete query.source
+    delete query.region
+    delete query.worldId
+    return { query }
+  }
+  return {
+    query: { ...query, source: 'observations', region: activeRegion.value, worldId: activeServerId.value }
+  }
+})
+
+function selectObservationWorld(region: HousingRegionKey, worldId: number): void {
+  void router.push({ query: { ...route.query, source: 'observations', region, worldId } })
+}
+
 // 三个筛选字段通过 defineModel 双向绑定，整体保持 ref 响应性
 const filters = ref<HousingFilters>({ group: 'district', size: 'all', audience: 'all', cycle: 'current' })
 // 心仪地块偏好：命中当前服务器在售地块时自动置顶
@@ -222,7 +329,15 @@ onMounted(() => {
   nowTimer = setInterval(() => {
     now.value = Date.now()
   }, 30_000)
-  void initialize()
+  if (!isObservations.value) {
+    void initialize()
+  }
+})
+
+watch(isObservations, (enabled) => {
+  if (!enabled && !serverData.value && !loading.value) {
+    void initialize()
+  }
 })
 
 onBeforeUnmount(() => {
@@ -328,7 +443,11 @@ async function loadServerData(useCache: boolean): Promise<void> {
 }
 
 function onRegionChange(next: HousingRegionKey): void {
-  if (next === region.value) {
+  if (next === activeRegion.value) {
+    return
+  }
+  if (isObservations.value) {
+    selectObservationWorld(next, defaultServerIdByRegion[next])
     return
   }
   region.value = next
@@ -348,6 +467,10 @@ function onRegionChange(next: HousingRegionKey): void {
 }
 
 function onServerChange(serverId: number): void {
+  if (isObservations.value) {
+    selectObservationWorld(activeRegion.value, serverId)
+    return
+  }
   if (serverId === selectedServerId.value) {
     return
   }
@@ -357,6 +480,10 @@ function onServerChange(serverId: number): void {
 }
 
 function refresh(): void {
+  if (isObservations.value) {
+    observationRefreshCount.value += 1
+    return
+  }
   clearCachedPlots(region.value, selectedServerId.value)
   void loadServerData(false)
 }
@@ -603,6 +730,13 @@ const summaryText = computed(() => {
   gap: 12px;
 }
 
+.housing-source-link {
+  color: var(--housing-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .housing-header__updated {
   margin: 0;
   color: var(--housing-muted);
@@ -813,6 +947,36 @@ const summaryText = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/*
+ * 表格列头：与 HousingPlotBar 的 6 列 grid 逐列对齐（列宽定义保持一致）。
+ * 单位（金币/人报名）由列头承担，行内只留纯数据；窄屏随行布局一起降级隐藏。
+ */
+.housing-table-head {
+  display: grid;
+  grid-template-columns: minmax(88px, auto) minmax(180px, auto) 64px 88px minmax(120px, 1fr) 72px;
+  gap: 0 10px;
+  padding: 0 14px;
+  color: var(--housing-muted);
+  font-family: var(--ns-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.housing-table-head__num {
+  text-align: right;
+}
+
+.housing-table-head__num--price {
+  color: var(--housing-ink);
+}
+
+@media (max-width: 899px) {
+  .housing-table-head {
+    display: none;
+  }
 }
 
 .housing-source {
