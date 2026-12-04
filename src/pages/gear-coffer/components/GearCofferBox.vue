@@ -53,7 +53,9 @@ const HINT_CLASSES = {
   none: 'is-hint-none'
 } as const
 
-const HINT_MAX = 3
+const HINT_MAX = 2
+// 指引排序：理符优先，其次筹备；兼具排在理符之后。
+const HINT_STATUS_ORDER: Record<TurninStatus, number> = { leve: 0, both: 1, gc: 2, none: 3 }
 
 const boxStatus = computed(() => cofferTurninStatus(props.coffer))
 const hintEntries = computed(() => {
@@ -65,8 +67,12 @@ const hintEntries = computed(() => {
         ? props.jobLabelFor(entry.classJobCategoryId) || roleLabel('weapon')
         : roleLabel(entry.role)
   }))
-  // 武器职业按规范顺序排列；角色组条目保持角色顺序（排序键相等时稳定排序不打乱）。
-  return entries.sort((a, b) => jobOrderIndex(a.label) - jobOrderIndex(b.label))
+  // 状态优先（理符→兼具→筹备），同状态内按职业/角色规范顺序。
+  return entries.sort(
+    (a, b) =>
+      HINT_STATUS_ORDER[a.status] - HINT_STATUS_ORDER[b.status] ||
+      jobOrderIndex(a.label) - jobOrderIndex(b.label)
+  )
 })
 const shownHints = computed(() => hintEntries.value.slice(0, HINT_MAX))
 const hiddenHintCount = computed(() => hintEntries.value.length - shownHints.value.length)
@@ -111,7 +117,7 @@ function hintClass(status: TurninStatus): string {
           class="gc-box__hint"
           :class="hintClass(entry.status)"
         >{{ entry.label }}</span>
-        <span v-if="hiddenHintCount > 0" class="gc-box__hint gc-box__hint--more">+{{ hiddenHintCount }}</span>
+        <span v-if="hiddenHintCount > 0" class="gc-box__hint gc-box__hint--ellipsis">…</span>
       </template>
       <span v-else class="gc-box__hint is-hint-none">{{ t(NONE_KEY) }}</span>
     </div>
@@ -124,7 +130,9 @@ function hintClass(status: TurninStatus): string {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  width: 118px;
   min-width: 118px;
+  max-width: 118px;
 }
 
 .gc-box__head {
@@ -147,10 +155,6 @@ function hintClass(status: TurninStatus): string {
   transform: translateY(-2px);
 }
 
-.gc-box__head.is-expanded {
-  background: var(--ns-color-surface-tint, rgba(0, 0, 0, 0.04));
-}
-
 .gc-box__head.is-turnin-leve {
   border-color: var(--gc-leve);
 }
@@ -163,12 +167,6 @@ function hintClass(status: TurninStatus): string {
   border: 2px solid transparent;
   background:
     linear-gradient(var(--ns-color-surface, #fff), var(--ns-color-surface, #fff)) padding-box,
-    linear-gradient(135deg, var(--gc-leve), var(--gc-supply)) border-box;
-}
-
-.gc-box__head.is-turnin-both.is-expanded {
-  background:
-    linear-gradient(var(--ns-color-surface-tint, rgba(0, 0, 0, 0.04)), var(--ns-color-surface-tint, rgba(0, 0, 0, 0.04))) padding-box,
     linear-gradient(135deg, var(--gc-leve), var(--gc-supply)) border-box;
 }
 
@@ -187,7 +185,8 @@ function hintClass(status: TurninStatus): string {
   flex-wrap: wrap;
   gap: 4px;
   justify-content: center;
-  min-height: 24px;
+  width: 100%;
+  min-height: 26px;
 }
 
 .gc-box__hint {
@@ -196,6 +195,7 @@ function hintClass(status: TurninStatus): string {
   padding: 0 8px;
   border-radius: 6px;
   border: 1px solid currentColor;
+  white-space: nowrap;
 }
 
 .gc-box__hint.is-hint-leve {
@@ -220,7 +220,9 @@ function hintClass(status: TurninStatus): string {
   border-color: var(--ns-color-border, #55555f);
 }
 
-.gc-box__hint--more {
-  opacity: 0.7;
+.gc-box__hint--ellipsis {
+  border: none;
+  opacity: 0.6;
+  padding: 0 2px;
 }
 </style>
