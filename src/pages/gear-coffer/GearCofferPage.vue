@@ -41,10 +41,12 @@ const EXPANSION_KEYS: Record<string, string> = {
 }
 
 const tabItems = computed(() =>
-  (catalog.value?.expansions || []).map((expansion) => ({
-    value: expansion.id,
-    label: fmt(t(gearCofferTextKeys.expTabLabel), { min: expansion.minEquipLevel, max: expansion.maxEquipLevel })
-  }))
+  [...(catalog.value?.expansions || [])]
+    .reverse()
+    .map((expansion) => ({
+      value: expansion.id,
+      label: fmt(t(gearCofferTextKeys.expTabLabel), { min: expansion.minEquipLevel, max: expansion.maxEquipLevel })
+    }))
 )
 
 const activeCatalog = computed(() =>
