@@ -441,10 +441,10 @@ onBeforeUnmount(() => {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 92px;
-  /* Windows 桌面图标逻辑：列优先铺满可用高度，一列放不下才换列 */
+  /* Windows 桌面规律：先从上到下排满一列，再向右开下一列。 */
   grid-template-rows: repeat(auto-fill, 92px);
   gap: 12px;
-  /* 可用高度 = 视口 - 标题栏28 - 上下内边距56 - 借用主入口区第二行的 92 */
+  /* 可用高度 = 视口 - 标题栏28 - 上下内边距56 - 借用主入口区第二行的92。 */
   height: calc(100vh - 188px);
   min-height: 196px;
   margin-top: -92px;

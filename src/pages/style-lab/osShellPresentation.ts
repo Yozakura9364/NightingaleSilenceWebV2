@@ -6,7 +6,7 @@ import glamourIcon from '@/assets/icons/site/glamour-64.png'
 import itemCardIcon from '@/assets/icons/site/item-card-64.png'
 import platePortraitIcon from '@/assets/icons/plate/portrait-64.webp'
 import homeIcon from '@/assets/icons/pixelarticons/home.svg'
-import { ffxivTools, siteMeta, siteRoutes, type RoutePath } from '@/config/site'
+import { getRequiredFfxivTool, siteMeta, siteRoutes, type RoutePath } from '@/config/site'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
 
 export interface OsShellToolPresentation {
@@ -51,28 +51,27 @@ const toolIcons: Record<string, string> = {
   fashionCheck: fashionCheckIcon
 }
 
-// housing / gearCoffer / island 暂无正式桌面图标，先上路由，图标留空待补。
-const pendingIconToolIds = ['housing', 'gearCoffer', 'island'] as const
+// 桌面顺序：原有四个工具在前，本次入口按无人岛 → 装备箱 → 房屋追加。
+// housing / gearCoffer / island 暂无正式桌面图标，图标用 undefined 占位。
+const desktopToolOrder = [
+  'plate',
+  'glamour',
+  'fashionCheck',
+  'itemCard',
+  'island',
+  'gearCoffer',
+  'housing'
+] as const
 
-const osShellToolEntries: OsShellToolPresentation[] = ffxivTools
-  // 没有桌面图标的工具（armoire）不进入桌面；待补图标的工具用 undefined 占位。
-  .filter(
-    (tool) =>
-      tool.id !== 'armoire' &&
-      (Boolean(toolIcons[tool.id]) || pendingIconToolIds.includes(tool.id as never))
-  )
-  .map((tool) => ({
+export const osShellToolPresentations: OsShellToolPresentation[] = desktopToolOrder.map((id) => {
+  const tool = getRequiredFfxivTool(id)
+  return {
     id: tool.id,
     icon: toolIcons[tool.id],
     titleKey: tool.titleKey,
     route: tool.route
-  }))
-
-// 桌面工具列按列排布：已有图标的工具排满第一列，待补图标的三个入口顺延到第二列。
-export const osShellToolPresentations: OsShellToolPresentation[] = [
-  ...osShellToolEntries.filter((tool) => tool.icon),
-  ...osShellToolEntries.filter((tool) => !tool.icon)
-]
+  }
+})
 
 export function getOsShellToolPresentation(id: string): OsShellToolPresentation | undefined {
   return osShellToolPresentations.find((presentation) => presentation.id === id)
