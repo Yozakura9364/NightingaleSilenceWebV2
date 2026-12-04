@@ -46,6 +46,8 @@ export const gearCofferUiMessages: UiMessageMap = {
   'gearCoffer.expShb': msg({ zh: '漆黑的反乱者', en: 'Shadowbringers', ja: '漆黒のヴィランズ', ko: '칠흑의 반역자' }),
   'gearCoffer.expEw': msg({ zh: '晓月之终途', en: 'Endwalker', ja: '暁月のフィナーレ', ko: '효월의 종언' }),
   'gearCoffer.expDt': msg({ zh: '金曦之遗辉', en: 'Dawntrail', ja: '黄金のレガシー', ko: '황금의 유산' }),
+  'gearCoffer.expansionTabs': msg({ zh: '资料片版本筛选', en: 'Expansion filter', ja: '拡張版切り替え', ko: '확장판 필터' }),
+  'gearCoffer.expTabLabel': msg({ zh: '{min}级-{max}级', en: 'Lv. {min}-{max}', ja: 'レベル{min}-{max}', ko: '레벨 {min}-{max}' }),
   'gearCoffer.tierLevelLabel': msg({ zh: '{level}级', en: 'Lv. {level}', ja: 'レベル{level}', ko: '레벨 {level}' }),
   'gearCoffer.tierItemLevelLabel': msg({ zh: '品级 {ilvl}', en: 'IL {ilvl}', ja: 'アイテムレベル {ilvl}', ko: '아이템 레벨 {ilvl}' }),
   'gearCoffer.tooltipItemLevel': msg({ zh: '品级 {ilvl}', en: 'IL {ilvl}', ja: 'アイテムレベル {ilvl}', ko: '아이템 레벨 {ilvl}' }),

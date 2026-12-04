@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
+import AppTabs from '@/components/AppTabs.vue'
 import GearCofferBox from '@/pages/gear-coffer/components/GearCofferBox.vue'
 import GearCofferContents from '@/pages/gear-coffer/components/GearCofferContents.vue'
 import type {
@@ -20,6 +21,7 @@ const loading = ref(true)
 const error = ref(false)
 const catalog = ref<GearCofferCatalogFile | null>(null)
 const expandedKey = ref('')
+const activeExpansion = ref('')
 
 const DATA_LOCALE_BY_UI: Record<string, GearCofferLocale> = {
   'zh-CN': 'zh',
@@ -37,6 +39,17 @@ const EXPANSION_KEYS: Record<string, string> = {
   ew: gearCofferTextKeys.expEw,
   dt: gearCofferTextKeys.expDt
 }
+
+const tabItems = computed(() =>
+  (catalog.value?.expansions || []).map((expansion) => ({
+    value: expansion.id,
+    label: fmt(t(gearCofferTextKeys.expTabLabel), { min: expansion.minEquipLevel, max: expansion.maxEquipLevel })
+  }))
+)
+
+const activeCatalog = computed(() =>
+  catalog.value?.expansions.find((expansion) => expansion.id === activeExpansion.value) || null
+)
 
 interface TooltipState {
   coffer: GearCofferCoffer
@@ -110,6 +123,9 @@ function cofferQuestSummary(coffer: GearCofferCoffer): string {
 onMounted(async () => {
   try {
     catalog.value = await loadGearCofferCatalog()
+    // 默认展示最新资料片（列表按等级升序）。
+    const expansions = catalog.value.expansions
+    activeExpansion.value = expansions.length ? expansions[expansions.length - 1].id : ''
   } catch {
     error.value = true
   } finally {
@@ -136,14 +152,17 @@ onBeforeUnmount(() => {
           <span class="gear-coffer__legend-item is-turnin-both-text">{{ t(gearCofferTextKeys.statusBoth) }}</span>
         </div>
       </header>
-      <section
-        v-for="expansion in catalog.expansions"
-        :key="expansion.id"
-        class="gear-coffer__expansion"
-      >
-        <h2 class="gear-coffer__expansion-title">{{ expansionLabel(expansion.id) }}</h2>
+      <AppTabs
+        :items="tabItems"
+        :model-value="activeExpansion"
+        :aria-label="t(gearCofferTextKeys.expansionTabs)"
+        stretch
+        @update:model-value="activeExpansion = $event"
+      />
+      <section v-if="activeCatalog" class="gear-coffer__expansion">
+        <h2 class="gear-coffer__expansion-title">{{ expansionLabel(activeCatalog.id) }}</h2>
         <div
-          v-for="tier in expansion.tiers"
+          v-for="tier in activeCatalog.tiers"
           :key="tier.equipLevel"
           class="gear-coffer__tier ns-workbench-panel ns-workbench-panel--solid"
         >

@@ -43,6 +43,8 @@ export const gearCofferTextKeys = {
   expShb: 'gearCoffer.expShb',
   expEw: 'gearCoffer.expEw',
   expDt: 'gearCoffer.expDt',
+  expansionTabs: 'gearCoffer.expansionTabs',
+  expTabLabel: 'gearCoffer.expTabLabel',
   tierLevelLabel: 'gearCoffer.tierLevelLabel',
   tierItemLevelLabel: 'gearCoffer.tierItemLevelLabel',
   tooltipItemLevel: 'gearCoffer.tooltipItemLevel',
