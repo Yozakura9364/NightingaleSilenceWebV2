@@ -3,7 +3,7 @@ import type { UiMessageMap } from '@/locales/types'
 
 export const housingUiMessages: UiMessageMap = {
   'housing.title': msg({
-    zh: '房屋空地查询',
+    zh: '房屋',
     en: 'Housing Plots',
     ja: 'ハウジング空き地検索',
     ko: '주택 공지 조회'
