@@ -3,22 +3,16 @@ export const gearCofferTextKeys = {
   unavailable: 'gearCoffer.unavailable',
   loading: 'gearCoffer.loading',
   summary: 'gearCoffer.summary',
-  hintLeve: 'gearCoffer.hintLeve',
-  hintGc: 'gearCoffer.hintGc',
-  hintBoth: 'gearCoffer.hintBoth',
   hintNone: 'gearCoffer.hintNone',
   statusLeve: 'gearCoffer.statusLeve',
   statusGc: 'gearCoffer.statusGc',
   statusBoth: 'gearCoffer.statusBoth',
   statusNone: 'gearCoffer.statusNone',
-  openHint: 'gearCoffer.openHint',
-  moreRoles: 'gearCoffer.moreRoles',
   questSource: 'gearCoffer.questSource',
-  cardClose: 'gearCoffer.cardClose',
   cardContents: 'gearCoffer.cardContents',
-  usageLabel: 'gearCoffer.usageLabel',
-  usageGc: 'gearCoffer.usageGc',
   usageLeve: 'gearCoffer.usageLeve',
+  usageGc: 'gearCoffer.usageGc',
+  usageNone: 'gearCoffer.usageNone',
   slotWeapon: 'gearCoffer.slotWeapon',
   slotHead: 'gearCoffer.slotHead',
   slotBody: 'gearCoffer.slotBody',
@@ -46,12 +40,7 @@ export const gearCofferTextKeys = {
   tierLevelLabel: 'gearCoffer.tierLevelLabel',
   tierItemLevelLabel: 'gearCoffer.tierItemLevelLabel',
   tooltipItemLevel: 'gearCoffer.tooltipItemLevel',
-  tooltipEquipLevel: 'gearCoffer.tooltipEquipLevel',
-  tooltipJobs: 'gearCoffer.tooltipJobs',
-  tooltipDefense: 'gearCoffer.tooltipDefense',
-  tooltipLeves: 'gearCoffer.tooltipLeves',
-  tooltipGcSupply: 'gearCoffer.tooltipGcSupply',
-  tooltipNone: 'gearCoffer.tooltipNone'
+  tooltipEquipLevel: 'gearCoffer.tooltipEquipLevel'
 } as const
 
 export type GearCofferTextKey = (typeof gearCofferTextKeys)[keyof typeof gearCofferTextKeys]

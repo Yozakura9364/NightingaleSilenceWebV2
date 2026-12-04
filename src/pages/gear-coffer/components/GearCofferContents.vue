@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import GearCofferItemIcon from '@/pages/gear-coffer/components/GearCofferItemIcon.vue'
+import { getFfxivItemIconUrl } from '@/lib/ffxiv/itemIcon'
 import { itemTurninStatus, sortRoles, statusBorderClass, type TurninStatus } from '@/lib/gear-coffer/status'
 import { jobOrderIndex, jobShortName } from '@/lib/gear-coffer/jobNames'
 import type {
@@ -20,18 +21,6 @@ const props = defineProps<{
 }>()
 
 const { t } = useLocale()
-
-const ROLE_KEYS: Record<string, string> = {
-  tank: gearCofferTextKeys.roleTank,
-  maiming: gearCofferTextKeys.roleMaiming,
-  striking: gearCofferTextKeys.roleStriking,
-  scouting: gearCofferTextKeys.roleScouting,
-  aiming: gearCofferTextKeys.roleAiming,
-  casting: gearCofferTextKeys.roleCasting,
-  healing: gearCofferTextKeys.roleHealing,
-  melee_str: gearCofferTextKeys.roleMeleeStr,
-  weapon: gearCofferTextKeys.roleWeapon
-}
 
 const orderedContents = computed(() => {
   const byRole = new Map<string, GearCofferContentItem[]>()
@@ -57,11 +46,6 @@ function localeName(names: GearCofferNames): string {
   return names[props.dataLocale] || names.zh
 }
 
-function roleLabel(role: string): string {
-  const key = ROLE_KEYS[role]
-  return key ? t(key) : role
-}
-
 function refName(ref: Record<string, GearCofferNames> | undefined, id: number): string {
   const entry = ref?.[String(id)]
   return entry ? localeName(entry) : ''
@@ -78,18 +62,34 @@ function borderClass(status: TurninStatus): string {
   return statusBorderClass(status)
 }
 
-function usageLines(item: GearCofferContentItem): string[] {
-  const lines: string[] = []
-  if (item.gcSupplyRows.length) lines.push(t(gearCofferTextKeys.usageGc))
+// 理符任务图标：与来源任务图标同属 0710xx 任务图标族（071041 = 卡片 + 感叹号）。
+const LEVE_ICON_ID = 71041
+const ICON_TOKEN = '{icon}'
+const leveIconUrl = getFfxivItemIconUrl(LEVE_ICON_ID)
+
+interface UsageLine {
+  key: string
+  // 整行文案按 {icon} 占位拆成图标前后两段；筹备行无图标。
+  before: string
+  after: string
+  icon: boolean
+}
+
+// 用途整行文案：理符行逐条在前、筹备在后。
+function usageLines(item: GearCofferContentItem): UsageLine[] {
+  const lines: UsageLine[] = []
   for (const leve of item.leves) {
     const craft = refName(props.catalog.ref.classJobCategories, leve.classJobCategoryId)
     const craftPrefix = craft ? `${craft} ` : ''
-    lines.push(
-      t(gearCofferTextKeys.usageLeve)
-        .replace('{name}', localeName(leve.names))
-        .replace('{craft}', craftPrefix)
-        .replace('{level}', String(leve.level))
-    )
+    const [before = '', after = ''] = t(gearCofferTextKeys.usageLeve)
+      .replace('{name}', localeName(leve.names))
+      .replace('{craft}', craftPrefix)
+      .replace('{level}', String(leve.level))
+      .split(ICON_TOKEN)
+    lines.push({ key: String(lines.length), before, after, icon: true })
+  }
+  if (item.gcSupplyRows.length) {
+    lines.push({ key: String(lines.length), before: t(gearCofferTextKeys.usageGc), after: '', icon: false })
   }
   return lines
 }
@@ -116,21 +116,14 @@ function hasUsage(item: GearCofferContentItem): boolean {
           <span class="gc-contents__status" :class="borderClass(status)">{{ itemStatus(status) }}</span>
         </p>
         <p class="gc-contents__meta">
-          <span>{{ roleLabel(item.role) }}</span>
-          <span>{{ t(gearCofferTextKeys.tooltipJobs) }}：{{ refName(catalog.ref.classJobCategories, item.classJobCategoryId) }}</span>
-        </p>
-        <p class="gc-contents__meta">
           <span>{{ t(gearCofferTextKeys.tooltipEquipLevel).replace('{level}', String(item.equipLevel)) }}</span>
           <span>{{ t(gearCofferTextKeys.tooltipItemLevel).replace('{ilvl}', String(item.itemLevel)) }}</span>
         </p>
         <div class="gc-contents__usage">
-          <p class="gc-contents__usage-label">{{ t(gearCofferTextKeys.usageLabel) }}</p>
           <template v-if="hasUsage(item)">
-            <p v-for="(line, index) in usageLines(item)" :key="index" class="gc-contents__usage-line">
-              {{ line }}
-            </p>
+            <p v-for="line in usageLines(item)" :key="line.key" class="gc-contents__usage-line">{{ line.before }}<img v-if="line.icon" class="gc-contents__usage-icon" :src="leveIconUrl" alt="">{{ line.after }}</p>
           </template>
-          <p v-else class="gc-contents__usage-line is-none">{{ t(gearCofferTextKeys.tooltipNone) }}</p>
+          <p v-else class="gc-contents__usage-line is-none">{{ t(gearCofferTextKeys.usageNone) }}</p>
         </div>
       </div>
     </div>
@@ -140,7 +133,8 @@ function hasUsage(item: GearCofferContentItem): boolean {
 <style scoped>
 .gc-contents {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  /* 列宽保证最长的用途整行（实测约 417px）不在件内折行；窄容器自动降为单列。 */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr));
   gap: 14px 18px;
   padding: 4px 2px 2px;
 }
@@ -245,15 +239,17 @@ function hasUsage(item: GearCofferContentItem): boolean {
   gap: 2px;
 }
 
-.gc-contents__usage-label {
-  margin: 0;
-  font-size: 12px;
-  opacity: 0.6;
-}
-
 .gc-contents__usage-line {
   margin: 0;
   font-size: 13px;
+}
+
+.gc-contents__usage-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 3px;
+  vertical-align: -4px;
 }
 
 .gc-contents__usage-line.is-none {
