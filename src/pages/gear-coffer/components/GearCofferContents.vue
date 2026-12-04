@@ -139,13 +139,14 @@ function hasUsage(item: GearCofferContentItem): boolean {
 
 <style scoped>
 .gc-contents {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px 18px;
   padding: 4px 2px 2px;
 }
 
 .gc-contents__title {
+  grid-column: 1 / -1;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
@@ -154,8 +155,9 @@ function hasUsage(item: GearCofferContentItem): boolean {
 
 .gc-contents__item {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .gc-contents__icon {
