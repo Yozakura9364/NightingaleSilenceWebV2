@@ -1,5 +1,5 @@
 <template>
-  <div class="ffxiv-countdown" aria-live="off">
+  <div class="ffxiv-countdown" :class="{ 'ffxiv-countdown--no-seconds': hideSeconds }" aria-live="off">
     <span class="ffxiv-countdown__part">
       <strong>{{ parts.days }}</strong>
       <small>{{ t(textKeys.countdownDays) }}</small>
@@ -12,7 +12,7 @@
       <strong>{{ padded(parts.minutes) }}</strong>
       <small>{{ t(textKeys.countdownMinutes) }}</small>
     </span>
-    <span class="ffxiv-countdown__part">
+    <span v-if="!hideSeconds" class="ffxiv-countdown__part">
       <strong>{{ padded(parts.seconds) }}</strong>
       <small>{{ t(textKeys.countdownSeconds) }}</small>
     </span>
@@ -28,6 +28,8 @@ import { useLocale } from '@/stores/locale'
 const props = defineProps<{
   targetAt: number
   now: number
+  /** 紧凑场景隐藏秒位（首页等完整场景默认显示） */
+  hideSeconds?: boolean
 }>()
 
 const { t } = useLocale()
@@ -47,6 +49,10 @@ function padded(value: number): string {
   min-width: 0;
   font-family: var(--ns-font-data);
   font-variant-numeric: tabular-nums;
+}
+
+.ffxiv-countdown--no-seconds {
+  grid-template-columns: repeat(3, minmax(0, auto));
 }
 
 .ffxiv-countdown__part {

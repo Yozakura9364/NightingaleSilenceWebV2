@@ -1,17 +1,14 @@
 <template>
   <div class="housing-lottery-clock">
-    <div class="housing-lottery-clock__stage">
-      <span class="housing-lottery-clock__label">{{ t(textKeys.housingTitle) }}</span>
-      <strong class="housing-lottery-clock__callout">
-        {{
-          t(
-            housingStatus.phase === 'entry'
-              ? textKeys.housingEntryCallout
-              : textKeys.housingResultsCallout
-          )
-        }}
-      </strong>
-    </div>
+    <strong class="housing-lottery-clock__callout">
+      {{
+        t(
+          housingStatus.phase === 'entry'
+            ? textKeys.housingEntryCallout
+            : textKeys.housingResultsCallout
+        )
+      }}
+    </strong>
 
     <div class="housing-lottery-clock__countdown">
       <span>
@@ -23,7 +20,7 @@
           )
         }}
       </span>
-      <FfxivCountdown :target-at="housingStatus.nextTransitionAt" :now="now" />
+      <FfxivCountdown :target-at="housingStatus.nextTransitionAt" :now="now" hide-seconds />
     </div>
 
     <div class="housing-lottery-clock__deadline">
@@ -117,14 +114,6 @@ function isoTime(timestamp: number): string {
   min-width: 0;
 }
 
-.housing-lottery-clock__label {
-  color: var(--ns-color-text-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .housing-lottery-clock__callout {
   color: var(--ns-color-text);
   font-family: var(--ns-font-ui);
@@ -152,7 +141,7 @@ function isoTime(timestamp: number): string {
 }
 
 .housing-lottery-clock__countdown :deep(.ffxiv-countdown__part strong) {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .housing-lottery-clock__deadline {
@@ -172,7 +161,7 @@ function isoTime(timestamp: number): string {
 .housing-lottery-clock__deadline time {
   color: var(--ns-color-text);
   font-family: var(--ns-font-ui);
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 800;
   white-space: nowrap;
 }
