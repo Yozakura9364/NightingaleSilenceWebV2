@@ -13,15 +13,53 @@
           <small>{{ shop.items.length }}</small>
         </h2>
         <div class="island-codex__list">
-          <IslandCodexRow
-            v-for="item in shop.items"
-            :key="item.id"
-            :icon="item.icon"
-            :title="itemName(item)"
-            :tags="itemTags(item)"
-            :meta="itemMeta(item)"
-            :currency="itemCurrency(item)"
-          />
+          <template v-for="item in shop.items" :key="item.id">
+            <IslandCodexRow
+              :icon="item.icon"
+              :title="itemName(item)"
+              :tags="itemTags(item)"
+              :meta="itemMeta(item)"
+              :currency="itemCurrency(item)"
+            />
+            <!-- 二级兑换：该物品作为代价时可换到的内容（如蔬菜券 → 坐骑角笛） -->
+            <div v-if="item.exchanges?.length" class="island-rewards__extra">
+              <span
+                v-for="entry in item.exchanges"
+                :key="`${item.id}-${entry.itemId}`"
+                class="island-rewards__exchange"
+              >
+                <span class="island-rewards__extra-label">{{ t(islandTextKeys.rewardExchangeLabel) }}</span>
+                <IslandItemIcon :icon="entry.icon" :alt="localName(entry.names, entry.itemId)" />
+                {{ localName(entry.names, entry.itemId) }} ×{{ entry.count }}
+                <span class="island-rewards__exchange-cost">
+                  ←
+                  <IslandItemIcon :icon="item.icon" :alt="itemName(item)" />
+                  {{ itemName(item) }} ×{{ entry.price }}
+                </span>
+              </span>
+            </div>
+            <!-- 容器类奖励的内容物清单（社区上报桥接，仅清单不含概率） -->
+            <details v-if="item.contents?.items.length" class="island-rewards__extra island-rewards__contents" open>
+              <summary>
+                {{ t(islandTextKeys.rewardContentsTitle).replace('{count}', String(item.contents.items.length)) }}
+              </summary>
+              <div class="island-rewards__content-list">
+                <span
+                  v-for="entry in item.contents.items"
+                  :key="`${item.id}-${entry.itemId}`"
+                  class="island-rewards__unlock-chip"
+                >
+                  <IslandItemIcon :icon="entry.icon" :alt="localName(entry.names, entry.itemId)" />
+                  {{ localName(entry.names, entry.itemId) }}
+                </span>
+              </div>
+              <p class="island-rewards__content-source">
+                {{ t(islandTextKeys.rewardContentsSource) }}
+                <a v-if="item.contents.source?.url" :href="item.contents.source.url" target="_blank" rel="noreferrer">
+                  {{ item.contents.source.project || item.contents.source.url }}
+                </a>
+              </p>
+            </details>
         </div>
       </div>
 
@@ -130,6 +168,10 @@ function shopLabel(shop: IslandRewardShop) {
 function itemName(item: IslandRewardItem) {
   return pickIslandName(item.names, current.value) || item.id
 }
+/** 兑换目标与内容物的本地化名称（旧切片缺名称时回退物品 id）。 */
+function localName(names: Record<string, string>, fallback: string) {
+  return pickIslandName(names, current.value) || fallback
+}
 
 function itemTags(item: IslandRewardItem): string[] {
   const tags: string[] = []
@@ -230,5 +272,55 @@ onMounted(async () => {
 .island-rewards__unlock-chip :deep(.island-icon) {
   width: 20px;
   height: 20px;
+  height: 20px;
+}
+/* 奖励条目的附加信息：紧贴该条目之下的第二张卡片 */
+.island-rewards__extra {
+  padding: 8px 14px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: 6px;
+  display: grid;
+  gap: 6px;
+  margin-top: -1px;
+}
+.island-rewards__extra-label {
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
+}
+.island-rewards__exchange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.island-rewards__exchange :deep(.island-icon) {
+  width: 20px;
+  height: 20px;
+}
+.island-rewards__exchange-cost {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ns-color-text-muted);
+}
+.island-rewards__contents summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.island-rewards__content-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.island-rewards__content-source {
+  margin: 0;
+  color: var(--ns-color-text-muted);
+  font-size: 12px;
+}
+.island-rewards__content-source a {
+  color: var(--ns-color-accent-strong);
+  overflow-wrap: anywhere;
 }
 </style>

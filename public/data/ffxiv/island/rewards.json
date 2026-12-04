@@ -26,7 +26,7 @@
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-12-03T09:34:55.473Z",
+  "generatedAt": "2026-12-04T19:53:12.551Z",
   "shops": [
     {
       "shopId": "1770601",
@@ -5256,7 +5256,25 @@
             }
           },
           "achievementUnlock": null,
-          "patch": "650"
+          "patch": "650",
+          "exchanges": [
+            {
+              "itemId": "41650",
+              "icon": 26039,
+              "name": "海岛沙漠玫瑰角笛",
+              "names": {
+                "zh": "海岛沙漠玫瑰角笛",
+                "en": "Island Adenium Whistle",
+                "ja": "アイル・アデニウムホイッスル",
+                "ko": "섬 아데니움 호루라기",
+                "tc": "海島沙漠玫瑰角笛",
+                "fr": "Sifflet adenium insulaire",
+                "de": "Paradies-Wüstenrose-Pfeife"
+              },
+              "count": 1,
+              "price": 200
+            }
+          ]
         },
         {
           "id": "1770723-1",
@@ -5288,7 +5306,928 @@
             }
           },
           "achievementUnlock": null,
-          "patch": "650"
+          "patch": "650",
+          "contents": {
+            "source": {
+              "url": "https://xivstats.com/data/RandomCoffers.json",
+              "project": "XIVStats（gacha.infi.ovh 跳转至此，Infi 维护）",
+              "dataset": "Coffers.Variants[Id=41667].Patches",
+              "fetchedAt": "2026-12-05",
+              "role": "玩家上报的开箱记录，仅取内容物清单"
+            },
+            "items": [
+              {
+                "itemId": "41649",
+                "icon": 26039,
+                "name": "海岛皮里福尔角笛",
+                "names": {
+                  "zh": "海岛皮里福尔角笛",
+                  "en": "Island Peerifool Whistle",
+                  "ja": "アイル・ピーリフールホイッスル",
+                  "ko": "섬 피어리풀 호루라기",
+                  "tc": "海島皮里福爾角笛",
+                  "fr": "Sifflet peeriefool insulaire",
+                  "de": "Paradies-Peeriefool-Pfeife"
+                }
+              },
+              {
+                "itemId": "41650",
+                "icon": 26039,
+                "name": "海岛沙漠玫瑰角笛",
+                "names": {
+                  "zh": "海岛沙漠玫瑰角笛",
+                  "en": "Island Adenium Whistle",
+                  "ja": "アイル・アデニウムホイッスル",
+                  "ko": "섬 아데니움 호루라기",
+                  "tc": "海島沙漠玫瑰角笛",
+                  "fr": "Sifflet adenium insulaire",
+                  "de": "Paradies-Wüstenrose-Pfeife"
+                }
+              },
+              {
+                "itemId": "13279",
+                "icon": 59562,
+                "name": "猎鹰",
+                "names": {
+                  "zh": "猎鹰",
+                  "en": "Hunting Hawk",
+                  "ja": "ハンティング・ホーク",
+                  "ko": "사냥매",
+                  "tc": "獵鷹",
+                  "fr": "Buse chasseuse",
+                  "de": "Jagdfalke"
+                }
+              },
+              {
+                "itemId": "13283",
+                "icon": 59566,
+                "name": "叶小妖妖",
+                "names": {
+                  "zh": "叶小妖妖",
+                  "en": "Korpokkur Kid",
+                  "ja": "コロコロポックル",
+                  "ko": "꼬마 머윗잎 요정",
+                  "tc": "葉小妖妖",
+                  "fr": "Pon-korpokkur",
+                  "de": "Korpokkur-Pflänzchen"
+                }
+              },
+              {
+                "itemId": "15447",
+                "icon": 59609,
+                "name": "小矮兔",
+                "names": {
+                  "zh": "小矮兔",
+                  "en": "Dwarf Rabbit",
+                  "ja": "ドワーフラビット",
+                  "ko": "드워프 토끼",
+                  "tc": "小矮兔",
+                  "fr": "Lapin nain",
+                  "de": "Zwergkaninchen"
+                }
+              },
+              {
+                "itemId": "16572",
+                "icon": 59616,
+                "name": "疣猪小子",
+                "names": {
+                  "zh": "疣猪小子",
+                  "en": "Shaggy Shoat",
+                  "ja": "うり坊",
+                  "ko": "아기 멧돼지",
+                  "tc": "疣豬小子",
+                  "fr": "Marcassin",
+                  "de": "Frischling"
+                }
+              },
+              {
+                "itemId": "20524",
+                "icon": 29148,
+                "name": "巧儿海陆行鸟",
+                "names": {
+                  "zh": "巧儿海陆行鸟",
+                  "en": "Castaway Chocobo Chick",
+                  "ja": "海チョコチョコボ",
+                  "ko": "바다 초코초코보",
+                  "tc": "巧兒海陸行鳥",
+                  "fr": "Bébé chocobo des mers",
+                  "de": "Schiffbrüchiges Chocobo-Küken"
+                }
+              },
+              {
+                "itemId": "20525",
+                "icon": 59641,
+                "name": "獭獭",
+                "names": {
+                  "zh": "獭獭",
+                  "en": "Odder Otter",
+                  "ja": "ウソウソ",
+                  "ko": "달달이",
+                  "tc": "獺獺",
+                  "fr": "Loutre choute",
+                  "de": "Obskurer Otter"
+                }
+              },
+              {
+                "itemId": "20528",
+                "icon": 29149,
+                "name": "龙之孙",
+                "names": {
+                  "zh": "龙之孙",
+                  "en": "Tiny Tatsunoko",
+                  "ja": "タツマゴ",
+                  "ko": "해망아지",
+                  "tc": "龍之孫",
+                  "fr": "Hippocampoupon",
+                  "de": "Winziger Tatsunoko"
+                }
+              },
+              {
+                "itemId": "20529",
+                "icon": 59645,
+                "name": "刺球球",
+                "names": {
+                  "zh": "刺球球",
+                  "en": "Bombfish",
+                  "ja": "ハリセンボム",
+                  "ko": "가시봄",
+                  "tc": "刺球球",
+                  "fr": "Poisson-bombo",
+                  "de": "Igelbomber"
+                }
+              },
+              {
+                "itemId": "20530",
+                "icon": 59646,
+                "name": "分福",
+                "names": {
+                  "zh": "分福",
+                  "en": "Bom Boko",
+                  "ja": "ブンブク",
+                  "ko": "봄보코",
+                  "tc": "分福",
+                  "fr": "Bunbuku",
+                  "de": "Bom Boko"
+                }
+              },
+              {
+                "itemId": "20531",
+                "icon": 59647,
+                "name": "旅雀儿",
+                "names": {
+                  "zh": "旅雀儿",
+                  "en": "Road Sparrow",
+                  "ja": "タビスズメ",
+                  "ko": "길참새",
+                  "tc": "旅雀兒",
+                  "fr": "Moineau voyageur",
+                  "de": "Straßenspatz"
+                }
+              },
+              {
+                "itemId": "20542",
+                "icon": 59658,
+                "name": "吉多",
+                "names": {
+                  "zh": "吉多",
+                  "en": "Ghido",
+                  "ja": "ギード",
+                  "ko": "기드",
+                  "tc": "吉多",
+                  "fr": "Ghido",
+                  "de": "Ghido"
+                }
+              },
+              {
+                "itemId": "41585",
+                "icon": 56636,
+                "name": "海岛树叶头饰",
+                "names": {
+                  "zh": "海岛树叶头饰",
+                  "en": "Island Leaf Headdress",
+                  "ja": "アイルリーブズ・ヘッドドレス",
+                  "ko": "섬 잎사귀 머리장식",
+                  "tc": "海島樹葉頭飾",
+                  "fr": "Coiffe de feuilles exotiques",
+                  "de": "Insellaub-Kopfschmuck"
+                }
+              },
+              {
+                "itemId": "41586",
+                "icon": 56634,
+                "name": "海岛迷你礼帽",
+                "names": {
+                  "zh": "海岛迷你礼帽",
+                  "en": "Minmisle Top Hat",
+                  "ja": "アイル・ミニトップハット",
+                  "ko": "섬 꼬마 예장모자",
+                  "tc": "海島迷你禮帽",
+                  "fr": "Mini haut-de-forme insulaire",
+                  "de": "Winziger Insel-Zylinder"
+                }
+              },
+              {
+                "itemId": "38628",
+                "icon": 52352,
+                "name": "陆行鸟饲养用具",
+                "names": {
+                  "zh": "陆行鸟饲养用具",
+                  "en": "Chocobo Stable Essentials",
+                  "ja": "チョコボ飼育用具",
+                  "ko": "초코보 사육도구",
+                  "tc": "陸行鳥飼養用具",
+                  "fr": "Ensemble d'élevage de chocobo",
+                  "de": "Chocobo-Ausrüstungsset"
+                }
+              },
+              {
+                "itemId": "39419",
+                "icon": 52361,
+                "name": "树篱隔离矮墙",
+                "names": {
+                  "zh": "树篱隔离矮墙",
+                  "en": "Low Garden Hedge",
+                  "ja": "ロウヘッジパーティション",
+                  "ko": "낮은 생울타리",
+                  "tc": "樹籬隔離矮牆",
+                  "fr": "Haie cloisonnante basse",
+                  "de": "Niedriger Hecken-Raumteiler"
+                }
+              },
+              {
+                "itemId": "39425",
+                "icon": 52360,
+                "name": "卖柠檬水的摊位",
+                "names": {
+                  "zh": "卖柠檬水的摊位",
+                  "en": "Lemonade Stand",
+                  "ja": "レモネードの屋台",
+                  "ko": "레모네이드 판매대",
+                  "tc": "賣檸檬水的攤位",
+                  "fr": "Étal de vendeur de limonade",
+                  "de": "Limonadenstand"
+                }
+              },
+              {
+                "itemId": "39427",
+                "icon": 52362,
+                "name": "石制花园围墙",
+                "names": {
+                  "zh": "石制花园围墙",
+                  "en": "Stone Garden Wall",
+                  "ja": "ストーンガーデンウォール",
+                  "ko": "정원 돌담",
+                  "tc": "石製花園圍牆",
+                  "fr": "Muret de jardin en pierre",
+                  "de": "Steinerne Gartenmauer"
+                }
+              },
+              {
+                "itemId": "39428",
+                "icon": 52353,
+                "name": "五彩缤纷的花丛",
+                "names": {
+                  "zh": "五彩缤纷的花丛",
+                  "en": "Colorful Flower Patch",
+                  "ja": "カラフルフラワーパッチ",
+                  "ko": "알록달록 화단",
+                  "tc": "五彩繽紛的花叢",
+                  "fr": "Parterre de fleurs colorées",
+                  "de": "Buntes Blumenbeet"
+                }
+              },
+              {
+                "itemId": "40671",
+                "icon": 52363,
+                "name": "海岛庭园围栏",
+                "names": {
+                  "zh": "海岛庭园围栏",
+                  "en": "Island Garden Fence",
+                  "ja": "アイルガーデンフェンス",
+                  "ko": "섬 정원 울타리",
+                  "tc": "海島庭園圍欄",
+                  "fr": "Clôture de jardin exotique",
+                  "de": "Cieldaläen-Gartenzaun"
+                }
+              },
+              {
+                "itemId": "40672",
+                "icon": 52364,
+                "name": "海岛阳伞桌",
+                "names": {
+                  "zh": "海岛阳伞桌",
+                  "en": "Island Parasol Table",
+                  "ja": "アイルパラソルテーブル",
+                  "ko": "섬 파라솔 탁자",
+                  "tc": "海島陽傘桌",
+                  "fr": "Table à parasol exotique",
+                  "de": "Cieldaläen-Tisch mit Sonnenschirm"
+                }
+              },
+              {
+                "itemId": "40673",
+                "icon": 52365,
+                "name": "海岛庭园木椅",
+                "names": {
+                  "zh": "海岛庭园木椅",
+                  "en": "Island Wooden Chair",
+                  "ja": "アイルガーデンチェア",
+                  "ko": "섬 정원 의자",
+                  "tc": "海島庭園木椅",
+                  "fr": "Chaise de jardin exotique",
+                  "de": "Cieldaläen-Gartenstuhl"
+                }
+              },
+              {
+                "itemId": "40675",
+                "icon": 52367,
+                "name": "庭院小溪",
+                "names": {
+                  "zh": "庭院小溪",
+                  "en": "Garden Creek",
+                  "ja": "ガーデンクリーク",
+                  "ko": "정원 개울",
+                  "tc": "庭院小溪",
+                  "fr": "Ruisseau de jardin",
+                  "de": "Gartenbach"
+                }
+              },
+              {
+                "itemId": "40676",
+                "icon": 52368,
+                "name": "分层台阶式蘑菇灯",
+                "names": {
+                  "zh": "分层台阶式蘑菇灯",
+                  "en": "Mushroom Medley Lamp",
+                  "ja": "ティアード・マッシュルームランプ",
+                  "ko": "계단식 버섯등",
+                  "tc": "分層臺階式蘑菇燈",
+                  "fr": "Lampe champignon en gradins",
+                  "de": "Stufenpilzlampe"
+                }
+              },
+              {
+                "itemId": "41138",
+                "icon": 52386,
+                "name": "可移动式庭院斜梯",
+                "names": {
+                  "zh": "可移动式庭院斜梯",
+                  "en": "Mobile Garden Stairs",
+                  "ja": "モバイル・ガーデンステップ",
+                  "ko": "정원용 이동식 계단",
+                  "tc": "可移動式庭院斜梯",
+                  "fr": "Escalier mobile de jardin",
+                  "de": "Mobile Gartenleiter"
+                }
+              },
+              {
+                "itemId": "41139",
+                "icon": 52385,
+                "name": "花亭",
+                "names": {
+                  "zh": "花亭",
+                  "en": "Flower-wreathed Gazebo",
+                  "ja": "フラワーリーズド・ガゼボ",
+                  "ko": "꽃장식 정자",
+                  "tc": "花亭",
+                  "fr": "Kiosque de jardin fleuri",
+                  "de": "Blumen-Pavillon"
+                }
+              },
+              {
+                "itemId": "41142",
+                "icon": 52390,
+                "name": "野草草丛",
+                "names": {
+                  "zh": "野草草丛",
+                  "en": "Wildflower Bed",
+                  "ja": "ワイルドグラスガーデン",
+                  "ko": "들꽃 덤불",
+                  "tc": "野草草叢",
+                  "fr": "Carré de fleurs sauvages",
+                  "de": "Wildgras"
+                }
+              },
+              {
+                "itemId": "38610",
+                "icon": 52753,
+                "name": "农场麦秆床",
+                "names": {
+                  "zh": "农场麦秆床",
+                  "en": "Farmer's Straw Bed",
+                  "ja": "ファーマーズ・ヘイベッド",
+                  "ko": "농부의 건초침대",
+                  "tc": "農場麥稈床",
+                  "fr": "Lit de paille rustique",
+                  "de": "Strohbett"
+                }
+              },
+              {
+                "itemId": "40627",
+                "icon": 52783,
+                "name": "谢尔达莱盆栽",
+                "names": {
+                  "zh": "谢尔达莱盆栽",
+                  "en": "Cieldalaes Planter",
+                  "ja": "シェルダレープランター",
+                  "ko": "시엘달레 화분",
+                  "tc": "謝爾達萊盆栽",
+                  "fr": "Jardinière des Cieldalaes",
+                  "de": "Cieldaläen-Blumentopf"
+                }
+              },
+              {
+                "itemId": "41104",
+                "icon": 51542,
+                "name": "仙子花饰壁灯",
+                "names": {
+                  "zh": "仙子花饰壁灯",
+                  "en": "Faerie Pendant Wall Light",
+                  "ja": "フェアリー・ペンダントウォールライト",
+                  "ko": "요정 벽걸이등",
+                  "tc": "仙子花飾壁燈",
+                  "fr": "Lampe murale suspendue féérique",
+                  "de": "Feen-Wandkettenlampe"
+                }
+              },
+              {
+                "itemId": "38589",
+                "icon": 53440,
+                "name": "椰汁",
+                "names": {
+                  "zh": "椰汁",
+                  "en": "Coconut Water",
+                  "ja": "ココナッツジュース",
+                  "ko": "코코넛 주스",
+                  "tc": "椰汁",
+                  "fr": "Jus de coco",
+                  "de": "Kokoswasser"
+                }
+              },
+              {
+                "itemId": "38540",
+                "icon": 22646,
+                "name": "蔬菜礼花筒",
+                "names": {
+                  "zh": "蔬菜礼花筒",
+                  "en": "Fieldcracker",
+                  "ja": "ベジークラッカー",
+                  "ko": "채소 폭죽",
+                  "tc": "蔬菜禮花筒",
+                  "fr": "Pétard agricole",
+                  "de": "Gemüseknaller"
+                }
+              },
+              {
+                "itemId": "39502",
+                "icon": 22646,
+                "name": "热带礼花筒",
+                "names": {
+                  "zh": "热带礼花筒",
+                  "en": "Tropicracker",
+                  "ja": "トロピカルクラッカー",
+                  "ko": "열대 폭죽",
+                  "tc": "熱帶禮花筒",
+                  "fr": "Pétard tropical",
+                  "de": "Tropiknaller"
+                }
+              },
+              {
+                "itemId": "40393",
+                "icon": 22646,
+                "name": "海洋礼花筒",
+                "names": {
+                  "zh": "海洋礼花筒",
+                  "en": "Seacracker",
+                  "ja": "オーシャンクラッカー",
+                  "ko": "바다 폭죽",
+                  "tc": "海洋禮花筒",
+                  "fr": "Pétard marin",
+                  "de": "Meeresknaller"
+                }
+              },
+              {
+                "itemId": "41501",
+                "icon": 22646,
+                "name": "海岛礼花筒",
+                "names": {
+                  "zh": "海岛礼花筒",
+                  "en": "Islecracker",
+                  "ja": "アイルクラッカー",
+                  "ko": "섬 폭죽",
+                  "tc": "海島禮花筒",
+                  "fr": "Pétard insulaire",
+                  "de": "Inselknaller"
+                }
+              },
+              {
+                "itemId": "13114",
+                "icon": 22820,
+                "name": "无瑕白染剂",
+                "names": {
+                  "zh": "无瑕白染剂",
+                  "en": "General-purpose Pure White Dye",
+                  "ja": "カララント:ピュアホワイト",
+                  "ko": "염료: 순백색",
+                  "tc": "無瑕白染劑",
+                  "fr": "Teinture blanc immaculé",
+                  "de": "Wolkenweißer Farbstoff"
+                }
+              },
+              {
+                "itemId": "13115",
+                "icon": 22816,
+                "name": "煤玉黑染剂",
+                "names": {
+                  "zh": "煤玉黑染剂",
+                  "en": "General-purpose Jet Black Dye",
+                  "ja": "カララント:ジェットブラック",
+                  "ko": "염료: 칠흑색",
+                  "tc": "煤玉黑染劑",
+                  "fr": "Teinture noir de jais",
+                  "de": "Rabenschwarzer Farbstoff"
+                }
+              },
+              {
+                "itemId": "13116",
+                "icon": 22817,
+                "name": "闪耀银染剂",
+                "names": {
+                  "zh": "闪耀银染剂",
+                  "en": "General-purpose Metallic Silver Dye",
+                  "ja": "カララント:シャインシルバー",
+                  "ko": "염료: 반짝이는 은색",
+                  "tc": "閃耀銀染劑",
+                  "fr": "Teinture argent brillant",
+                  "de": "Metallic silberner Farbstoff"
+                }
+              },
+              {
+                "itemId": "13117",
+                "icon": 22815,
+                "name": "闪耀金染剂",
+                "names": {
+                  "zh": "闪耀金染剂",
+                  "en": "General-purpose Metallic Gold Dye",
+                  "ja": "カララント:シャインゴールド",
+                  "ko": "염료: 반짝이는 금색",
+                  "tc": "閃耀金染劑",
+                  "fr": "Teinture or brillant",
+                  "de": "Metallic goldener Farbstoff"
+                }
+              },
+              {
+                "itemId": "13708",
+                "icon": 22814,
+                "name": "柔彩粉染剂",
+                "names": {
+                  "zh": "柔彩粉染剂",
+                  "en": "General-purpose Pastel Pink Dye",
+                  "ja": "カララント:パステルピンク",
+                  "ko": "염료: 부드러운 연분홍",
+                  "tc": "柔彩粉染劑",
+                  "fr": "Teinture rose pastel",
+                  "de": "Pastellrosa Farbstoff"
+                }
+              },
+              {
+                "itemId": "13709",
+                "icon": 22814,
+                "name": "黑暗红染剂",
+                "names": {
+                  "zh": "黑暗红染剂",
+                  "en": "General-purpose Dark Red Dye",
+                  "ja": "カララント:ダークレッド",
+                  "ko": "염료: 짙은 빨강",
+                  "tc": "黑暗紅染劑",
+                  "fr": "Teinture rouge foncé",
+                  "de": "Dunkelroter Farbstoff"
+                }
+              },
+              {
+                "itemId": "13710",
+                "icon": 22818,
+                "name": "黑暗棕染剂",
+                "names": {
+                  "zh": "黑暗棕染剂",
+                  "en": "General-purpose Dark Brown Dye",
+                  "ja": "カララント:ダークブラウン",
+                  "ko": "염료: 짙은 갈색",
+                  "tc": "黑暗棕染劑",
+                  "fr": "Teinture brun foncé",
+                  "de": "Dunkelbrauner Farbstoff"
+                }
+              },
+              {
+                "itemId": "13711",
+                "icon": 22819,
+                "name": "柔彩绿染剂",
+                "names": {
+                  "zh": "柔彩绿染剂",
+                  "en": "General-purpose Pastel Green Dye",
+                  "ja": "カララント:パステルグリーン",
+                  "ko": "염료: 부드러운 연녹색",
+                  "tc": "柔彩綠染劑",
+                  "fr": "Teinture vert pastel",
+                  "de": "Pastellgrüner Farbstoff"
+                }
+              },
+              {
+                "itemId": "13712",
+                "icon": 22819,
+                "name": "黑暗绿染剂",
+                "names": {
+                  "zh": "黑暗绿染剂",
+                  "en": "General-purpose Dark Green Dye",
+                  "ja": "カララント:ダークグリーン",
+                  "ko": "염료: 짙은 녹색",
+                  "tc": "黑暗綠染劑",
+                  "fr": "Teinture vert foncé",
+                  "de": "Dunkelgrüner Farbstoff"
+                }
+              },
+              {
+                "itemId": "13713",
+                "icon": 22813,
+                "name": "柔彩蓝染剂",
+                "names": {
+                  "zh": "柔彩蓝染剂",
+                  "en": "General-purpose Pastel Blue Dye",
+                  "ja": "カララント:パステルブルー",
+                  "ko": "염료: 부드러운 연파랑",
+                  "tc": "柔彩藍染劑",
+                  "fr": "Teinture bleu pastel",
+                  "de": "Pastellblauer Farbstoff"
+                }
+              },
+              {
+                "itemId": "13714",
+                "icon": 22813,
+                "name": "黑暗蓝染剂",
+                "names": {
+                  "zh": "黑暗蓝染剂",
+                  "en": "General-purpose Dark Blue Dye",
+                  "ja": "カララント:ダークブルー",
+                  "ko": "염료: 짙은 파랑",
+                  "tc": "黑暗藍染劑",
+                  "fr": "Teinture bleu foncé",
+                  "de": "Dunkelblauer Farbstoff"
+                }
+              },
+              {
+                "itemId": "13715",
+                "icon": 22821,
+                "name": "柔彩紫染剂",
+                "names": {
+                  "zh": "柔彩紫染剂",
+                  "en": "General-purpose Pastel Purple Dye",
+                  "ja": "カララント:パステルパープル",
+                  "ko": "염료: 부드러운 연보라",
+                  "tc": "柔彩紫染劑",
+                  "fr": "Teinture violet pastel",
+                  "de": "Pastellvioletter Farbstoff"
+                }
+              },
+              {
+                "itemId": "13716",
+                "icon": 22821,
+                "name": "黑暗紫染剂",
+                "names": {
+                  "zh": "黑暗紫染剂",
+                  "en": "General-purpose Dark Purple Dye",
+                  "ja": "カララント:ダークパープル",
+                  "ko": "염료: 짙은 자주색",
+                  "tc": "黑暗紫染劑",
+                  "fr": "Teinture violet foncé",
+                  "de": "Dunkelvioletter Farbstoff"
+                }
+              },
+              {
+                "itemId": "33922",
+                "icon": 20283,
+                "name": "达识魔晶石玖型",
+                "names": {
+                  "zh": "达识魔晶石玖型",
+                  "en": "Gatherer's Guerdon Materia IX",
+                  "ja": "達識のオメガマテリジャ",
+                  "ko": "달견의 오메가마테리쟈",
+                  "tc": "達識魔晶石玖型",
+                  "fr": "Matéria de la collecte IX",
+                  "de": "Sammlersold-Materia IX"
+                }
+              },
+              {
+                "itemId": "33923",
+                "icon": 20283,
+                "name": "博识魔晶石玖型",
+                "names": {
+                  "zh": "博识魔晶石玖型",
+                  "en": "Gatherer's Guile Materia IX",
+                  "ja": "博識のオメガマテリジャ",
+                  "ko": "박식의 오메가마테리쟈",
+                  "tc": "博識魔晶石玖型",
+                  "fr": "Matéria du discernement IX",
+                  "de": "Sammlerschlich-Materia IX"
+                }
+              },
+              {
+                "itemId": "33924",
+                "icon": 20283,
+                "name": "器识魔晶石玖型",
+                "names": {
+                  "zh": "器识魔晶石玖型",
+                  "en": "Gatherer's Grasp Materia IX",
+                  "ja": "器識のオメガマテリジャ",
+                  "ko": "기량의 오메가마테리쟈",
+                  "tc": "器識魔晶石玖型",
+                  "fr": "Matéria du rendement IX",
+                  "de": "Sammlersinn-Materia IX"
+                }
+              },
+              {
+                "itemId": "33925",
+                "icon": 20285,
+                "name": "名匠魔晶石玖型",
+                "names": {
+                  "zh": "名匠魔晶石玖型",
+                  "en": "Craftsman's Competence Materia IX",
+                  "ja": "名匠のオメガマテリジャ",
+                  "ko": "장인의 오메가마테리쟈",
+                  "tc": "名匠魔晶石玖型",
+                  "fr": "Matéria de l'art physique IX",
+                  "de": "Facharbeiter-Materia IX"
+                }
+              },
+              {
+                "itemId": "33926",
+                "icon": 20285,
+                "name": "魔匠魔晶石玖型",
+                "names": {
+                  "zh": "魔匠魔晶石玖型",
+                  "en": "Craftsman's Cunning Materia IX",
+                  "ja": "魔匠のオメガマテリジャ",
+                  "ko": "명인의 오메가마테리쟈",
+                  "tc": "魔匠魔晶石玖型",
+                  "fr": "Matéria de l'art magique IX",
+                  "de": "Fachwissen-Materia IX"
+                }
+              },
+              {
+                "itemId": "33927",
+                "icon": 20285,
+                "name": "巨匠魔晶石玖型",
+                "names": {
+                  "zh": "巨匠魔晶石玖型",
+                  "en": "Craftsman's Command Materia IX",
+                  "ja": "巨匠のオメガマテリジャ",
+                  "ko": "거장의 오메가마테리쟈",
+                  "tc": "巨匠魔晶石玖型",
+                  "fr": "Matéria du contrôle IX",
+                  "de": "Fachkenntnis-Materia IX"
+                }
+              },
+              {
+                "itemId": "33935",
+                "icon": 20288,
+                "name": "达识魔晶石拾型",
+                "names": {
+                  "zh": "达识魔晶石拾型",
+                  "en": "Gatherer's Guerdon Materia X",
+                  "ja": "達識のアルテマテリジャ",
+                  "ko": "달견의 알테마마테리쟈",
+                  "tc": "達識魔晶石拾型",
+                  "fr": "Matéria de la collecte X",
+                  "de": "Sammlersold-Materia X"
+                }
+              },
+              {
+                "itemId": "33936",
+                "icon": 20288,
+                "name": "博识魔晶石拾型",
+                "names": {
+                  "zh": "博识魔晶石拾型",
+                  "en": "Gatherer's Guile Materia X",
+                  "ja": "博識のアルテマテリジャ",
+                  "ko": "박식의 알테마마테리쟈",
+                  "tc": "博識魔晶石拾型",
+                  "fr": "Matéria du discernement X",
+                  "de": "Sammlerschlich-Materia X"
+                }
+              },
+              {
+                "itemId": "33937",
+                "icon": 20288,
+                "name": "器识魔晶石拾型",
+                "names": {
+                  "zh": "器识魔晶石拾型",
+                  "en": "Gatherer's Grasp Materia X",
+                  "ja": "器識のアルテマテリジャ",
+                  "ko": "기량의 알테마마테리쟈",
+                  "tc": "器識魔晶石拾型",
+                  "fr": "Matéria du rendement X",
+                  "de": "Sammlersinn-Materia X"
+                }
+              },
+              {
+                "itemId": "33938",
+                "icon": 20290,
+                "name": "名匠魔晶石拾型",
+                "names": {
+                  "zh": "名匠魔晶石拾型",
+                  "en": "Craftsman's Competence Materia X",
+                  "ja": "名匠のアルテマテリジャ",
+                  "ko": "장인의 알테마마테리쟈",
+                  "tc": "名匠魔晶石拾型",
+                  "fr": "Matéria de l'art physique X",
+                  "de": "Facharbeiter-Materia X"
+                }
+              },
+              {
+                "itemId": "33939",
+                "icon": 20290,
+                "name": "魔匠魔晶石拾型",
+                "names": {
+                  "zh": "魔匠魔晶石拾型",
+                  "en": "Craftsman's Cunning Materia X",
+                  "ja": "魔匠のアルテマテリジャ",
+                  "ko": "명인의 알테마마테리쟈",
+                  "tc": "魔匠魔晶石拾型",
+                  "fr": "Matéria de l'art magique X",
+                  "de": "Fachwissen-Materia X"
+                }
+              },
+              {
+                "itemId": "33940",
+                "icon": 20290,
+                "name": "巨匠魔晶石拾型",
+                "names": {
+                  "zh": "巨匠魔晶石拾型",
+                  "en": "Craftsman's Command Materia X",
+                  "ja": "巨匠のアルテマテリジャ",
+                  "ko": "거장의 알테마마테리쟈",
+                  "tc": "巨匠魔晶石拾型",
+                  "fr": "Matéria du contrôle X",
+                  "de": "Fachkenntnis-Materia X"
+                }
+              },
+              {
+                "itemId": "24804",
+                "icon": 21608,
+                "name": "疏水棉布",
+                "names": {
+                  "zh": "疏水棉布",
+                  "en": "Waterproof Cloth",
+                  "ja": "撥水綿布",
+                  "ko": "발수천",
+                  "tc": "疏水棉布",
+                  "fr": "Étoffe de coton hydrophobe",
+                  "de": "Wasserabweisender Baumwollstoff"
+                }
+              },
+              {
+                "itemId": "27975",
+                "icon": 23154,
+                "name": "靛蓝布",
+                "names": {
+                  "zh": "靛蓝布",
+                  "en": "Indigo Cloth",
+                  "ja": "インディゴクロス",
+                  "ko": "쪽빛 옷감",
+                  "tc": "靛藍布",
+                  "fr": "Rouleau d'étoffe bleu azur",
+                  "de": "Sommerlicher Indigostoff"
+                }
+              },
+              {
+                "itemId": "31091",
+                "icon": 21612,
+                "name": "南洋织物",
+                "names": {
+                  "zh": "南洋织物",
+                  "en": "Seacloth",
+                  "ja": "南洋織物",
+                  "ko": "남해 직물",
+                  "tc": "南洋織物",
+                  "fr": "Étoffe des eaux méridionales",
+                  "de": "Südseestoff"
+                }
+              },
+              {
+                "itemId": "27976",
+                "icon": 22006,
+                "name": "玻璃革",
+                "names": {
+                  "zh": "玻璃革",
+                  "en": "Fireglass Leather",
+                  "ja": "グラスレザー",
+                  "ko": "유리가죽",
+                  "tc": "玻璃革",
+                  "fr": "Cuir verni",
+                  "de": "Feuerglas-Leder"
+                }
+              }
+            ]
+          }
         }
       ]
     }

@@ -161,6 +161,7 @@ export interface IslandWorkshopFile extends IslandDataFileBase {
   rankRatios: IslandMultiplierEntry[]
   tensionLevels: IslandTensionLevel[]
 }
+
 export interface IslandRotationRow {
   id: string
   values: Record<string, number>
@@ -298,6 +299,24 @@ export interface IslandCurrency {
   names: IslandLocaleNames
 }
 
+/** 奖励物品作为代价时可换到的内容（SpecialShop 其他行，如蔬菜券 → 坐骑角笛） */
+export interface IslandRewardExchange {
+  itemId: string
+  icon: number | null
+  name: string
+  names: IslandLocaleNames
+  /** Count{Receive} */
+  count: number
+  /** Count{Cost}：所需代价物品数量 */
+  price: number
+}
+
+/** 容器类奖励的内容物清单（服务器下发，社区上报桥接；仅清单不含概率） */
+export interface IslandRewardContents {
+  source: { url: string; project?: string; dataset?: string; fetchedAt: string; role?: string }
+  items: { itemId: string; icon: number | null; name: string; names: IslandLocaleNames }[]
+}
+
 /** 奖励兑换商店物品（rewards.json，SpecialShop 逐物品数组列解析） */
 export interface IslandRewardItem {
   id: string
@@ -306,6 +325,10 @@ export interface IslandRewardItem {
   name: string
   names: IslandLocaleNames
   price: number
+  /** 该物品作为代价时可换到的内容；旧切片可缺省 */
+  exchanges?: IslandRewardExchange[]
+  /** 容器类奖励的内容物清单；旧切片可缺省 */
+  contents?: IslandRewardContents
   currency: IslandCurrency | null
   /** AchievementUnlock[i]：解锁该物品兑换资格的成就 id */
   achievementUnlock: string | null

@@ -195,7 +195,7 @@ const islandSheets = (locale) => ({
   EObjName: `key,0\n#,Singular\nint32,str\n50,CropField-${locale}\n`,
   BNpcName: `key,0\n#,Singular\nint32,str\n392,Lamb-${locale}\n`,
   Weather: `key,0\n#,Name\nint32,str\n2,FairWeather-${locale}\n8,Showers-${locale}\n`,
-  SpecialShop: `key,0,1,2,3,4,5\n#,Name,Item{Receive}[0][0],Item{Cost}[0][0],Count{Cost}[0][0],AchievementUnlock[0],PatchNumber[0]\nint32,str,Item,Item,uint32,uint32,uint32\n1770601,"",37628,37549,24000,3089,620\n1770604,"",37585,37549,2,0,620\n`,
+  SpecialShop: `key,0,1,2,3,4,5,6\n#,Name,Item{Receive}[0][0],Item{Cost}[0][0],Count{Cost}[0][0],AchievementUnlock[0],PatchNumber[0],Count{Receive}[0][0]\nint32,str,Item,Item,uint32,uint32,uint32,uint32\n1770601,"",37628,37549,24000,3089,620,1\n1770604,"",37585,37549,2,0,620,1\n1770734,"",37679,37585,200,0,650,1\n`,
   Achievement: `key,0,1,2,3,4,5,6,7\n#,AchievementCategory,Name,Description,Unknown0,Unknown1,Points,Title,Unknown3\nint32,int32,str,str,byte,byte,uint16,uint16,uint32\n3089,12,无人岛的资深开拓者,在开拓无人岛的开拓等级升到10级。,0,0,10,645,0\n`,
   Title: `key,0,1,2,3\n#,Masculine,Feminine,IsPrefix,Order\nint32,str,str,bit&01,uint16\n645,无人岛开拓者,无人岛开拓者,False,0\n`,
   Item: `key,0,1\n#,Singular,Name\nint32,str,str\n37551,PalmLeaf,棕榈叶-${locale}\n37585,Seed,种子-${locale}\n37595,Produce,作物-${locale}\n37603,Milk,乳汁-${locale}\n37628,Potion,药水-${locale}\n37679,Axe,斧头-${locale}\n`
@@ -300,6 +300,13 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   assert.equal(rewards.shops.length, 2)
   assert.equal(rewards.shops[0].items[0].price, 24000)
   assert.equal(rewards.shops[0].items[0].achievementUnlock, '3089')
+  // 二级兑换：奖励条目（种子 37585）作为代价时可换到斧头，数量与代价取自同一 SpecialShop 行
+  const seedItem = rewards.shops[1].items.find((item) => item.itemId === '37585')
+  assert.deepEqual(seedItem.exchanges.map((entry) => [entry.itemId, entry.count, entry.price]), [['37679', 1, 200]])
+  assert.equal(seedItem.exchanges[0].names.zh, '斧头-chs')
+  // 非代价条目不挂 exchanges；夹具无货箱 41667，故不挂 contents
+  assert.equal(rewards.shops[0].items[0].exchanges, undefined)
+  assert.equal(rewards.shops.flatMap((group) => group.items).some((item) => item.contents), false)
   const achievements = JSON.parse(await readFile(path.join(output, 'achievements.json'), 'utf8'))
   assert.equal(achievements.achievements.length, 1)
   assert.equal(achievements.achievements[0].title.name, '无人岛开拓者')
@@ -315,6 +322,7 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   const sources = JSON.parse(await readFile(path.join(output, 'island-sources.json'), 'utf8'))
   assert.equal(sources.source.source_batch_id, f.manifest.batch_id)
   assert.ok(sources.bridges.some((bridge) => bridge.schemaVersion === 'ffxiv.island.weeklyCycle.v1' && bridge.anchorMs === 1661241600000))
+  assert.ok(sources.bridges.some((bridge) => bridge.schemaVersion === 'ffxiv.island.materielContainer.v1' && bridge.source?.url === 'https://xivstats.com/data/RandomCoffers.json'))
   execFileSync(process.execPath, ['--import', pathToFileURL(f.preload).href, path.join(projectRoot, 'scripts/check-island-catalog.mjs')], {
     encoding: 'utf8',
     cwd: projectRoot,

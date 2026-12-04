@@ -25,7 +25,7 @@
     "source_batch_id": "6c0442cfcc45569d0306456eff3523bae518e85996f087d55650dc2307f02db0",
     "source_mode": "remote"
   },
-  "generatedAt": "2026-12-03T21:53:12.245Z",
+  "generatedAt": "2026-12-04T19:53:12.551Z",
   "files": {
     "zh": {
       "MJIRank": {
@@ -1952,6 +1952,17 @@
         "role": "用户确认的百周欢迎度循环顺序"
       },
       "anchorMs": 1661241600000
+    },
+    {
+      "schemaVersion": "ffxiv.island.materielContainer.v1",
+      "note": "无人岛特殊配给货箱（Item 41667）的内容物清单。内容由服务器下发，客户端表无清单；此处取自 XIVStats 玩家人工上报的开箱记录，7.1/7.2/7.3/7.4/7.5/7.55 六个版本的清单完全一致（合计 167906 次开箱）。仅收录内容物清单，不收录也不展示概率；顺序为坐骑角笛、宠物、头部防具、庭具、家具、壁挂、桌上、杂货、染料、魔晶石、布料、皮革，类别内按物品 id 升序。",
+      "source": {
+        "url": "https://xivstats.com/data/RandomCoffers.json",
+        "project": "XIVStats（gacha.infi.ovh 跳转至此，Infi 维护）",
+        "dataset": "Coffers.Variants[Id=41667].Patches",
+        "fetchedAt": "2026-12-05",
+        "role": "玩家上报的开箱记录，仅取内容物清单"
+      }
     }
   ]
 }

@@ -315,9 +315,26 @@ assert(Array.isArray(rewards.shops) && rewards.shops.length > 0, 'rewards.json: 
       if (item.currency) {
         checkNames('rewards.json', item.currency.names, `${item.id} currency`)
       }
+      // 二级兑换（该物品作为代价时可换到的内容）：数量与代价均为正整数，目标有七语名。
+      for (const entry of item.exchanges ?? []) {
+        checkNames('rewards.json', entry.names, `${item.id} exchange ${entry.itemId}`)
+        assert(Number.isInteger(entry.count) && entry.count > 0, `rewards.json: invalid exchange count on ${item.id}`)
+        assert(Number.isInteger(entry.price) && entry.price > 0, `rewards.json: invalid exchange price on ${item.id}`)
+      }
+      // 容器内容物清单（社区上报桥接）：非空、id 唯一、七语名，来源不含本机路径。
+      if (item.contents) {
+        checkList('rewards.json', `${item.id} contents`, item.contents.items, { idField: 'itemId' })
+        checkNoLocalPaths('rewards.json', item.contents.source, `${item.id} contentsSource`)
+        assert(
+          typeof item.contents.source?.url === 'string' && /^https:\/\//.test(item.contents.source.url),
+          `rewards.json: ${item.id} contentsSource missing https url`
+        )
+      }
     }
   }
 }
+const materielContainerBridge = (sources.bridges ?? []).find((bridge) => bridge.schemaVersion === 'ffxiv.island.materielContainer.v1')
+assert(materielContainerBridge, 'island-sources.json: missing materiel container bridge')
 
 const cropSeedItemIds = new Set(crops.crops.map((crop) => crop.seedItemId))
 const seedShopIds = new Set(['1770604', '1770643', '1770662', '1770709'])

@@ -61,6 +61,8 @@ const REWARD_GROUPS_URL = new URL('../data/island/reward-shop-groups.json', impo
 const CROP_CYCLE_URL = new URL('../data/island/crop-cycle.json', import.meta.url)
 // 百周欢迎度循环（社区确认的周序；patterns 1..100 对应 rotation id 0..99）。
 const WEEKLY_CYCLE_URL = new URL('../data/island/weekly-cycle.json', import.meta.url)
+// 无人岛特殊配给货箱的内容物清单（内容由服务器下发，客户端表无清单；社区上报桥接）。
+const MATERIEL_CONTAINER_URL = new URL('../data/island/materiel-container.json', import.meta.url)
 
 function parseCsv(csv) {
   const rows = []
@@ -268,6 +270,7 @@ const phaseRoutesFile = JSON.parse(await readFile(fileURLToPath(PHASE_ROUTES_URL
 const rewardGroupsFile = JSON.parse(await readFile(fileURLToPath(REWARD_GROUPS_URL), 'utf8'))
 const cropCycleFile = JSON.parse(await readFile(fileURLToPath(CROP_CYCLE_URL), 'utf8'))
 const weeklyCycleFile = JSON.parse(await readFile(fileURLToPath(WEEKLY_CYCLE_URL), 'utf8'))
+const materielContainerFile = JSON.parse(await readFile(fileURLToPath(MATERIEL_CONTAINER_URL), 'utf8'))
 
 // 参考文献登记（社区攻略/维基，非数据来源，供页面展示与文档溯源）。
 const ISLAND_REFERENCES = [
@@ -972,6 +975,68 @@ const rewardGroupEntries = (await table('chs', 'SpecialShop')).rows
   })
   .filter((group) => group.items.length > 0)
 
+// 奖励条目的后续去向（均为可选字段，旧切片可缺省）：
+// exchanges —— 该物品在 SpecialShop 其他行作为代价时可换到的内容（如蔬菜券 → 坐骑角笛）；
+// contents   —— 容器类奖励的内容物清单（服务器下发，社区上报桥接 materiel-container.json）。
+function resolveRewardItem(itemId) {
+  const names = itemNames.get(itemId)
+  if (!names || !Object.keys(names).length) {
+    return null
+  }
+  return { itemId, icon: itemIcons.get(itemId) ?? null, name: displayName(names), names }
+}
+const exchangesByCost = new Map()
+const rewardItemIds = new Set(rewardGroupEntries.flatMap((group) => group.items.map((item) => item.itemId)))
+for (const row of (await table('chs', 'SpecialShop')).rows) {
+  for (let index = 0; index < 60; index += 1) {
+    const costItemId = row[`Item{Cost}[${index}][0]`]
+    if (!rewardItemIds.has(costItemId)) {
+      continue
+    }
+    const resolved = resolveRewardItem(row[`Item{Receive}[${index}][0]`])
+    if (!resolved) {
+      continue
+    }
+    const list = exchangesByCost.get(costItemId) ?? []
+    list.push({
+      ...resolved,
+      count: num(row[`Count{Receive}[${index}][0]`]),
+      price: num(row[`Count{Cost}[${index}][0]`])
+    })
+    exchangesByCost.set(costItemId, list)
+  }
+}
+if (
+  materielContainerFile.schemaVersion !== 'ffxiv.island.materielContainer.v1' ||
+  !Array.isArray(materielContainerFile.items) ||
+  materielContainerFile.items.length === 0 ||
+  new Set(materielContainerFile.items.map(String)).size !== materielContainerFile.items.length
+) {
+  throw new Error('Invalid materiel container bridge: expected a non-empty list of unique item ids')
+}
+// 与其他桥接一致：批次里解析不到的物品发警告并跳过（迷你批次/裁剪批次），不中断生成。
+const materielContents = []
+for (const itemId of materielContainerFile.items) {
+  const resolved = resolveRewardItem(String(itemId))
+  if (!resolved) {
+    console.warn(`WARN materiel container item ${itemId} not found in batch; entry skipped`)
+    continue
+  }
+  materielContents.push(resolved)
+}
+const materielContainerSource = materielContainerFile.source
+for (const group of rewardGroupEntries) {
+  for (const item of group.items) {
+    const exchanges = exchangesByCost.get(item.itemId)
+    if (exchanges?.length) {
+      item.exchanges = exchanges
+    }
+    if (item.itemId === String(materielContainerFile.itemId) && materielContents.length) {
+      item.contents = { source: materielContainerSource, items: materielContents }
+    }
+  }
+}
+
 // achievements.json —— 无人岛成就 + 称号 + 商店解锁反查
 const titleNames = localizedColumn(
   new Map(await Promise.all(BATCH_LOCALES.map(async (locale) => [locale, (await table(locale, 'Title')).rows]))),
@@ -1123,8 +1188,8 @@ await writeJson('island-sources.json', {
   files: filesDetail,
   // 参考文献（社区攻略/维基）。
   references: ISLAND_REFERENCES,
-  // 游戏数据之外的手工桥接登记（动物名/刷新时段/解锁等级/采集坐标/等级解锁清单/岛建路线/商店分组/农田常量/百周周序）。
-  bridges: [animalNameMapFile, animalSpawnMapFile, unlockRanksFile, gatheringCoordsFile, rankUnlocksFile, phaseRoutesFile, cropCycleFile, rewardGroupsFile, weeklyCycleFile].map((bridge) => ({
+  // 游戏数据之外的手工桥接登记（动物名/刷新时段/解锁等级/采集坐标/等级解锁清单/岛建路线/商店分组/农田常量/百周周序/货箱内容物）。
+  bridges: [animalNameMapFile, animalSpawnMapFile, unlockRanksFile, gatheringCoordsFile, rankUnlocksFile, phaseRoutesFile, cropCycleFile, rewardGroupsFile, weeklyCycleFile, materielContainerFile].map((bridge) => ({
     schemaVersion: bridge.schemaVersion,
     note: bridge.note,
     source: bridge.source,
