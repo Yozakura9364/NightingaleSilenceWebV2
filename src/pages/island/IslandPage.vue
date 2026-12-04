@@ -44,7 +44,6 @@ const tabItems = computed(() => [
   { value: 'codex', label: t(islandTextKeys.tabCodex) },
   { value: 'animals', label: t(islandTextKeys.tabAnimals) },
   { value: 'rewards', label: t(islandTextKeys.tabRewards) },
-  { value: 'guide', label: t(islandTextKeys.tabGuide) },
   { value: 'ranks', label: t(islandTextKeys.tabRanks) }
 ])
 
