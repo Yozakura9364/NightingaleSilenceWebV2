@@ -444,10 +444,19 @@ onBeforeUnmount(() => {
   /* Windows 桌面规律：先从上到下排满一列，再向右开下一列。 */
   grid-template-rows: repeat(auto-fill, 92px);
   gap: 12px;
-  /* 可用高度 = 视口 - 标题栏28 - 上下内边距56 - 借用主入口区第二行的92。 */
-  height: calc(100vh - 188px);
+  /* 工具网格与主入口区共用从桌面第一行开始的高度。 */
+  height: calc(100vh - 84px);
   min-height: 196px;
-  margin-top: -92px;
+  margin-top: -196px;
+}
+
+.os-shell-launcher::before {
+  display: block;
+  width: 92px;
+  height: 92px;
+  content: '';
+  /* 首列第一格留给日历；后续列仍从第一行开始，与日历对齐。 */
+  pointer-events: none;
 }
 
 .os-shell-primary-launcher .os-shell-launcher__item {
