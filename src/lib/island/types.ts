@@ -325,15 +325,15 @@ export interface IslandRewardItem {
   name: string
   names: IslandLocaleNames
   price: number
-  /** 该物品作为代价时可换到的内容；旧切片可缺省 */
-  exchanges?: IslandRewardExchange[]
-  /** 容器类奖励的内容物清单；旧切片可缺省 */
-  contents?: IslandRewardContents
   currency: IslandCurrency | null
   /** AchievementUnlock[i]：解锁该物品兑换资格的成就 id */
   achievementUnlock: string | null
   /** PatchNumber[i]：加入版本（如 620 = 6.2） */
   patch: string
+  /** 该物品作为代价时可换到的内容；旧切片可缺省 */
+  exchanges?: IslandRewardExchange[]
+  /** 容器类奖励的内容物清单；旧切片可缺省 */
+  contents?: IslandRewardContents
 }
 
 export interface IslandRewardShop {
