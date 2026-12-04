@@ -2,6 +2,8 @@
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+// @ts-expect-error 插件为纯 JS（项目不含 @types/node）
+import localAssetsPlugin from './scripts/vite-plugin-local-assets.mjs'
 
 declare const process: {
   env: Record<string, string | undefined>
@@ -40,7 +42,8 @@ export default defineConfig(({ command, mode }) => {
         command === 'serve' ? '/local-assets' : ''
       )
     },
-    plugins: [vue()],
+    plugins: [vue(), localAssetsPlugin()],
+    publicDir: process.env.VITE_PUBLIC_DIR || 'public',
     build: {
       rollupOptions: {
         output: {
@@ -93,6 +96,11 @@ export default defineConfig(({ command, mode }) => {
         '/api/content-studio': {
           target: `http://127.0.0.1:${process.env.CONTENT_STUDIO_PORT || '8770'}`,
           changeOrigin: true
+        },
+        '^/api/housing/observations(?:\\?|$)': {
+          target: 'http://127.0.0.1:8790',
+          changeOrigin: true,
+          bypass: (request) => request.method === 'GET' ? undefined : false
         },
         '/img': 'http://localhost:3456',
         '/img-preview': 'http://localhost:3456'
