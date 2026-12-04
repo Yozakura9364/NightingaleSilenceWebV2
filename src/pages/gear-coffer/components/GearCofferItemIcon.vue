@@ -5,7 +5,7 @@ import type { GearCofferContentItem } from '@/lib/gear-coffer/types'
 
 const props = defineProps<{
   item: GearCofferContentItem
-  size: 'strip' | 'card'
+  size: 'strip' | 'card' | 'detail'
 }>()
 
 const failed = ref(false)
@@ -38,11 +38,15 @@ const fallbackUrl = computed(() => getFfxivItemIconHr1Url(props.item.iconId))
   display: block;
   width: 26px;
   height: 26px;
-  image-rendering: pixelated;
 }
 
 .gear-coffer-item-icon--card {
   width: 40px;
   height: 40px;
+}
+
+.gear-coffer-item-icon--detail {
+  width: 48px;
+  height: 48px;
 }
 </style>

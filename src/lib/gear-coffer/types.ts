@@ -52,6 +52,7 @@ export interface GearCofferLeveEntry {
   leveId: number
   level: number
   count: number
+  classJobCategoryId: number
   names: GearCofferNames
 }
 

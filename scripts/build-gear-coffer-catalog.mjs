@@ -413,10 +413,11 @@ const leves = new Map()
   const idIx = fieldIndex(table, '#')
   const nameIx = fieldIndex(table, 'Name')
   const levelIx = fieldIndex(table, 'ClassJobLevel')
+  const cjcIx = fieldIndex(table, 'ClassJobCategory')
   for (const row of table.rows) {
     const id = Number(row[idIx] || 0)
     if (!id) continue
-    leves.set(id, { id, level: Number(row[levelIx] || 0) })
+    leves.set(id, { id, level: Number(row[levelIx] || 0), classJobCategoryId: Number(row[cjcIx] || 0) })
   }
   const enTable = tables.get('en/Leve')
   const enNameIx = fieldIndex(enTable, 'Name')
@@ -449,7 +450,7 @@ const itemLeves = new Map() // itemId -> [{leveId, level, count, names}]
       if (!itemId) continue
       const leve = leves.get(leveId)
       if (!itemLeves.has(itemId)) itemLeves.set(itemId, [])
-      itemLeves.get(itemId).push({ leveId, level: leve.level, count: Number(row[countIx] || 1), names: leveNames(leve) })
+      itemLeves.get(itemId).push({ leveId, level: leve.level, count: Number(row[countIx] || 1), classJobCategoryId: leve.classJobCategoryId || 0, names: leveNames(leve) })
     }
   }
 }

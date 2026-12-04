@@ -2,14 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import GearCofferBox from '@/pages/gear-coffer/components/GearCofferBox.vue'
-import { itemTurninStatus } from '@/lib/gear-coffer/status'
+import GearCofferContents from '@/pages/gear-coffer/components/GearCofferContents.vue'
 import type {
   GearCofferCatalogFile,
-  GearCofferContentItem,
   GearCofferCoffer,
   GearCofferLocale,
   GearCofferNames,
-  GearCofferRefEntry
+  GearCofferTier
 } from '@/lib/gear-coffer/types'
 import { loadGearCofferCatalog } from '@/services/gear-coffer/gearCofferApi'
 import { gearCofferTextKeys } from '@/locales/keys/gearCoffer'
@@ -39,22 +38,8 @@ const EXPANSION_KEYS: Record<string, string> = {
   dt: gearCofferTextKeys.expDt
 }
 
-const ROLE_KEYS: Record<string, string> = {
-  tank: gearCofferTextKeys.roleTank,
-  maiming: gearCofferTextKeys.roleMaiming,
-  striking: gearCofferTextKeys.roleStriking,
-  scouting: gearCofferTextKeys.roleScouting,
-  aiming: gearCofferTextKeys.roleAiming,
-  casting: gearCofferTextKeys.roleCasting,
-  healing: gearCofferTextKeys.roleHealing,
-  melee_str: gearCofferTextKeys.roleMeleeStr,
-  weapon: gearCofferTextKeys.roleWeapon
-}
-
 interface TooltipState {
-  kind: 'item' | 'coffer'
-  item?: GearCofferContentItem
-  coffer?: GearCofferCoffer
+  coffer: GearCofferCoffer
   x: number
   y: number
 }
@@ -71,44 +56,39 @@ function localeName(names: GearCofferNames): string {
   return names[dataLocale.value] || names.zh
 }
 
-function refName(ref: Record<string, GearCofferRefEntry> | undefined, id: number): string {
-  if (!ref) return ''
-  const entry = ref[String(id)]
-  if (!entry) return ''
-  return localeName(entry)
-}
-
 function expansionLabel(id: string): string {
   const key = EXPANSION_KEYS[id]
   return key ? t(key) : id
 }
 
-function toggleCoffer(tier: { equipLevel: number }, coffer: { slot: string }) {
-  const key = `${tier.equipLevel}:${coffer.slot}`
+function tierKey(tier: GearCofferTier, coffer: { slot: string }): string {
+  return `${tier.equipLevel}:${coffer.slot}`
+}
+
+function toggleCoffer(tier: GearCofferTier, coffer: { slot: string }) {
+  const key = tierKey(tier, coffer)
   expandedKey.value = expandedKey.value === key ? '' : key
+  tooltip.value = null
 }
 
-function isExpanded(tier: { equipLevel: number }, coffer: { slot: string }): boolean {
-  return expandedKey.value === `${tier.equipLevel}:${coffer.slot}`
+function isExpanded(tier: GearCofferTier, coffer: { slot: string }): boolean {
+  return expandedKey.value === tierKey(tier, coffer)
 }
 
-function clampTooltip(x: number, y: number): { x: number; y: number } {
+function expandedCoffer(tier: GearCofferTier): GearCofferCoffer | null {
+  if (!expandedKey.value.startsWith(`${tier.equipLevel}:`)) return null
+  const slot = expandedKey.value.slice(`${tier.equipLevel}:`.length)
+  return tier.coffers.find((coffer) => coffer.slot === slot) || null
+}
+
+function inspectCoffer(payload: { coffer: GearCofferCoffer; event: MouseEvent }) {
   const width = window.innerWidth
   const height = window.innerHeight
-  return {
-    x: Math.min(x + 16, width - 340),
-    y: Math.min(y + 16, height - 300)
+  tooltip.value = {
+    coffer: payload.coffer,
+    x: Math.min(payload.event.clientX + 16, width - 340),
+    y: Math.min(payload.event.clientY + 16, height - 220)
   }
-}
-
-function inspect(payload: {
-  kind: 'item' | 'coffer'
-  item?: GearCofferContentItem
-  coffer?: GearCofferCoffer
-  event: MouseEvent
-}) {
-  const { x, y } = clampTooltip(payload.event.clientX, payload.event.clientY)
-  tooltip.value = { kind: payload.kind, item: payload.item, coffer: payload.coffer, x, y }
 }
 
 function dismissTooltip() {
@@ -118,23 +98,6 @@ function dismissTooltip() {
 function tooltipStyle(): Record<string, string> {
   if (!tooltip.value) return {}
   return { left: `${tooltip.value.x}px`, top: `${tooltip.value.y}px` }
-}
-
-function itemStatus(item: GearCofferContentItem): string {
-  const status = itemTurninStatus(item)
-  if (status === 'both') return t(gearCofferTextKeys.statusBoth)
-  if (status === 'leve') return t(gearCofferTextKeys.statusLeve)
-  if (status === 'gc') return t(gearCofferTextKeys.statusGc)
-  return t(gearCofferTextKeys.statusNone)
-}
-
-function roleLabel(role: string): string {
-  const key = ROLE_KEYS[role]
-  return key ? t(key) : role
-}
-
-function leveSummary(item: GearCofferContentItem): string {
-  return item.leves.map((leve) => `${localeName(leve.names)} (Lv.${leve.level})`).join('、')
 }
 
 function cofferQuestSummary(coffer: GearCofferCoffer): string {
@@ -182,7 +145,7 @@ onBeforeUnmount(() => {
         <div
           v-for="tier in expansion.tiers"
           :key="tier.equipLevel"
-          class="gear-coffer__tier"
+          class="gear-coffer__tier ns-workbench-panel ns-workbench-panel--solid"
         >
           <div class="gear-coffer__tier-label">
             <span>{{ fmt(t(gearCofferTextKeys.tierLevelLabel), { level: tier.equipLevel }) }}</span>
@@ -194,12 +157,17 @@ onBeforeUnmount(() => {
               :key="coffer.itemId"
               :coffer="coffer"
               :expanded="isExpanded(tier, coffer)"
-              :data-locale="dataLocale"
               @toggle="toggleCoffer(tier, coffer)"
-              @inspect="inspect"
+              @inspect="inspectCoffer"
               @dismiss="dismissTooltip"
             />
           </div>
+          <GearCofferContents
+            v-if="expandedCoffer(tier)"
+            :coffer="expandedCoffer(tier)!"
+            :catalog="catalog"
+            :data-locale="dataLocale"
+          />
         </div>
       </section>
     </template>
@@ -208,45 +176,14 @@ onBeforeUnmount(() => {
         v-if="tooltip"
         class="gear-coffer-tooltip"
         :style="tooltipStyle()"
-        @mouseenter="dismissTooltip"
       >
-        <template v-if="tooltip.kind === 'item' && tooltip.item">
-          <p class="gear-coffer-tooltip__name">{{ localeName(tooltip.item.names) }}</p>
-          <p class="gear-coffer-tooltip__meta">
-            {{ fmt(t(gearCofferTextKeys.tooltipItemLevel), { ilvl: tooltip.item.itemLevel }) }}
-            · {{ fmt(t(gearCofferTextKeys.tooltipEquipLevel), { level: tooltip.item.equipLevel }) }}
-            · {{ roleLabel(tooltip.item.role) }}
-          </p>
-          <p class="gear-coffer-tooltip__line">{{ itemStatus(tooltip.item) }}</p>
-          <p class="gear-coffer-tooltip__line">
-            <span class="gear-coffer-tooltip__label">{{ t(gearCofferTextKeys.tooltipJobs) }}：</span>{{ refName(catalog?.ref.classJobCategories, tooltip.item.classJobCategoryId) }}
-          </p>
-          <p
-            v-if="tooltip.item.defensePhys > 0 || tooltip.item.defenseMag > 0"
-            class="gear-coffer-tooltip__line"
-          >{{ fmt(t(gearCofferTextKeys.tooltipDefense), { phys: tooltip.item.defensePhys, mag: tooltip.item.defenseMag }) }}</p>
-          <p
-            v-for="param in tooltip.item.baseParams"
-            :key="param.id"
-            class="gear-coffer-tooltip__line"
-          >{{ refName(catalog?.ref.baseParams, param.id) }} +{{ param.value }}</p>
-          <p v-if="tooltip.item.leves.length" class="gear-coffer-tooltip__line is-line-leve">
-            {{ fmt(t(gearCofferTextKeys.tooltipLeves), { names: leveSummary(tooltip.item) }) }}
-          </p>
-          <p v-else-if="tooltip.item.gcSupplyRows.length" class="gear-coffer-tooltip__line is-line-gc">
-            {{ t(gearCofferTextKeys.tooltipGcSupply) }}
-          </p>
-          <p v-else class="gear-coffer-tooltip__line">{{ t(gearCofferTextKeys.tooltipNone) }}</p>
-        </template>
-        <template v-else-if="tooltip.kind === 'coffer' && tooltip.coffer">
-          <p class="gear-coffer-tooltip__name">{{ localeName(tooltip.coffer.names) }}</p>
-          <p class="gear-coffer-tooltip__meta">
-            {{ fmt(t(gearCofferTextKeys.tierItemLevelLabel), { ilvl: tooltip.coffer.contents[0]?.itemLevel ?? 0 }) }}
-          </p>
-          <p v-if="tooltip.coffer.quests.length" class="gear-coffer-tooltip__line">
-            <span class="gear-coffer-tooltip__label">{{ t(gearCofferTextKeys.questSource) }}：</span>{{ cofferQuestSummary(tooltip.coffer) }}
-          </p>
-        </template>
+        <p class="gear-coffer-tooltip__name">{{ localeName(tooltip.coffer.names) }}</p>
+        <p class="gear-coffer-tooltip__meta">
+          {{ fmt(t(gearCofferTextKeys.tierItemLevelLabel), { ilvl: tooltip.coffer.contents[0]?.itemLevel ?? 0 }) }}
+        </p>
+        <p v-if="tooltip.coffer.quests.length" class="gear-coffer-tooltip__line">
+          <span class="gear-coffer-tooltip__label">{{ t(gearCofferTextKeys.questSource) }}：</span>{{ cofferQuestSummary(tooltip.coffer) }}
+        </p>
       </div>
     </Teleport>
   </section>
@@ -256,39 +193,37 @@ onBeforeUnmount(() => {
 .gear-coffer {
   --gc-leve: var(--ns-color-success, #4caf6d);
   --gc-supply: #a06de0;
-  --gc-panel: var(--ns-color-surface, #1d1f24);
-  --gc-border: var(--ns-color-border, #55555f);
   --gc-main-quest: var(--ns-color-warning, #d9a03f);
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 18px;
-  max-width: 1400px;
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
 }
 
 .gear-coffer__header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .gear-coffer__title {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .gear-coffer__summary {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.8;
-  max-width: 720px;
 }
 
 .gear-coffer__legend {
   display: flex;
-  gap: 10px;
-  font-size: 12px;
+  gap: 14px;
+  font-size: 13px;
 }
 
 .gear-coffer__legend-item.is-turnin-leve-text {
@@ -310,39 +245,38 @@ onBeforeUnmount(() => {
 .gear-coffer__expansion {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .gear-coffer__expansion-title {
   margin: 0;
-  font-size: 16px;
-  border-bottom: 1px solid var(--gc-border);
-  padding-bottom: 6px;
+  font-size: 18px;
 }
 
 .gear-coffer__tier {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  padding: 16px 18px;
 }
 
 .gear-coffer__tier-label {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
+  gap: 10px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .gear-coffer__tier-ilvl {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
   opacity: 0.7;
 }
 
 .gear-coffer__tier-boxes {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-start;
   flex-wrap: wrap;
 }
@@ -350,23 +284,24 @@ onBeforeUnmount(() => {
 .gear-coffer-tooltip {
   position: fixed;
   z-index: 90;
-  max-width: 320px;
-  padding: 8px 10px;
-  border: 1px solid var(--gc-border);
-  border-radius: 8px;
-  background: var(--gc-panel);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  max-width: 340px;
+  padding: 10px 12px;
+  border: 1px solid var(--ns-color-border, #55555f);
+  border-radius: 10px;
+  background: var(--ns-color-surface-solid, #1d1f24);
+  color: var(--ns-color-text, #eee);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   pointer-events: none;
 }
 
 .gear-coffer-tooltip p {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .gear-coffer-tooltip__name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -376,13 +311,5 @@ onBeforeUnmount(() => {
 
 .gear-coffer-tooltip__label {
   opacity: 0.7;
-}
-
-.gear-coffer-tooltip__line.is-line-leve {
-  color: var(--gc-leve);
-}
-
-.gear-coffer-tooltip__line.is-line-gc {
-  color: var(--gc-supply);
 }
 </style>

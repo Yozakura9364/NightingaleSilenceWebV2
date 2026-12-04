@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schemaVersion": "ffxiv.gearCoffer.sources.v1",
-  "generatedAt": "2026-12-03T19:41:42.521Z",
+  "generatedAt": "2026-12-04T03:15:35.302Z",
   "source": {
     "url": "https://raw.githubusercontent.com/Yozakura9364/ffxiv-datamining/c3eb7afa698bd9b969fd6f80fa6b305611f15eb0/chs/Item.csv",
     "locale": "zh",
