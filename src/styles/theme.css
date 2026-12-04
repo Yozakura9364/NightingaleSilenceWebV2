@@ -45,7 +45,7 @@
     --ns-glamour-template-preview-bg: var(--ns-color-bg-soft);
     --ns-glamour-template-canvas-bg: #ffffff;
 
-    --ns-font-sans: 'Trebuchet MS', Tahoma, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    --ns-font-sans: 'Microsoft YaHei', 'PingFang SC', sans-serif;
     --ns-font-decorative:
       'NS Fusion Pixel Korean', 'NS Fusion Pixel Trial', 'Microsoft YaHei', 'PingFang SC',
       system-ui, sans-serif;
