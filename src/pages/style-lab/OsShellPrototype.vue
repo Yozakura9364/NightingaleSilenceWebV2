@@ -61,7 +61,18 @@
             class="os-shell-launcher__item"
             :to="tool.route"
           >
-            <img class="os-shell-launcher__icon" :src="tool.icon" alt="" aria-hidden="true" />
+            <img
+              v-if="tool.icon"
+              class="os-shell-launcher__icon"
+              :src="tool.icon"
+              alt=""
+              aria-hidden="true"
+            />
+            <span
+              v-else
+              class="os-shell-launcher__icon os-shell-launcher__icon--placeholder"
+              aria-hidden="true"
+            ></span>
             <span>{{ t(tool.titleKey) }}</span>
           </RouterLink>
         </nav>
@@ -222,8 +233,16 @@ onBeforeUnmount(() => {
   min-height: calc(100vh - 28px);
   padding: 28px;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--home-pink) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(0deg, color-mix(in srgb, var(--home-blue) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--home-pink) 4%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--home-blue) 4%, transparent) 1px,
+      transparent 1px
+    ),
     var(--home-wallpaper-day);
   background-size:
     16px 16px,
@@ -420,7 +439,9 @@ onBeforeUnmount(() => {
   z-index: 1;
   pointer-events: none;
   display: grid;
-  grid-template-columns: 92px;
+  grid-template-columns: repeat(2, 92px);
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
   gap: 12px;
   margin-top: -92px;
 }
@@ -475,6 +496,10 @@ onBeforeUnmount(() => {
   height: 46px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.os-shell-launcher__icon--placeholder {
+  background: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

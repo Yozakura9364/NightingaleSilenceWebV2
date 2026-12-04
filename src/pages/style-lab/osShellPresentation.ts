@@ -11,7 +11,7 @@ import { coreTextKeys as textKeys } from '@/locales/keys/core'
 
 export interface OsShellToolPresentation {
   id: string
-  icon: string
+  icon: string | undefined
   titleKey: string
   route: RoutePath
 }
@@ -51,15 +51,28 @@ const toolIcons: Record<string, string> = {
   fashionCheck: fashionCheckIcon
 }
 
-export const osShellToolPresentations: OsShellToolPresentation[] = ffxivTools
-  // 没有桌面图标的工具（armoire、待提供图标的 island 等）不进入桌面。
-  .filter((tool) => tool.id !== 'armoire' && Boolean(toolIcons[tool.id]))
+// housing / gearCoffer / island 暂无正式桌面图标，先上路由，图标留空待补。
+const pendingIconToolIds = ['housing', 'gearCoffer', 'island'] as const
+
+const osShellToolEntries: OsShellToolPresentation[] = ffxivTools
+  // 没有桌面图标的工具（armoire）不进入桌面；待补图标的工具用 undefined 占位。
+  .filter(
+    (tool) =>
+      tool.id !== 'armoire' &&
+      (Boolean(toolIcons[tool.id]) || pendingIconToolIds.includes(tool.id as never))
+  )
   .map((tool) => ({
     id: tool.id,
     icon: toolIcons[tool.id],
     titleKey: tool.titleKey,
     route: tool.route
   }))
+
+// 桌面工具列按列排布：已有图标的工具排满第一列，待补图标的三个入口顺延到第二列。
+export const osShellToolPresentations: OsShellToolPresentation[] = [
+  ...osShellToolEntries.filter((tool) => tool.icon),
+  ...osShellToolEntries.filter((tool) => !tool.icon)
+]
 
 export function getOsShellToolPresentation(id: string): OsShellToolPresentation | undefined {
   return osShellToolPresentations.find((presentation) => presentation.id === id)
