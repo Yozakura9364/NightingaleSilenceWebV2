@@ -34,41 +34,21 @@
       />
       <HousingDistrictGuide v-else-if="housingTab === 'districts'" />
       <template v-else>
-      <div class="housing-header__controls">
-        <HousingRegionSwitch
-          :model-value="activeRegion"
-          :disabled="loading"
-          @update:model-value="onRegionChange"
-        />
-        <HousingServerPicker
-          :region="activeRegion"
-          :model-value="activeServerId"
-          :worlds="worlds"
-          :disabled="loading"
-          @update:model-value="onServerChange"
-        />
-      </div>
-      <p class="housing-header__updated">{{ updatedAtText }}</p>
-      <HousingLotteryClock :region="region" />
-
-      <HousingFilterBar
-        v-model:size="filters.size"
-        v-model:audience="filters.audience"
-        v-model:cycle="filters.cycle"
-        v-model:group="filters.group"
-      />
-
-      <div class="housing-summary">
-        <span class="housing-summary__total">
-          <span class="housing-summary__label">{{ t(housingTextKeys.summaryTotalLabel) }}</span>
-          <strong class="housing-summary__value">{{ summaryText }}</strong>
-        </span>
-        <span v-for="group in plotGroups" :key="group.key" class="housing-summary__district">
-          <span class="housing-summary__district-name">{{ group.label }}</span>
-          <span class="housing-summary__district-count">{{ group.countText }}</span>
-        </span>
-        <span class="housing-summary__tools">
-          <label class="housing-summary__sort">
+      <div class="housing-controls">
+        <div class="housing-controls__row">
+          <HousingRegionSwitch
+            :model-value="activeRegion"
+            :disabled="loading"
+            @update:model-value="onRegionChange"
+          />
+          <HousingServerPicker
+            :region="activeRegion"
+            :model-value="activeServerId"
+            :worlds="worlds"
+            :disabled="loading"
+            @update:model-value="onServerChange"
+          />
+          <label class="housing-controls__sort">
             <span>{{ t(housingTextKeys.sortLabel) }}</span>
             <select v-model="sortBy">
               <option value="default">{{ t(housingTextKeys.sortDefault) }}</option>
@@ -79,10 +59,28 @@
               <option value="scanDesc">{{ t(housingTextKeys.sortScanDesc) }}</option>
             </select>
           </label>
+        </div>
+        <HousingFilterBar
+          v-model:size="filters.size"
+          v-model:audience="filters.audience"
+          v-model:cycle="filters.cycle"
+          v-model:group="filters.group"
+        />
+        <HousingPreferences v-model:preferences="preferences" />
+      </div>
+      <p class="housing-header__updated">{{ updatedAtText }}</p>
+      <HousingLotteryClock :region="region" />
+
+      <div class="housing-summary">
+        <span class="housing-summary__total">
+          <span class="housing-summary__label">{{ t(housingTextKeys.summaryTotalLabel) }}</span>
+          <strong class="housing-summary__value">{{ summaryText }}</strong>
+        </span>
+        <span v-for="group in plotGroups" :key="group.key" class="housing-summary__district">
+          <span class="housing-summary__district-name">{{ group.label }}</span>
+          <span class="housing-summary__district-count">{{ group.countText }}</span>
         </span>
       </div>
-
-      <HousingPreferences v-model:preferences="preferences" />
 
       <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
         <h2 class="housing-district__title">
@@ -771,12 +769,43 @@ const summaryText = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.housing-summary__tools {
+/* 控制面板：区服选择、筛选、排序、心仪地块集中一处 */
+.housing-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.housing-controls__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-surface);
+}
+
+.housing-controls__sort {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-left: auto;
+  gap: 6px;
+  color: var(--housing-muted);
+  font-family: var(--ns-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.housing-controls__sort select {
+  min-height: 28px;
+  padding: 0 8px;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-xs);
+  background: var(--ns-color-surface);
+  color: var(--housing-ink);
+  font-family: var(--ns-font-ui);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .housing-summary__fav {
@@ -797,28 +826,6 @@ const summaryText = computed(() => {
   border-color: color-mix(in srgb, var(--ns-color-accent) 42%, var(--ns-color-border));
   background: var(--ns-color-accent-soft);
   color: var(--ns-color-accent-strong);
-}
-
-.housing-summary__sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.housing-summary__sort select {
-  min-height: 28px;
-  padding: 0 8px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-xs);
-  background: var(--ns-color-surface);
-  color: var(--housing-ink);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .housing-district__toggle {
