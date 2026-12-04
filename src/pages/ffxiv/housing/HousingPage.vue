@@ -13,27 +13,6 @@
             {{ activeLoading ? t(housingTextKeys.refreshing) : t(housingTextKeys.refresh) }}
           </button>
         </div>
-        <div class="housing-header__controls">
-          <HousingRegionSwitch
-            :model-value="activeRegion"
-            :disabled="!isObservations && loading"
-            @update:model-value="onRegionChange"
-          />
-          <HousingServerPicker
-            :region="activeRegion"
-            :model-value="activeServerId"
-            :worlds="isObservations ? [] : worlds"
-            :ungrouped-worlds="isObservations ? observationGlobalWorlds : undefined"
-            :disabled="!isObservations && loading"
-            :include-unlisted-selection="isObservations"
-            @update:model-value="onServerChange"
-          />
-          <RouterLink class="housing-source-link" :to="sourceLink">
-            {{ t(isObservations ? housingTextKeys.sourceExternal : housingTextKeys.sourceObservations) }}
-          </RouterLink>
-        </div>
-        <p v-if="!isObservations" class="housing-header__updated">{{ updatedAtText }}</p>
-        <HousingLotteryClock :region="activeRegion" />
       </header>
 
       <AppTabs
@@ -55,6 +34,23 @@
       />
       <HousingDistrictGuide v-else-if="housingTab === 'districts'" />
       <template v-else>
+      <div class="housing-header__controls">
+        <HousingRegionSwitch
+          :model-value="activeRegion"
+          :disabled="loading"
+          @update:model-value="onRegionChange"
+        />
+        <HousingServerPicker
+          :region="activeRegion"
+          :model-value="activeServerId"
+          :worlds="worlds"
+          :disabled="loading"
+          @update:model-value="onServerChange"
+        />
+      </div>
+      <p class="housing-header__updated">{{ updatedAtText }}</p>
+      <HousingLotteryClock :region="region" />
+
       <HousingFilterBar
         v-model:size="filters.size"
         v-model:audience="filters.audience"
@@ -185,8 +181,8 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { observationGlobalWorlds, parseObservationSelection } from '@/lib/housing/observations'
+import { useRoute, useRouter } from 'vue-router'
+import { parseObservationSelection } from '@/lib/housing/observations'
 import HousingObservations from './components/HousingObservations.vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { coreTextKeys } from '@/locales/keys/core'
@@ -280,18 +276,6 @@ const housingTabItems = computed(() => [
   { value: 'plots' as const, label: t(housingTextKeys.tabPlots) },
   { value: 'districts' as const, label: t(housingTextKeys.tabDistrictGuide) }
 ])
-const sourceLink = computed(() => {
-  const query = { ...route.query }
-  if (isObservations.value) {
-    delete query.source
-    delete query.region
-    delete query.worldId
-    return { query }
-  }
-  return {
-    query: { ...query, source: 'observations', region: activeRegion.value, worldId: activeServerId.value }
-  }
-})
 
 function selectObservationWorld(region: HousingRegionKey, worldId: number): void {
   void router.push({ query: { ...route.query, source: 'observations', region, worldId } })
@@ -728,13 +712,6 @@ const summaryText = computed(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-
-.housing-source-link {
-  color: var(--housing-accent);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: underline;
 }
 
 .housing-header__updated {
