@@ -23,12 +23,22 @@ import AppDialog from '@/components/AppDialog.vue'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
 import { useTheme } from '@/stores/theme'
+import { useReturnRoute } from '@/stores/returnRoute'
 import { useDialog } from '@/composables/useDialog'
 
 const { initLocale, t } = useLocale()
 const { initThemeMode } = useTheme()
 const dialog = useDialog()
 const route = useRoute()
+const { rememberPath } = useReturnRoute()
+// 记录进入设置前的页面，供设置页标题栏「返回」使用
+watch(
+  () => route.fullPath,
+  (fullPath) => {
+    rememberPath(fullPath)
+  },
+  { immediate: true }
+)
 const isHomePage = computed(() => route.name === 'home')
 const showTopNav = computed(() => !isHomePage.value && route.meta.hideTopNav !== true)
 const showTaskbar = computed(() => route.meta.showTaskbar === true)

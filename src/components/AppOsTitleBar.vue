@@ -40,6 +40,7 @@ import plateMonoIcon from '@/assets/icons/plate/portrait-mono.webp'
 import { formatWindowTitle, siteMeta, siteRoutes } from '@/config/site'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
+import { useReturnRoute } from '@/stores/returnRoute'
 
 const route = useRoute()
 const { messages, t } = useLocale()
@@ -60,11 +61,13 @@ const routeMonoIcons: { prefix: string; icon: string }[] = [
 ]
 
 const isSettingsPage = computed(() => route.path === siteRoutes.settings)
+const { current: returnPath } = useReturnRoute()
+// 设置页：回到进入设置前的页面；其他页面：进入设置
 const settingsActionRoute = computed(() =>
-  isSettingsPage.value ? siteRoutes.home : siteRoutes.settings
+  isSettingsPage.value ? returnPath.value || siteRoutes.home : siteRoutes.settings
 )
 const settingsActionLabel = computed(() =>
-  t(isSettingsPage.value ? textKeys.home : textKeys.config)
+  t(isSettingsPage.value ? textKeys.back : textKeys.config)
 )
 const siteName = computed(() => t(siteMeta.zhNameKey))
 const pageTitle = computed(() => {
