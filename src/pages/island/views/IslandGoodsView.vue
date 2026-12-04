@@ -37,6 +37,7 @@
               :disabled="!selectedProduct"
               @click="setPopularity(level)"
             >
+              <IslandWorkshopStatusIcon type="popularity" :value="level" :label="levelLabel(level)" />
               {{ levelLabel(level) }}
               <small v-if="popularityRatios[level]" class="island-goods__level-ratio">
                 {{ Math.round(popularityRatios[level] * 100) }}%
@@ -54,6 +55,7 @@
             @click="removeConstraint(entry.productId)"
           >
             <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
+            <IslandWorkshopStatusIcon type="popularity" :value="entry.level" :size="16" decorative />
             {{ entry.name }} · {{ levelLabel(entry.level) }} ✕
           </button>
         </div>
@@ -90,7 +92,7 @@
           </div>
           <p v-if="favorSummary.crafts.length" class="island-goods__note">
             {{ favorSummaryLine }}
-            <template v-if="favorSummary.complete">
+            <template v-if="favorSummary.allSelected">
               {{ t(islandTextKeys.favorTokenBonusNote) }}
             </template>
           </p>
@@ -100,12 +102,15 @@
           <h3>{{ t(islandTextKeys.scheduleTitle) }}</h3>
           <IslandRotationPlanner
             v-model:workshop-level="workshopLevel"
+            v-model:island-rank="islandRank"
             v-model:rest-cycle="restCycle"
             :products="plannerProducts"
             :popularity="constraints"
             :popularity-ratios="popularityRatios"
+            :workshop-rank-ratio="workshopRankRatio"
             :groove-bonuses="grooveBonuses"
             :currency="currency"
+            :supply-defines="workshopFile?.supplyDefines ?? []"
             :themes="workshopFile?.themes ?? []"
             :product-theme-ids="productThemeIds"
             :favor-product-ids="favorProductIds"
@@ -155,6 +160,7 @@
 import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
+import IslandWorkshopStatusIcon from '@/pages/island/components/IslandWorkshopStatusIcon.vue'
 import IslandRotationPlanner from '@/pages/island/components/IslandRotationPlanner.vue'
 import { useWorkshopPlannerState, type WorkshopFavorSelection } from '@/pages/island/composables/useWorkshopPlannerState'
 import { summarizeIslandFavorTokens } from '@/lib/island/favors'
@@ -171,7 +177,7 @@ const error = ref(false)
 const workshopFile = ref<IslandWorkshopFile | null>(null)
 const selectedProduct = ref('')
 // 委托选择/人气档位/等级/休息周期走本地持久化（委托与人气随周二周常逐玩家刷新）
-const { favor, popularity: constraints, workshopLevel, restCycle } = useWorkshopPlannerState()
+const { favor, popularity: constraints, islandRank, workshopLevel, restCycle } = useWorkshopPlannerState()
 
 const NGA_REFERENCE_URL = 'https://bbs.nga.cn/read.php?tid=34810413'
 const POPULARITY_LEVELS = [1, 2, 3, 4] as const
@@ -242,8 +248,10 @@ const favorHours = computed(() =>
 const favorSummary = computed(() => summarizeIslandFavorTokens(favorHours.value))
 
 const favorSummaryLine = computed(() => {
-  const template = t(islandTextKeys.favorTokenSummary)
-  return template
+  if (favorSummary.value.allSelected) {
+    return t(islandTextKeys.favorTokenSummaryExact).replace('{value}', String(favorSummary.value.grandMax))
+  }
+  return t(islandTextKeys.favorTokenSummary)
     .replace('{min}', String(favorSummary.value.grandMin))
     .replace('{max}', String(favorSummary.value.grandMax))
 })
@@ -262,6 +270,7 @@ const plannerProducts = computed(() => {
     hours: product.hours,
     value: product.value,
     levelReq: product.levelReq,
+    themeIds: [...product.themeIds],
     materials: product.materials.map((material) => ({
       name: pickIslandName(material.names, current.value) || material.itemId,
       amount: material.amount,
@@ -279,6 +288,11 @@ const popularityRatios = computed<Record<IslandPopularityLevel, number>>(() => {
     }
   }
   return ratios as Record<IslandPopularityLevel, number>
+})
+
+const workshopRankRatio = computed(() => {
+  const level = workshopFile.value?.rankRatios.find((entry) => Number(entry.id) === workshopLevel.value)
+  return (level?.ratio ?? 100) / 100
 })
 
 const grooveBonuses = computed(() =>
@@ -428,6 +442,18 @@ section h3 {
 .island-goods__level-ratio {
   color: var(--ns-color-text-muted);
   font-size: 11px;
+}
+@media (max-width: 640px) {
+  .island-goods__levels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .island-goods__level {
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 7px 8px;
+  }
 }
 .island-goods__planner {
   margin-top: 10px;

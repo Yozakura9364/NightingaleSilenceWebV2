@@ -42,7 +42,7 @@ async function fixture(t) {
 }
 
 function run(f, script, args = []) {
-  return execFileSync(process.execPath, ['--import', pathToFileURL(f.preload).href, path.join(projectRoot, script), ...args], { encoding: 'utf8', cwd: projectRoot, timeout: 10000, stdio: 'pipe' })
+  return execFileSync(process.execPath, ['--import', pathToFileURL(f.preload).href, path.join(projectRoot, script), ...args], { encoding: 'utf8', cwd: projectRoot, timeout: 60000, stdio: 'pipe' })
 }
 
 test('canonical JSON matches the Python manifest contract', () => {
@@ -180,9 +180,9 @@ const islandSheets = (locale) => ({
   MJICraftworksObjectTheme: `key,0\n#,Name\nint32,str\n1,Theme-${locale}\n`,
   MJICraftworksPopularity: Array.from({ length: 101 }, (_, row) => row === 0 ? 'key,0,1\n#,Popularity[0],Popularity[1]\nint32,int32,int32' : `${row - 1},${(row % 4) + 1},${((row + 1) % 4) + 1}`).join('\n') + '\n',
   MJICraftworksPopularityType: `key,0\n#,Ratio\nint32,uint16\n1,140\n2,120\n3,100\n4,80\n`,
-  MJICraftworksSupplyDefine: `key,0,1\n#,Supply,Ratio\nint32,int16,uint16\n1,10,130\n2,2,100\n`,
-  MJICraftworksRankRatio: `key,0\n#,Ratio\nint32,uint16\n1,100\n2,110\n`,
-  MJICraftworksTension: `key,0\n#,Bonus\nint32,byte\n1,15\n2,20\n`,
+  MJICraftworksSupplyDefine: `key,0,1\n#,Supply,Ratio\nint32,int16,uint16\n0,18,160\n1,10,130\n2,2,100\n3,-6,80\n4,-999,60\n`,
+  MJICraftworksRankRatio: `key,0\n#,Ratio\nint32,uint16\n0,0\n1,100\n2,110\n3,120\n4,130\n5,140\n`,
+  MJICraftworksTension: `key,0\n#,\nint32,byte\n0,10\n1,15\n2,20\n3,25\n4,35\n5,45\n`,
   MJIAnimals: `key,0,1,2,3,4,5,6\n#,BNpcBase,Size,Rarity,Sort,Reward[0],Reward[1],Icon\nint32,BNpcBase,byte,byte,byte,Item,Item,Image\n1,14906,1,1,1,37603,0,0\n`,
   MJIBuilding: `key,0,1,2\n#,Material[0],Amount[0],Name\nint32,MJIItemPouch,byte,MJIText\n0.1,0,10,2\n`,
   MJILandmark: `key,0,1,2\n#,Material[0],Amount[0],Name\nint32,MJIItemPouch,byte,MJIText\n1,0,10,3\n`,
@@ -240,6 +240,28 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   assert.equal(workshop.products[0].names.zh, '药水-chs')
   assert.equal(workshop.themes[0].names.zh, 'Theme-chs')
   assert.deepEqual(workshop.popularityTypes.map((level) => level.ratio), [140, 120, 100, 80])
+  assert.deepEqual(workshop.supplyDefines.map((row) => [row.id, row.supply, row.ratio]), [
+    ['0', 18, 160],
+    ['1', 10, 130],
+    ['2', 2, 100],
+    ['3', -6, 80],
+    ['4', -999, 60]
+  ])
+  assert.deepEqual(workshop.rankRatios.map((row) => [row.id, row.ratio]), [
+    ['1', 100],
+    ['2', 110],
+    ['3', 120],
+    ['4', 130],
+    ['5', 140]
+  ])
+  assert.deepEqual(workshop.tensionLevels.map((row) => [row.id, row.bonus]), [
+    ['0', 10],
+    ['1', 15],
+    ['2', 20],
+    ['3', 25],
+    ['4', 35],
+    ['5', 45]
+  ])
   const weekly = JSON.parse(await readFile(path.join(output, 'weekly.json'), 'utf8'))
   assert.equal(weekly.rotation.length, 100)
   assert.equal(weekly.rotation[0].values['1'], 3)

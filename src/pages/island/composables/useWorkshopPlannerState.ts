@@ -1,4 +1,4 @@
-// 工房作业规划器的本地持久化：本周委托选择、人气档位、工房等级与休息周期。
+// 工房作业规划器的本地持久化：本周委托选择、人气档位、开拓/工房等级与休息周期。
 // 委托与人气都随每周二周常刷新且逐玩家不同，手动选择需要跨刷新保留。
 import { ref, watch } from 'vue'
 import { safeSetJsonLocalItem } from '@/services/browserStorage'
@@ -41,7 +41,8 @@ function normalizePopularity(value: unknown): Record<string, IslandPopularityLev
 export function useWorkshopPlannerState() {
   const favor = ref<WorkshopFavorSelection>({ h4: '', h6: '', h8: '' })
   const popularity = ref<Record<string, IslandPopularityLevel>>({})
-  const workshopLevel = ref(4)
+  const islandRank = ref(20)
+  const workshopLevel = ref(5)
   const restCycle = ref(2)
 
   try {
@@ -51,10 +52,12 @@ export function useWorkshopPlannerState() {
       if (isRecord(data)) {
         favor.value = normalizeFavor(data.favor)
         popularity.value = normalizePopularity(data.popularity)
+        const rank = Number(data.islandRank)
+        if (Number.isInteger(rank) && rank >= 1 && rank <= 20) islandRank.value = rank
         const level = Number(data.workshopLevel)
-        if (level >= 1 && level <= 4) workshopLevel.value = level
+        if (Number.isInteger(level) && level >= 1 && level <= 5) workshopLevel.value = level
         const cycle = Number(data.restCycle)
-        if (cycle >= 2 && cycle <= 7) restCycle.value = cycle
+        if (Number.isInteger(cycle) && cycle >= 2 && cycle <= 7) restCycle.value = cycle
       }
     }
   } catch {
@@ -62,11 +65,12 @@ export function useWorkshopPlannerState() {
   }
 
   watch(
-    [favor, popularity, workshopLevel, restCycle],
+    [favor, popularity, islandRank, workshopLevel, restCycle],
     () => {
       safeSetJsonLocalItem(WORKSHOP_PLANNER_STORAGE_KEY, {
         favor: favor.value,
         popularity: popularity.value,
+        islandRank: islandRank.value,
         workshopLevel: workshopLevel.value,
         restCycle: restCycle.value
       })
@@ -74,5 +78,5 @@ export function useWorkshopPlannerState() {
     { deep: true }
   )
 
-  return { favor, popularity, workshopLevel, restCycle }
+  return { favor, popularity, islandRank, workshopLevel, restCycle }
 }

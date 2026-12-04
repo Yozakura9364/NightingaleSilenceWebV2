@@ -1,16 +1,14 @@
-// 无人岛工房排程规划器（纯逻辑，不碰 DOM/存储/网络）。
+// 无人岛工房静态排程规划器（纯逻辑，不碰 DOM/存储/网络）。
 //
 // 机制口径：
-// - 一周 7 个周期（cycle），每周期最多 4 个工房、各排满 24 小时；周期 1 固定休息
-//   （周重置当天），其余周期再选一个休息周期，共 5 个制作周期。
-// - 制品耗时 4/6/8 小时，按工房等级（LevelReq）过滤。
-// - 收益估算 = 基础价值 × 人气倍率 × 干劲加成。供需倍率随玩家制作动态变化，
-//   无法离线推导，估算按中性处理，由 UI 说明。
-// - 干劲（groove）：同一工房当日内按制作位置递增加成（表值 10..45 对应第 2..N 个）。
-// - 规划策略（确定性贪心，供对照游戏内供需后微调）：按分数降序轮换取队内未制作过
-//   的制品填满 24h（避免相邻重复以吃满干劲）；工房 1-3 共用队列，工房 4 完全错开，
-//   降低材料挤兑。
+// - 一周 7 个周期，每周期最多 4 个工房、各排满 24 小时；周期 1 和另一个指定周期休息。
+// - 开拓等级过滤配方，工房等级只影响收益；供需固定按 2 箱 100% 估算。
+// - 收益依次按工房/干劲、人气/供需两次向下取整，组合生产最后翻倍。
+// - 三项委托选满时，前三个工房跑普通队列，第四工房跑五工作日委托队列。
+// - 普通队列仍是确定性贪心，不是材料约束或动态供需最优求解器。
 
+import { favorQuantityForHours } from './favors'
+import { buildFavorSchedule, type FavorQueueEntry } from './favorSchedule'
 import type { IslandLocaleNames } from './types'
 
 export type IslandPopularityLevel = 1 | 2 | 3 | 4
@@ -22,18 +20,25 @@ export interface ScheduleProduct {
   icon: number | null
   hours: number
   value: number
+  /** 配方要求的开拓等级，不是工房等级 */
   levelReq: number
+  themeIds: string[]
   materials: { name: string; amount: number; icon?: number | null }[]
 }
 
-export interface PlannedCraft {
-  productId: string
+interface QueuedCraft extends FavorQueueEntry {}
+
+export interface PlannedCraft extends QueuedCraft {
   name: string
   icon: number | null
   hours: number
-  /** 期望价值（基础价值 × 人气倍率 × 干劲加成，已取整） */
+  /** 本次作业全部产物的静态估算价值（含组合翻倍） */
   estimatedValue: number
-  /** 是否为本周猫耳小员委托制品（仅标记，不影响收益估算） */
+  /** 是否触发组合生产 */
+  efficient: boolean
+  /** 本次作业实际产出件数（组合为 2，其余为 1） */
+  producedQuantity: number
+  /** 是否为本周猫耳小员委托制品 */
   isFavor?: boolean
 }
 
@@ -48,16 +53,31 @@ export interface PlannedCycle {
   cycle: number
   rest: boolean
   workshops: PlannedWorkshop[]
-  /** 本周期全部工房的材料消耗合计（材料名 → 数量） */
+  /** 本周期全部工房的材料消耗合计（材料名 → 数量；组合不重复扣材料） */
   materialTotals: Record<string, number>
   estimatedTotal: number
+}
+
+export interface IslandFavorProgress {
+  productId: string
+  name: string
+  hours: number
+  required: number
+  produced: number
+  complete: boolean
 }
 
 export interface WeeklyPlan {
   cycles: PlannedCycle[]
   weeklyEstimatedTotal: number
-  /** 因等级不足等原因无法排入任何队列的委托制品 id */
+  /** 本地残留失效 id 等无法进入任何队列的委托制品 */
   unscheduledFavorIds: string[]
+  /** 选满三项但无法生成第四工房专用队列的委托制品 */
+  favorScheduleErrorIds: string[]
+  /** 是否启用普通三工房 + 第四委托工房 */
+  favorDedicated: boolean
+  /** 当前排程实际产出与委托需求的对比 */
+  favorProgress: IslandFavorProgress[]
 }
 
 export interface WeeklyPlanOptions {
@@ -65,17 +85,21 @@ export interface WeeklyPlanOptions {
   popularity: Record<string, IslandPopularityLevel>
   /** 人气档位倍率（来自 MJICraftworksPopularityType） */
   popularityRatios: Record<IslandPopularityLevel, number>
-  /** 干劲加成表（第 2..N 个制品的加成百分数，如 [10,15,20,25,35,45]） */
+  /** 当前工房等级倍率（1..5 → 1.0..1.4） */
+  workshopRankRatio: number
+  /** 开拓等级（1..20），用于过滤 levelReq */
+  islandRank: number
+  /** 干劲加成表（第 2..N 个制品的加成百分数） */
   grooveBonuses: number[]
-  /** 工房等级（1-4，过滤 LevelReq） */
-  workshopLevel: number
   /** 第二个休息周期（2-7；周期 1 固定休息） */
   restCycle: number
+  /** 供需倍率；缺省为 2 箱 100% */
+  supplyRatio?: number
   /** 一周周期数（默认 7） */
   cycles?: number
   /** 工房数量（默认 4） */
   workshops?: number
-  /** 本周猫耳小员委托制品 id（最多 3 个；置前保证入选，不影响收益估算） */
+  /** 本周猫耳小员委托制品 id（最多 3 个） */
   favorProductIds?: string[]
 }
 
@@ -90,18 +114,18 @@ function grooveBonusAt(grooveBonuses: number[], position: number): number {
   return grooveBonuses.length ? grooveBonuses[grooveBonuses.length - 1] : 0
 }
 
-/**
- * 贪心组装一条 24h 队列：按分数序取“队内尚未制作过”的制品，凑不出时才允许
- * 复用（只要不与上一个相邻）。skipIds 的制品完全避开（用于工房 4 错开）。
- */
+function sharesTheme(a: ScheduleProduct, b: ScheduleProduct): boolean {
+  const themes = new Set(a.themeIds)
+  return b.themeIds.some((id) => themes.has(id))
+}
+
+/** 贪心组装一条 24h 普通队列；skipIds 用于第四工房错开（非专用委托模式）。 */
 function buildQueue(
   sorted: ScheduleProduct[],
-  scores: Map<string, number>,
   skipIds: Set<string>,
-  favorIds: Set<string>,
   hoursPerCycle = 24
-): PlannedCraft[] {
-  const crafts: PlannedCraft[] = []
+): QueuedCraft[] {
+  const crafts: QueuedCraft[] = []
   let remaining = hoursPerCycle
   let lastId = ''
   while (remaining > 0) {
@@ -109,39 +133,22 @@ function buildQueue(
       (product) => product.hours <= remaining && !skipIds.has(product.id) && product.id !== lastId
     )
     if (!usable.length) {
-      // 兜底：放宽 skip 与相邻限制，尽量填满
       const fallback = sorted.filter((product) => product.hours <= remaining)
       if (!fallback.length) {
         break
       }
       const pick = fallback[0]
-      crafts.push({
-        productId: pick.id,
-        name: pick.name,
-        icon: pick.icon,
-        hours: pick.hours,
-        estimatedValue: 0,
-        isFavor: favorIds.has(pick.id) || undefined
-      })
+      crafts.push({ productId: pick.id })
       remaining -= pick.hours
       lastId = pick.id
       continue
     }
     const fresh = usable.filter((product) => !crafts.some((craft) => craft.productId === product.id))
     const pick = (fresh.length ? fresh : usable)[0]
-    crafts.push({
-      productId: pick.id,
-      name: pick.name,
-      icon: pick.icon,
-      hours: pick.hours,
-      estimatedValue: 0,
-      isFavor: favorIds.has(pick.id) || undefined
-    })
+    crafts.push({ productId: pick.id })
     remaining -= pick.hours
     lastId = pick.id
   }
-  // 分数仅用于排序，这里按最终位置补上收益估算
-  void scores
   return crafts
 }
 
@@ -152,9 +159,11 @@ export function planWeeklySchedule(
   const {
     popularity,
     popularityRatios,
+    workshopRankRatio,
+    islandRank,
     grooveBonuses,
-    workshopLevel,
     restCycle,
+    supplyRatio = 1,
     cycles: cycleCount = 7,
     workshops: workshopCount = 4,
     favorProductIds = []
@@ -162,57 +171,110 @@ export function planWeeklySchedule(
 
   const ratioOf = (productId: string) =>
     popularityRatios[popularity[productId] ?? 3] ?? 1
-
-  const favorIds = new Set(favorProductIds)
-  // 委托制品由玩家从游戏内选择，必然满足解锁要求：绕过等级过滤保证可排程
-  const eligible = products.filter(
-    (product) =>
-      (product.levelReq <= workshopLevel || favorIds.has(product.id)) && product.value > 0
-  )
-  const byId = new Map(eligible.map((product) => [product.id, product]))
-  // 无法排入队列的委托制品（本地残留的失效 id 等会被 eligible 过滤掉）
-  const unscheduledFavorIds = favorProductIds.filter((id) => !byId.has(id))
-
   const scoreOf = (product: ScheduleProduct) => product.value * ratioOf(product.id)
   const byScoreDesc = (a: ScheduleProduct, b: ScheduleProduct) =>
-    scoreOf(b) - scoreOf(a) || b.hours - a.hours
-  // 委托制品置前（组内仍按分数序），保证入选主队列且最早完成；收益估算不掺排序权重
-  const favorSorted = eligible.filter((product) => favorIds.has(product.id)).sort(byScoreDesc)
-  const restSorted = eligible.filter((product) => !favorIds.has(product.id)).sort(byScoreDesc)
-  const sorted = [...favorSorted, ...restSorted]
-  const scores = new Map(sorted.map((product) => [product.id, scoreOf(product)]))
+    scoreOf(b) - scoreOf(a) || b.hours - a.hours || Number(a.id) - Number(b.id)
 
-  const primaryQueue = buildQueue(sorted, scores, new Set(), favorIds)
-  const skipForLast = new Set(primaryQueue.map((craft) => craft.productId))
-  const secondaryQueue = buildQueue(sorted, scores, skipForLast, favorIds)
+  const favorIds = new Set(favorProductIds)
+  // 游戏内已经收到的委托必然满足解锁要求；垫子仍只从当前开拓等级可用制品中选择。
+  const eligible = products.filter(
+    (product) => (product.levelReq <= islandRank || favorIds.has(product.id)) && product.value > 0
+  )
+  const byId = new Map(eligible.map((product) => [product.id, product]))
+  const unscheduledFavorIds = favorProductIds.filter((id) => !byId.has(id))
 
   const restCycles = new Set([1, restCycle].filter((cycle) => cycle >= 1 && cycle <= cycleCount))
+  const workingCycleCount = cycleCount - restCycles.size
+  const favorSelectionComplete = favorProductIds.length === 3 && unscheduledFavorIds.length === 0
+  const favorSchedule = favorSelectionComplete && workingCycleCount === 5
+    ? buildFavorSchedule(eligible, favorProductIds, scoreOf)
+    : { queues: [], unresolvedProductIds: favorSelectionComplete ? favorProductIds : [] }
+  const favorDedicated = favorSchedule.queues.length === 5 && favorSchedule.unresolvedProductIds.length === 0
+
+  const favorSorted = eligible.filter((product) => favorIds.has(product.id)).sort(byScoreDesc)
+  const restSorted = eligible.filter((product) => !favorIds.has(product.id)).sort(byScoreDesc)
+  const sorted = favorDedicated ? restSorted : [...favorSorted, ...restSorted]
+  const primaryQueue = buildQueue(sorted, new Set())
+  const skipForLast = new Set(primaryQueue.map((craft) => craft.productId))
+  const secondaryQueue = favorDedicated ? [] : buildQueue(sorted, skipForLast)
+
+  const favorProgressById = new Map<string, IslandFavorProgress>()
+  for (const id of favorProductIds) {
+    const product = byId.get(id)
+    const hours = product?.hours ?? 0
+    const required = favorQuantityForHours(hours)
+    favorProgressById.set(id, {
+      productId: id,
+      name: product?.name ?? id,
+      hours,
+      required,
+      produced: 0,
+      complete: false
+    })
+  }
+
   const cycles: PlannedCycle[] = []
   let weeklyEstimatedTotal = 0
+  let workingIndex = 0
 
   for (let cycle = 1; cycle <= cycleCount; cycle += 1) {
     if (restCycles.has(cycle)) {
       cycles.push({ cycle, rest: true, workshops: [], materialTotals: {}, estimatedTotal: 0 })
       continue
     }
-    const queues = Array.from({ length: workshopCount }, (_, index) =>
-      index === workshopCount - 1 ? secondaryQueue : primaryQueue
-    )
+    const queues = Array.from({ length: workshopCount }, (_, index) => {
+      const isLast = index === workshopCount - 1
+      if (favorDedicated) {
+        return isLast ? favorSchedule.queues[workingIndex] : primaryQueue
+      }
+      return isLast ? secondaryQueue : primaryQueue
+    })
+    workingIndex += 1
+
     const materialTotals: Record<string, number> = {}
     let estimatedTotal = 0
     const workshops: PlannedWorkshop[] = queues.map((crafts, index) => {
       let workshopTotal = 0
+      let previous: ScheduleProduct | undefined
       const planned: PlannedCraft[] = crafts.map((craft, position) => {
         const product = byId.get(craft.productId)
-        const groove = grooveBonusAt(grooveBonuses, position)
-        const estimatedValue = Math.round(
-          (product?.value ?? 0) * ratioOf(craft.productId) * (1 + groove / 100)
+        if (!product) {
+          throw new Error(`Unknown workshop product in queue: ${craft.productId}`)
+        }
+        const efficient = Boolean(
+          previous && previous.id !== product.id && sharesTheme(previous, product)
         )
+        const producedQuantity = efficient ? 2 : 1
+        const groove = grooveBonusAt(grooveBonuses, position)
+        const afterRankAndGroove = Math.floor(
+          product.value * workshopRankRatio * (1 + groove / 100)
+        )
+        const perItemValue = Math.floor(afterRankAndGroove * ratioOf(product.id) * supplyRatio)
+        const estimatedValue = perItemValue * producedQuantity
         workshopTotal += estimatedValue
-        for (const material of product?.materials ?? []) {
+        for (const material of product.materials) {
           materialTotals[material.name] = (materialTotals[material.name] ?? 0) + material.amount
         }
-        return { ...craft, estimatedValue }
+        const isFavor = favorIds.has(product.id) || undefined
+        if (isFavor) {
+          const progress = favorProgressById.get(product.id)
+          if (progress) {
+            progress.produced += producedQuantity
+          }
+        }
+        const plannedCraft: PlannedCraft = {
+          productId: product.id,
+          name: product.name,
+          icon: product.icon,
+          hours: product.hours,
+          estimatedValue,
+          efficient,
+          producedQuantity,
+          isFavor,
+          isFavorPad: craft.isFavorPad
+        }
+        previous = product
+        return plannedCraft
       })
       return {
         workshop: index + 1,
@@ -226,5 +288,17 @@ export function planWeeklySchedule(
     cycles.push({ cycle, rest: false, workshops, materialTotals, estimatedTotal })
   }
 
-  return { cycles, weeklyEstimatedTotal: Math.round(weeklyEstimatedTotal), unscheduledFavorIds }
+  const favorProgress = favorProductIds.map((id) => {
+    const progress = favorProgressById.get(id)!
+    return { ...progress, complete: progress.required > 0 && progress.produced >= progress.required }
+  })
+
+  return {
+    cycles,
+    weeklyEstimatedTotal,
+    unscheduledFavorIds,
+    favorScheduleErrorIds: favorSchedule.unresolvedProductIds,
+    favorDedicated,
+    favorProgress
+  }
 }

@@ -12,6 +12,7 @@
     "test:shortlinks": "python -m unittest server.shortlinks.tests.test_shortlinks",
     "dev:content-studio": "node scripts/dev-content-studio.mjs",
     "test:content": "vitest run --config vitest.config.ts",
+    "test:island": "vitest run --config vitest.config.ts tests/content/island",
     "test:content-api": "node scripts/content/run-clean-python.mjs -- -m unittest discover server.content.tests",
     "build:content": "node scripts/content/build-public-content.mjs",
     "check:content": "node scripts/content/check-public-content.mjs && node scripts/content/check-local-boundary.mjs",

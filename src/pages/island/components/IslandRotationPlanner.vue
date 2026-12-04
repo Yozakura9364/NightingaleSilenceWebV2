@@ -2,9 +2,15 @@
   <div class="island-planner">
     <div class="island-planner__filters">
       <label>
+        <span>{{ t(islandTextKeys.scheduleIslandRank) }}</span>
+        <select :value="islandRank" @change="emit('update:islandRank', Number(($event.target as HTMLSelectElement).value))">
+          <option v-for="rank in 20" :key="rank" :value="21 - rank">{{ 21 - rank }}</option>
+        </select>
+      </label>
+      <label>
         <span>{{ t(islandTextKeys.scheduleWorkshopLevel) }}</span>
         <select :value="workshopLevel" @change="emit('update:workshopLevel', Number(($event.target as HTMLSelectElement).value))">
-          <option v-for="level in [4, 3, 2, 1]" :key="level" :value="level">{{ level }}</option>
+          <option v-for="level in [5, 4, 3, 2, 1]" :key="level" :value="level">{{ level }}</option>
         </select>
       </label>
       <label>
@@ -24,8 +30,35 @@
         <small v-if="currency" class="island-planner__currency-name">{{ currency.name }}</small>
       </div>
     </div>
+    <div class="island-planner__supply" :aria-label="t(islandTextKeys.scheduleSupplyReference)">
+      <span>{{ t(islandTextKeys.scheduleSupplyReference) }}</span>
+      <span
+        v-for="entry in supplyDefines"
+        :key="entry.id"
+        class="island-planner__supply-entry"
+        :title="`${entry.ratio}%`"
+      >
+        <IslandWorkshopStatusIcon type="supply" :value="Number(entry.id)" :size="16" decorative />
+        <small>{{ entry.ratio }}%</small>
+      </span>
+      <small class="island-planner__supply-neutral">{{ t(islandTextKeys.scheduleSupplyNeutral) }}</small>
+    </div>
+    <div v-if="plan.favorProgress.length" class="island-planner__favor-progress">
+      <strong>{{ t(islandTextKeys.favorPlanProgress) }}</strong>
+      <span
+        v-for="progress in plan.favorProgress"
+        :key="progress.productId"
+        :class="{ 'is-complete': progress.complete }"
+      >
+        {{ progress.name }} {{ progress.produced }}/{{ progress.required }}
+      </span>
+      <small>{{ favorPlanTokenLine }}</small>
+    </div>
     <p v-if="plan.unscheduledFavorIds.length" class="island-planner__favor-warn">
       {{ t(islandTextKeys.favorLevelWarn) }}
+    </p>
+    <p v-if="plan.favorScheduleErrorIds.length" class="island-planner__favor-warn">
+      {{ t(islandTextKeys.favorScheduleWarn) }}
     </p>
 
     <div
@@ -54,6 +87,8 @@
               <IslandItemIcon :icon="craft.icon" :alt="craft.name" />
               <span class="island-planner__craft-name">{{ craft.name }}</span>
               <small v-if="craft.isFavor" class="island-planner__craft-favor">{{ t(islandTextKeys.favorBadge) }}</small>
+              <small v-if="craft.isFavorPad" class="island-planner__craft-favor">{{ t(islandTextKeys.favorPadBadge) }}</small>
+              <small v-if="craft.efficient" class="island-planner__craft-efficiency">{{ t(islandTextKeys.scheduleEfficiencyBadge) }}</small>
               <small class="island-planner__craft-meta">{{ craft.hours }}{{ t(islandTextKeys.workshopHoursUnit) }}</small>
             </span>
           </div>
@@ -77,6 +112,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
+import IslandWorkshopStatusIcon from '@/pages/island/components/IslandWorkshopStatusIcon.vue'
 import {
   planWeeklySchedule,
   type IslandPopularityLevel,
@@ -84,8 +120,9 @@ import {
   type ScheduleProduct,
   type WeeklyPlan
 } from '@/lib/island/schedule'
-import type { IslandCurrency, IslandWorkshopTheme } from '@/lib/island/types'
+import type { IslandCurrency, IslandMultiplierEntry, IslandWorkshopTheme } from '@/lib/island/types'
 import { pickIslandName } from '@/lib/island/localization'
+import { summarizeIslandFavorTokens } from '@/lib/island/favors'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
 
@@ -93,19 +130,24 @@ const props = defineProps<{
   products: ScheduleProduct[]
   popularity: Record<string, IslandPopularityLevel>
   popularityRatios: Record<IslandPopularityLevel, number>
+  workshopRankRatio: number
   grooveBonuses: number[]
   currency: IslandCurrency | null
+  /** 0～4 箱静态需求倍率（估算固定使用 id 2 的 100%） */
+  supplyDefines: IslandMultiplierEntry[]
   /** 主题（物品特性）名称表，来自 workshop.json.themes */
   themes: IslandWorkshopTheme[]
   /** 制品 id → themeIds，来自 workshop.json.products */
   productThemeIds: Record<string, string[]>
   /** 本周猫耳小员委托制品 id（排程置前保证入选） */
   favorProductIds?: string[]
+  islandRank: number
   workshopLevel: number
   restCycle: number
 }>()
 
 const emit = defineEmits<{
+  'update:islandRank': [value: number]
   'update:workshopLevel': [value: number]
   'update:restCycle': [value: number]
 }>()
@@ -116,12 +158,26 @@ const plan = computed<WeeklyPlan>(() =>
   planWeeklySchedule(props.products, {
     popularity: props.popularity,
     popularityRatios: props.popularityRatios,
+    workshopRankRatio: props.workshopRankRatio,
+    islandRank: props.islandRank,
     grooveBonuses: props.grooveBonuses,
-    workshopLevel: props.workshopLevel,
     restCycle: props.restCycle,
     favorProductIds: props.favorProductIds ?? []
   })
 )
+
+const favorPlanTokenLine = computed(() => {
+  const completedHours = plan.value.favorProgress
+    .filter((progress) => progress.complete)
+    .map((progress) => progress.hours)
+  const summary = summarizeIslandFavorTokens(completedHours)
+  if (summary.allSelected) {
+    return t(islandTextKeys.favorTokenSummaryExact).replace('{value}', String(summary.grandMax))
+  }
+  return t(islandTextKeys.favorTokenSummary)
+    .replace('{min}', String(summary.grandMin))
+    .replace('{max}', String(summary.grandMax))
+})
 
 const themeNameById = computed(() =>
   new Map(props.themes.map((theme) => [theme.id, pickIslandName(theme.names, current.value) || theme.id]))
@@ -140,6 +196,9 @@ function craftTooltip(craft: PlannedCraft): string {
   const traits = craftTraits(craft)
   if (traits.length) parts.push(traits.join('・'))
   if (craft.isFavor) parts.push(t(islandTextKeys.favorBadge))
+  if (craft.isFavorPad) parts.push(t(islandTextKeys.favorPadBadge))
+  if (craft.efficient) parts.push(t(islandTextKeys.scheduleEfficiencyBadge))
+  if (!craft.efficient) parts.push('×1')
   parts.push(`${craft.hours}${t(islandTextKeys.workshopHoursUnit)} · ${t(islandTextKeys.scheduleEstimatedValue)} ${craft.estimatedValue}`)
   return parts.join('\n')
 }
@@ -267,6 +326,17 @@ function cycleMaterialsTooltip(cycle: { materialTotals: Record<string, number> }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (max-width: 640px) {
+  .island-planner__workshops {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .island-planner__craft {
+    flex-wrap: wrap;
+  }
+  .island-planner__supply-neutral {
+    margin-left: 0;
+  }
+}
 .island-planner__craft {
   display: inline-flex;
   align-items: center;
@@ -293,6 +363,41 @@ function cycleMaterialsTooltip(cycle: { materialTotals: Record<string, number> }
   margin: 0;
   color: var(--ns-color-warning);
   font-size: 13px;
+}
+.island-planner__supply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--ns-color-text-muted);
+  font-size: 12px;
+}
+.island-planner__supply-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.island-planner__supply-neutral {
+  margin-left: auto;
+}
+.island-planner__favor-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
+}
+.island-planner__favor-progress strong {
+  color: var(--ns-color-text);
+}
+.island-planner__favor-progress .is-complete {
+  color: var(--ns-color-success);
+}
+.island-planner__craft-efficiency {
+  flex-shrink: 0;
+  color: var(--ns-color-accent-strong);
+  font-size: 11px;
 }
 .island-planner__craft-name {
   max-width: 160px;

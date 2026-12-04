@@ -97,13 +97,17 @@ function parseCsv(csv) {
 }
 
 /** 解析 datamining CSV：返回 { fields, rows }；rows 为按字段名取值的对象数组。 */
-function parseTable(csv) {
+function parseTable(csv, { preserveEmptyFields = false } = {}) {
   const rows = parseCsv(csv.replace(/^\uFEFF/, ''))
   const headerIndex = rows.findIndex((row) => row.includes('#'))
   if (headerIndex < 0) {
     throw new Error('Island CSV header row not found')
   }
-  const fields = ['key', ...rows[headerIndex].slice(1)]
+  // 仅对明确需要空列表头的表保留物理列，避免大表产生无效属性。
+  const fields = [
+    'key',
+    ...rows[headerIndex].slice(1).map((field, index) => field || (preserveEmptyFields ? `Column${index}` : ''))
+  ]
   const data = []
   for (const row of rows.slice(headerIndex + 1)) {
     if (
@@ -160,16 +164,17 @@ const batch = await loadGameDataBatch({
 })
 
 const tables = new Map() // `${locale}/${sheet}` -> { fields, rows }
-async function table(locale, sheet) {
+async function table(locale, sheet, options = {}) {
   const key = `${locale}/${sheet}`
-  if (!tables.has(key)) {
+  const cacheKey = `${key}/${Boolean(options.preserveEmptyFields)}`
+  if (!tables.has(cacheKey)) {
     const record = batch.sources.get(key)
     if (!record) {
       throw new Error(`Missing game-data dependency: ${key}`)
     }
-    tables.set(key, parseTable(await readFile(record.file, 'utf8')))
+    tables.set(cacheKey, parseTable(await readFile(record.file, 'utf8'), options))
   }
-  return tables.get(key)
+  return tables.get(cacheKey)
 }
 
 /** 主记录集（chs）行按 key 索引。 */
@@ -566,11 +571,11 @@ if (unresolvedPhaseRouteEntries.length) {
   console.log(`WARN unresolved phase route entries: ${unresolvedPhaseRouteEntries.length}`)
 }
 
-function multiplierRows(sheet, extraField) {
+function multiplierRows(sheet, extraField, includeZero = false) {
   return (async () => {
     const { rows } = await table('chs', sheet)
     return rows
-      .filter((row) => isFilled(row.key) && row.key !== '0')
+      .filter((row) => String(row.key ?? '').trim() && (includeZero || row.key !== '0'))
       .map((row) => {
         const entry = { id: row.key, ratio: num(row.Ratio) }
         if (extraField && isFilled(row[extraField])) {
@@ -582,9 +587,9 @@ function multiplierRows(sheet, extraField) {
 }
 
 const popularityTypes = await multiplierRows('MJICraftworksPopularityType')
-const supplyDefines = await multiplierRows('MJICraftworksSupplyDefine', 'Supply')
+const supplyDefines = await multiplierRows('MJICraftworksSupplyDefine', 'Supply', true)
 const rankRatios = await multiplierRows('MJICraftworksRankRatio')
-const tensionLevels = (await table('chs', 'MJICraftworksTension')).rows.map((row) => ({
+const tensionLevels = (await table('chs', 'MJICraftworksTension', { preserveEmptyFields: true })).rows.map((row) => ({
   id: row.key,
   bonus: num(row[Object.keys(row).find((field) => field && field !== 'key') || ''])
 }))

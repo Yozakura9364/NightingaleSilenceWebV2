@@ -156,9 +156,29 @@ checkList('workshop.json', 'themes', workshop.themes)
 checkList('workshop.json', 'popularityTypes', workshop.popularityTypes, { requireNames: false })
 checkList('workshop.json', 'supplyDefines', workshop.supplyDefines, { requireNames: false })
 checkList('workshop.json', 'rankRatios', workshop.rankRatios, { requireNames: false })
+checkList('workshop.json', 'tensionLevels', workshop.tensionLevels, { requireNames: false })
 assert(workshop.popularityTypes.length === 4, 'workshop.json: expected 4 popularity levels')
 for (const level of workshop.popularityTypes) {
   assert(Number.isFinite(level.ratio) && level.ratio > 0, `workshop.json: invalid popularity ratio ${level.id}`)
+}
+function checkOrderedIds(field, rows, expected) {
+  assert(
+    rows.map((row) => String(row.id)).join(',') === expected.join(','),
+    `workshop.json: ${field} ids must be ${expected.join(',')}`
+  )
+}
+checkOrderedIds('supplyDefines', workshop.supplyDefines, ['0', '1', '2', '3', '4'])
+checkOrderedIds('rankRatios', workshop.rankRatios, ['1', '2', '3', '4', '5'])
+checkOrderedIds('tensionLevels', workshop.tensionLevels, ['0', '1', '2', '3', '4', '5'])
+for (const level of workshop.supplyDefines) {
+  assert(Number.isFinite(level.ratio) && level.ratio > 0, `workshop.json: invalid supply ratio ${level.id}`)
+  assert(Number.isFinite(level.supply), `workshop.json: invalid supply value ${level.id}`)
+}
+for (const level of workshop.rankRatios) {
+  assert(Number.isFinite(level.ratio) && level.ratio > 0, `workshop.json: invalid rank ratio ${level.id}`)
+}
+for (const level of workshop.tensionLevels) {
+  assert(Number.isFinite(level.bonus) && level.bonus > 0, `workshop.json: invalid tension bonus ${level.id}`)
 }
 
 const weekly = files['weekly.json']
