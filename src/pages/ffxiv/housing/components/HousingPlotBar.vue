@@ -151,7 +151,7 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
 .housing-plot-bar__district {
   min-width: 72px;
   overflow: hidden;
-  color: var(--ns-color-text-muted);
+  color: var(--ns-color-text);
   font-family: var(--ns-font-ui);
   font-size: 12px;
   font-weight: 700;
@@ -164,15 +164,15 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
   color: var(--ns-color-text);
   font-family: var(--ns-font-ui);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .housing-plot-bar__loc-label {
-  color: var(--ns-color-text-muted);
+  color: var(--ns-color-text);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 800;
 }
 
 .housing-plot-bar__badge {
