@@ -1,23 +1,6 @@
 <template>
   <FfxivToolShell :tool="tool" variant="workspace">
     <div class="furniture-browser">
-      <div class="furniture-browser__toolbar">
-        <AppButton
-          size="compact"
-          class="furniture-browser__filter-button"
-          :aria-expanded="mobileFiltersOpen"
-          :aria-label="t(textKeys.openFilters)"
-          aria-controls="furniture-filter-panel"
-          data-filter-toggle
-          @click="openMobileFilters"
-        >
-          {{ t(textKeys.filters) }}
-        </AppButton>
-        <span class="furniture-browser__count" role="status">
-          <strong>{{ filteredItems.length }}</strong> {{ t(textKeys.resultUnit) }}
-        </span>
-      </div>
-
       <div class="furniture-browser__layout">
         <button
           v-if="mobileFiltersOpen"
@@ -40,7 +23,13 @@
             @update:model-value="updateFilters"
             @reset="resetFilters"
             @close="closeMobileFilters(true)"
-          />
+          >
+            <template #heading-end>
+              <span class="furniture-browser__count" role="status">
+                <strong>{{ filteredItems.length }}</strong> {{ t(textKeys.resultUnit) }}
+              </span>
+            </template>
+          </FurnitureFilters>
         </div>
 
         <section
@@ -48,6 +37,17 @@
           class="furniture-browser__results"
           :aria-label="t(textKeys.title)"
         >
+          <AppButton
+            size="compact"
+            class="furniture-browser__filter-button"
+            :aria-expanded="mobileFiltersOpen"
+            :aria-label="t(textKeys.openFilters)"
+            aria-controls="furniture-filter-panel"
+            data-filter-toggle
+            @click="openMobileFilters"
+          >
+            {{ filterButtonLabel }}
+          </AppButton>
           <AppStatus v-if="loading" :message="t(textKeys.loading)" tone="loading" />
           <AppStatus v-else-if="loadError" :message="t(textKeys.loadError)" tone="danger">
             <template #actions>
@@ -234,6 +234,11 @@ function syncRoute(next: FurnitureRouteState, mode: 'push' | 'replace' = 'replac
   const query = buildFurnitureRouteQuery(next)
   void router[mode]({ name: 'ffxiv-furniture', query })
 }
+
+/** 移动端筛选按钮文案：「筛选 · N 件」。数字随筛选结果实时变化。 */
+const filterButtonLabel = computed(() =>
+  t(textKeys.filtersWithCount).replace('{count}', String(filteredItems.value.length))
+)
 
 function openMobileFilters() {
   mobileFiltersOpen.value = true
@@ -435,16 +440,7 @@ onBeforeUnmount(() => {
   background: var(--ns-body-background);
 }
 
-.furniture-browser__toolbar {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px 0;
-}
-
 .furniture-browser__count {
-  margin-left: auto;
   color: var(--ns-color-text-muted);
   font-size: 12px;
   white-space: nowrap;
@@ -455,6 +451,7 @@ onBeforeUnmount(() => {
   font-family: var(--ns-font-data);
 }
 
+/* 仅移动端显示：筛选面板收在抽屉里，这是打开它的唯一入口。 */
 .furniture-browser__filter-button {
   display: none;
 }
@@ -513,17 +510,16 @@ onBeforeUnmount(() => {
     min-height: calc(100vh - var(--ns-app-chrome-height, 0px));
   }
 
-  .furniture-browser__toolbar {
+  /* 滚动时吸顶，停在系统标题栏下方（标题栏自身 sticky 且层级更高），
+     这样滚到列表深处仍能直接打开筛选。 */
+  .furniture-browser__filter-button {
     position: sticky;
     z-index: 20;
-    /* 系统标题栏自身 sticky 且 z-index 更高，吸顶位置要让出它的高度，否则「筛选」按钮会被盖住。 */
     top: var(--ns-app-chrome-height, 0px);
-    padding: 10px 12px 0;
-    background: var(--ns-body-background);
-  }
-
-  .furniture-browser__filter-button {
     display: inline-flex;
+    margin-bottom: 8px;
+    background: var(--ns-color-surface-solid);
+    box-shadow: var(--ns-shadow-soft);
   }
 
   .furniture-browser__layout {
@@ -565,6 +561,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 430px) {
+  /* 结果数在筛选抽屉的标题行里，与关闭按钮同行，窄屏下需要让出空间。 */
   .furniture-browser__count {
     font-size: 10px;
   }

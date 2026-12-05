@@ -11,6 +11,13 @@ export const furnitureUiMessages: UiMessageMap = {
     ko: '이름 또는 아이템 ID 검색'
   }),
   'furniture.filters': msg({ zh: '筛选', en: 'Filters', ja: '絞り込み', ko: '필터' }),
+  // 移动端的筛选按钮：筛选面板收在抽屉里，把结果数并进按钮，关着抽屉也能看到。
+  'furniture.filtersWithCount': msg({
+    zh: '筛选 · {count} 件',
+    en: 'Filters · {count}',
+    ja: '絞り込み · {count} 件',
+    ko: '필터 · {count}개'
+  }),
   'furniture.openFilters': msg({
     zh: '打开筛选',
     en: 'Open filters',

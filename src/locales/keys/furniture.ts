@@ -3,6 +3,7 @@ export const furnitureTextKeys = {
   searchLabel: 'furniture.searchLabel',
   searchPlaceholder: 'furniture.searchPlaceholder',
   filters: 'furniture.filters',
+  filtersWithCount: 'furniture.filtersWithCount',
   openFilters: 'furniture.openFilters',
   closeFilters: 'furniture.closeFilters',
   resetFilters: 'furniture.resetFilters',

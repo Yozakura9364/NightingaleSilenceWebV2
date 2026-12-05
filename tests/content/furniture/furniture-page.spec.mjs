@@ -105,6 +105,36 @@ suite('furniture catalog browser workflow', () => {
       const catalog = await catalogResponse.json()
       const craftItem = catalog.items.find((item) => item.acquisitionKinds.includes('craft'))
       expect(craftItem).toBeTruthy()
+      // 桌面端顶部不设工具条：结果数在筛选面板标题行，第一张卡片紧贴结果区内边距，
+      // 筛选按钮不渲染、不占位。
+      expect(
+        await page.evaluate(() => {
+          const results = document.querySelector('.furniture-browser__results')
+          const firstCard = document.querySelector('.furniture-card')
+          const filterButton = document.querySelector('[data-filter-toggle]')
+          const heading = document.querySelector('.furniture-filters__heading')
+          const count = document.querySelector('.furniture-browser__count')
+          return {
+            toolbarCount: document.querySelectorAll('.furniture-browser__toolbar').length,
+            filterButtonTakesSpace: filterButton ? filterButton.getClientRects().length > 0 : false,
+            cardTopOffset: Math.round(
+              firstCard.getBoundingClientRect().top - results.getBoundingClientRect().top
+            ),
+            resultsPaddingTop: parseFloat(getComputedStyle(results).paddingTop),
+            countInsideHeading: heading.contains(count),
+            countText: count.textContent.replace(/\s+/g, ''),
+            headingCount: heading.querySelectorAll('.furniture-browser__count').length
+          }
+        })
+      ).toEqual({
+        toolbarCount: 0,
+        filterButtonTakesSpace: false,
+        cardTopOffset: 16,
+        resultsPaddingTop: 16,
+        countInsideHeading: true,
+        countText: `${catalog.items.length}件结果`,
+        headingCount: 1
+      })
       await saveScreenshot(page, 'desktop')
 
       await page.getByRole('searchbox', { name: '搜索', exact: true }).fill(craftItem.names.zh)
@@ -465,14 +495,51 @@ suite('furniture catalog browser workflow', () => {
           POLL
         )
         .toEqual({ scrolled: true, belowTitleBar: true, fullyVisible: true })
-      // 吸顶后的按钮依然可用：直接点开筛选抽屉。
-      await page.locator('[data-filter-toggle]').click()
+
+      // 手机端筛选面板收在抽屉里，结果数并进筛选按钮：关着抽屉也能看到当前结果数，
+      // 并且随筛选实时更新。
+      const filterButton = page.locator('[data-filter-toggle]')
+      const countOnButton = async () =>
+        (await filterButton.textContent()).replace(/\s+/g, '').match(/筛选·(\d+)件/)?.[1]
+      const initialCount = await countOnButton()
+      expect(initialCount, '筛选按钮文案应为「筛选 · N 件」').toMatch(/^\d+$/)
+      await filterButton.click()
       const filterPanel = page.locator('#furniture-filter-panel')
       await expectVisible(filterPanel)
       await expectFocused(page.getByRole('searchbox', { name: '搜索', exact: true }))
+      // 抽屉标题行：「筛选」标题、结果数、关闭按钮同在标题行内，互不重叠。
+      const headingLayout = () =>
+        filterPanel.evaluate((panel) => {
+          const heading = panel.querySelector('.furniture-filters__heading')
+          const count = panel.querySelector('.furniture-browser__count')
+          const close = panel.querySelector('[data-filter-close]')
+          if (!heading || !count || !close) return null
+          const title = heading.querySelector('strong').getBoundingClientRect()
+          const countBox = count.getBoundingClientRect()
+          const closeBox = close.getBoundingClientRect()
+          return {
+            sameLine: Math.abs(countBox.top - title.top) < 8,
+            countBeforeClose: countBox.right <= closeBox.left,
+            closeInsidePanel: closeBox.right <= panel.getBoundingClientRect().right,
+            headingCount: count.textContent.replace(/\s+/g, '').match(/\d+/)?.[0]
+          }
+        })
+      expect(await headingLayout()).toEqual({
+        sameLine: true,
+        countBeforeClose: true,
+        closeInsidePanel: true,
+        headingCount: initialCount
+      })
       await filterPanel.getByRole('button', { name: '内装', exact: true }).click()
       await expectHidden(filterPanel)
       await expect.poll(() => page.url()).toContain('category=interior')
+      // 选了分类后按钮上的结果数随之变化，且与抽屉标题行里的结果数一致（不写死具体数值）。
+      await expect.poll(countOnButton).not.toBe(initialCount)
+      await filterButton.click()
+      await expectVisible(filterPanel)
+      expect(await headingLayout()).toMatchObject({ headingCount: await countOnButton() })
+      await page.keyboard.press('Escape')
+      await expectHidden(filterPanel)
 
       await page.locator('[data-filter-toggle]').click()
       await expectVisible(filterPanel)

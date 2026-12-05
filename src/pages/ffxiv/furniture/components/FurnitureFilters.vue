@@ -2,17 +2,20 @@
   <aside class="furniture-filters" :aria-label="t(textKeys.filters)">
     <div class="furniture-filters__heading">
       <strong>{{ t(textKeys.filters) }}</strong>
-      <AppButton
-        v-if="closable"
-        variant="ghost"
-        size="icon"
-        data-filter-close
-        :aria-label="t(textKeys.closeFilters)"
-        :title="t(textKeys.closeFilters)"
-        @click="emit('close')"
-      >
-        <span aria-hidden="true">×</span>
-      </AppButton>
+      <span class="furniture-filters__heading-end">
+        <slot name="heading-end" />
+        <AppButton
+          v-if="closable"
+          variant="ghost"
+          size="icon"
+          data-filter-close
+          :aria-label="t(textKeys.closeFilters)"
+          :title="t(textKeys.closeFilters)"
+          @click="emit('close')"
+        >
+          <span aria-hidden="true">×</span>
+        </AppButton>
+      </span>
     </div>
 
     <AppField :label="t(textKeys.searchLabel)" for-id="furniture-search" density="compact">
@@ -239,6 +242,14 @@ function updateNumeric(key: 'uiCategoryId', event: Event) {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+/* 标题行右侧：由页面通过 heading-end 插槽放入内容（如结果数），后面可跟关闭按钮。 */
+.furniture-filters__heading-end {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
 }
 
 .furniture-filters__heading strong,
