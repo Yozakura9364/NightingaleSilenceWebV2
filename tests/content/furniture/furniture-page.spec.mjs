@@ -440,6 +440,32 @@ suite('furniture catalog browser workflow', () => {
         .toBe(true)
       await saveScreenshot(page, 'mobile')
 
+      // 页面没有自己的标题栏；滚动后工具条吸顶，「筛选」按钮必须完整停在系统标题栏下方，
+      // 不能被标题栏盖住（标题栏自身 sticky 且层级更高）。
+      await page.evaluate(() => window.scrollTo(0, 600))
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const button = document.querySelector('[data-filter-toggle]')
+              const titleBar = document.querySelector('.app-os-title-bar')
+              if (!button || !titleBar) return null
+              const buttonBox = button.getBoundingClientRect()
+              const titleBox = titleBar.getBoundingClientRect()
+              return {
+                scrolled: window.scrollY > 0,
+                belowTitleBar: buttonBox.top >= titleBox.bottom - 0.5,
+                fullyVisible:
+                  buttonBox.top >= 0 &&
+                  buttonBox.bottom <= window.innerHeight &&
+                  buttonBox.left >= 0 &&
+                  buttonBox.right <= window.innerWidth
+              }
+            }),
+          POLL
+        )
+        .toEqual({ scrolled: true, belowTitleBar: true, fullyVisible: true })
+      // 吸顶后的按钮依然可用：直接点开筛选抽屉。
       await page.locator('[data-filter-toggle]').click()
       const filterPanel = page.locator('#furniture-filter-panel')
       await expectVisible(filterPanel)
@@ -514,7 +540,12 @@ suite('furniture catalog browser workflow', () => {
       await languageGroup.getByRole('button', { name: /^英/ }).click()
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('en')
       await openCatalog(page)
-      await expectVisible(page.getByRole('heading', { name: 'Furniture', exact: true }))
+      // 页面不再自带标题栏：标题由系统标题栏承担，页面内没有自己的 heading。
+      expect(await page.locator('.furniture-browser h1, .furniture-browser__header').count()).toBe(
+        0
+      )
+      // 切到英文后，页面文案跟着变：用筛选面板的地标名称验证（中文「筛选」→ Filters）。
+      await expectVisible(page.getByRole('complementary', { name: 'Filters', exact: true }))
       const nightBackground = await page
         .locator('.furniture-browser')
         .evaluate((element) => getComputedStyle(element).backgroundColor)

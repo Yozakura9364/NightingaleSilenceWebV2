@@ -1,12 +1,7 @@
 <template>
   <FfxivToolShell :tool="tool" variant="workspace">
     <div class="furniture-browser">
-      <header class="furniture-browser__header">
-        <AppBackLink :to="siteRoutes.ffxiv" />
-        <h1>{{ t(textKeys.title) }}</h1>
-        <span class="furniture-browser__count" role="status">
-          <strong>{{ filteredItems.length }}</strong> {{ t(textKeys.resultUnit) }}
-        </span>
+      <div class="furniture-browser__toolbar">
         <AppButton
           size="compact"
           class="furniture-browser__filter-button"
@@ -18,7 +13,10 @@
         >
           {{ t(textKeys.filters) }}
         </AppButton>
-      </header>
+        <span class="furniture-browser__count" role="status">
+          <strong>{{ filteredItems.length }}</strong> {{ t(textKeys.resultUnit) }}
+        </span>
+      </div>
 
       <div class="furniture-browser__layout">
         <button
@@ -109,11 +107,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppBackLink from '@/components/AppBackLink.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppStatus from '@/components/AppStatus.vue'
 import { localAssetBase } from '@/config/env'
-import { getRequiredFfxivTool, siteRoutes } from '@/config/site'
+import { getRequiredFfxivTool } from '@/config/site'
 import {
   createDefaultFurnitureFilterState,
   filterAndSortFurnitureItems,
@@ -438,21 +435,12 @@ onBeforeUnmount(() => {
   background: var(--ns-body-background);
 }
 
-.furniture-browser__header {
+.furniture-browser__toolbar {
   display: flex;
-  min-height: 58px;
   flex: 0 0 auto;
   align-items: center;
   gap: 12px;
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--ns-color-border);
-  background: var(--ns-color-surface-solid);
-}
-
-.furniture-browser__header h1 {
-  margin: 0;
-  font-family: var(--ns-font-ui);
-  font-size: 18px;
+  padding: 12px 16px 0;
 }
 
 .furniture-browser__count {
@@ -522,21 +510,20 @@ onBeforeUnmount(() => {
 
 @media (max-width: 860px) {
   .furniture-browser {
-    min-height: calc(100vh - 58px);
+    min-height: calc(100vh - var(--ns-app-chrome-height, 0px));
   }
 
-  .furniture-browser__header {
+  .furniture-browser__toolbar {
     position: sticky;
     z-index: 20;
-    top: 0;
+    /* 系统标题栏自身 sticky 且 z-index 更高，吸顶位置要让出它的高度，否则「筛选」按钮会被盖住。 */
+    top: var(--ns-app-chrome-height, 0px);
+    padding: 10px 12px 0;
+    background: var(--ns-body-background);
   }
 
   .furniture-browser__filter-button {
     display: inline-flex;
-  }
-
-  .furniture-browser__count {
-    margin-left: auto;
   }
 
   .furniture-browser__layout {
@@ -578,15 +565,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 430px) {
-  .furniture-browser__header {
-    gap: 8px;
-    padding-inline: 10px;
-  }
-
-  .furniture-browser__header h1 {
-    font-size: 16px;
-  }
-
   .furniture-browser__count {
     font-size: 10px;
   }
