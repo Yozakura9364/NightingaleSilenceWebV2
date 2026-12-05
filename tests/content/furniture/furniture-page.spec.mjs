@@ -184,15 +184,26 @@ suite('furniture catalog browser workflow', () => {
     }
   }, 30000)
 
-  it('keeps the home furniture entry and existing housing route available', async () => {
+  it('keeps furniture off the home desktop while the direct route and housing stay available', async () => {
     const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 800 } })
     try {
       await page.goto(`${BASE_URL}/#/`, { waitUntil: 'domcontentloaded' })
-      const furnitureEntry = page.getByText('家具', { exact: true })
-      await furnitureEntry.waitFor()
-      expect(await furnitureEntry.count()).toBe(1)
-      await furnitureEntry.click()
-      await expect.poll(() => page.url()).toContain('#/ffxiv/furniture')
+      const launcher = page.locator('.os-shell-launcher')
+      await expectVisible(launcher)
+      await expectVisible(launcher.getByRole('link', { name: '房屋', exact: true }))
+      await expect
+        .poll(() => launcher.getByRole('link', { name: /家具/ }).count())
+        .toBe(0)
+      expect(await page.locator('a[href="#/ffxiv/furniture"]').count()).toBe(0)
+      expect(
+        await page.evaluate(() =>
+          [...document.querySelectorAll('a[href]')].some((anchor) =>
+            (anchor.getAttribute('href') ?? '').includes('/ffxiv/furniture')
+          )
+        )
+      ).toBe(false)
+
+      await openCatalog(page)
       await page.goto(`${BASE_URL}/#/ffxiv/housing`, { waitUntil: 'domcontentloaded' })
       await expectVisible(page.getByRole('heading', { name: '房屋', exact: true }))
       await expect.poll(() => page.locator('.vite-error-overlay').count()).toBe(0)

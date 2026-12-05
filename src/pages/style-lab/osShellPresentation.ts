@@ -51,18 +51,10 @@ const toolIcons: Record<string, string> = {
   fashionCheck: fashionCheckIcon
 }
 
-// 桌面顺序：原有四个工具在前，其余按无人岛 → 装备箱 → 房屋 → 家具追加。
-// housing / furniture / gearCoffer / island 暂无正式桌面图标，图标用 undefined 占位。
-const desktopToolOrder = [
-  'plate',
-  'glamour',
-  'fashionCheck',
-  'itemCard',
-  'island',
-  'gearCoffer',
-  'housing',
-  'furniture'
-] as const
+// 桌面顺序：原有四个工具在前，其余按无人岛 → 装备箱 → 房屋追加。
+// housing / gearCoffer / island 暂无正式桌面图标，图标用 undefined 占位。
+// furniture 不上首页桌面：资料库仍在补实机图，暂只通过 #/ffxiv/furniture 直达。
+const desktopToolOrder = ['plate', 'glamour', 'fashionCheck', 'itemCard', 'island', 'gearCoffer', 'housing'] as const
 
 export const osShellToolPresentations: OsShellToolPresentation[] = desktopToolOrder.map((id) => {
   const tool = getRequiredFfxivTool(id)
