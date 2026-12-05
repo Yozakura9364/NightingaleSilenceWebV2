@@ -213,6 +213,13 @@ export const furnitureUiMessages: UiMessageMap = {
     ja: '確認済みの入手方法はありません',
     ko: '확인된 획득 방법이 없습니다'
   }),
+  // 卡片悬停提示里「获取来源」一栏的简短说法。
+  'furniture.sourceNone': msg({
+    zh: '暂无已确认来源',
+    en: 'No verified source',
+    ja: '確認済みの入手方法なし',
+    ko: '확인된 획득 방법 없음'
+  }),
   'furniture.ingredients': msg({ zh: '制作材料', en: 'Ingredients', ja: '素材', ko: '재료' }),
   'furniture.costs': msg({
     zh: '兑换所需',

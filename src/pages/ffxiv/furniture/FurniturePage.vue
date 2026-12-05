@@ -45,7 +45,11 @@
           />
         </div>
 
-        <section class="furniture-browser__results" :aria-label="t(textKeys.title)">
+        <section
+          ref="resultsElement"
+          class="furniture-browser__results"
+          :aria-label="t(textKeys.title)"
+        >
           <AppStatus v-if="loading" :message="t(textKeys.loading)" tone="loading" />
           <AppStatus v-else-if="loadError" :message="t(textKeys.loadError)" tone="danger">
             <template #actions>
@@ -69,6 +73,7 @@
             <FurnitureGrid
               :entries="visibleEntries"
               :selected-id="routeState.item"
+              :scroll-container="resultsElement"
               @select="selectItem"
               @shot-error="markShotFailed"
             />
@@ -119,7 +124,11 @@ import {
   type FurnitureFilterState
 } from '@/lib/furniture/catalog'
 import { buildFurnitureShotMap, resolveFurniturePreviewUrl } from '@/lib/furniture/images'
-import type { FurnitureAcquisitionsFile, FurnitureItem } from '@/lib/furniture/types'
+import type {
+  FurnitureAcquisitionsFile,
+  FurnitureCategory,
+  FurnitureItem
+} from '@/lib/furniture/types'
 import {
   buildFurnitureRouteQuery,
   parseFurnitureRouteQuery,
@@ -144,6 +153,13 @@ const route = useRoute()
 const router = useRouter()
 const { current, t } = useLocale()
 
+const categoryTextKeys = {
+  furniture: textKeys.categoryFurniture,
+  yard: textKeys.categoryYard,
+  interior: textKeys.categoryInterior,
+  exterior: textKeys.categoryExterior
+} as const satisfies Record<FurnitureCategory, string>
+
 const items = ref<FurnitureItem[]>([])
 const loading = ref(true)
 const loadError = ref(false)
@@ -152,6 +168,7 @@ const acquisitions = ref<FurnitureAcquisitionsFile | null>(null)
 const sourcesLoading = ref(false)
 const sourcesError = ref(false)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
+const resultsElement = ref<HTMLElement | null>(null)
 // 开发期手拍实机图：local-assets/furniture/<物品ID>.webp，生产构建下列表恒为空。
 const localShotFiles = ref<string[]>([])
 const failedShots = ref(new Set<number>())
@@ -174,7 +191,9 @@ const visibleEntries = computed<FurnitureGridEntry[]>(() =>
   visibleItems.value.map((item) => ({
     item,
     displayName: resolveFurnitureName(item.names, current.value),
-    categoryName: resolveFurnitureName(item.uiCategoryNames, current.value),
+    // 主分类（室内家具 / 庭具 / 内装 / 外装）与物品分类（如「桌面」）是两个层级，不能混用。
+    categoryName: t(categoryTextKeys[item.category]),
+    uiCategoryName: resolveFurnitureName(item.uiCategoryNames, current.value),
     version: getFurnitureDisplayPatch(item),
     versionLabel: t(item.releasePatch ? textKeys.releasePatch : textKeys.dataPatch),
     imageUrl: resolveShotUrl(item)

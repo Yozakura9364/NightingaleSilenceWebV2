@@ -7,7 +7,14 @@
       class="furniture-card"
       :class="{ 'furniture-card--selected': selectedId === entry.item.itemId }"
       :data-item-id="entry.item.itemId"
+      :aria-describedby="activeItemId === entry.item.itemId ? factsId : undefined"
       @click="emit('select', entry.item.itemId)"
+      @pointerenter="showFacts(entry.item.itemId, $event)"
+      @pointerleave="hideFacts"
+      @pointerdown="handlePointerDown"
+      @focus="showFacts(entry.item.itemId, $event)"
+      @blur="hideFacts"
+      @keydown.esc="hideFacts"
     >
       <span class="furniture-card__media">
         <img
@@ -23,65 +30,42 @@
           <FurnitureItemIcon :icon-id="entry.item.iconId" size="detail" />
         </span>
       </span>
-      <span class="furniture-card__body">
-        <strong class="furniture-card__name">{{ entry.displayName }}</strong>
-      </span>
-      <span class="furniture-card__footer">
-        <span
-          class="furniture-card__meta"
-          :title="
-            entry.version ? `${entry.versionLabel} ${entry.version}` : t(textKeys.patchUnknown)
-          "
-        >
-          {{ entry.categoryName }} · {{ entry.version ?? t(textKeys.patchUnknown) }}
-        </span>
-        <span class="furniture-card__badges" aria-hidden="true">
-          <FurnitureAttributeBadge
-            v-if="entry.item.dyeCount > 0"
-            kind="dye"
-            :label="t(textKeys.dyeLabel)"
-          />
-          <FurnitureAttributeBadge
-            v-if="!entry.item.isUntradable"
-            kind="market"
-            :label="t(textKeys.marketLabel)"
-          />
-          <FurnitureAttributeBadge
-            v-if="entry.item.acquisitionKinds.includes('craft')"
-            kind="craft"
-            :label="t(textKeys.sourceCraft)"
-          />
-          <FurnitureAttributeBadge
-            v-if="hasShopSource(entry.item)"
-            kind="shop"
-            :label="t(shopLabelKey(entry.item))"
-          />
-        </span>
-      </span>
+      <strong class="furniture-card__name">{{ entry.displayName }}</strong>
     </button>
+    <FurnitureCardFacts :id="factsId" :facts="activeFacts" :anchor="activeCard" />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { FurnitureAcquisitionKind, FurnitureItem } from '@/lib/furniture/types'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  buildFurnitureCardFacts,
+  type FurnitureCardFact,
+  type FurnitureCardFactLabels
+} from '@/lib/furniture/cardFacts'
+import type { FurnitureItem } from '@/lib/furniture/types'
 import { furnitureTextKeys as textKeys } from '@/locales/keys/furniture'
 import { useLocale } from '@/stores/locale'
-import FurnitureAttributeBadge from './FurnitureAttributeBadge.vue'
+import FurnitureCardFacts from './FurnitureCardFacts.vue'
 import FurnitureItemIcon from './FurnitureItemIcon.vue'
 
 export interface FurnitureGridEntry {
   item: FurnitureItem
   displayName: string
   categoryName: string
+  /** 物品分类名称，按当前语言解析；数据缺失时为空。 */
+  uiCategoryName: string
   version: string | null
   versionLabel: string
   /** 1:1 实机图地址；为空时卡片回退为物品图标。 */
   imageUrl: string
 }
 
-defineProps<{
+const props = defineProps<{
   entries: FurnitureGridEntry[]
   selectedId?: number | null
+  /** 结果滚动容器。提示用 fixed 定位，这个容器一滚动卡片就会位移，需要收起提示。 */
+  scrollContainer?: HTMLElement | null
 }>()
 
 const emit = defineEmits<{
@@ -90,17 +74,97 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocale()
-const SHOP_KINDS: readonly FurnitureAcquisitionKind[] = ['gil-shop', 'special-shop']
+const factsId = 'furniture-card-facts'
+const activeItemId = ref<number | null>(null)
+const activeCard = ref<HTMLElement | null>(null)
 
-function hasShopSource(item: FurnitureItem): boolean {
-  return item.acquisitionKinds.some((kind) => SHOP_KINDS.includes(kind))
+const factLabels = computed<FurnitureCardFactLabels>(() => ({
+  category: t(textKeys.categoryLabel),
+  itemId: t(textKeys.itemId),
+  patch: t(textKeys.patchLabel),
+  patchUnknown: t(textKeys.patchUnknown),
+  dye: t(textKeys.dyeLabel),
+  market: t(textKeys.marketLabel),
+  yes: t(textKeys.optionYes),
+  no: t(textKeys.optionNo),
+  source: t(textKeys.sourceLabel),
+  sourceUnknown: t(textKeys.sourceNone),
+  sources: {
+    craft: t(textKeys.sourceCraft),
+    'gil-shop': t(textKeys.sourceGilShop),
+    'special-shop': t(textKeys.sourceSpecialShop),
+    quest: t(textKeys.sourceQuest),
+    manual: t(textKeys.sourceManual)
+  }
+}))
+
+const activeEntry = computed(
+  () => props.entries.find((entry) => entry.item.itemId === activeItemId.value) ?? null
+)
+const activeFacts = computed<FurnitureCardFact[]>(() =>
+  activeEntry.value
+    ? buildFurnitureCardFacts({ ...activeEntry.value, labels: factLabels.value })
+    : []
+)
+
+// 提示只服务于鼠标悬停和键盘导航。触屏没有「移开」动作，弹出后就无法关闭，
+// 所以触控点按引发的 focus（包括关闭详情后恢复焦点）一律不弹。
+let lastPointerType: 'mouse' | 'other' = 'mouse'
+
+// pointerdown 一定先于同一手势产生的 focus，在这里记录指针类型最可靠。
+function handlePointerDown(event: PointerEvent) {
+  lastPointerType = event.pointerType === 'mouse' ? 'mouse' : 'other'
+  hideFacts()
 }
 
-function shopLabelKey(item: FurnitureItem) {
-  return item.acquisitionKinds.includes('gil-shop')
-    ? textKeys.sourceGilShop
-    : textKeys.sourceSpecialShop
+function showFacts(itemId: number, event: Event) {
+  if (event instanceof PointerEvent) {
+    lastPointerType = event.pointerType === 'mouse' ? 'mouse' : 'other'
+  }
+  if (lastPointerType !== 'mouse') return
+  activeItemId.value = itemId
+  activeCard.value = event.currentTarget as HTMLElement | null
 }
+
+function hideFacts() {
+  activeItemId.value = null
+  activeCard.value = null
+}
+
+// 键盘用 Enter/空格触发 click 时不会先经过 pointerdown，所以打开详情（卡片被选中）时也要收起。
+watch(
+  () => props.selectedId,
+  (selected) => {
+    if (selected !== null && selected !== undefined) hideFacts()
+  }
+)
+
+// 提示用 fixed 定位：结果区滚动或视口变化后卡片会位移，需要收起提示。
+// 只监听页面传入的结果滚动容器，不要监听 document：
+// 键盘 Tab 聚焦筛选面板里的控件时，浏览器会把该控件滚进可视区并派发 scroll，
+// 那种与用户滚动无关的程序性滚动会把刚显示的提示立刻误关。
+function attachDismissListeners(container: HTMLElement | null | undefined) {
+  container?.addEventListener('scroll', hideFacts, { passive: true })
+  window.addEventListener('resize', hideFacts)
+}
+
+function detachDismissListeners(container: HTMLElement | null | undefined) {
+  container?.removeEventListener('scroll', hideFacts)
+  window.removeEventListener('resize', hideFacts)
+}
+
+watch(
+  [activeItemId, () => props.scrollContainer],
+  ([itemId], [previousItemId, previousContainer]) => {
+    if (previousItemId !== null) detachDismissListeners(previousContainer)
+    if (itemId !== null) attachDismissListeners(props.scrollContainer)
+  },
+  { flush: 'post' }
+)
+
+onBeforeUnmount(() => {
+  detachDismissListeners(props.scrollContainer)
+})
 </script>
 
 <style scoped>
@@ -113,9 +177,9 @@ function shopLabelKey(item: FurnitureItem) {
 .furniture-card {
   display: grid;
   min-width: 0;
-  grid-template-rows: auto minmax(2.9em, 1fr) auto;
-  gap: 8px;
-  padding: 16px 16px 12px;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  padding: 16px 16px 14px;
   border: 1px solid var(--ns-color-border);
   border-radius: var(--ns-radius-md);
   background: var(--ns-color-surface-solid);
@@ -169,12 +233,6 @@ function shopLabelKey(item: FurnitureItem) {
   place-items: center;
 }
 
-.furniture-card__body {
-  display: grid;
-  min-width: 0;
-  align-items: center;
-}
-
 .furniture-card__name {
   display: -webkit-box;
   overflow: hidden;
@@ -187,33 +245,6 @@ function shopLabelKey(item: FurnitureItem) {
   -webkit-line-clamp: 2;
 }
 
-.furniture-card__footer {
-  display: flex;
-  min-width: 0;
-  min-height: 26px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.furniture-card__meta {
-  overflow: hidden;
-  color: var(--ns-color-text-muted);
-  font-size: 11px;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.furniture-card__badges {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  /* 菱形是旋转 45° 的方块，视觉上每侧溢出约 3.75px，间距需大于 7.5px 才不会贴在一起。 */
-  gap: 10px;
-  margin-left: auto;
-}
-
 @media (max-width: 600px) {
   .furniture-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -221,20 +252,12 @@ function shopLabelKey(item: FurnitureItem) {
   }
 
   .furniture-card {
-    gap: 6px;
-    padding: 9px 9px 8px;
+    gap: 8px;
+    padding: 10px 10px 9px;
   }
 
   .furniture-card__name {
     font-size: 13px;
-  }
-
-  .furniture-card__meta {
-    display: none;
-  }
-
-  .furniture-card__badges {
-    margin-inline: auto;
   }
 }
 </style>

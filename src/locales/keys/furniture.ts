@@ -50,6 +50,7 @@ export const furnitureTextKeys = {
   noDescription: 'furniture.noDescription',
   acquisitionTitle: 'furniture.acquisitionTitle',
   acquisitionUnknown: 'furniture.acquisitionUnknown',
+  sourceNone: 'furniture.sourceNone',
   ingredients: 'furniture.ingredients',
   costs: 'furniture.costs',
   price: 'furniture.price',

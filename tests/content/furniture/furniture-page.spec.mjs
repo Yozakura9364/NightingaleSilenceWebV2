@@ -31,19 +31,23 @@ async function saveScreenshot(page, name) {
   await page.screenshot({ path: `tasks/furniture-${name}.png`, fullPage: false })
 }
 
+// expect.poll 默认只等 1s；页面有入场动画且用例共享浏览器，统一放宽到 5s，
+// 避免偶发超时（超时的轮询会在页面关闭后残留为未处理拒绝，盖住真实失败原因）。
+const POLL = { timeout: 5000 }
+
 async function expectVisible(locator) {
-  await expect.poll(() => locator.isVisible()).toBe(true)
+  await expect.poll(() => locator.isVisible(), POLL).toBe(true)
 }
 
 async function expectHidden(locator) {
   await expect
-    .poll(async () => (await locator.count()) === 0 || !(await locator.isVisible()))
+    .poll(async () => (await locator.count()) === 0 || !(await locator.isVisible()), POLL)
     .toBe(true)
 }
 
 async function expectFocused(locator) {
   await expect
-    .poll(() => locator.evaluate((element) => element === document.activeElement))
+    .poll(() => locator.evaluate((element) => element === document.activeElement), POLL)
     .toBe(true)
 }
 
@@ -205,13 +209,8 @@ suite('furniture catalog browser workflow', () => {
       await expect.poll(() => cover.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
       // 封面是装饰图：alt 留空，卡片的可访问名称仍来自物品名称文字。
       expect(await cover.getAttribute('alt')).toBe('')
-      const expectedBadges = [
-        shotItem.dyeCount > 0,
-        !shotItem.isUntradable,
-        shotItem.acquisitionKinds.includes('craft'),
-        shotItem.acquisitionKinds.some((kind) => kind === 'gil-shop' || kind === 'special-shop')
-      ].filter(Boolean).length
-      expect(await card.locator('.furniture-badge').count()).toBe(expectedBadges)
+      // 卡片本身只有图片和名称：不再渲染分类/版本文字或属性角标。
+      expect(await card.locator('.furniture-badge, .furniture-card__footer').count()).toBe(0)
       const coverSource = await cover.getAttribute('src')
       await saveScreenshot(page, 'desktop-shot')
 
@@ -224,14 +223,13 @@ suite('furniture catalog browser workflow', () => {
       await page.keyboard.press('Escape')
       await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
 
-      // 没有实机图的条目仍回退为物品图标，且不显示任何属性角标。
+      // 没有实机图的条目仍回退为物品图标。
       await page.goto(`${BASE_URL}/#/ffxiv/furniture?q=${plainItem.itemId}`, {
         waitUntil: 'domcontentloaded'
       })
       const plainCard = page.locator(`[data-item-id="${plainItem.itemId}"]`)
       await plainCard.waitFor()
       expect(await plainCard.locator('.furniture-card__shot').count()).toBe(0)
-      expect(await plainCard.locator('.furniture-badge').count()).toBe(0)
       await expect
         .poll(() =>
           plainCard.locator('.furniture-card__fallback img').evaluate((image) => image.naturalWidth)
@@ -244,6 +242,152 @@ suite('furniture catalog browser workflow', () => {
       await rm(shotFile, { force: true })
     }
   }, 45000)
+
+  it('moves the item details into a hover/focus tooltip and keeps the card to image + name', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 720 } })
+    const problems = []
+    page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
+    try {
+      await openCatalog(page)
+      const catalog = await (
+        await page.request.get(`${BASE_URL}/data/ffxiv/furniture/catalog.json`)
+      ).json()
+      // 挑一件来源齐全的家具，确认提示里把来源按既有顺序全部列出。
+      const rich = catalog.items.find(
+        (item) =>
+          item.dyeCount > 0 &&
+          !item.isUntradable &&
+          item.acquisitionKinds.includes('craft') &&
+          item.acquisitionKinds.some((kind) => kind === 'gil-shop' || kind === 'special-shop')
+      )
+      await page.getByRole('searchbox', { name: '搜索', exact: true }).fill(rich.names.zh)
+      const card = page.locator(`[data-item-id="${rich.itemId}"]`)
+      await card.waitFor()
+      const tooltip = page.getByRole('tooltip')
+      const facts = () => tooltip.locator('.furniture-facts__row')
+
+      // 未悬停时不渲染提示层。
+      expect(await tooltip.count()).toBe(0)
+      // 卡片只有封面和名称：没有已移除的底部信息行、属性角标，也没有裸露的分类/版本文字。
+      expect(
+        await card
+          .locator('.furniture-card__footer, .furniture-badge, .furniture-card__meta')
+          .count()
+      ).toBe(0)
+      const cardText = await card.textContent()
+      expect(cardText).toBe(rich.names.zh)
+      // 卡片里的图片都是装饰性的：名称只以文字形式出现一次。
+      expect(
+        await card
+          .locator('img')
+          .evaluateAll((images) => images.map((image) => image.getAttribute('alt')))
+      ).toStrictEqual([''])
+
+      // 悬停：显示提示，并通过 aria-describedby 关联到卡片。
+      await card.hover()
+      await expectVisible(tooltip)
+      expect(await card.getAttribute('aria-describedby')).toBe('furniture-card-facts')
+      const labels = await facts().evaluateAll((rows) =>
+        rows.map((row) => [
+          row.querySelector('dt').textContent,
+          row.querySelector('dd').textContent
+        ])
+      )
+      const categoryNames = {
+        furniture: '室内家具',
+        yard: '庭具',
+        interior: '内装',
+        exterior: '外装'
+      }
+      expect(labels).toEqual([
+        ['主分类', expect.stringContaining(categoryNames[rich.category])],
+        ['物品 ID', String(rich.itemId)],
+        ['版本', expect.stringMatching(/^(数据版本|实装版本) /)],
+        ['染色', '是'],
+        ['市场交易', '是'],
+        ['获取来源', expect.stringContaining('制作')]
+      ])
+      await saveScreenshot(page, 'desktop-tooltip')
+
+      // 移开：提示消失，关联解除。
+      await page.mouse.move(4, 4)
+      await expectHidden(tooltip)
+      expect(await card.getAttribute('aria-describedby')).toBeNull()
+
+      // 键盘聚焦：同样显示；Esc 收起但焦点留在卡片上。
+      await card.focus()
+      await expectVisible(tooltip)
+      await page.keyboard.press('Escape')
+      await expectHidden(tooltip)
+      await expectFocused(card)
+      // 聚焦期间移走焦点：提示消失。
+      await page.keyboard.press('Shift+Tab')
+      await expectHidden(tooltip)
+
+      // 打开详情时不残留提示。
+      await card.focus()
+      await expectVisible(tooltip)
+      await page.keyboard.press('Enter')
+      const dialog = page.getByRole('dialog')
+      await expectVisible(dialog)
+      expect(await tooltip.count()).toBe(0)
+      await page.keyboard.press('Escape')
+      await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
+      expect(problems).toEqual([])
+    } finally {
+      await page.close()
+    }
+  }, 45000)
+
+  it('dismisses the tooltip when the results scroll', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 720 } })
+    try {
+      await openCatalog(page)
+      const tooltip = page.getByRole('tooltip')
+      const card = page.locator('.furniture-card').first()
+      // 入场动画期间 hover 可能被布局位移吃掉，先等动画结束。
+      await expect
+        .poll(() =>
+          page
+            .locator('.ffxiv-tool-workspace')
+            .evaluate((element) => getComputedStyle(element).opacity)
+        )
+        .toBe('1')
+      await card.hover()
+      await expectVisible(tooltip)
+      await page.locator('.furniture-browser__results').evaluate((element) => {
+        element.scrollTop += 200
+      })
+      await expectHidden(tooltip)
+    } finally {
+      await page.close()
+    }
+  }, 30000)
+
+  it('does not pop the tooltip for touch pointers on mobile and still opens the detail', async () => {
+    const context = await browser.newContext({
+      locale: 'zh-CN',
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true
+    })
+    const page = await context.newPage()
+    try {
+      await openCatalog(page)
+      const tooltip = page.getByRole('tooltip')
+      const card = page.locator('.furniture-card').first()
+      // 用真实的触控点按：pointer/触摸事件 pointerType 为 touch。
+      await card.tap()
+      const dialog = page.getByRole('dialog')
+      await expectVisible(dialog)
+      expect(await tooltip.count()).toBe(0)
+      await page.getByRole('button', { name: '关闭详情', exact: true }).tap()
+      await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
+      expect(await tooltip.count()).toBe(0)
+    } finally {
+      await context.close()
+    }
+  }, 30000)
 
   it('keeps the shot cards in two columns without horizontal overflow on mobile', async () => {
     const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 390, height: 844 } })
@@ -273,13 +417,6 @@ suite('furniture catalog browser workflow', () => {
       const card = page.locator(`[data-item-id="${shotItem.itemId}"]`)
       await card.waitFor()
       await expectVisible(card.locator('img.furniture-card__shot'))
-      // 四枚角标在窄屏也要完整落在卡片内。
-      const fits = await card.evaluate((element) => {
-        const cardBox = element.getBoundingClientRect()
-        const badgeBox = element.querySelector('.furniture-card__badges').getBoundingClientRect()
-        return badgeBox.left >= cardBox.left && badgeBox.right <= cardBox.right
-      })
-      expect(fits).toBe(true)
       await expect
         .poll(() =>
           page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
