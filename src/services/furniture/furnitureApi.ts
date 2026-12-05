@@ -1,4 +1,5 @@
 import { useFetch } from '@/composables/useFetch'
+import { localAssetBase } from '@/config/env'
 import type {
   FurnitureAcquisitionsFile,
   FurnitureCatalogFile,
@@ -28,4 +29,14 @@ export function loadFurnitureAcquisitions(
 
 export function loadFurnitureManifest(signal?: AbortSignal): Promise<FurnitureManifestFile> {
   return loadFurnitureFile<FurnitureManifestFile>('manifest', signal)
+}
+
+/**
+ * 开发期读取 `/local-assets/furniture/` 下的实机图文件名列表（由本地资产插件返回）。
+ * 生产构建没有本地资产 base，直接返回空列表，页面回退为物品图标。
+ */
+export async function loadFurnitureLocalShotFiles(signal?: AbortSignal): Promise<string[]> {
+  if (!localAssetBase) return []
+  const { api } = useFetch()
+  return api<string[]>(`${localAssetBase}/furniture/`, { signal })
 }

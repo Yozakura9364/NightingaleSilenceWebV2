@@ -33,6 +33,7 @@
     "check:gear-coffer-catalog": "node scripts/check-gear-coffer-catalog.mjs",
     "build:furniture-catalog": "node scripts/build-furniture-catalog.mjs",
     "check:furniture-catalog": "node scripts/check-furniture-catalog.mjs",
+    "build:furniture-images": "node scripts/build-furniture-images.mjs",
     "test:furniture": "vitest run --config vitest.config.ts tests/content/furniture",
     "build:fashion-check-history": "node scripts/fashion-check/build-history.mjs",
     "check:fashion-check-history": "node scripts/fashion-check/check-history.mjs",

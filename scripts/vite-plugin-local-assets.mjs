@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, normalize, sep } from 'node:path'
 import { cwd } from 'node:process'
 
@@ -16,6 +16,8 @@ const MIME_BY_EXT = {
  * - apply: 'serve' —— 仅 dev server 生效，生产构建不受影响
  * - local-assets 在 .gitignore 内，文件不进 git 也不进构建产物
  * - 仅允许图片扩展名，且拒绝路径穿越
+ * - 以 / 结尾的子目录请求返回该目录下图片文件名的 JSON 列表（目录不存在返回 []），
+ *   供页面发现本地预览图；不递归、不列出 local-assets 根目录
  */
 export default function localAssetsPlugin() {
   return {
@@ -28,6 +30,29 @@ export default function localAssetsPlugin() {
           .replace(/^([/\\])+/, '')
           .replaceAll('..', '')
           .replaceAll('/', sep)
+        const assetRoot = join(cwd(), 'local-assets')
+        if (rawUrl.endsWith('/')) {
+          const dirPath = join(assetRoot, safePath)
+          if (
+            !safePath ||
+            safePath === '.' ||
+            !dirPath.startsWith(assetRoot + sep) ||
+            !existsSync(dirPath) ||
+            !statSync(dirPath).isDirectory()
+          ) {
+            res.setHeader('Content-Type', 'application/json')
+            res.end('[]')
+            return
+          }
+          const files = readdirSync(dirPath, { withFileTypes: true })
+            .filter((entry) => entry.isFile() && MIME_BY_EXT[extname(entry.name).toLowerCase()])
+            .map((entry) => entry.name)
+            .sort()
+          res.setHeader('Content-Type', 'application/json')
+          res.setHeader('Cache-Control', 'no-store')
+          res.end(JSON.stringify(files))
+          return
+        }
         const ext = extname(safePath).toLowerCase()
         if (!MIME_BY_EXT[ext]) {
           res.statusCode = 404
@@ -35,7 +60,11 @@ export default function localAssetsPlugin() {
           return
         }
         const filePath = join(cwd(), 'local-assets', safePath)
-        if (!filePath.startsWith(join(cwd(), 'local-assets')) || !existsSync(filePath) || !statSync(filePath).isFile()) {
+        if (
+          !filePath.startsWith(join(cwd(), 'local-assets')) ||
+          !existsSync(filePath) ||
+          !statSync(filePath).isFile()
+        ) {
           res.statusCode = 404
           res.end()
           return

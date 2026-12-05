@@ -146,6 +146,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppStatus from '@/components/AppStatus.vue'
 import { resolveFurnitureName } from '@/lib/furniture/catalog'
+import { resolveFurniturePreviewUrl } from '@/lib/furniture/images'
 import type {
   FurnitureAcquisition,
   FurnitureCategory,
@@ -160,6 +161,8 @@ import FurnitureItemIcon from './FurnitureItemIcon.vue'
 
 const props = defineProps<{
   item: FurnitureItem | null
+  /** 1:1 实机图地址（开发期手拍图优先）；为空或加载失败时回退为物品图标。 */
+  imageUrl?: string
   sources: FurnitureAcquisition[]
   sourcesLoading: boolean
   sourcesError: boolean
@@ -192,10 +195,9 @@ const uiCategoryName = computed(() =>
   props.item ? resolveFurnitureName(props.item.uiCategoryNames, current.value) : ''
 )
 const categoryLabel = computed(() => (props.item ? t(categoryKey(props.item.category)) : ''))
-const previewUrl = computed(() => {
-  const value = props.item?.preview?.url.trim() || ''
-  return /^(?:https?:\/\/|\/(?!\/))/i.test(value) ? value : ''
-})
+const previewUrl = computed(() =>
+  resolveFurniturePreviewUrl(props.imageUrl || props.item?.preview?.url)
+)
 const huijiUrl = computed(() => getHuijiWikiItemUrl(props.item?.names.zh || ''))
 const garlandUrl = computed(() => getGarlandItemUrl(props.item?.itemId || 0))
 
@@ -213,10 +215,13 @@ function resolveText(names?: Partial<FurnitureLocalizedText>): string {
   return names ? resolveFurnitureName(names, current.value) : ''
 }
 
+watch(previewUrl, () => {
+  previewFailed.value = false
+})
+
 watch(
   () => props.item?.itemId ?? null,
   async (next, previous) => {
-    previewFailed.value = false
     if (next !== null && previous === null) {
       previouslyFocused =
         document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -387,10 +392,11 @@ onBeforeUnmount(() => {
 
 .furniture-detail__preview {
   display: block;
-  width: min(360px, 42vw);
-  max-height: 300px;
+  width: min(320px, 42vw);
+  aspect-ratio: 1;
+  border: 1px solid var(--ns-color-border);
   border-radius: var(--ns-radius-md);
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .furniture-detail__heading {

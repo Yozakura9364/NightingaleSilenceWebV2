@@ -70,6 +70,7 @@
               :entries="visibleEntries"
               :selected-id="routeState.item"
               @select="selectItem"
+              @shot-error="markShotFailed"
             />
             <div v-if="hasMore" class="furniture-browser__more">
               <AppButton size="compact" variant="secondary" @click="loadMore">
@@ -84,6 +85,7 @@
 
     <FurnitureDetailDialog
       :item="selectedItem"
+      :image-url="selectedImageUrl"
       :sources="selectedSources"
       :sources-loading="sourcesLoading"
       :sources-error="sourcesError"
@@ -105,6 +107,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppBackLink from '@/components/AppBackLink.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppStatus from '@/components/AppStatus.vue'
+import { localAssetBase } from '@/config/env'
 import { getRequiredFfxivTool, siteRoutes } from '@/config/site'
 import {
   createDefaultFurnitureFilterState,
@@ -115,6 +118,7 @@ import {
   sortFurnitureItems,
   type FurnitureFilterState
 } from '@/lib/furniture/catalog'
+import { buildFurnitureShotMap, resolveFurniturePreviewUrl } from '@/lib/furniture/images'
 import type { FurnitureAcquisitionsFile, FurnitureItem } from '@/lib/furniture/types'
 import {
   buildFurnitureRouteQuery,
@@ -125,7 +129,11 @@ import {
 } from '@/lib/furniture/urlState'
 import { furnitureTextKeys as textKeys } from '@/locales/keys/furniture'
 import { useLocale } from '@/stores/locale'
-import { loadFurnitureAcquisitions, loadFurnitureCatalog } from '@/services/furniture/furnitureApi'
+import {
+  loadFurnitureAcquisitions,
+  loadFurnitureCatalog,
+  loadFurnitureLocalShotFiles
+} from '@/services/furniture/furnitureApi'
 import FfxivToolShell from '@/pages/ffxiv/components/FfxivToolShell.vue'
 import FurnitureDetailDialog from './components/FurnitureDetailDialog.vue'
 import FurnitureFilters from './components/FurnitureFilters.vue'
@@ -144,8 +152,12 @@ const acquisitions = ref<FurnitureAcquisitionsFile | null>(null)
 const sourcesLoading = ref(false)
 const sourcesError = ref(false)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
+// 开发期手拍实机图：local-assets/furniture/<物品ID>.webp，生产构建下列表恒为空。
+const localShotFiles = ref<string[]>([])
+const failedShots = ref(new Set<number>())
 let catalogAbort: AbortController | null = null
 let sourcesAbort: AbortController | null = null
+let shotsAbort: AbortController | null = null
 let loadMoreObserver: IntersectionObserver | null = null
 
 const routeState = computed(() => parseFurnitureRouteQuery(route.query))
@@ -156,6 +168,7 @@ const filters = computed<FurnitureFilterState>(() => {
 const filteredItems = computed(() =>
   filterAndSortFurnitureItems(items.value, filters.value, current.value)
 )
+const shotMap = computed(() => buildFurnitureShotMap(localShotFiles.value, localAssetBase))
 const visibleItems = computed(() => sliceFurnitureItems(filteredItems.value, routeState.value.page))
 const visibleEntries = computed<FurnitureGridEntry[]>(() =>
   visibleItems.value.map((item) => ({
@@ -163,7 +176,8 @@ const visibleEntries = computed<FurnitureGridEntry[]>(() =>
     displayName: resolveFurnitureName(item.names, current.value),
     categoryName: resolveFurnitureName(item.uiCategoryNames, current.value),
     version: getFurnitureDisplayPatch(item),
-    versionLabel: t(item.releasePatch ? textKeys.releasePatch : textKeys.dataPatch)
+    versionLabel: t(item.releasePatch ? textKeys.releasePatch : textKeys.dataPatch),
+    imageUrl: resolveShotUrl(item)
   }))
 )
 const hasMore = computed(() => visibleItems.value.length < filteredItems.value.length)
@@ -185,6 +199,20 @@ const selectedSources = computed(() => {
   const itemId = routeState.value.item
   return itemId === null ? [] : (acquisitions.value?.items[String(itemId)] ?? [])
 })
+const selectedImageUrl = computed(() => {
+  const item = selectedItem.value
+  return item ? resolveShotUrl(item) : ''
+})
+
+/** 实机图优先，其次人工覆盖的授权预览图；加载失败过的实机图回退为图标。 */
+function resolveShotUrl(item: FurnitureItem): string {
+  if (failedShots.value.has(item.itemId)) return ''
+  return shotMap.value.get(item.itemId) ?? resolveFurniturePreviewUrl(item.preview?.url)
+}
+
+function markShotFailed(itemId: number) {
+  failedShots.value.add(itemId)
+}
 
 function syncRoute(next: FurnitureRouteState, mode: 'push' | 'replace' = 'replace') {
   const query = buildFurnitureRouteQuery(next)
@@ -318,6 +346,26 @@ async function loadSources() {
   }
 }
 
+async function loadLocalShots() {
+  if (!localAssetBase) return
+  shotsAbort?.abort()
+  const controller = new AbortController()
+  shotsAbort = controller
+  try {
+    const files = await loadFurnitureLocalShotFiles(controller.signal)
+    if (!Array.isArray(files)) throw new Error('Unexpected local shot list')
+    localShotFiles.value = files.filter((file): file is string => typeof file === 'string')
+  } catch (error) {
+    if (!isAbortError(error)) {
+      // 实机图只是增强层：读不到就整页回退图标，不阻塞资料库本身。
+      localShotFiles.value = []
+      console.warn('[furniture] 本地实机图列表读取失败，卡片回退为物品图标。', error)
+    }
+  } finally {
+    if (shotsAbort === controller) shotsAbort = null
+  }
+}
+
 watch(
   () => routeState.value.item,
   (itemId) => {
@@ -335,6 +383,7 @@ watch(
 
 onMounted(() => {
   void loadCatalog()
+  void loadLocalShots()
   document.addEventListener('keydown', handleMobileFiltersKeydown)
   loadMoreObserver = new IntersectionObserver(
     (entries) => {
@@ -355,6 +404,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   catalogAbort?.abort()
   sourcesAbort?.abort()
+  shotsAbort?.abort()
   loadMoreObserver?.disconnect()
   document.removeEventListener('keydown', handleMobileFiltersKeydown)
 })
