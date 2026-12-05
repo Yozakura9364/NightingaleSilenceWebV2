@@ -105,16 +105,19 @@ function mapPhase(purchaseType: number, state: number): PlotPhase {
 
 /**
  * 国服抽签周期推算（复刻售楼中心前端逻辑）：
- * - 完整周期 9 天 = 报名期 4 天 + 公示/准备期 5 天；
- * - 锚点 2022-08-08 23:00 +0800 为某轮公示期结束时刻；
+ * - 完整周期 9 天 = 报名期 5 天 + 公示期 4 天（与国际服一致）；
+ * - 锚点 2022-08-08 23:00 +0800 为某轮报名开始时刻（上一轮公示结束）；
  * - 上报缺少轮次信息（State=0/EndTime=0）时按 FirstSeen 对齐周期网格推算；
  * - 上报轮次已过期时按状态机推进到当前周期（过期公示的报名数视为失效）。
  * 状态机阶段顺序：报名中(entry) → 公示(results) → 准备中(upcoming) → 报名中……
+ * 周期划分必须与 `lib/ffxiv/time/housingCycle` 的 cn profile 一致：同一锚点网格、
+ * 报名截止 = 网格 + 5 天（2026-12-05 教训：此处曾误写为报名 4 天，导致每轮报名期
+ * 最后一天地块被推算成「结果公示」，且截止时间显示早一天）。
  */
-const CN_CYCLE_ANCHOR_SEC = 1659970800 // 2022-08-08 23:00:00 +0800，公示期结束
-const CN_RESULTS_READY_SEC = 5 * 24 * 60 * 60 // 公示+准备期 5 天
-const CN_ENTRY_SEC = 4 * 24 * 60 * 60 // 报名期 4 天
-const CN_CYCLE_SEC = CN_ENTRY_SEC + CN_RESULTS_READY_SEC // 完整周期 9 天
+const CN_CYCLE_ANCHOR_SEC = 1659970800 // 2022-08-08 23:00:00 +0800，某轮报名开始时刻
+const CN_RESULTS_SEC = 4 * 24 * 60 * 60 // 公示期 4 天
+const CN_ENTRY_SEC = 5 * 24 * 60 * 60 // 报名期 5 天
+const CN_CYCLE_SEC = CN_ENTRY_SEC + CN_RESULTS_SEC // 完整周期 9 天
 
 /** 一个完整周期内没有任何确认上报的地块视为僵尸数据，不再展示 */
 const CN_STALE_AFTER_SEC = CN_CYCLE_SEC
@@ -152,13 +155,15 @@ function advanceCnCycle(state: number, endTimeSec: number, nowSec: number): CnCy
   let current = state
   while (boundary > 0 && nowSec >= boundary) {
     if (current === 1) {
-      boundary += CN_ENTRY_SEC
+      // 报名截止后进入公示，公示期持续到本轮结束
+      boundary += CN_RESULTS_SEC
       current = 2
     } else if (current === 2) {
       // 公示期结束：旧报名数失效，进入准备期
       current = 3
     } else {
-      boundary += CN_RESULTS_READY_SEC
+      // 上一轮公示结束后下一轮报名开始，报名期 5 天
+      boundary += CN_ENTRY_SEC
       current = 1
     }
   }
