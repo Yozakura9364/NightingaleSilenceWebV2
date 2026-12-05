@@ -53,12 +53,6 @@
                   {{ localName(entry.names, entry.itemId) }}
                 </span>
               </div>
-              <p class="island-rewards__content-source">
-                {{ t(islandTextKeys.rewardContentsSource) }}
-                <a v-if="item.contents.source?.url" :href="item.contents.source.url" target="_blank" rel="noreferrer">
-                  {{ item.contents.source.project || item.contents.source.url }}
-                </a>
-              </p>
             </details>
         </div>
       </div>
@@ -313,14 +307,5 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.island-rewards__content-source {
-  margin: 0;
-  color: var(--ns-color-text-muted);
-  font-size: 12px;
-}
-.island-rewards__content-source a {
-  color: var(--ns-color-accent-strong);
-  overflow-wrap: anywhere;
 }
 </style>
