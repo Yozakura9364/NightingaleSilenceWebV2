@@ -119,6 +119,9 @@ const seedUnlockByItemId = computed(() => {
   return map
 })
 
+// 种子只能在无人岛农田播种，不算对外奖励；奖励页不列出（图鉴「耕作物资」仍可查）。
+const seedItemIds = computed(() => new Set((cropsFile.value?.crops ?? []).map((crop) => crop.seedItemId)))
+
 const rewardItemById = computed(() => {
   const map = new Map<string, { icon: number | null; name: string }>()
   for (const shop of shops.value) {
@@ -143,7 +146,7 @@ const filteredShops = computed(() =>
   shops.value
     .map((shop) => ({
       ...shop,
-      items: shop.items.filter((item) => matchesName(item.names, item.id))
+      items: shop.items.filter((item) => !seedItemIds.value.has(item.itemId) && matchesName(item.names, item.id))
     }))
     .filter((shop) => shop.items.length > 0)
 )
