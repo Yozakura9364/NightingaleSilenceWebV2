@@ -107,6 +107,8 @@ export const islandUiMessages: UiMessageMap = {
   'island.rewardUnlockLabel': msg({ zh: '解锁成就', en: 'Unlock achievement', ja: '解放条件アチーブメント', ko: '해금 업적', fr: 'Succès requis', de: 'Erfolg zur Freischaltung' }),
   'island.rewardExchangeLabel': msg({ zh: '可兑换', en: 'Can be exchanged for', ja: '交換先', ko: '교환 가능', fr: 'Échangeable contre', de: 'Einlösbar für' }),
   'island.rewardContentsTitle': msg({ zh: '开箱可获得（{count} 种）', en: 'Possible contents ({count} items)', ja: '開封で入手可能（{count} 種）', ko: '개봉 시 획득 가능 ({count}종)', fr: 'Contenus possibles ({count})', de: 'Möglicher Inhalt ({count})' }),
+  'island.sectionQuestRewards': msg({ zh: '任务奖励', en: 'Quest Rewards', ja: 'クエスト報酬', ko: '퀘스트 보상', fr: 'Récompenses de quête', de: 'Questbelohnungen' }),
+  'island.rewardUnlocksLabel': msg({ zh: '达成后可购买', en: 'Unlocks purchase of', ja: '達成後に購入可能', ko: '달성 후 구매 가능', fr: 'Débloque l’achat de', de: 'Schaltet Kauf frei von' }),
   'island.achievementPointsUnit': msg({ zh: '点', en: 'pt', ja: '点', ko: '점', fr: 'pts', de: 'Pkt.' }),
   'island.guideDraftBadge': msg({ zh: '待审校', en: 'Draft — pending review', ja: '校閲待ち', ko: '검토 대기', fr: 'Brouillon — en révision', de: 'Entwurf — zur Prüfung' }),
   'island.workshopHoursUnit': msg({ zh: '小时', en: 'h', ja: '時間', ko: '시간', fr: 'h', de: 'Std.' }),

@@ -39,7 +39,7 @@ const MJI_SHEETS = [
   'MJIStockyardManagementTable',
   'MJIText'
 ]
-const EXTRA_SHEETS = ['EObjName', 'BNpcName', 'Item', 'Weather', 'SpecialShop', 'Achievement', 'Title']
+const EXTRA_SHEETS = ['EObjName', 'BNpcName', 'Item', 'Weather', 'SpecialShop', 'Achievement', 'Title', 'Quest']
 const ALL_SHEETS = [...MJI_SHEETS, ...EXTRA_SHEETS]
 
 const OUTPUT_DIR = new URL('../public/data/ffxiv/island/', import.meta.url)
@@ -59,6 +59,8 @@ const PHASE_ROUTES_URL = new URL('../data/island/workshop-phase-routes.json', im
 const REWARD_GROUPS_URL = new URL('../data/island/reward-shop-groups.json', import.meta.url)
 // 农田生长/收获常量（客户端无字段，wiki 桥接）。
 const CROP_CYCLE_URL = new URL('../data/island/crop-cycle.json', import.meta.url)
+// 无人岛任务桥接（任务名/前置链/通用任务图标；客户端 Quest 表无 Icon 列）。
+const ISLAND_QUESTS_URL = new URL('../data/island/island-quests.json', import.meta.url)
 // 百周欢迎度循环（社区确认的周序；patterns 1..100 对应 rotation id 0..99）。
 const WEEKLY_CYCLE_URL = new URL('../data/island/weekly-cycle.json', import.meta.url)
 // 无人岛特殊配给货箱的内容物清单（内容由服务器下发，客户端表无清单；社区上报桥接）。
@@ -265,6 +267,9 @@ const gatheringCoordsFile = JSON.parse(await readFile(fileURLToPath(GATHERING_CO
 const gatheringCoords = gatheringCoordsFile.map ?? {}
 // 等级解锁清单：rank → 条目数组（tool/seed/gather/build 解析为数据条目，feature 直传）。
 const rankUnlocksFile = JSON.parse(await readFile(fileURLToPath(RANK_UNLOCKS_URL), 'utf8'))
+// 无人岛任务桥接：七语任务名/前置链/通用任务图标/等级→开启任务映射（仅 R1 有实证）。
+const islandQuestsFile = JSON.parse(await readFile(fileURLToPath(ISLAND_QUESTS_URL), 'utf8'))
+const islandQuests = islandQuestsFile.quests
 // 岛建阶段工房路线桥接。
 const phaseRoutesFile = JSON.parse(await readFile(fileURLToPath(PHASE_ROUTES_URL), 'utf8'))
 const rewardGroupsFile = JSON.parse(await readFile(fileURLToPath(REWARD_GROUPS_URL), 'utf8'))
@@ -1037,6 +1042,46 @@ for (const group of rewardGroupEntries) {
   }
 }
 
+// 任务奖励 —— 桥接任务清单内的固定物品奖励（Quest 表 Reward[n] / ItemCountReward[n]）。
+// 奖励 id 与数量与语言无关，只读 chs 行；物品七语名与图标走 Item 表。
+// 仅输出有物品奖励的任务；开放等级取 unlock-ranks.json 的 quests 映射（社区 wiki，客户端无此字段）。
+const questRowsById = await tableByKey('chs', 'Quest')
+const questUnlockRanks = unlockRanksFile.quests ?? {}
+const questRewardEntries = []
+for (const quest of islandQuests) {
+  const row = questRowsById.get(quest.id)
+  if (!row) {
+    console.warn(`WARN island quest ${quest.id} not found in batch; quest rewards skipped`)
+    continue
+  }
+  if (row.ItemRewardType !== '1') {
+    console.warn(`WARN island quest ${quest.id} has ItemRewardType ${row.ItemRewardType}; rewards may not all be granted`)
+  }
+  const items = []
+  for (let index = 0; row[`Reward[${index}]`] !== undefined; index += 1) {
+    const itemId = row[`Reward[${index}]`]
+    if (!isFilled(itemId)) {
+      continue
+    }
+    const resolved = resolveRewardItem(itemId)
+    if (!resolved) {
+      console.warn(`WARN quest ${quest.id} reward item ${itemId} not found in batch; entry skipped`)
+      continue
+    }
+    items.push({ ...resolved, count: num(row[`ItemCountReward[${index}]`]) })
+  }
+  if (items.length === 0) {
+    continue
+  }
+  const unlockRank = questUnlockRanks[quest.id]
+  questRewardEntries.push({
+    id: quest.id,
+    names: quest.names,
+    unlockRank: Number.isInteger(unlockRank) && unlockRank > 0 ? unlockRank : null,
+    items
+  })
+}
+
 // achievements.json —— 无人岛成就 + 称号 + 商店解锁反查
 const titleNames = localizedColumn(
   new Map(await Promise.all(BATCH_LOCALES.map(async (locale) => [locale, (await table(locale, 'Title')).rows]))),
@@ -1296,7 +1341,9 @@ await writeJson('rewards.json', {
   version: 1,
   source: { ...sharedSource, detail: 'island-sources.json' },
   generatedAt,
-  shops: rewardGroupEntries
+  shops: rewardGroupEntries,
+  // 任务奖励（桥接任务清单内 Quest 表固定奖励；仅含有物品奖励的任务）
+  quests: questRewardEntries
 })
 
 await writeJson('achievements.json', {

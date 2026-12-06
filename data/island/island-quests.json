@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "nightingale.island.quests.v1",
+  "note": "无人岛任务桥接：客户端 Quest 表无 Icon 列且无等级映射；任务名取批次 wiki/mixed Quest.csv（ko/tc 缺表回退 en），图标统一用游戏任务图标 071141（071 段，2026-12-04 按用户指认从通用任务图标 071021 改为开拓任务专用图标，共享图标服务可拉）。previousId 为任务前置链（Quest 表 Previous 列）。levelQuest 映射：仅 R1 开启任务有数据实证，其余等级解锁无任务门槛。",
+  "source": {
+    "url": "https://github.com/ffxiv-teamcraft/ffxiv-datamining/tree/master/Quests",
+    "project": "ffxiv-datamining (Quest.csv via game client)",
+    "fetchedAt": "2026-12-03"
+  },
+  "questIconId": 71141,
+  "quests": [
+    {
+      "id": "70179",
+      "names": {
+        "zh": "出发！前往无人岛！",
+        "en": "Seeking Sanctuary",
+        "ja": "出航！ いざ、無人島へ！",
+        "fr": "Départ pour une vie de rêve !",
+        "de": "Sonne, Sand und Inselstrand",
+        "ko": "Seeking Sanctuary",
+        "tc": "Seeking Sanctuary"
+      },
+      "previousId": null
+    },
+    {
+      "id": "70180",
+      "names": {
+        "zh": "冒险者们的无人岛",
+        "en": "Seeing the Cieldalaes",
+        "ja": "冒険者たちの無人島",
+        "fr": "En quête des îles Cieldalaes",
+        "de": "Trautes Heim, Inselglück allein",
+        "ko": "Seeing the Cieldalaes",
+        "tc": "Seeing the Cieldalaes"
+      },
+      "previousId": "70179"
+    },
+    {
+      "id": "70181",
+      "names": {
+        "zh": "稀客？晚年的慢生活计划",
+        "en": "The Land, Wind, and Sea",
+        "ja": "珍客？ 老後のスローライフ計画",
+        "fr": "Bien profiter de ses congés",
+        "de": "Pensionierte Pioniere",
+        "ko": "The Land, Wind, and Sea",
+        "tc": "The Land, Wind, and Sea"
+      },
+      "previousId": "70179"
+    },
+    {
+      "id": "70265",
+      "names": {
+        "zh": "稀客？来自东方的访客",
+        "en": "A Far Eastern Yarn",
+        "ja": "珍客？ 東方からの来訪者！",
+        "fr": "Des invitées venues de loin",
+        "de": "Besuch aus Fernost",
+        "ko": "A Far Eastern Yarn",
+        "tc": "A Far Eastern Yarn"
+      },
+      "previousId": "70181"
+    },
+    {
+      "id": "70299",
+      "names": {
+        "zh": "稀客！享乐臭小子联盟",
+        "en": "An Ideal Marriage",
+        "ja": "珍客？ エンジョイ野郎ども",
+        "fr": "Petite balade entre amis",
+        "de": "Wie Pech und Schwefel",
+        "ko": "An Ideal Marriage",
+        "tc": "An Ideal Marriage"
+      },
+      "previousId": "70265"
+    },
+    {
+      "id": "70329",
+      "names": {
+        "zh": "大团圆？甜美的无人岛开拓秘闻",
+        "en": "The Sweetest Thing",
+        "ja": "大団円？ 幸せ無人島開拓",
+        "fr": "Un final flan-tastique !",
+        "de": "Paradiesische Glücksmomente",
+        "ko": "The Sweetest Thing",
+        "tc": "The Sweetest Thing"
+      },
+      "previousId": "70299"
+    },
+    {
+      "id": "70330",
+      "names": {
+        "zh": "外传故事？工作狂乐享无人岛",
+        "en": "Where Worries Melt Away",
+        "ja": "余談？ エンジョイ不足な野郎ども",
+        "fr": "Repos, soldats",
+        "de": "Sommerfrische leicht gemacht",
+        "ko": "Where Worries Melt Away",
+        "tc": "Where Worries Melt Away"
+      },
+      "previousId": "70329"
+    }
+  ],
+  "levelQuest": {
+    "1": "70179"
+  }
+}

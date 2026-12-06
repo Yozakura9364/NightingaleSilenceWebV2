@@ -26,7 +26,7 @@
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-12-04T19:53:12.551Z",
+  "generatedAt": "2026-12-06T13:27:47.658Z",
   "shops": [
     {
       "shopId": "1770601",
@@ -6228,6 +6228,383 @@
               }
             ]
           }
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "70181",
+      "names": {
+        "zh": "稀客？晚年的慢生活计划",
+        "en": "The Land, Wind, and Sea",
+        "ja": "珍客？ 老後のスローライフ計画",
+        "fr": "Bien profiter de ses congés",
+        "de": "Pensionierte Pioniere",
+        "ko": "The Land, Wind, and Sea",
+        "tc": "The Land, Wind, and Sea"
+      },
+      "unlockRank": 9,
+      "items": [
+        {
+          "itemId": "38212",
+          "icon": 42867,
+          "name": "海岛农场工作衫",
+          "names": {
+            "zh": "海岛农场工作衫",
+            "en": "Isle Farmhand's Work Shirt",
+            "ja": "アイルファーマー・ワークシャツ",
+            "ko": "섬농부 작업셔츠",
+            "tc": "海島農場工作衫",
+            "fr": "Chemise de travail de fermier insulaire",
+            "de": "Inselfarmer-Arbeitshemd"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "38213",
+          "icon": 56011,
+          "name": "海岛农场棉手套",
+          "names": {
+            "zh": "海岛农场棉手套",
+            "en": "Isle Farmhand's Cotton Gloves",
+            "ja": "アイルファーマー・コットングローブ",
+            "ko": "섬농부 목장갑",
+            "tc": "海島農場棉手套",
+            "fr": "Gants en coton de fermier insulaire",
+            "de": "Inselfarmer-Baumwollhandschuhe"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "38214",
+          "icon": 47897,
+          "name": "海岛农场宽松裤",
+          "names": {
+            "zh": "海岛农场宽松裤",
+            "en": "Isle Farmhand's Widebottoms",
+            "ja": "アイルファーマー・ワイドボトム",
+            "ko": "섬농부 통바지",
+            "tc": "海島農場寬鬆褲",
+            "fr": "Pantalarge de fermier insulaire",
+            "de": "Inselfarmer-Arbeitshose"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "38216",
+          "icon": 47898,
+          "name": "海岛农场磨边短裤",
+          "names": {
+            "zh": "海岛农场磨边短裤",
+            "en": "Isle Farmhand's Cutoffs",
+            "ja": "アイルファーマー・カットオフボトム",
+            "ko": "섬농부 찢은바지",
+            "tc": "海島農場磨邊短褲",
+            "fr": "Short de fermier insulaire",
+            "de": "Inselfarmer-Hose"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "38215",
+          "icon": 49494,
+          "name": "海岛农场靴",
+          "names": {
+            "zh": "海岛农场靴",
+            "en": "Isle Farmhand's Boots",
+            "ja": "アイルファーマー・ブーツ",
+            "ko": "섬농부 장화",
+            "tc": "海島農場靴",
+            "fr": "Bottes de fermier insulaire",
+            "de": "Inselfarmer-Stiefel"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "70265",
+      "names": {
+        "zh": "稀客？来自东方的访客",
+        "en": "A Far Eastern Yarn",
+        "ja": "珍客？ 東方からの来訪者！",
+        "fr": "Des invitées venues de loin",
+        "de": "Besuch aus Fernost",
+        "ko": "A Far Eastern Yarn",
+        "tc": "A Far Eastern Yarn"
+      },
+      "unlockRank": 12,
+      "items": [
+        {
+          "itemId": "39247",
+          "icon": 56529,
+          "name": "海岛牧人头饰",
+          "names": {
+            "zh": "海岛牧人头饰",
+            "en": "Isle Shepherd's Headdress",
+            "ja": "アイルシェパード・ヘッドドレス",
+            "ko": "섬목동 머리장식",
+            "tc": "海島牧人頭飾",
+            "fr": "Coiffe de berger insulaire",
+            "de": "Inselhirten-Kopfschmuck"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "39248",
+          "icon": 42908,
+          "name": "海岛牧人束腰衣",
+          "names": {
+            "zh": "海岛牧人束腰衣",
+            "en": "Isle Shepherd's Tunic",
+            "ja": "アイルシェパード・チュニック",
+            "ko": "섬목동 튜닉",
+            "tc": "海島牧人束腰衣",
+            "fr": "Tunique de berger insulaire",
+            "de": "Inselhirten-Tunika"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "39249",
+          "icon": 56047,
+          "name": "海岛牧人腕带",
+          "names": {
+            "zh": "海岛牧人腕带",
+            "en": "Isle Shepherd's Wristdress",
+            "ja": "アイルシェパード・リストドレス",
+            "ko": "섬목동 소매장식",
+            "tc": "海島牧人腕帶",
+            "fr": "Manchettes de berger insulaire",
+            "de": "Inselhirten-Armband"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "39250",
+          "icon": 47939,
+          "name": "海岛牧人打底裤",
+          "names": {
+            "zh": "海岛牧人打底裤",
+            "en": "Isle Shepherd's Bottoms",
+            "ja": "アイルシェパード・ボトム",
+            "ko": "섬목동 하의",
+            "tc": "海島牧人下身",
+            "fr": "Bas-de-corps de berger insulaire",
+            "de": "Inselhirten-Hose"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "39251",
+          "icon": 49534,
+          "name": "海岛牧人凉鞋",
+          "names": {
+            "zh": "海岛牧人凉鞋",
+            "en": "Isle Shepherd's Sandals",
+            "ja": "アイルシェパード・サンダル",
+            "ko": "섬목동 샌들",
+            "tc": "海島牧人涼鞋",
+            "fr": "Sandales de berger insulaire",
+            "de": "Inselhirten-Schnürsandalen"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "70299",
+      "names": {
+        "zh": "稀客！享乐臭小子联盟",
+        "en": "An Ideal Marriage",
+        "ja": "珍客？ エンジョイ野郎ども",
+        "fr": "Petite balade entre amis",
+        "de": "Wie Pech und Schwefel",
+        "ko": "An Ideal Marriage",
+        "tc": "An Ideal Marriage"
+      },
+      "unlockRank": 15,
+      "items": [
+        {
+          "itemId": "40426",
+          "icon": 56569,
+          "name": "男爵礼帽",
+          "names": {
+            "zh": "男爵礼帽",
+            "en": "Baronial Hat",
+            "ja": "バロニアル・ハット",
+            "ko": "남작 모자",
+            "tc": "男爵禮帽",
+            "fr": "Chapeau baronnial",
+            "de": "Freiherrlicher Hut"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "40427",
+          "icon": 42950,
+          "name": "男爵外套",
+          "names": {
+            "zh": "男爵外套",
+            "en": "Baronial Jacket",
+            "ja": "バロニアル・ジャケット",
+            "ko": "남작 재킷",
+            "tc": "男爵外套",
+            "fr": "Jaque baronniale",
+            "de": "Freiherrliche Jacke"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "40428",
+          "icon": 56084,
+          "name": "男爵护腕",
+          "names": {
+            "zh": "男爵护腕",
+            "en": "Baronial Wristwraps",
+            "ja": "バロニアル・リストラップ",
+            "ko": "남작 손목덮개",
+            "tc": "男爵護腕",
+            "fr": "Bandages baronniaux",
+            "de": "Freiherrliche Handgelenkschützer"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "40429",
+          "icon": 47980,
+          "name": "男爵及膝裤",
+          "names": {
+            "zh": "男爵及膝裤",
+            "en": "Baronial Culottes",
+            "ja": "バロニアル・キュロット",
+            "ko": "남작 치마바지",
+            "tc": "男爵及膝褲",
+            "fr": "Culotte baronniale",
+            "de": "Freiherrliche Kniebundhose"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "40430",
+          "icon": 49573,
+          "name": "男爵长靴",
+          "names": {
+            "zh": "男爵长靴",
+            "en": "Baronial Longboots",
+            "ja": "バロニアル・ロングブーツ",
+            "ko": "남작 긴장화",
+            "tc": "男爵長靴",
+            "fr": "Bottes baronniales",
+            "de": "Freiherrliche Stiefel"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "70329",
+      "names": {
+        "zh": "大团圆？甜美的无人岛开拓秘闻",
+        "en": "The Sweetest Thing",
+        "ja": "大団円？ 幸せ無人島開拓",
+        "fr": "Un final flan-tastique !",
+        "de": "Paradiesische Glücksmomente",
+        "ko": "The Sweetest Thing",
+        "tc": "The Sweetest Thing"
+      },
+      "unlockRank": 19,
+      "items": [
+        {
+          "itemId": "41581",
+          "icon": 42994,
+          "name": "海岛休假衬衫",
+          "names": {
+            "zh": "海岛休假衬衫",
+            "en": "Recreationisle Shirt",
+            "ja": "アイルレクリエーション・シャツ",
+            "ko": "섬휴가객 셔츠",
+            "tc": "海島休假襯衫",
+            "fr": "Chemise de loisir insulaire",
+            "de": "Inselfreizeit-Hemd"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "41582",
+          "icon": 56121,
+          "name": "海岛休假潜水表",
+          "names": {
+            "zh": "海岛休假潜水表",
+            "en": "Recreationisle Dive Watch",
+            "ja": "アイルレクリエーション・ダイバーズウォッチ",
+            "ko": "섬휴가객 방수 시계",
+            "tc": "海島休假潛水表",
+            "fr": "Montre de plongée de loisir insulaire",
+            "de": "Inselfreizeit-Tauchuhr"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "41583",
+          "icon": 57522,
+          "name": "海岛休假五分裤",
+          "names": {
+            "zh": "海岛休假五分裤",
+            "en": "Recreationisle Halfslops",
+            "ja": "アイルレクリエーション・ハーフパンツ",
+            "ko": "섬휴가객 반바지",
+            "tc": "海島休假五分褲",
+            "fr": "Bermuda de loisir insulaire",
+            "de": "Inselfreizeit-Hose"
+          },
+          "count": 1
+        },
+        {
+          "itemId": "41584",
+          "icon": 49616,
+          "name": "海岛休假皮鞋",
+          "names": {
+            "zh": "海岛休假皮鞋",
+            "en": "Recreationisle Shoes",
+            "ja": "アイルレクリエーション・シューズ",
+            "ko": "섬휴가객 신발",
+            "tc": "海島休假皮鞋",
+            "fr": "Chaussures de loisir insulaire",
+            "de": "Inselfreizeit-Schuhe"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "70330",
+      "names": {
+        "zh": "外传故事？工作狂乐享无人岛",
+        "en": "Where Worries Melt Away",
+        "ja": "余談？ エンジョイ不足な野郎ども",
+        "fr": "Repos, soldats",
+        "de": "Sommerfrische leicht gemacht",
+        "ko": "Where Worries Melt Away",
+        "tc": "Where Worries Melt Away"
+      },
+      "unlockRank": null,
+      "items": [
+        {
+          "itemId": "36081",
+          "icon": 24458,
+          "name": "加雷马奶酪",
+          "names": {
+            "zh": "加雷马奶酪",
+            "en": "Garlean Cheese",
+            "ja": "ガレアンチーズ",
+            "ko": "갈레안 치즈",
+            "tc": "加雷馬乳酪",
+            "fr": "Fromage garlemaldais",
+            "de": "Garleischer Käse"
+          },
+          "count": 6
         }
       ]
     }

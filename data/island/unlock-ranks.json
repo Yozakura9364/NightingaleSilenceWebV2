@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ffxiv.island.unlockRanks.v1",
-  "note": "采集工具与种子的开拓等级解锁门槛：游戏 CSV 不含购买/制作解锁等级，映射取自社区 wiki 核对数据。crops 键为商店种子物品 id（由 MJIItemPouch.Crop 反查），不是 MJICropSeed.Item 的收获作物 id。",
+  "note": "采集工具与种子的开拓等级解锁门槛：游戏 CSV 不含购买/制作解锁等级，映射取自社区 wiki 核对数据。crops 键为商店种子物品 id（由 MJIItemPouch.Crop 反查），不是 MJICropSeed.Item 的收获作物 id。quests 键为任务桥接（island-quests.json）中的任务 id → 任务开放所需开拓等级：客户端 Quest 表无此字段，取自 Island_Sanctuary 页的任务线与逐级进度表（两处一致）；仅登记 wiki 写明等级的任务，wiki 未写明的不登记。",
   "source": [
     {
       "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Tools",
@@ -11,6 +11,11 @@
       "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Sanctuary",
       "role": "种子解锁等级",
       "fetchedAt": "2026-11-22"
+    },
+    {
+      "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Sanctuary",
+      "role": "任务开放所需开拓等级",
+      "fetchedAt": "2026-12-06"
     }
   ],
   "tools": {
@@ -46,5 +51,11 @@
     "41640": 18,
     "41641": 18,
     "41642": 18
+  },
+  "quests": {
+    "70181": 9,
+    "70265": 12,
+    "70299": 15,
+    "70329": 19
   }
 }

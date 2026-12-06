@@ -58,6 +58,33 @@
         </div>
       </div>
 
+      <!-- 任务奖励：桥接任务清单在 Quest 表的固定奖励（全部发放）；开放等级来自社区 wiki -->
+      <div v-if="filteredQuests.length" class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
+        <h2>
+          {{ t(islandTextKeys.sectionQuestRewards) }}
+          <small>{{ filteredQuests.length }}</small>
+        </h2>
+        <div class="island-codex__list">
+          <article v-for="quest in filteredQuests" :key="quest.id" class="island-rewards__achievement">
+            <div class="island-rewards__achievement-main">
+              <strong>{{ localName(quest.names, quest.id) }}</strong>
+              <small v-if="quest.unlockRank">{{ t(islandTextKeys.unlockRankLabel) }} {{ quest.unlockRank }}</small>
+            </div>
+            <div class="island-rewards__unlocks">
+              <span
+                v-for="entry in quest.items"
+                :key="`${quest.id}-${entry.itemId}`"
+                class="island-rewards__unlock-chip"
+              >
+                <IslandItemIcon :icon="entry.icon" :alt="localName(entry.names, entry.itemId)" />
+                {{ localName(entry.names, entry.itemId) }}
+                <span v-if="entry.count > 1"> ×{{ entry.count }}</span>
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
+
       <div class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
         <h2>{{ t(islandTextKeys.sectionAchievements) }}</h2>
         <div class="island-codex__list">
@@ -73,7 +100,7 @@
             </div>
             <p class="island-rewards__achievement-desc">{{ achievement.description }}</p>
             <div v-if="achievement.unlockedItems.length" class="island-rewards__unlocks">
-              <span class="island-rewards__unlocks-label">{{ t(islandTextKeys.rewardUnlockLabel) }}:</span>
+              <span class="island-rewards__unlocks-label">{{ t(islandTextKeys.rewardUnlocksLabel) }}:</span>
               <span
                 v-for="link in achievement.unlockedItems"
                 :key="`${link.shopId}-${link.itemId}`"
@@ -97,7 +124,13 @@ import IslandCodexRow from '@/pages/island/components/IslandCodexRow.vue'
 import IslandFilterBar from '@/pages/island/components/IslandFilterBar.vue'
 import IslandItemIcon from '@/pages/island/components/IslandItemIcon.vue'
 import { pickIslandName } from '@/lib/island/localization'
-import type { IslandAchievement, IslandCropsFile, IslandRewardItem, IslandRewardShop } from '@/lib/island/types'
+import type {
+  IslandAchievement,
+  IslandCropsFile,
+  IslandRewardItem,
+  IslandRewardQuest,
+  IslandRewardShop
+} from '@/lib/island/types'
 import { loadIslandAchievements, loadIslandCrops, loadIslandRewards } from '@/services/island/islandApi'
 import { islandTextKeys } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
@@ -106,6 +139,7 @@ const { t, current } = useLocale()
 const loading = ref(true)
 const error = ref(false)
 const shops = ref<IslandRewardShop[]>([])
+const quests = ref<IslandRewardQuest[]>([])
 const achievements = ref<IslandAchievement[]>([])
 const cropsFile = ref<IslandCropsFile | null>(null)
 const query = ref('')
@@ -154,6 +188,13 @@ const filteredShops = computed(() =>
 
 const filteredAchievements = computed(() =>
   achievements.value.filter((achievement) => matchesName(achievement.names, achievement.id))
+)
+
+// 任务奖励按任务名或任一奖励物品名匹配；命中时保留该任务的全部奖励（套装是一个整体）。
+const filteredQuests = computed(() =>
+  quests.value.filter(
+    (quest) => matchesName(quest.names, quest.id) || quest.items.some((entry) => matchesName(entry.names, entry.itemId))
+  )
 )
 
 function shopLabel(shop: IslandRewardShop) {
@@ -210,6 +251,7 @@ onMounted(async () => {
       loadIslandCrops()
     ])
     shops.value = rewardsFile.shops
+    quests.value = rewardsFile.quests ?? []
     achievements.value = achievementsFile.achievements
     cropsFile.value = crops
   } catch {

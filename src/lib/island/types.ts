@@ -342,9 +342,30 @@ export interface IslandRewardShop {
   items: IslandRewardItem[]
 }
 
+/** 任务奖励物品（Quest 表 Reward[n]，任务完成全部发放） */
+export interface IslandRewardQuestItem {
+  itemId: string
+  icon: number | null
+  name: string
+  names: IslandLocaleNames
+  /** ItemCountReward[n] */
+  count: number
+}
+
+/** 无人岛任务的物品奖励（rewards.json；仅含有物品奖励的任务，按任务桥接顺序） */
+export interface IslandRewardQuest {
+  id: string
+  names: IslandLocaleNames
+  /** 任务开放所需开拓等级（社区 wiki 桥接；wiki 未写明的任务为 null） */
+  unlockRank: number | null
+  items: IslandRewardQuestItem[]
+}
+
 export interface IslandRewardsFile extends IslandDataFileBase {
   schemaVersion: 'ffxiv.island.rewards.v1'
   shops: IslandRewardShop[]
+  /** 任务奖励；旧切片可缺省 */
+  quests?: IslandRewardQuest[]
 }
 
 /** 无人岛成就（achievements.json） */

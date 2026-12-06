@@ -103,6 +103,8 @@ export const islandTextKeys = {
   rewardUnlockLabel: 'island.rewardUnlockLabel',
   rewardExchangeLabel: 'island.rewardExchangeLabel',
   rewardContentsTitle: 'island.rewardContentsTitle',
+  sectionQuestRewards: 'island.sectionQuestRewards',
+  rewardUnlocksLabel: 'island.rewardUnlocksLabel',
   achievementPointsUnit: 'island.achievementPointsUnit',
   guideDraftBadge: 'island.guideDraftBadge',
   workshopHoursUnit: 'island.workshopHoursUnit',

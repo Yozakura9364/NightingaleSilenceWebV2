@@ -333,6 +333,30 @@ assert(Array.isArray(rewards.shops) && rewards.shops.length > 0, 'rewards.json: 
     }
   }
 }
+// 任务奖励（Quest 表固定奖励，仅含有物品奖励的任务）：非空、任务 id 唯一、七语名；
+// 物品非空且 id 唯一、数量为正整数；unlockRank 为 null 或正整数；
+// 任务奖励物品不与商店物品重复（客户端数据中两者不相交）。
+assert(Array.isArray(rewards.quests) && rewards.quests.length > 0, 'rewards.json: quests must be a non-empty array')
+{
+  const shopItemIds = new Set(rewards.shops.flatMap((group) => group.items.map((item) => item.itemId)))
+  const questIds = new Set()
+  for (const quest of rewards.quests) {
+    const id = String(quest?.id ?? '').trim()
+    assert(id, 'rewards.json: quest missing id')
+    assert(!questIds.has(id), `rewards.json: duplicate quest id ${id}`)
+    questIds.add(id)
+    checkNames('rewards.json', quest.names, `quest ${id}`)
+    checkList('rewards.json', `quest ${id} items`, quest.items, { idField: 'itemId' })
+    for (const entry of quest.items) {
+      assert(Number.isInteger(entry.count) && entry.count > 0, `rewards.json: invalid quest reward count on ${id}`)
+      assert(!shopItemIds.has(entry.itemId), `rewards.json: quest reward ${entry.itemId} is also a shop item`)
+    }
+    assert(
+      quest.unlockRank === null || (Number.isInteger(quest.unlockRank) && quest.unlockRank > 0),
+      `rewards.json: invalid unlockRank on quest ${id}`
+    )
+  }
+}
 const materielContainerBridge = (sources.bridges ?? []).find((bridge) => bridge.schemaVersion === 'ffxiv.island.materielContainer.v1')
 assert(materielContainerBridge, 'island-sources.json: missing materiel container bridge')
 

@@ -198,7 +198,8 @@ const islandSheets = (locale) => ({
   SpecialShop: `key,0,1,2,3,4,5,6\n#,Name,Item{Receive}[0][0],Item{Cost}[0][0],Count{Cost}[0][0],AchievementUnlock[0],PatchNumber[0],Count{Receive}[0][0]\nint32,str,Item,Item,uint32,uint32,uint32,uint32\n1770601,"",37628,37549,24000,3089,620,1\n1770604,"",37585,37549,2,0,620,1\n1770734,"",37679,37585,200,0,650,1\n`,
   Achievement: `key,0,1,2,3,4,5,6,7\n#,AchievementCategory,Name,Description,Unknown0,Unknown1,Points,Title,Unknown3\nint32,int32,str,str,byte,byte,uint16,uint16,uint32\n3089,12,无人岛的资深开拓者,在开拓无人岛的开拓等级升到10级。,0,0,10,645,0\n`,
   Title: `key,0,1,2,3\n#,Masculine,Feminine,IsPrefix,Order\nint32,str,str,bit&01,uint16\n645,无人岛开拓者,无人岛开拓者,False,0\n`,
-  Item: `key,0,1\n#,Singular,Name\nint32,str,str\n37551,PalmLeaf,棕榈叶-${locale}\n37585,Seed,种子-${locale}\n37595,Produce,作物-${locale}\n37603,Milk,乳汁-${locale}\n37628,Potion,药水-${locale}\n37679,Axe,斧头-${locale}\n`
+  Item: `key,0,1\n#,Singular,Name\nint32,str,str\n37551,PalmLeaf,棕榈叶-${locale}\n37585,Seed,种子-${locale}\n37595,Produce,作物-${locale}\n37603,Milk,乳汁-${locale}\n37628,Potion,药水-${locale}\n37679,Axe,斧头-${locale}\n38212,FarmShirt,农场工作衫-${locale}\n`,
+  Quest: `key,0,1,2,3,4,5,6\n#,Name,Reward[0],Reward[1],ItemCountReward[0],ItemCountReward[1],ItemRewardType\nint32,str,Item,Item,uint32,uint32,byte\n70181,Quest-${locale},38212,37595,1,2,1\n`
 })
 
 async function islandFixture(t) {
@@ -307,6 +308,20 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   // 非代价条目不挂 exchanges；夹具无货箱 41667，故不挂 contents
   assert.equal(rewards.shops[0].items[0].exchanges, undefined)
   assert.equal(rewards.shops.flatMap((group) => group.items).some((item) => item.contents), false)
+  // 任务奖励：桥接任务清单内的 Quest 表固定奖励（夹具只有 70181 一行，其余任务告警跳过）；
+  // 开放等级取 unlock-ranks.json 的 quests 映射，任务名取任务桥接。
+  assert.equal(rewards.quests.length, 1)
+  assert.equal(rewards.quests[0].id, '70181')
+  assert.equal(rewards.quests[0].names.zh, '稀客？晚年的慢生活计划')
+  assert.equal(rewards.quests[0].unlockRank, 9)
+  assert.deepEqual(
+    rewards.quests[0].items.map((entry) => [entry.itemId, entry.count]),
+    [
+      ['38212', 1],
+      ['37595', 2]
+    ]
+  )
+  assert.equal(rewards.quests[0].items[0].names.zh, '农场工作衫-chs')
   const achievements = JSON.parse(await readFile(path.join(output, 'achievements.json'), 'utf8'))
   assert.equal(achievements.achievements.length, 1)
   assert.equal(achievements.achievements[0].title.name, '无人岛开拓者')
@@ -323,6 +338,13 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   assert.equal(sources.source.source_batch_id, f.manifest.batch_id)
   assert.ok(sources.bridges.some((bridge) => bridge.schemaVersion === 'ffxiv.island.weeklyCycle.v1' && bridge.anchorMs === 1661241600000))
   assert.ok(sources.bridges.some((bridge) => bridge.schemaVersion === 'ffxiv.island.materielContainer.v1' && bridge.source?.url === 'https://xivstats.com/data/RandomCoffers.json'))
+  // 任务开放等级的来源登记在 unlock-ranks 桥接的 source 里（来源文件只登记 note/source，不含映射本身）
+  assert.ok(
+    sources.bridges.some(
+      (bridge) =>
+        bridge.schemaVersion === 'ffxiv.island.unlockRanks.v1' && bridge.source?.some((entry) => entry.role === '任务开放所需开拓等级')
+    )
+  )
   execFileSync(process.execPath, ['--import', pathToFileURL(f.preload).href, path.join(projectRoot, 'scripts/check-island-catalog.mjs')], {
     encoding: 'utf8',
     cwd: projectRoot,
