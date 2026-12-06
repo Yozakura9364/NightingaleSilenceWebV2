@@ -54,6 +54,7 @@
                 </span>
               </div>
             </details>
+          </template>
         </div>
       </div>
 
@@ -165,6 +166,7 @@ function shopLabel(shop: IslandRewardShop) {
 function itemName(item: IslandRewardItem) {
   return pickIslandName(item.names, current.value) || item.id
 }
+
 /** 兑换目标与内容物的本地化名称（旧切片缺名称时回退物品 id）。 */
 function localName(names: Record<string, string>, fallback: string) {
   return pickIslandName(names, current.value) || fallback
@@ -268,7 +270,6 @@ onMounted(async () => {
 }
 .island-rewards__unlock-chip :deep(.island-icon) {
   width: 20px;
-  height: 20px;
   height: 20px;
 }
 /* 奖励条目的附加信息：紧贴该条目之下的第二张卡片 */
