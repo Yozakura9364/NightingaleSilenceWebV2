@@ -2,17 +2,7 @@
   <main class="ns-page housing-page">
     <div class="ns-page-shell housing-shell">
       <header class="housing-header">
-        <div class="housing-header__top">
-          <h1 class="housing-header__title">{{ t(housingTextKeys.title) }}</h1>
-          <button
-            type="button"
-            class="housing-header__refresh"
-            :disabled="activeLoading"
-            @click="refresh"
-          >
-            {{ activeLoading ? t(housingTextKeys.refreshing) : t(housingTextKeys.refresh) }}
-          </button>
-        </div>
+        <h1 class="housing-header__title">{{ t(housingTextKeys.title) }}</h1>
       </header>
 
       <AppTabs
@@ -28,9 +18,8 @@
         v-if="isObservations"
         :region="activeRegion"
         :world-id="activeServerId"
-        :refresh-count="observationRefreshCount"
+        :refresh-count="0"
         :now="now"
-        @loading="observationLoading = $event"
       />
       <HousingDistrictGuide v-else-if="housingTab === 'districts'" />
       <template v-else>
@@ -238,10 +227,6 @@ const activeRegion = computed(() => isObservations.value ? observationSelection.
 const activeServerId = computed(() =>
   isObservations.value ? observationSelection.value.worldId : selectedServerId.value
 )
-const observationLoading = ref(false)
-const observationRefreshCount = ref(0)
-const activeLoading = computed(() => isObservations.value ? observationLoading.value : loading.value)
-
 type HousingTab = 'plots' | 'districts'
 const housingTab = ref<HousingTab>('plots')
 const housingTabItems = computed(() => [
@@ -284,7 +269,8 @@ onMounted(() => {
     now.value = Date.now()
   }, 30_000)
   if (!isObservations.value) {
-    void initialize()
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    void initialize(navigation?.type !== 'reload')
   }
 })
 
@@ -318,21 +304,21 @@ function readInitialServerId(): number {
   return defaultServerIdByRegion[region.value]
 }
 
-async function initialize(): Promise<void> {
+async function initialize(useCache = true): Promise<void> {
   if (region.value !== 'global') {
     // CN 服务器列表是静态数据，同步校验后即可发起地块请求
     alignServerIdToRegion()
   }
   // 地块请求只依赖 selectedServerId（localStorage/默认值），与世界列表并行拉取，
   // 避免 paissa 两个慢请求串行叠加拖慢首屏数据
-  const plotsTask = loadServerData(true).catch(() => {})
+  const plotsTask = loadServerData(useCache).catch(() => {})
   if (region.value === 'global') {
     await ensureWorlds()
     const before = selectedServerId.value
     alignServerIdToRegion()
     if (selectedServerId.value !== before) {
       // 记住的服务器在世界列表中不存在：按校正后的服务器重拉地块
-      await loadServerData(true)
+      await loadServerData(useCache)
     }
   }
   await plotsTask
@@ -431,15 +417,6 @@ function onServerChange(serverId: number): void {
   selectedServerId.value = serverId
   saveSelectedServer(region.value, serverId)
   void loadServerData(true)
-}
-
-function refresh(): void {
-  if (isObservations.value) {
-    observationRefreshCount.value += 1
-    return
-  }
-  clearCachedPlots(region.value, selectedServerId.value)
-  void loadServerData(false)
 }
 
 function retry(): void {
@@ -593,43 +570,12 @@ const plotGroups = computed<PlotGroup[]>(() =>
   gap: 10px;
 }
 
-.housing-header__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .housing-header__title {
   margin: 0;
   color: var(--housing-ink);
   font-family: var(--ns-font-ui);
   font-size: 20px;
   font-weight: 800;
-}
-
-.housing-header__refresh {
-  min-height: 32px;
-  padding: 0 16px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface);
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.housing-header__refresh:hover:not(:disabled) {
-  border-color: var(--ns-color-border-strong);
-  background: var(--ns-color-bg-soft);
-}
-
-.housing-header__refresh:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .housing-header__controls {
