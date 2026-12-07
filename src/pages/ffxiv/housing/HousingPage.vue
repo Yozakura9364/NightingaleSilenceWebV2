@@ -48,39 +48,15 @@
             :disabled="loading"
             @update:model-value="onServerChange"
           />
-          <label class="housing-controls__sort">
-            <span>{{ t(housingTextKeys.sortLabel) }}</span>
-            <select v-model="sortBy">
-              <option value="default">{{ t(housingTextKeys.sortDefault) }}</option>
-              <option value="priceAsc">{{ t(housingTextKeys.sortPriceAsc) }}</option>
-              <option value="priceDesc">{{ t(housingTextKeys.sortPriceDesc) }}</option>
-              <option value="entriesAsc">{{ t(housingTextKeys.sortEntriesAsc) }}</option>
-              <option value="entriesDesc">{{ t(housingTextKeys.sortEntriesDesc) }}</option>
-              <option value="scanDesc">{{ t(housingTextKeys.sortScanDesc) }}</option>
-            </select>
-          </label>
+          <HousingFilterBar
+            v-model:size="filters.size"
+            v-model:audience="filters.audience"
+            v-model:group="filters.group"
+          />
         </div>
-        <HousingFilterBar
-          v-model:size="filters.size"
-          v-model:audience="filters.audience"
-          v-model:cycle="filters.cycle"
-          v-model:group="filters.group"
-        />
         <HousingPreferences v-model:preferences="preferences" />
       </div>
-      <p class="housing-header__updated">{{ updatedAtText }}</p>
       <HousingLotteryClock :region="region" />
-
-      <div class="housing-summary">
-        <span class="housing-summary__total">
-          <span class="housing-summary__label">{{ t(housingTextKeys.summaryTotalLabel) }}</span>
-          <strong class="housing-summary__value">{{ summaryText }}</strong>
-        </span>
-        <span v-for="group in plotGroups" :key="group.key" class="housing-summary__district">
-          <span class="housing-summary__district-name">{{ group.label }}</span>
-          <span class="housing-summary__district-count">{{ group.countText }}</span>
-        </span>
-      </div>
 
       <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
         <h2 class="housing-district__title">
@@ -213,7 +189,6 @@ import HousingServerPicker from './components/HousingServerPicker.vue'
 import HousingFilterBar from './components/HousingFilterBar.vue'
 import type {
   HousingAudienceFilter,
-  HousingCycleFilter,
   HousingGroupFilter,
   HousingSizeFilter
 } from './components/HousingFilterBar.vue'
@@ -229,7 +204,6 @@ interface HousingFilters {
   group: HousingGroupFilter
   size: HousingSizeFilter
   audience: HousingAudienceFilter
-  cycle: HousingCycleFilter
 }
 
 const { t } = useLocale()
@@ -280,12 +254,10 @@ function selectObservationWorld(region: HousingRegionKey, worldId: number): void
 }
 
 // 三个筛选字段通过 defineModel 双向绑定，整体保持 ref 响应性
-const filters = ref<HousingFilters>({ group: 'district', size: 'all', audience: 'all', cycle: 'current' })
+const filters = ref<HousingFilters>({ group: 'district', size: 'all', audience: 'all' })
 // 心仪地块偏好：命中当前服务器在售地块时自动置顶
 const preferences = ref<PlotPreference[]>(loadPreferences())
 watch(preferences, (value) => savePreferences(value), { deep: true })
-type SortMode = 'default' | 'priceAsc' | 'priceDesc' | 'entriesAsc' | 'entriesDesc' | 'scanDesc'
-const sortBy = ref<SortMode>('default')
 // 大区分组默认折叠（>100 条），用户手动切换覆盖默认值
 const groupCollapseOverrides = ref<Record<string, boolean>>({})
 
@@ -475,14 +447,6 @@ function retry(): void {
   void loadServerData(false)
 }
 
-const updatedAtText = computed(() => {
-  const updatedAt = serverData.value?.updatedAt ?? null
-  if (updatedAt === null) {
-    return t(housingTextKeys.unknownUpdatedAt)
-  }
-  return `${t(housingTextKeys.updatedAtLabel)} ${new Date(updatedAt).toLocaleString()}`
-})
-
 interface PlotGroup {
   /** 组标识：区域分组用 districtId，尺寸分组用 size 名 */
   key: string
@@ -511,13 +475,8 @@ const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
         return false
       }
     }
-    if (filters.value.cycle !== 'all') {
-      const cycles = filters.value.cycle === 'current' ? ['entry', 'results'] : ['upcoming']
-      if (!cycles.includes(plot.phase)) {
-        return false
-      }
-    }
-    return true
+    // 移除轮次切换后继续展示本轮地块。
+    return plot.phase === 'entry' || plot.phase === 'results'
   })
 })
 
@@ -545,33 +504,6 @@ function byLocation(a: Plot, b: Plot): number {
   return a.districtId - b.districtId || a.ward - b.ward || a.plot - b.plot
 }
 
-function comparePlots(a: Plot, b: Plot): number {
-  switch (sortBy.value) {
-    case 'priceAsc':
-      return a.price - b.price || byLocation(a, b)
-    case 'priceDesc':
-      return b.price - a.price || byLocation(a, b)
-    case 'entriesAsc': {
-      // 报名数未知的地块排最后，0 人报名优先
-      const av = a.entries === null ? Number.MAX_SAFE_INTEGER : a.entries
-      const bv = b.entries === null ? Number.MAX_SAFE_INTEGER : b.entries
-      return av - bv || byLocation(a, b)
-    }
-    case 'entriesDesc': {
-      const av = a.entries === null ? -1 : a.entries
-      const bv = b.entries === null ? -1 : b.entries
-      return bv - av || byLocation(a, b)
-    }
-    case 'scanDesc': {
-      const av = a.lastUpdatedAt ?? 0
-      const bv = b.lastUpdatedAt ?? 0
-      return bv - av || byLocation(a, b)
-    }
-    default:
-      return byLocation(a, b)
-  }
-}
-
 function districtLabelFor(plot: HousingServerData['plots'][number]): string {
   return plot.districtNameKey ? t(plot.districtNameKey) : plot.districtNameFallback
 }
@@ -595,7 +527,7 @@ const districtGroups = computed<PlotGroup[]>(() => {
   }
   return [...groups.entries()]
     .map(([districtId, plots]) => {
-      plots.sort(comparePlots)
+      plots.sort(byLocation)
       return {
         key: String(districtId),
         label: districtLabelFor(plots[0]),
@@ -618,7 +550,7 @@ const sizeGroups = computed<PlotGroup[]>(() => {
     .filter((size) => groups.has(size))
     .map((size) => {
       const plots = groups.get(size) ?? []
-      plots.sort(comparePlots)
+      plots.sort(byLocation)
       return {
         key: size,
         label: sizeLabelFor(plots[0]),
@@ -631,11 +563,6 @@ const sizeGroups = computed<PlotGroup[]>(() => {
 const plotGroups = computed<PlotGroup[]>(() =>
   filters.value.group === 'size' ? sizeGroups.value : districtGroups.value
 )
-
-const summaryText = computed(() => {
-  const count = baseFilteredPlots.value.length
-  return count === 0 ? t(housingTextKeys.summaryEmpty) : `${count}${t(housingTextKeys.plotCountUnit)}`
-})
 </script>
 
 <style scoped>
@@ -712,64 +639,7 @@ const summaryText = computed(() => {
   gap: 12px;
 }
 
-.housing-header__updated {
-  margin: 0;
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.housing-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.housing-summary__total {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.housing-summary__label {
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.housing-summary__value {
-  color: var(--housing-accent);
-  font-family: var(--ns-font-data);
-  font-size: 16px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.housing-summary__district {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.housing-summary__district-name {
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.housing-summary__district-count {
-  color: var(--housing-ink);
-  font-family: var(--ns-font-data);
-  font-size: 12px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 控制面板：区服选择、筛选、排序、心仪地块集中一处 */
+/* 控制面板：区服选择、筛选和心仪地块集中一处 */
 .housing-controls {
   display: grid;
   gap: 10px;
@@ -784,28 +654,6 @@ const summaryText = computed(() => {
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-sm);
   background: var(--ns-color-surface);
-}
-
-.housing-controls__sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.housing-controls__sort select {
-  min-height: 28px;
-  padding: 0 8px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-xs);
-  background: var(--ns-color-surface);
-  color: var(--housing-ink);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .housing-summary__fav {

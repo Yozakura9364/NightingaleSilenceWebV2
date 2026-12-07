@@ -1,24 +1,22 @@
 <template>
-  <div class="housing-filter-bar">
-    <div
-      v-for="group in filterGroups"
-      :key="group.key"
-      class="housing-filter-bar__group"
-      role="group"
-      :aria-label="group.label"
-    >
-      <span class="housing-filter-bar__label">{{ group.label }}</span>
-      <div class="housing-filter-bar__options">
-        <button
-          v-for="option in group.options"
-          :key="option.value"
-          type="button"
-          :aria-pressed="group.model.value === option.value"
-          @click="select(group.key, option.value)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
+  <div
+    v-for="group in filterGroups"
+    :key="group.key"
+    class="housing-filter-bar__group"
+    role="group"
+    :aria-label="group.label"
+  >
+    <span class="housing-filter-bar__label">{{ group.label }}</span>
+    <div class="housing-filter-bar__options">
+      <button
+        v-for="option in group.options"
+        :key="option.value"
+        type="button"
+        :aria-pressed="group.model.value === option.value"
+        @click="select(group.key, option.value)"
+      >
+        {{ option.label }}
+      </button>
     </div>
   </div>
 </template>
@@ -30,12 +28,10 @@ import { useLocale } from '@/stores/locale'
 
 export type HousingSizeFilter = 'all' | 'small' | 'medium' | 'large' | 'ml'
 export type HousingAudienceFilter = 'all' | 'individual' | 'freeCompany'
-export type HousingCycleFilter = 'all' | 'current' | 'next'
 export type HousingGroupFilter = 'district' | 'size'
 
 const size = defineModel<HousingSizeFilter>('size', { required: true })
 const audience = defineModel<HousingAudienceFilter>('audience', { required: true })
-const cycle = defineModel<HousingCycleFilter>('cycle', { required: true })
 const group = defineModel<HousingGroupFilter>('group', { required: true })
 
 const { t } = useLocale()
@@ -71,43 +67,21 @@ const filterGroups = computed(() => [
       { value: 'individual' as const, label: t(housingTextKeys.audienceIndividual) },
       { value: 'freeCompany' as const, label: t(housingTextKeys.audienceFreeCompany) }
     ]
-  },
-  {
-    key: 'cycle' as const,
-    label: t(housingTextKeys.filterCycleLabel),
-    model: cycle,
-    options: [
-      { value: 'all' as const, label: t(housingTextKeys.filterAll) },
-      { value: 'current' as const, label: t(housingTextKeys.filterCycleCurrent) },
-      { value: 'next' as const, label: t(housingTextKeys.filterCycleNext) }
-    ]
   }
 ])
 
-function select(key: 'size' | 'audience' | 'cycle' | 'group', value: string): void {
+function select(key: 'size' | 'audience' | 'group', value: string): void {
   if (key === 'size') {
     size.value = value as HousingSizeFilter
   } else if (key === 'audience') {
     audience.value = value as HousingAudienceFilter
-  } else if (key === 'group') {
-    group.value = value as HousingGroupFilter
   } else {
-    cycle.value = value as HousingCycleFilter
+    group.value = value as HousingGroupFilter
   }
 }
 </script>
 
 <style scoped>
-.housing-filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 12px 16px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface);
-}
-
 .housing-filter-bar__group {
   display: inline-flex;
   align-items: center;
