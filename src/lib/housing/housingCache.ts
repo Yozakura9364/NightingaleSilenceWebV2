@@ -72,11 +72,14 @@ export function saveSelectedServer(region: HousingRegionKey, serverId: number): 
 
 const PREFERENCES_KEY = 'ns-housing:preferences'
 
-/** 心仪地块偏好：district 为区名 slug（mist/lavenderBeds/...），ward 为 null 时匹配所有小区 */
+export type PlotPreferenceAudience = 'all' | 'individual' | 'freeCompany'
+
+/** ward 仅用于保留旧收藏的小区限制。 */
 export interface PlotPreference {
   district: string
   ward: number | null
   plot: number
+  audience: PlotPreferenceAudience
 }
 
 export function loadPreferences(): PlotPreference[] {
@@ -94,7 +97,8 @@ export function loadPreferences(): PlotPreference[] {
       .map((item) => ({
         district: item.district,
         ward: typeof item.ward === 'number' ? item.ward : null,
-        plot: item.plot
+        plot: item.plot,
+        audience: item.audience === 'individual' || item.audience === 'freeCompany' ? item.audience : 'all'
       }))
   } catch {
     return []

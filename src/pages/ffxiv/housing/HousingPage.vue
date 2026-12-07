@@ -459,14 +459,15 @@ const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
 
 type Plot = HousingServerData['plots'][number]
 
-/** 命中任一偏好即置顶；ward 为 null 的偏好匹配该区所有小区 */
+/** 命中任一偏好即置顶，同时遵守旧收藏的小区限制。 */
 const pinnedPlots = computed<Plot[]>(() =>
   baseFilteredPlots.value.filter((plot) =>
     preferences.value.some(
       (pref) =>
         plot.districtNameKey === districtNameKeyBySlug[pref.district] &&
         plot.plot === pref.plot &&
-        (pref.ward == null || plot.ward === pref.ward)
+        (pref.ward === null || plot.ward === pref.ward) &&
+        (pref.audience === 'all' || plot.audience === 'both' || plot.audience === pref.audience)
     )
   )
 )

@@ -215,11 +215,35 @@ export const housingUiMessages: UiMessageMap = {
     ja: '追加',
     ko: '추가'
   }),
-  'housing.prefWardAll': msg({
-    zh: '全部小区',
-    en: 'Any ward',
-    ja: 'すべての区',
-    ko: '전체 구역'
+  'housing.prefAudienceAny': msg({
+    zh: '不限',
+    en: 'Any buyer',
+    ja: '指定なし',
+    ko: '제한 없음'
+  }),
+  'housing.prefPlotName': msg({
+    zh: '{district}{plot}号',
+    en: '{district}, Plot {plot}',
+    ja: '{district}{plot}番地',
+    ko: '{district} {plot}번지'
+  }),
+  'housing.prefWardPlotName': msg({
+    zh: '{district}{ward}区{plot}号',
+    en: '{district}, Ward {ward}, Plot {plot}',
+    ja: '{district}{ward}区{plot}番地',
+    ko: '{district} {ward}구 {plot}번지'
+  }),
+  'housing.prefIndividualName': msg({
+    zh: '{location}个人房屋',
+    en: '{location} (Individual housing)',
+    ja: '{location}（個人用）',
+    ko: '{location} (개인 주택)'
+  }),
+  'housing.prefFreeCompanyName': msg({
+    zh: '{location}部队房屋',
+    en: '{location} (Free Company housing)',
+    ja: '{location}（フリーカンパニー用）',
+    ko: '{location} (자유 부대 주택)'
   }),
   'housing.prefRemove': msg({
     zh: '删除',

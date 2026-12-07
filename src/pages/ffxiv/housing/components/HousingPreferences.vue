@@ -19,7 +19,7 @@
       </p>
 
       <ul v-if="preferences.length > 0" class="housing-preferences__list">
-        <li v-for="(pref, index) in preferences" :key="`${pref.district}-${pref.ward}-${pref.plot}`">
+        <li v-for="(pref, index) in preferences" :key="`${pref.district}-${pref.ward}-${pref.plot}-${pref.audience}`">
           <span class="housing-preferences__label">{{ labelFor(pref) }}</span>
           <button type="button" class="housing-preferences__remove" @click="remove(index)">
             {{ t(housingTextKeys.prefRemove) }}
@@ -33,9 +33,10 @@
             {{ t(district.nameKey) }}
           </option>
         </select>
-        <select v-model="draftWard" :aria-label="t(housingTextKeys.wardLabel)">
-          <option :value="null">{{ t(housingTextKeys.prefWardAll) }}</option>
-          <option v-for="ward in 30" :key="ward" :value="ward">{{ ward }}</option>
+        <select v-model="draftAudience" :aria-label="t(housingTextKeys.filterAudienceLabel)">
+          <option value="all">{{ t(housingTextKeys.prefAudienceAny) }}</option>
+          <option value="individual">{{ t(housingTextKeys.audienceIndividual) }}</option>
+          <option value="freeCompany">{{ t(housingTextKeys.audienceFreeCompany) }}</option>
         </select>
         <input
           v-model.number="draftPlot"
@@ -56,7 +57,7 @@ import { ref } from 'vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { useLocale } from '@/stores/locale'
 import { districtNameKeyBySlug, districtOptions } from '@/lib/housing/regions'
-import type { PlotPreference } from '@/lib/housing/housingCache'
+import type { PlotPreference, PlotPreferenceAudience } from '@/lib/housing/housingCache'
 
 const props = defineProps<{
   preferences: PlotPreference[]
@@ -70,26 +71,42 @@ const { t } = useLocale()
 const open = ref(false)
 const districts = districtOptions
 const draftDistrict = ref('mist')
-const draftWard = ref<number | null>(null)
+const draftAudience = ref<PlotPreferenceAudience>('all')
 const draftPlot = ref<number | null>(null)
 
 function labelFor(pref: PlotPreference): string {
   const district = t(districtNameKeyBySlug[pref.district] ?? pref.district)
-  const ward = pref.ward == null ? t(housingTextKeys.prefWardAll) : `${pref.ward}${t(housingTextKeys.wardLabel)}`
-  return `${district} · ${ward} · ${pref.plot}${t(housingTextKeys.plotLabel)}`
+  const locationKey = pref.ward === null ? housingTextKeys.prefPlotName : housingTextKeys.prefWardPlotName
+  const location = t(locationKey)
+    .replace('{district}', district)
+    .replace('{ward}', String(pref.ward))
+    .replace('{plot}', String(pref.plot))
+
+  if (pref.audience === 'individual') {
+    return t(housingTextKeys.prefIndividualName).replace('{location}', location)
+  }
+  if (pref.audience === 'freeCompany') {
+    return t(housingTextKeys.prefFreeCompanyName).replace('{location}', location)
+  }
+  return location
 }
 
 function add(): void {
-  if (!draftPlot.value || draftPlot.value < 1 || draftPlot.value > 60) {
+  if (!draftPlot.value || !Number.isInteger(draftPlot.value) || draftPlot.value < 1 || draftPlot.value > 60) {
     return
   }
   const next: PlotPreference = {
     district: draftDistrict.value,
-    ward: draftWard.value || null,
-    plot: draftPlot.value
+    ward: null,
+    plot: draftPlot.value,
+    audience: draftAudience.value
   }
   const exists = props.preferences.some(
-    (pref) => pref.district === next.district && pref.ward === next.ward && pref.plot === next.plot
+    (pref) =>
+      pref.district === next.district &&
+      pref.ward === next.ward &&
+      pref.plot === next.plot &&
+      pref.audience === next.audience
   )
   if (!exists) {
     emit('update:preferences', [...props.preferences, next])
