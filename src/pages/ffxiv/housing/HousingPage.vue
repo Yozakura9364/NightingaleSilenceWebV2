@@ -607,7 +607,7 @@ const districtGroups = computed<PlotGroup[]>(() => {
 })
 
 const sizeGroups = computed<PlotGroup[]>(() => {
-  const order: Array<HousingServerData['plots'][number]['size']> = ['small', 'medium', 'large']
+  const order: Array<HousingServerData['plots'][number]['size']> = ['large', 'medium', 'small']
   const groups = new Map<string, HousingServerData['plots']>()
   for (const plot of filteredPlots.value) {
     const list = groups.get(plot.size) ?? []
