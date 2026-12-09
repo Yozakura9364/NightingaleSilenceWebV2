@@ -1,9 +1,7 @@
 <template>
   <main class="ns-page housing-page">
     <div class="ns-page-shell housing-shell">
-      <header class="housing-header">
-        <h1 class="housing-header__title">{{ t(housingTextKeys.title) }}</h1>
-      </header>
+      <h1 class="ns-sr-only">{{ t(housingTextKeys.title) }}</h1>
 
       <AppTabs
         v-if="!isObservations"
@@ -551,39 +549,28 @@ const plotGroups = computed<PlotGroup[]>(() =>
   --housing-muted: #737b8c;
   --housing-line: #d8dce3;
   --housing-accent: var(--ns-color-accent-strong);
-  min-height: 100%;
+  min-height: calc(100vh - var(--ns-app-chrome-height, 0px));
   background: var(--housing-page-bg);
   color: var(--housing-ink);
 }
 
 .housing-shell {
   display: flex;
+  width: 100%;
   flex-direction: column;
   gap: 16px;
-  width: min(1280px, calc(100vw - 32px));
-  padding-top: 28px;
-  padding-bottom: 48px;
+  padding: 0 16px 16px;
 }
 
-.housing-header {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+@media (min-width: 1081px) {
+  .housing-shell {
+    height: calc(100vh - var(--ns-app-chrome-height, 0px));
+    overflow-y: auto;
+  }
 
-.housing-header__title {
-  margin: 0;
-  color: var(--housing-ink);
-  font-family: var(--ns-font-ui);
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.housing-header__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+  .housing-shell > * {
+    flex-shrink: 0;
+  }
 }
 
 /* 控制面板：区服选择、筛选和心仪地块集中一处 */
@@ -786,8 +773,7 @@ const plotGroups = computed<PlotGroup[]>(() =>
 
 @media (max-width: 680px) {
   .housing-shell {
-    width: min(100%, calc(100vw - 24px));
-    padding-top: 20px;
+    padding-inline: 12px;
   }
 }
 </style>
