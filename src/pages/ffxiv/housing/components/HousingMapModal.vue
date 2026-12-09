@@ -15,17 +15,19 @@
             {{ t(housingTextKeys.mapClose) }}
           </button>
         </div>
-        <div v-if="error" class="housing-map-modal__error">
-          <p>{{ t(housingTextKeys.mapLoadError) }}</p>
+        <div class="housing-map-modal__body">
+          <div
+            ref="mapContainer"
+            class="housing-map-modal__map"
+            :class="{ 'housing-map-modal__map--hidden': loading || error }"
+          ></div>
+          <div v-if="error" class="housing-map-modal__error">
+            <p>{{ t(housingTextKeys.mapLoadError) }}</p>
+          </div>
+          <div v-else-if="loading" class="housing-map-modal__loading">
+            <p>{{ t(housingTextKeys.mapLoading) }}</p>
+          </div>
         </div>
-        <div v-else-if="loading" class="housing-map-modal__loading">
-          <p>{{ t(housingTextKeys.mapLoading) }}</p>
-        </div>
-        <div
-          ref="mapContainer"
-          class="housing-map-modal__map"
-          :class="{ 'housing-map-modal__map--hidden': loading || error }"
-        ></div>
       </div>
     </div>
   </Teleport>
@@ -95,12 +97,13 @@ async function initMap() {
   try {
     const [lib, layout] = await Promise.all([loadMapLib(), loadWardLayout()])
 
-    // 确定要加载的地图 ID：优先用高亮地块的 map，否则用该区第一个地块的 map
     const districtPlots = props.plots.filter(p => p.districtNameKey === props.districtNameKey)
     const targetPlot = props.highlightPlot ?? districtPlots[0]
-    const targetCoord = targetPlot ? layout[prefix]?.[String(targetPlot.plot)] : null
-    const mapId = targetCoord?.map ?? (Object.values(layout[prefix] ?? {})[0]?.map)
-    if (!mapId) { error.value = true; loading.value = false; return }
+    const districtLayout = layout[prefix] ?? {}
+    const targetCoord = targetPlot ? districtLayout[String(targetPlot.plot)] : null
+    // 使用资源 ID，避免坐标表的数字行号与当前地图库错配。
+    const isExpansion = targetPlot ? targetPlot.plot > 30 : false
+    const mapId = `${prefix}/${isExpansion ? '02' : '01'}`
 
     // 销毁旧实例
     if (mapInstance) {
@@ -111,10 +114,11 @@ async function initMap() {
     // 创建地图
     const map = await lib.create(mapContainer.value!)
     mapInstance = map
-    await map.loadMapKey(mapId)
+    await map.loadMapId(mapId)
 
-    // 打点：该区所有在售地块
-    const markers = buildPlotMarkers(districtPlots, layout[prefix] ?? {})
+    // 两张底图各自只显示对应半区的在售地块。
+    const visiblePlots = districtPlots.filter(plot => (plot.plot > 30) === isExpansion)
+    const markers = buildPlotMarkers(visiblePlots, districtLayout)
     for (const { coord } of markers) {
       const [mx, my] = map.toMapXY3D(coord.x, coord.z)
       const iconUrl = lib.loader.getIconUrl(PLOT_MARKER_ICON)
@@ -210,6 +214,10 @@ onBeforeUnmount(destroyMap)
   background: var(--ns-color-bg-soft);
 }
 
+.housing-map-modal__body {
+  position: relative;
+}
+
 .housing-map-modal__map {
   width: 100%;
   height: 480px;
@@ -217,15 +225,21 @@ onBeforeUnmount(destroyMap)
 }
 
 .housing-map-modal__map--hidden {
-  display: none;
+  visibility: hidden;
+}
+
+/* Leaflet 按坐标计算底图宽度，不能用零宽图层容器的宽度限制图片。 */
+.housing-map-modal__map :deep(.leaflet-image-layer) {
+  max-width: none;
 }
 
 .housing-map-modal__loading,
 .housing-map-modal__error {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 480px;
   color: var(--ns-color-text-muted);
   font-family: var(--ns-font-ui);
   font-size: 14px;
