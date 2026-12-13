@@ -1,43 +1,42 @@
 <template>
-  <div class="housing-lottery-clock">
-    <strong class="housing-lottery-clock__callout">
-      {{
-        t(
-          housingStatus.phase === 'entry'
-            ? textKeys.housingEntryCallout
-            : textKeys.housingResultsCallout
-        )
-      }}
-    </strong>
-
-    <div class="housing-lottery-clock__countdown">
-      <span>
-        {{
-          t(
-            housingStatus.phase === 'entry'
-              ? textKeys.housingEntryClosesIn
-              : textKeys.housingEntryAvailableIn
-          )
-        }}
-      </span>
-      <FfxivCountdown :target-at="housingStatus.nextTransitionAt" :now="now" hide-seconds />
+  <section class="housing-lottery-clock" :aria-label="t(textKeys.housingTitle)">
+    <div class="housing-lottery-clock__content">
+      <div class="housing-lottery-clock__stage">
+        <h2>
+          <HousingIcon name="house" />
+          {{ t(textKeys.housingTitle) }}
+          <span :class="{ 'is-results': housingStatus.phase === 'results' }">
+            {{
+              t(
+                housingStatus.phase === 'entry'
+                  ? housingTextKeys.phaseEntry
+                  : housingTextKeys.phaseResults
+              )
+            }}
+          </span>
+        </h2>
+        <FfxivCountdown :target-at="housingStatus.nextTransitionAt" :now="now" hide-seconds />
+      </div>
+      <div class="housing-lottery-clock__deadline">
+        <span>
+          <HousingIcon name="calendar" />
+          {{
+            t(
+              housingStatus.phase === 'entry'
+                ? textKeys.housingEntryClosesAt
+                : textKeys.housingNextEntryOpens
+            )
+          }}
+        </span>
+        <time :datetime="isoTime(housingStatus.nextTransitionAt)">
+          {{ formatTime(housingStatus.nextTransitionAt) }}
+        </time>
+      </div>
     </div>
-
-    <div class="housing-lottery-clock__deadline">
-      <span>
-        {{
-          t(
-            housingStatus.phase === 'entry'
-              ? textKeys.housingEntryClosesAt
-              : textKeys.housingNextEntryOpens
-          )
-        }}
-      </span>
-      <time :datetime="isoTime(housingStatus.nextTransitionAt)">
-        {{ formatTime(housingStatus.nextTransitionAt) }}
-      </time>
+    <div class="housing-lottery-clock__scene">
+      <img :src="housingBannerUrl" alt="" />
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -49,8 +48,11 @@ import {
   housingCycleProfiles
 } from '@/lib/ffxiv/time/housingCycle'
 import type { HousingRegionKey } from '@/lib/housing/types'
+import { housingTextKeys } from '@/locales/keys/housing'
 import { ffxivTextKeys as textKeys } from '@/locales/keys/ffxiv'
 import { useLocale } from '@/stores/locale'
+import housingBannerUrl from '@/assets/ffxiv/housing-banner.webp'
+import HousingIcon from './HousingIcon.vue'
 import FfxivCountdown from '@/pages/ffxiv/components/FfxivCountdown.vue'
 
 const props = defineProps<{
@@ -98,78 +100,162 @@ function isoTime(timestamp: number): string {
 <style scoped>
 .housing-lottery-clock {
   display: flex;
+  justify-content: space-between;
+  min-height: 104px;
+  overflow: hidden;
+  border: var(--ns-line-width) solid var(--housing-line);
+  border-radius: var(--ns-radius-md);
+  background: linear-gradient(105deg, var(--housing-card-bg) 14%, var(--ns-color-cyan-soft));
+  box-shadow: var(--ns-shadow-panel);
+}
+
+.housing-lottery-clock__content {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3cqi, 44px);
+  padding: 16px 0 16px clamp(18px, 2cqi, 32px);
+}
+
+/* 图景只使用文字之外的空间，长语言和小视口也不把文字盖在图上。 */
+.housing-lottery-clock__scene {
+  position: relative;
+  flex: 1;
+  max-width: 54%;
+  mask-image: linear-gradient(to right, transparent, black 28%);
+}
+
+.housing-lottery-clock__scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+:global(:root[data-theme='night'] .housing-lottery-clock__scene) {
+  opacity: 0.8;
+}
+
+.housing-lottery-clock__stage,
+.housing-lottery-clock__deadline {
+  display: grid;
+  gap: 8px;
+}
+
+.housing-lottery-clock h2,
+.housing-lottery-clock__deadline > span {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 28px;
-  padding: 10px 14px;
-  background: var(--ns-color-surface-muted);
-  border: var(--ns-line-width) solid var(--ns-color-border);
+  gap: 6px;
+  margin: 0;
+  font: 700 14px/1.4 var(--ns-font-ui);
+}
+
+.housing-lottery-clock h2 .housing-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--housing-accent);
+}
+
+.housing-lottery-clock h2 span {
+  margin-left: 4px;
+  padding: 2px 8px;
   border-radius: var(--ns-radius-sm);
-}
-
-.housing-lottery-clock__stage {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-}
-
-.housing-lottery-clock__callout {
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  font-size: 20px;
-  font-weight: 950;
-  line-height: 1.2;
-}
-
-.housing-lottery-clock__countdown {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-}
-
-.housing-lottery-clock__countdown > span {
-  color: var(--ns-color-text-muted);
+  background: var(--ns-color-cyan-soft);
+  color: var(--housing-teal);
   font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
 }
 
-.housing-lottery-clock__countdown :deep(.ffxiv-countdown) {
-  gap: 10px;
+.housing-lottery-clock h2 .is-results {
+  background: var(--ns-color-accent-soft);
+  color: var(--housing-accent);
 }
 
-.housing-lottery-clock__countdown :deep(.ffxiv-countdown__part strong) {
-  font-size: 20px;
+.housing-lottery-clock :deep(.ffxiv-countdown__part strong) {
+  font-size: 32px;
+  color: var(--housing-accent);
+}
+
+.housing-lottery-clock :deep(.ffxiv-countdown__part small) {
+  color: var(--housing-muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .housing-lottery-clock__deadline {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
+  padding-left: clamp(24px, 3cqi, 44px);
+  border-left: var(--ns-line-width) solid var(--ns-color-border);
 }
 
 .housing-lottery-clock__deadline > span {
-  color: var(--ns-color-text-muted);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
+  color: var(--housing-muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .housing-lottery-clock__deadline time {
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  font-size: 18px;
-  font-weight: 800;
-  white-space: nowrap;
+  font: 700 18px/1.4 var(--ns-font-data);
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 560px) {
-  .housing-lottery-clock {
-    gap: 8px 18px;
-    padding: 10px 12px;
+@container housing-results (max-width: 719px) {
+  .housing-lottery-clock__content {
+    max-width: max(204px, 72%);
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 0 14px 16px;
+  }
+
+  .housing-lottery-clock__scene {
+    mask-image: linear-gradient(to right, transparent, black 38%);
+  }
+
+  .housing-lottery-clock__scene img {
+    object-position: 12% center;
+  }
+
+  .housing-lottery-clock :deep(.ffxiv-countdown__part strong) {
+    font-size: 28px;
+  }
+
+  .housing-lottery-clock__deadline {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .housing-lottery-clock__deadline .housing-icon {
+    display: none;
+  }
+
+  .housing-lottery-clock__deadline > span,
+  .housing-lottery-clock__deadline time {
+    font-size: 12px;
+  }
+}
+
+@container housing-results (max-width: 360px) {
+  .housing-lottery-clock h2 {
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .housing-lottery-clock h2 span {
+    margin-left: 0;
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+
+  .housing-lottery-clock__content {
+    max-width: max(225px, 72%);
+    padding-left: 12px;
   }
 }
 </style>

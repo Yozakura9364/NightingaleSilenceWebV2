@@ -3,14 +3,39 @@
     <div class="ns-page-shell housing-shell">
       <h1 class="ns-sr-only">{{ t(housingTextKeys.title) }}</h1>
 
-      <AppTabs
-        v-if="!isObservations"
-        :items="housingTabItems"
-        :model-value="housingTab"
-        :aria-label="t(housingTextKeys.tabDistrictGuide)"
-        stretch
-        @update:model-value="housingTab = $event as HousingTab"
-      />
+      <header v-if="!isObservations" class="housing-nav">
+        <AppTabs
+          class="housing-tabs"
+          :items="housingTabItems"
+          :model-value="housingTab"
+          :aria-label="t(housingTextKeys.tabDistrictGuide)"
+          @update:model-value="housingTab = $event as HousingTab"
+        />
+        <div v-if="housingTab === 'plots'" class="housing-world-bar">
+          <div class="housing-world">
+            <HousingIcon name="globe" />
+            <span>{{
+              t(activeRegion === 'cn' ? housingTextKeys.regionCn : housingTextKeys.regionGlobal)
+            }}</span>
+            <span v-if="activeWorld.datacenter" class="housing-world__center">
+              {{ activeWorld.datacenter }}
+            </span>
+            <strong>{{ activeWorld.name }}</strong>
+          </div>
+          <AppButton
+            v-if="useFilterDrawer"
+            size="compact"
+            class="housing-filter-toggle"
+            aria-haspopup="dialog"
+            aria-controls="housing-filter-drawer"
+            :aria-expanded="filterDrawerOpen"
+            @click="openFilterDrawer"
+          >
+            <HousingIcon name="filters" />
+            {{ t(housingTextKeys.filters) }}
+          </AppButton>
+        </div>
+      </header>
 
       <HousingObservations
         v-if="isObservations"
@@ -39,7 +64,10 @@
         </dialog>
 
         <aside ref="filterSidebar" class="housing-sidebar" :aria-label="t(housingTextKeys.filters)">
-          <h2 class="housing-sidebar__title">{{ t(housingTextKeys.filters) }}</h2>
+          <h2 class="housing-sidebar__title">
+            <HousingIcon name="filters" />
+            {{ t(housingTextKeys.filters) }}
+          </h2>
           <div id="housing-sidebar-body" />
           <Teleport
             defer
@@ -68,47 +96,19 @@
           </Teleport>
         </aside>
 
-        <div class="housing-results">
-          <AppButton
-            size="compact"
-            class="housing-filter-toggle"
-            aria-haspopup="dialog"
-            aria-controls="housing-filter-drawer"
-            :aria-expanded="filterDrawerOpen"
-            @click="openFilterDrawer"
-          >
-            {{ t(housingTextKeys.filters) }}
-          </AppButton>
+        <div ref="results" class="housing-results">
           <HousingLotteryClock :region="region" />
 
           <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
-            <h2 class="housing-district__title">
-              <span>{{ t(housingTextKeys.prefPinnedTitle) }}</span>
-              <span class="housing-district__count">
-                {{ pinnedPlots.length }}{{ t(housingTextKeys.plotCountUnit) }}
-              </span>
-            </h2>
-            <div class="housing-district__list">
-              <div class="housing-table-head" aria-hidden="true">
-                <span>{{ t(housingTextKeys.columnPlot) }}</span>
-                <span>{{ t(housingTextKeys.columnAttributes) }}</span>
-                <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
-                <span class="housing-table-head__num">{{
-                  t(housingTextKeys.columnRemaining)
-                }}</span>
-                <span class="housing-table-head__num housing-table-head__num--price">{{
-                  t(housingTextKeys.priceColumnLabel)
-                }}</span>
-                <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
-              </div>
-              <HousingPlotBar
-                v-for="plot in pinnedPlots"
-                :key="plot.key"
-                :plot="plot"
-                :now="now"
-                @show-map="onShowMap"
-              />
-            </div>
+            <HousingPlotList :plots="pinnedPlots" :now="now" @show-map="onShowMap">
+              <h2 class="housing-district__title">
+                <HousingIcon name="heart" class="housing-district__icon" />
+                <span>{{ t(housingTextKeys.prefPinnedTitle) }}</span>
+                <span class="housing-district__count">
+                  {{ pinnedPlots.length }}{{ t(housingTextKeys.plotCountUnit) }}
+                </span>
+              </h2>
+            </HousingPlotList>
           </section>
 
           <div v-if="error" class="housing-state housing-state--error" role="alert">
@@ -139,47 +139,35 @@
 
           <template v-else>
             <section v-for="group in plotGroups" :key="group.key" class="housing-district">
-              <h2 class="housing-district__title">
-                <button
-                  type="button"
-                  class="housing-district__toggle"
-                  :aria-expanded="!isCollapsed(group.key)"
-                  @click="toggleGroup(group.key)"
-                >
-                  <span>{{ group.label }}</span>
-                  <span class="housing-district__count">{{ group.countText }}</span>
-                  <span class="housing-district__chevron">
-                    {{
-                      isCollapsed(group.key)
-                        ? t(housingTextKeys.groupExpand)
-                        : t(housingTextKeys.groupCollapse)
-                    }}
-                  </span>
-                </button>
-              </h2>
-              <div v-if="!isCollapsed(group.key)" class="housing-district__list">
-                <div class="housing-table-head" aria-hidden="true">
-                  <span>{{ t(housingTextKeys.columnPlot) }}</span>
-                  <span>{{ t(housingTextKeys.columnAttributes) }}</span>
-                  <span class="housing-table-head__num">{{
-                    t(housingTextKeys.columnEntries)
-                  }}</span>
-                  <span class="housing-table-head__num">{{
-                    t(housingTextKeys.columnRemaining)
-                  }}</span>
-                  <span class="housing-table-head__num housing-table-head__num--price">{{
-                    t(housingTextKeys.priceColumnLabel)
-                  }}</span>
-                  <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
-                </div>
-                <HousingPlotBar
-                  v-for="plot in group.plots"
-                  :key="plot.key"
-                  :plot="plot"
-                  :now="now"
-                  @show-map="onShowMap"
-                />
-              </div>
+              <HousingPlotList
+                :plots="group.plots"
+                :now="now"
+                :collapsed="isCollapsed(group.key)"
+                @show-map="onShowMap"
+              >
+                <h2 class="housing-district__title">
+                  <button
+                    type="button"
+                    class="housing-district__toggle"
+                    :aria-expanded="!isCollapsed(group.key)"
+                    @click="toggleGroup(group.key, $event)"
+                  >
+                    <HousingIcon :name="group.icon" class="housing-district__icon" />
+                    <span>{{ group.label }}</span>
+                    <span class="housing-district__count">{{ group.countText }}</span>
+                    <span class="housing-district__chevron">
+                      <span>
+                        {{
+                          isCollapsed(group.key)
+                            ? t(housingTextKeys.groupExpand)
+                            : t(housingTextKeys.groupCollapse)
+                        }}
+                      </span>
+                      <HousingIcon name="chevron" />
+                    </span>
+                  </button>
+                </h2>
+              </HousingPlotList>
             </section>
           </template>
 
@@ -240,7 +228,8 @@ import type {
   HousingGroupFilter,
   HousingSizeFilter
 } from './components/HousingFilterBar.vue'
-import HousingPlotBar from './components/HousingPlotBar.vue'
+import HousingIcon, { type HousingIconName } from './components/HousingIcon.vue'
+import HousingPlotList from './components/HousingPlotList.vue'
 import HousingPreferences from './components/HousingPreferences.vue'
 import HousingLotteryClock from './components/HousingLotteryClock.vue'
 import HousingDistrictGuide from './components/HousingDistrictGuide.vue'
@@ -262,6 +251,7 @@ const useFilterDrawer = ref(filterDrawerBreakpoint.matches)
 const filterDrawer = ref<HTMLDialogElement | null>(null)
 const filterSidebar = ref<HTMLElement | null>(null)
 const filterDrawerOpen = ref(false)
+const results = ref<HTMLElement | null>(null)
 
 function openFilterDrawer(event: MouseEvent): void {
   const drawer = filterDrawer.value
@@ -338,6 +328,16 @@ const activeRegion = computed(() =>
 const activeServerId = computed(() =>
   isObservations.value ? observationSelection.value.worldId : selectedServerId.value
 )
+const activeWorld = computed(() => {
+  const serverId = activeServerId.value
+  if (activeRegion.value === 'cn') return getCnServerOrDefault(serverId)
+
+  const world = worlds.value.find((item) => item.id === serverId)
+  const data = serverData.value
+  const loadedName = data?.region === 'global' && data.serverId === serverId ? data.serverName : null
+  return { name: world?.name ?? loadedName ?? serverId, datacenter: world?.datacenterName }
+})
+
 type HousingTab = 'plots' | 'districts'
 const housingTab = ref<HousingTab>('plots')
 const housingTabItems = computed(() => [
@@ -370,12 +370,30 @@ function isCollapsed(groupKey: string): boolean {
   return (group?.plots.length ?? 0) > 100
 }
 
-function toggleGroup(groupKey: string): void {
+async function toggleGroup(groupKey: string, event: MouseEvent): Promise<void> {
+  const button = event.currentTarget
+  const collapse = !isCollapsed(groupKey)
   groupCollapseOverrides.value = {
     ...groupCollapseOverrides.value,
-    [groupKey]: !isCollapsed(groupKey)
+    [groupKey]: collapse
   }
+
+  // 在长列表中收起吸顶分组时，保留刚才操作的标题，避免跳到下一组中段。
+  if (!collapse || !(button instanceof HTMLElement)) return
+  await nextTick()
+  const panel = results.value
+  if (!panel?.scrollTop) return
+  const offset = button.getBoundingClientRect().top - panel.getBoundingClientRect().top
+  if (offset < 0) panel.scrollTop += offset
 }
+
+watch([activeRegion, activeServerId, () => filters.value.group], () => {
+  const panel = results.value
+  if (!panel) return
+  panel.scrollTop = 0
+  // 窄屏由页面滚动，筛选抽屉可在列表中途打开。
+  if (panel.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 })
+})
 
 let nowTimer: ReturnType<typeof setInterval> | undefined
 
@@ -536,6 +554,8 @@ function onServerChange(serverId: number): void {
     return
   }
   selectedServerId.value = serverId
+  // 新服名称立即生效，同步收起旧服地块，避免切服期间误读。
+  serverData.value = null
   saveSelectedServer(region.value, serverId)
   void loadServerData(true)
 }
@@ -549,6 +569,7 @@ interface PlotGroup {
   /** 组标识：区域分组用 districtId，尺寸分组用 size 名 */
   key: string
   label: string
+  icon: HousingIconName
   countText: string
   plots: HousingServerData['plots']
 }
@@ -606,6 +627,14 @@ function sizeLabelFor(plot: HousingServerData['plots'][number]): string {
   return t(housingTextKeys.sizeSmall)
 }
 
+const districtIcons: Record<string, HousingIconName> = {
+  [districtNameKeyBySlug.mist]: 'waves',
+  [districtNameKeyBySlug.lavender_beds]: 'leaf',
+  [districtNameKeyBySlug.goblet]: 'sun',
+  [districtNameKeyBySlug.shirogane]: 'gate',
+  [districtNameKeyBySlug.empyreum]: 'snow'
+}
+
 const districtGroups = computed<PlotGroup[]>(() => {
   const groups = new Map<number, HousingServerData['plots']>()
   for (const plot of filteredPlots.value) {
@@ -619,6 +648,7 @@ const districtGroups = computed<PlotGroup[]>(() => {
       return {
         key: String(districtId),
         label: districtLabelFor(plots[0]),
+        icon: districtIcons[plots[0].districtNameKey ?? ''] ?? 'house',
         countText: `${plots.length}${t(housingTextKeys.plotCountUnit)}`,
         plots
       }
@@ -642,6 +672,7 @@ const sizeGroups = computed<PlotGroup[]>(() => {
       return {
         key: size,
         label: sizeLabelFor(plots[0]),
+        icon: 'house' as const,
         countText: `${plots.length}${t(housingTextKeys.plotCountUnit)}`,
         plots
       }
@@ -655,14 +686,16 @@ const plotGroups = computed<PlotGroup[]>(() =>
 
 <style scoped>
 .housing-page {
-  --housing-page-bg: #f3f5f7;
-  --housing-card-bg: #ffffff;
-  --housing-ink: #2d3142;
-  --housing-muted: #737b8c;
-  --housing-line: #d8dce3;
+  --housing-card-bg: var(--ns-color-surface-solid);
+  --housing-ink: var(--ns-color-text);
+  --housing-muted: color-mix(in srgb, var(--ns-color-text-muted) 74%, var(--housing-ink));
+  --housing-line: var(--ns-color-border);
+  --housing-divider: color-mix(in srgb, var(--housing-line) 60%, var(--housing-card-bg));
   --housing-accent: var(--ns-color-accent-strong);
+  --housing-teal: color-mix(in srgb, var(--ns-color-cyan) 78%, var(--housing-ink));
+  --housing-gap: 16px;
   min-height: calc(100vh - var(--ns-app-chrome-height, 0px));
-  background: var(--housing-page-bg);
+  background: var(--ns-color-bg);
   color: var(--housing-ink);
 }
 
@@ -670,72 +703,164 @@ const plotGroups = computed<PlotGroup[]>(() =>
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 16px;
-  padding: 0 16px 16px;
+  gap: var(--housing-gap);
+  padding: 0 var(--housing-gap) var(--housing-gap);
 }
 
-@media (min-width: 1081px) {
-  .housing-shell {
-    height: calc(100vh - var(--ns-app-chrome-height, 0px));
-    overflow-y: auto;
-  }
+.housing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--housing-gap);
+  margin-inline: calc(-1 * var(--housing-gap));
+  padding-inline: var(--housing-gap);
+  border-bottom: var(--ns-line-width) solid var(--housing-line);
+  background: var(--housing-card-bg);
+}
 
-  .housing-shell > :not(.housing-workspace) {
-    flex-shrink: 0;
-  }
+.housing-tabs {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.housing-tabs :deep(.app-tabs__tab) {
+  min-height: 44px;
+  padding-inline: 20px;
+  border: 0;
+  color: var(--housing-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.housing-tabs :deep(.app-tabs__tab[aria-selected='true']) {
+  background: transparent;
+  color: var(--housing-accent);
+  font-weight: 700;
+}
+
+.housing-world-bar,
+.housing-world {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.housing-world {
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  color: var(--housing-muted);
+  font: 500 13px/1.4 var(--ns-font-ui);
+}
+
+.housing-world .housing-icon {
+  color: var(--housing-teal);
+}
+
+.housing-world__center::before,
+.housing-world strong::before {
+  display: inline-block;
+  content: '';
+  height: 0.85em;
+  margin-right: 8px;
+  border-left: var(--ns-line-width) solid var(--ns-color-border-strong);
+  vertical-align: middle;
+}
+
+.housing-world strong {
+  color: var(--housing-ink);
+  font-weight: 700;
 }
 
 .housing-workspace {
   display: grid;
   min-width: 0;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: var(--housing-gap);
+}
+
+.housing-sidebar,
+.housing-district {
+  min-width: 0;
+  border: var(--ns-line-width) solid var(--housing-line);
+  border-radius: var(--ns-radius-md);
+  background: var(--housing-card-bg);
+  box-shadow: var(--ns-shadow-panel);
 }
 
 .housing-sidebar {
-  min-width: 0;
+  align-self: start;
   padding: 16px;
-  border-right: var(--ns-line-width) solid var(--ns-color-border);
-  background: var(--ns-color-surface-solid);
 }
 
 .housing-sidebar__title,
 .housing-filter-drawer__header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font: 800 14px var(--ns-font-ui);
+  font: 700 15px/1.4 var(--ns-font-ui);
 }
 
 .housing-sidebar__title {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+.housing-sidebar__title .housing-icon {
+  color: var(--housing-accent);
 }
 
 .housing-controls,
 .housing-results {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   align-content: start;
-  gap: 16px;
+  gap: var(--housing-gap);
 }
 
 .housing-controls {
   --housing-control-height: 38px;
+  gap: 12px;
 }
 
-.housing-controls :deep(.housing-server-picker__select) {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
+.housing-controls :deep(.ns-segmented-control) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: var(--housing-control-height);
-  appearance: auto;
+  padding: 3px;
+  border-radius: var(--ns-radius-md);
+  background: var(--ns-color-bg-soft);
+}
+
+.housing-controls :deep(.ns-segmented-control button) {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--housing-muted);
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.housing-controls :deep(.ns-segmented-control button:is(:hover, :focus-visible)) {
+  color: var(--housing-accent);
+}
+
+.housing-controls :deep(.ns-segmented-control button[aria-pressed='true']) {
+  background: var(--housing-card-bg);
+  box-shadow: var(--ns-shadow-soft);
+  color: var(--housing-accent);
+}
+
+.housing-controls :deep(.ns-segmented-control button:focus-visible) {
+  outline: 2px solid var(--housing-accent);
+  outline-offset: -2px;
 }
 
 .housing-results {
   container: housing-results / inline-size;
-  padding: 0 0 0 16px;
-}
-
-.housing-filter-toggle,
-.housing-filter-drawer {
-  display: none;
 }
 
 .housing-filter-drawer[open] {
@@ -773,85 +898,6 @@ const plotGroups = computed<PlotGroup[]>(() =>
 
 :global(html:has(.housing-filter-drawer[open])) {
   overflow: hidden;
-}
-
-@media (min-width: 1081px) {
-  .housing-workspace {
-    min-height: 0;
-    flex: 1 1 auto;
-  }
-
-  .housing-sidebar,
-  .housing-results {
-    overflow-y: auto;
-  }
-}
-
-@media (max-width: 860px) {
-  .housing-workspace {
-    display: block;
-  }
-
-  .housing-sidebar {
-    display: none;
-  }
-
-  .housing-results {
-    padding: 0;
-  }
-
-  .housing-filter-toggle {
-    position: sticky;
-    z-index: 20;
-    top: var(--ns-app-chrome-height, 0px);
-    display: inline-flex;
-    justify-self: start;
-  }
-}
-
-.housing-summary__fav {
-  min-height: 28px;
-  padding: 0 10px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-xs);
-  background: var(--ns-color-surface);
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.housing-summary__fav[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--ns-color-accent) 42%, var(--ns-color-border));
-  background: var(--ns-color-accent-soft);
-  color: var(--ns-color-accent-strong);
-}
-
-.housing-district__toggle {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.housing-district__chevron {
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.housing-district--pinned .housing-plot-bar {
-  border-color: color-mix(in srgb, var(--ns-color-accent) 45%, var(--ns-color-border));
-  background: var(--ns-color-accent-soft);
 }
 
 .housing-state {
@@ -904,64 +950,84 @@ const plotGroups = computed<PlotGroup[]>(() =>
 }
 
 .housing-district {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  --housing-table-inset: clamp(14px, 1.6cqi, 28px);
+  overflow: clip;
 }
 
 .housing-district__title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
   margin: 0;
-  color: var(--housing-ink);
-  font-family: var(--ns-font-ui);
-  font-size: 16px;
-  font-weight: 800;
+  font: 700 16px/1.4 var(--ns-font-ui);
+}
+
+.housing-district__toggle,
+.housing-district--pinned .housing-district__title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px var(--housing-table-inset);
+}
+
+.housing-district__toggle {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ns-transition-fast);
+}
+
+.housing-district__toggle:hover {
+  background: var(--ns-color-bg-soft);
+}
+
+.housing-district__toggle:focus-visible {
+  outline: 2px solid var(--housing-accent);
+  outline-offset: -2px;
+}
+
+.housing-district__icon {
+  width: 20px;
+  height: 20px;
+  color: var(--housing-teal);
 }
 
 .housing-district__count {
+  padding: 2px 8px;
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-bg-soft);
   color: var(--housing-muted);
-  font-family: var(--ns-font-data);
-  font-size: 12px;
-  font-weight: 800;
+  font: 600 12px/1.4 var(--ns-font-data);
   font-variant-numeric: tabular-nums;
-}
-
-.housing-district__list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-/*
- * 表格列头：与 HousingPlotBar 的 6 列 grid 逐列对齐（列宽定义保持一致）。
- * 单位（金币/人报名）由列头承担，行内只留纯数据；窄屏随行布局一起降级隐藏。
- */
-.housing-table-head {
-  display: grid;
-  grid-template-columns: minmax(88px, auto) minmax(180px, auto) 64px 88px minmax(120px, 1fr) 72px;
-  gap: 0 10px;
-  padding: 0 14px;
-  color: var(--housing-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 11px;
-  font-weight: 700;
   white-space: nowrap;
 }
 
-.housing-table-head__num {
-  text-align: right;
+.housing-district__chevron {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--housing-muted);
+  font: 500 12px/1.4 var(--ns-font-ui);
+  white-space: nowrap;
 }
 
-.housing-table-head__num--price {
-  color: var(--housing-ink);
+.housing-district__toggle[aria-expanded='true'] .housing-district__chevron .housing-icon {
+  transform: rotate(180deg);
 }
 
-@container housing-results (max-width: 899px) {
-  .housing-table-head {
-    display: none;
-  }
+.housing-district--pinned {
+  border-color: color-mix(in srgb, var(--ns-color-accent) 44%, var(--housing-line));
+}
+
+.housing-district--pinned .housing-district__title {
+  background: var(--ns-color-accent-soft);
+}
+
+.housing-district--pinned .housing-district__icon {
+  color: var(--housing-accent);
 }
 
 .housing-source {
@@ -981,18 +1047,100 @@ const plotGroups = computed<PlotGroup[]>(() =>
   font-weight: 800;
 }
 
-:global(:root[data-theme='night'] .housing-page) {
-  --housing-page-bg: #1e232b;
-  --housing-card-bg: #282f39;
-  --housing-ink: #eef1f5;
-  --housing-muted: #aeb7c4;
-  --housing-line: #48515e;
-  --housing-accent: var(--ns-color-accent-strong);
+@media (min-width: 1081px) {
+  .housing-shell {
+    height: calc(100vh - var(--ns-app-chrome-height, 0px));
+    overflow-y: auto;
+  }
+
+  .housing-shell > :not(.housing-workspace) {
+    flex-shrink: 0;
+  }
+
+  .housing-workspace {
+    min-height: 0;
+    flex: 1 1 auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .housing-sidebar,
+  .housing-results {
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
-@media (max-width: 680px) {
-  .housing-shell {
-    padding-inline: 12px;
+@media (min-width: 1081px) and (min-height: 520px) {
+  .housing-results {
+    scroll-padding-top: 84px;
+  }
+}
+
+@media (max-width: 860px) {
+  .housing-page {
+    --housing-gap: 12px;
+  }
+
+  .housing-nav {
+    display: contents;
+  }
+
+  .housing-tabs,
+  .housing-world-bar {
+    margin-inline: calc(-1 * var(--housing-gap));
+    border-bottom: var(--ns-line-width) solid var(--housing-line);
+  }
+
+  .housing-tabs :deep(.app-tabs__tab) {
+    flex: 1;
+    padding-inline: 8px;
+  }
+
+  .housing-world-bar {
+    position: sticky;
+    z-index: 20;
+    top: var(--ns-app-chrome-height, 0px);
+    justify-content: space-between;
+    margin-top: calc(-1 * var(--housing-gap));
+    padding: 7px var(--housing-gap);
+    background: var(--housing-card-bg);
+  }
+
+  .housing-filter-toggle {
+    flex: none;
+    gap: 6px;
+    min-height: 34px;
+    color: var(--housing-accent);
+    box-shadow: none;
+  }
+
+  .housing-workspace {
+    display: block;
+  }
+
+  .housing-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .housing-district {
+    --housing-table-inset: 12px;
+  }
+
+  .housing-district__title {
+    font-size: 15px;
+  }
+
+  .housing-world {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 399px) {
+  .housing-district__chevron span {
+    display: none;
   }
 }
 </style>

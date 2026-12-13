@@ -1,7 +1,9 @@
 <template>
   <AppButton size="compact" class="housing-preferences__trigger" aria-haspopup="dialog" @click="openDialog">
+    <HousingIcon name="heart" />
     {{ t(housingTextKeys.prefTitle) }}
     <span class="housing-preferences__count">{{ preferences.length }}</span>
+    <HousingIcon name="chevron" />
   </AppButton>
 
   <dialog
@@ -60,6 +62,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import HousingIcon from './HousingIcon.vue'
 import AppButton from '@/components/AppButton.vue'
 import { coreTextKeys } from '@/locales/keys/core'
 import { housingTextKeys } from '@/locales/keys/housing'
@@ -147,23 +150,38 @@ function remove(index: number): void {
 
 <style scoped>
 .housing-preferences__trigger {
+  justify-content: flex-start;
   gap: 8px;
-  box-sizing: border-box;
-  min-height: var(--housing-control-height, 38px);
-  border: var(--ns-line-width) solid var(--ns-color-border);
+  min-height: var(--housing-control-height);
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-color: transparent;
   border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface);
-  font: 700 12px var(--ns-font-ui);
-  white-space: nowrap;
+  background: var(--ns-color-accent-soft);
   box-shadow: none;
+  color: var(--housing-accent);
+  font: 700 13px/1.4 var(--ns-font-ui);
+  white-space: normal;
+}
+
+.housing-preferences__trigger:hover {
+  border-color: var(--ns-color-accent);
 }
 
 .housing-preferences__trigger:focus-visible {
   box-shadow: var(--ns-focus-ring);
 }
 
+.housing-preferences__trigger .housing-icon:last-child {
+  margin-left: auto;
+  transform: rotate(-90deg);
+}
+
 .housing-preferences__count {
-  color: var(--ns-color-accent-strong);
+  min-width: 20px;
+  padding-inline: 4px;
+  border-radius: var(--ns-radius-xs);
+  background: var(--housing-card-bg);
   font-family: var(--ns-font-data);
   font-variant-numeric: tabular-nums;
 }

@@ -3,10 +3,11 @@
     v-for="group in filterGroups"
     :key="group.key"
     class="housing-filter-bar__group"
+    :class="{ 'housing-filter-bar__group--grouping': group.key === 'group' }"
     role="group"
     :aria-label="group.label"
   >
-    <div v-if="group.key === 'group'" class="housing-filter-bar__options">
+    <div v-if="group.key === 'group'" class="housing-filter-bar__options ns-segmented-control">
       <button
         v-for="option in group.options"
         :key="option.value"
@@ -17,11 +18,7 @@
         {{ option.label }}
       </button>
     </div>
-    <div
-      v-else
-      class="housing-filter-bar__choices"
-      :class="{ 'housing-filter-bar__choices--sizes': group.key === 'size' }"
-    >
+    <div v-else class="housing-filter-bar__choices">
       <label v-for="option in group.options" :key="option.value">
         <input type="checkbox" :checked="option.pressed" @change="option.select()" />
         <span>{{ option.label }}</span>
@@ -113,57 +110,24 @@ function toggleOption<T extends string>(
   gap: 6px;
 }
 
-.housing-filter-bar__options {
-  display: grid;
-  box-sizing: border-box;
-  min-height: var(--housing-control-height);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
+.housing-filter-bar__group--grouping {
+  border-top: var(--ns-line-width) solid var(--housing-divider);
+  padding-top: 16px;
+  margin-top: 4px;
 }
 
-.housing-filter-bar__options button {
-  padding: 4px 6px;
-  overflow-wrap: anywhere;
-  border: 0;
-  border-left: var(--ns-line-width) solid var(--ns-color-border);
-  background: var(--ns-color-surface);
-  color: var(--ns-color-text-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.housing-filter-bar__options button:first-child {
-  border-left: 0;
-  border-radius: var(--ns-radius-sm) 0 0 var(--ns-radius-sm);
-}
-
-.housing-filter-bar__options button:last-child {
-  border-radius: 0 var(--ns-radius-sm) var(--ns-radius-sm) 0;
-}
-
-.housing-filter-bar__options button[aria-pressed='true'] {
-  background: var(--ns-color-accent-soft);
-  color: var(--ns-color-accent-strong);
-}
 .housing-filter-bar__choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-}
-
-.housing-filter-bar__choices--sizes {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .housing-filter-bar__choices label {
   display: flex;
+  flex: 1 0 0;
+  min-width: max-content;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   box-sizing: border-box;
   min-height: var(--housing-control-height);
@@ -172,9 +136,24 @@ function toggleOption<T extends string>(
   border-radius: var(--ns-radius-sm);
   background: var(--ns-color-surface);
   color: var(--ns-color-text);
-  font: 700 12px var(--ns-font-ui);
-  overflow-wrap: anywhere;
+  font: 600 13px/1.35 var(--ns-font-ui);
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.housing-filter-bar__choices label:is(:lang(ja), :lang(en)) {
+  padding-inline: 2px;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.housing-filter-bar__choices label:hover {
+  border-color: var(--ns-color-accent);
+}
+
+.housing-filter-bar__choices label:has(input:not(:checked)) {
+  background: transparent;
+  color: var(--housing-muted);
 }
 
 .housing-filter-bar__choices input {
@@ -185,7 +164,6 @@ function toggleOption<T extends string>(
   accent-color: var(--ns-color-accent-strong);
 }
 
-.housing-filter-bar__options button:focus-visible,
 .housing-filter-bar__choices label:has(:focus-visible) {
   outline: 2px solid var(--ns-color-accent-strong);
   outline-offset: -2px;

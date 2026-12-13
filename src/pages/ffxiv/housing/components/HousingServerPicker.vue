@@ -1,5 +1,6 @@
 <template>
   <div class="housing-server-picker">
+    <HousingIcon name="globe" />
     <select
       class="housing-server-picker__select"
       :aria-label="t(housingTextKeys.serverLabel)"
@@ -34,11 +35,13 @@
         </optgroup>
       </template>
     </select>
+    <HousingIcon name="chevron" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import HousingIcon from './HousingIcon.vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { useLocale } from '@/stores/locale'
 import { groupCnServersByDataCenter, groupWorldsByDataCenter } from '@/lib/housing/regions'
@@ -80,24 +83,46 @@ function onChange(event: Event): void {
 
 <style scoped>
 .housing-server-picker {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
+  min-width: 0;
+}
+
+.housing-server-picker .housing-icon {
+  position: absolute;
+  color: var(--housing-muted);
+  pointer-events: none;
+}
+
+.housing-server-picker .housing-icon:first-child {
+  left: 12px;
+  color: var(--housing-teal);
+}
+
+.housing-server-picker .housing-icon:last-child {
+  right: 10px;
 }
 
 .housing-server-picker__select {
-  min-height: 32px;
-  max-width: 200px;
-  padding: 0 10px;
+  width: 100%;
+  min-height: var(--housing-control-height);
+  padding: 0 32px 0 36px;
+  appearance: none;
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-sm);
   background: var(--ns-color-surface);
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--housing-ink);
+  font: 600 13px var(--ns-font-ui);
+  cursor: pointer;
+}
+
+.housing-server-picker__select:is(:hover, :focus-visible) {
+  border-color: var(--ns-color-accent);
 }
 
 .housing-server-picker__select:disabled {
+  cursor: wait;
   opacity: 0.6;
 }
 </style>
