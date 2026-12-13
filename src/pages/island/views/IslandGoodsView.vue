@@ -145,10 +145,12 @@
       </template>
     </IslandRotationPlanner>
 
-    <div class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
-      <h2>{{ t(islandTextKeys.sectionFixed) }}</h2>
-      <p class="island-goods__note" v-for="(note, index) in phaseNotes" :key="index">{{ note }}</p>
-      <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
+    <div class="island-goods__fixed ns-workbench-panel ns-workbench-panel--solid">
+      <header>
+        <h2>{{ t(islandTextKeys.sectionFixed) }}</h2>
+        <p v-for="(note, index) in phaseNotes" :key="index" class="island-goods__note">{{ note }}</p>
+        <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
+      </header>
       <div v-if="!loading && !error && phaseRanks.length" class="island-goods__phases">
         <div v-for="phase in phaseRanks" :key="phase.rank" class="island-goods__phase">
           <h3>
@@ -612,76 +614,82 @@ onUnmounted(() => {
     padding-inline: 10px;
   }
 }
-.island-goods__phases {
-  display: grid;
-  gap: 14px;
-  margin-top: 8px;
+.island-goods__fixed {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
 }
-.island-goods__phase {
-  padding: 10px 14px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 6px;
+.island-goods__fixed header {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+}
+.island-goods__fixed > .island-goods__note {
+  padding: 12px 16px;
+  border-top: 1px solid var(--island-line);
 }
 .island-goods__phase h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 16px;
+  font-size: 17px;
+  background: color-mix(in srgb, var(--ns-color-cyan-soft) 54%, transparent);
+  color: var(--island-ink);
 }
 .island-goods__phase h3 small {
-  margin-left: 8px;
+  margin-left: auto;
   color: var(--island-muted);
-  font-weight: normal;
-  font-size: 13px;
+  font: 500 13px var(--ns-font-ui);
 }
 .island-goods__routes {
   display: grid;
-  /* 与动态作业排程卡一致：路线竖向堆叠；宽屏 4 路线并排，窄屏降为 2×2/单列 */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .island-goods__route {
   display: grid;
-  gap: 6px;
   align-content: start;
-  padding: 8px 10px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 6px;
+  gap: 6px;
+  padding: 12px 16px;
+}
+.island-goods__route + .island-goods__route {
+  border-left: 1px solid var(--island-line);
 }
 .island-goods__route h4 {
   margin: 0;
-  font-size: 13px;
-  color: var(--island-muted);
+  font-size: 14px;
 }
 .island-goods__route-crafts {
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 .island-goods__route-craft {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 6px;
-  background: var(--ns-color-surface-solid);
+  padding-block: 3px;
   font-size: 13px;
 }
 .island-goods__route-craft-name {
-  max-width: 160px;
   overflow-wrap: anywhere;
 }
 .island-goods__route-craft-meta {
+  margin-left: auto;
   flex-shrink: 0;
   color: var(--island-muted);
+  font-size: 12px;
 }
-@media (max-width: 1080px) {
+@media (max-width: 760px) {
   .island-goods__routes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-@media (max-width: 640px) {
-  .island-goods__routes {
-    grid-template-columns: 1fr;
+  .island-goods__route + .island-goods__route {
+    border-left: none;
+    border-top: 1px solid var(--island-line);
+  }
+  .island-goods__phase h3 small {
+    margin-left: 0;
   }
 }
 </style>
