@@ -332,17 +332,21 @@ function submitTextImport() {
   color: var(--ns-color-text);
 }
 
+/* 菜单放在右栏，与站内其他工作台（试衣间等）一致。DOM 仍是菜单在前，
+   窄屏单列时菜单排在预览上方，键盘顺序也不变。 */
 .item-card-workspace__body {
   display: grid;
-  grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
   height: 100%;
   min-height: 0;
 }
 
 .item-card-workspace__sidebar {
+  grid-row: 1;
+  grid-column: 2;
   min-width: 0;
   overflow-y: auto;
-  border-right: var(--ns-large-panel-border-width) solid var(--ns-large-panel-border-color);
+  border-left: var(--ns-large-panel-border-width) solid var(--ns-large-panel-border-color);
   background: var(--ns-color-surface);
 }
 
@@ -390,6 +394,8 @@ function submitTextImport() {
 }
 
 .item-card-workspace__preview {
+  grid-row: 1;
+  grid-column: 1;
   min-width: 0;
   overflow-y: auto;
 }
@@ -405,13 +411,17 @@ function submitTextImport() {
   }
 
   .item-card-workspace__sidebar {
+    grid-row: auto;
+    grid-column: auto;
     max-height: none;
     overflow: visible;
-    border-right: 0;
+    border-left: 0;
     border-bottom: var(--ns-large-panel-border-width) solid var(--ns-large-panel-border-color);
   }
 
   .item-card-workspace__preview {
+    grid-row: auto;
+    grid-column: auto;
     overflow: visible;
   }
 }
