@@ -38,6 +38,7 @@ const SOURCE_ORDER: readonly FurnitureAcquisitionKind[] = [
   'gil-shop',
   'special-shop',
   'quest',
+  'store',
   'manual'
 ]
 

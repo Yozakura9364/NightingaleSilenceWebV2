@@ -4,7 +4,8 @@ export type FurnitureLocalizedText = Record<FurnitureLocale, string>
 
 export type FurnitureCategory = 'furniture' | 'yard' | 'interior' | 'exterior'
 
-export type FurnitureAcquisitionKind = 'craft' | 'gil-shop' | 'special-shop' | 'quest' | 'manual'
+export type FurnitureAcquisitionKind =
+  'craft' | 'gil-shop' | 'special-shop' | 'quest' | 'store' | 'manual'
 
 export interface FurniturePreview {
   url: string
@@ -77,6 +78,13 @@ export interface FurnitureAcquisition {
   ingredients?: FurnitureItemAmount[]
   costs?: FurnitureItemAmount[]
   price?: number
+  /** 国服道具商城的整单价格与包含的物品。一种物品也可能按多件装出售。 */
+  store?: {
+    type: 'item' | 'pack' | 'set'
+    name: string
+    points: number
+    itemIds: number[]
+  }
   shopId?: number
   questId?: number
   rewardType?: 'fixed' | 'optional'

@@ -195,6 +195,73 @@ suite('furniture catalog browser workflow', () => {
     }
   }, 45000)
 
+  it('filters CN store furniture and follows a set member without losing the search or focus', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 800 } })
+    const catalog = page.waitForResponse((response) => response.url().endsWith('/furniture/catalog.json'))
+    try {
+      await page.goto(`${BASE_URL}/#/ffxiv/housing/furniture`, { waitUntil: 'domcontentloaded' })
+      const { items } = await (await catalog).json()
+      const count = items.filter((item) => item.acquisitionKinds.includes('store')).length
+      expect(count).toBeGreaterThan(0)
+      const source = page.locator('#furniture-source')
+      await source.selectOption({ label: '国服商城' })
+      await expect.poll(() => page.url()).toContain('source=store')
+      await expect.poll(() => page.locator('.furniture-browser__count').innerText()).toContain(String(count))
+      await page.getByRole('searchbox', { name: '搜索', exact: true }).fill('28501')
+      const card = page.locator('[data-item-id="28501"]')
+      await card.click()
+      const offers = page.locator('.store-offer')
+      await expect.poll(() => offers.count()).toBe(2)
+      expect(await offers.locator('.store-offer__status').allTextContents()).toEqual(['在售', '在售'])
+      expect(await offers.locator('.store-offer__type').allTextContents()).toEqual(['单品', '套装'])
+      expect(await offers.locator('.store-offer__price strong').allTextContents()).toEqual(['7,000', '17,500'])
+      const links = offers.getByRole('link', { name: /前往商城/ })
+      expect(await links.evaluateAll((nodes) => nodes.map((node) => [node.href, node.target, node.rel]))).toEqual([
+        ['https://qu.sdo.com/product-detail/2969e3b96c874f7837b7', '_blank', 'noopener noreferrer'],
+        ['https://qu.sdo.com/product-detail/1729035160180195328', '_blank', 'noopener noreferrer'],
+      ])
+      const members = offers.locator('.store-offer__members button')
+      expect(await members.count()).toBe(5)
+      await members.nth(1).focus()
+      await page.keyboard.press('Enter')
+      await expect.poll(() => page.url()).toContain('item=28502')
+      await expectVisible(page.getByRole('heading', { name: '复制原画«红莲群像»', exact: true }))
+      await expectFocused(page.locator('[data-dialog-close]'))
+      expect(await members.nth(1).getAttribute('aria-current')).toBe('true')
+      await page.keyboard.press('Escape')
+      await expectHidden(page.getByRole('dialog'))
+      expect(await source.inputValue()).toBe('store')
+      expect(page.url()).toContain('q=28501')
+      await expectFocused(card)
+    } finally {
+      await page.close()
+    }
+  }, 30000)
+
+  it('distinguishes set-only items and whole-pack prices on a narrow screen', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 360, height: 780 }, hasTouch: true })
+    try {
+      const url = `${BASE_URL}/#/ffxiv/housing/furniture?source=store&item=`
+      await page.goto(url + '31707', { waitUntil: 'domcontentloaded' })
+      const offers = page.locator('.store-offer')
+      await expectVisible(offers)
+      expect(await offers.locator('h4').innerText()).toBe('红莲之狂潮系列主题海报套装')
+      expect(await offers.locator('a').getAttribute('href')).toBe('https://qu.sdo.com/product-detail/2080510846021390336')
+      expect(await offers.locator('.store-offer__price strong').innerText()).toBe('9,800')
+      expect(await offers.locator('.store-offer__members button').count()).toBe(5)
+      expect(await page.locator('.furniture-detail__content').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await page.goto(url + '20719', { waitUntil: 'domcontentloaded' })
+      await expect.poll(() => offers.count()).toBe(2)
+      expect(await offers.locator('h4').allTextContents()).toEqual(['贴金地板', '贴金地板*3'])
+      expect(await offers.locator('.store-offer__type').allTextContents()).toEqual(['单品', '多件装'])
+      expect(await offers.locator('.store-offer__price strong').allTextContents()).toEqual(['3,500', '7,000'])
+      expect(await offers.locator('.store-offer__members').count()).toBe(0)
+      expect(await page.locator('.furniture-detail__content').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    } finally {
+      await page.close()
+    }
+  }, 30000)
+
   it('uses a local hand-taken shot as the card cover and in the detail, with icon fallback elsewhere', async () => {
     const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 720 } })
     const problems = []

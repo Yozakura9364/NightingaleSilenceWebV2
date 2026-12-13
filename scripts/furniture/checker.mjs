@@ -1,6 +1,10 @@
+import { isDeepStrictEqual } from 'node:util'
+
+import { storeAcquisition, storeInput } from './store.mjs'
+
 const LOCALES = ['zh', 'en', 'ja', 'ko', 'tc', 'fr', 'de']
 const CATEGORIES = ['furniture', 'yard', 'interior', 'exterior']
-const KINDS = ['craft', 'gil-shop', 'special-shop', 'quest', 'manual']
+const KINDS = ['craft', 'gil-shop', 'special-shop', 'quest', 'store', 'manual']
 const SOURCE_TABLES = new Set(['HousingFurniture', 'HousingYardObject', 'Item'])
 const VERSION_RE = /^\d+(?:\.\d+)*$/
 const BATCH_RE = /^[0-9a-f]{64}$/
@@ -164,6 +168,20 @@ function catalogItem(item, trail) {
   }
 }
 
+function checkStore(entry, itemId, trail, products) {
+  const product = { ...entry.store, url: entry.evidence?.url }
+  const expected = storeAcquisition(product)
+  assert(isDeepStrictEqual(entry, expected), `${trail}: invalid CNStore acquisition`)
+  assert(product.itemIds.includes(itemId), `${trail}: item missing from product`)
+  const existing = products.get(product.url)
+  if (existing) {
+    assert(isDeepStrictEqual(existing.product, product), `${trail}: conflicting CNStore product`)
+    existing.members.add(itemId)
+  } else {
+    products.set(product.url, { product, members: new Set([itemId]) })
+  }
+}
+
 function acquisition(entry, trail, evidenceSources) {
   const fields = [
     'id', 'kind', 'names', 'recipeId', 'classJob', 'recipeLevel', 'ingredients', 'costs', 'price',
@@ -269,7 +287,7 @@ function provenance(value, catalogItems, trail = 'manifest.provenance') {
   for (const [index, input] of value.versionInputs.entries()) {
     const inputTrail = `${trail}.versionInputs[${index}]`
     keys(input, ['role', 'name', 'sha256'], ['role', 'name', 'sha256'], inputTrail)
-    assert(['dataPatch.patchlist', 'dataPatch.items', 'releasePatch.manual', 'releasePatch.item-overrides', 'acquisition.overrides'].includes(input.role), `${inputTrail}.role: invalid`)
+    assert(['dataPatch.patchlist', 'dataPatch.items', 'releasePatch.manual', 'releasePatch.item-overrides', 'acquisition.overrides', 'acquisition.cn-store'].includes(input.role), `${inputTrail}.role: invalid`)
     assert(!roles.has(input.role), `${inputTrail}.role: duplicate`)
     roles.add(input.role)
     assert(typeof input.name === 'string' && input.name && !input.name.includes('\\'), `${inputTrail}.name: logical name required`)
@@ -346,6 +364,7 @@ export function checkFurnitureCatalog({ catalog, acquisitions, manifest }) {
   const evidenceSources = provenanceInfo.evidenceSources
   const seenManualAcquisitionEvidence = new Set()
   const manualAcquisitionIds = new Set()
+  const storeProducts = new Map()
 
   const acquisitionKeys = Object.keys(acquisitions.items)
   assert(acquisitionKeys.every((key) => /^[1-9]\d*$/.test(key)), 'acquisitions.items: keys must be positive item IDs')
@@ -361,7 +380,8 @@ export function checkFurnitureCatalog({ catalog, acquisitions, manifest }) {
     let previousId = ''
     list.forEach((entry, index) => {
       const trail = `acquisitions.items.${itemKey}[${index}]`
-      acquisition(entry, trail, evidenceSources)
+      if (entry?.kind === 'store') checkStore(entry, Number(itemKey), trail, storeProducts)
+      else acquisition(entry, trail, evidenceSources)
       if (entry.kind === 'manual') {
         assert(!manualAcquisitionIds.has(entry.id), `${trail}: duplicate manual acquisition id ${entry.id}`)
         manualAcquisitionIds.add(entry.id)
@@ -382,6 +402,15 @@ export function checkFurnitureCatalog({ catalog, acquisitions, manifest }) {
   }
   for (const item of catalog.items) {
     assert((item.acquisitionKinds.length > 0) === Object.prototype.hasOwnProperty.call(acquisitions.items, String(item.itemId)), `catalog item ${item.itemId}: acquisition presence mismatch`)
+  }
+
+  for (const { product, members } of storeProducts.values()) {
+    assert(members.size === product.itemIds.length, `CNStore: incomplete product ${product.url}`)
+  }
+  const storeSource = manifest.provenance.versionInputs.find((input) => input.role === 'acquisition.cn-store')
+  if (storeSource || storeProducts.size) {
+    const products = [...storeProducts.values()].map(({ product }) => product)
+    assert(isDeepStrictEqual(storeSource, storeInput(products)), 'CNStore: missing or mismatched input hash')
   }
 
   assert(seenManualAcquisitionEvidence.size === provenanceInfo.manualAcquisitionEvidence.size, 'manifest.manualEvidence: manual acquisition evidence does not match acquisitions')

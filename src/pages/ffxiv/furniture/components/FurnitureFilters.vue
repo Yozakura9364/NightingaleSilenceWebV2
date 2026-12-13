@@ -183,6 +183,7 @@ const acquisitionOptions: {
   { value: 'gil-shop', labelKey: textKeys.sourceGilShop },
   { value: 'special-shop', labelKey: textKeys.sourceSpecialShop },
   { value: 'quest', labelKey: textKeys.sourceQuest },
+  { value: 'store', labelKey: textKeys.sourceStore },
   { value: 'manual', labelKey: textKeys.sourceManual }
 ]
 

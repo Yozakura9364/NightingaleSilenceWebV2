@@ -5,11 +5,12 @@ import path from 'node:path'
 import { loadGameDataBatch, publicSource } from '../lib/game-data-batch.mjs'
 import { cleanText, normalizeRow, parseCsv } from '../lib/shared.mjs'
 import { checkFurnitureCatalog } from './checker.mjs'
+import { storeAcquisition, storeInput } from './store.mjs'
 
 export const BATCH_LOCALES = ['chs', 'en', 'ja', 'ko', 'tc', 'fr', 'de']
 export const OUT_LOCALES = ['zh', 'en', 'ja', 'ko', 'tc', 'fr', 'de']
 export const OUT_LOCALE = { chs: 'zh', en: 'en', ja: 'ja', ko: 'ko', tc: 'tc', fr: 'fr', de: 'de' }
-const KIND_ORDER = ['craft', 'gil-shop', 'special-shop', 'quest', 'manual']
+const KIND_ORDER = ['craft', 'gil-shop', 'special-shop', 'quest', 'store', 'manual']
 const VERSION_RE = /^\d+(?:\.\d+)*$/
 const REF_SHEETS = ['ItemUICategory', 'ClassJob', 'PlaceName', 'GilShop', 'SpecialShop', 'Quest', 'Achievement']
 
@@ -284,6 +285,7 @@ export async function buildFurnitureCatalog({
   patchlistPath = '',
   itemPatchdataPath = '',
   manualItemPatchesPath = '',
+  storePath,
   itemOverridesPath = '',
   acquisitionOverridesPath = '',
   log = console.log,
@@ -293,6 +295,8 @@ export async function buildFurnitureCatalog({
   if (sourceBatch && sourceRoot) log('输入: 同时提供 source-batch/source-root；额外缺表仍按批次 pinned revision 处理')
 
   const versions = await readVersionInputs({ patchlistPath, itemPatchdataPath, manualItemPatchesPath })
+  const products = JSON.parse(await readFile(storePath, 'utf8'))
+  if (!Array.isArray(products)) throw new Error('CNStore: expected array')
   const overrides = await readOverrideInputs({ itemOverridesPath, acquisitionOverridesPath })
   log(`版本输入: dataPatch=${patchlistPath ? '显式快照' : '无（不联网）'}, releasePatch=${manualItemPatchesPath ? '显式人工 CSV' : '无'}`)
   log(`覆盖输入: item-overrides=${overrides.itemOverrides.size}, acquisition-overrides=${overrides.acquisitionOverrides.size}；两个文件哈希均记账`)
@@ -706,6 +710,11 @@ export async function buildFurnitureCatalog({
     })
   }
 
+  for (const product of products) {
+    const entry = storeAcquisition(product)
+    for (const itemId of product.itemIds) addAcquisition(itemId, entry)
+  }
+
   for (const itemId of [...overrides.acquisitionOverrides.keys()].sort(byNumericId)) {
     for (const entry of overrides.acquisitionOverrides.get(itemId)) {
       addAcquisition(itemId, entry)
@@ -787,7 +796,7 @@ export async function buildFurnitureCatalog({
     provenance: {
       sourceMode: batch.sourceMode,
       sources: provenanceSources,
-      versionInputs: [...versions.inputs, ...overrides.inputs],
+      versionInputs: [...versions.inputs, ...overrides.inputs, storeInput(products)],
       specialShopValueLocale: OUT_LOCALE[specialLocale],
       excludedInvalidItemIds: excludedInvalidItemIds.sort(byNumericId),
       manualEvidence,

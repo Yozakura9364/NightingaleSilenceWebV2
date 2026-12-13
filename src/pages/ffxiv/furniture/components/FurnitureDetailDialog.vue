@@ -114,7 +114,14 @@
               :message="t(textKeys.acquisitionUnknown)"
               tone="neutral"
             />
-            <FurnitureAcquisitionList v-else :sources="sources" :resolve-text="resolveText" />
+            <FurnitureAcquisitionList
+              v-else
+              :sources="sources"
+              :resolve-text="resolveText"
+              :items-by-id="itemsById"
+              :current-item-id="item.itemId"
+              @select="selectMember"
+            />
           </section>
 
           <nav class="furniture-detail__references" :aria-label="t(textKeys.externalReferences)">
@@ -155,6 +162,7 @@ import FurnitureItemIcon from './FurnitureItemIcon.vue'
 
 const props = defineProps<{
   item: FurnitureItem | null
+  itemsById: ReadonlyMap<number, FurnitureItem>
   /** 1:1 实机图地址（开发期手拍图优先）；为空或加载失败时回退为物品图标。 */
   imageUrl?: string
   sources: FurnitureAcquisition[]
@@ -166,6 +174,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
+  select: [itemId: number]
   previous: []
   next: []
   retrySources: []
@@ -204,6 +213,12 @@ function categoryKey(category: FurnitureCategory): string {
     exterior: textKeys.categoryExterior
   } as const
   return keys[category]
+}
+
+function selectMember(itemId: number) {
+  // 切换后当前条目会禁用，先把焦点留在对话框内。
+  dialogPanel.value?.querySelector<HTMLButtonElement>('[data-dialog-close]')?.focus()
+  emit('select', itemId)
 }
 
 function resolveText(names?: Partial<FurnitureLocalizedText>): string {

@@ -88,6 +88,7 @@
 
     <FurnitureDetailDialog
       :item="selectedItem"
+      :items-by-id="itemsById"
       :image-url="selectedImageUrl"
       :sources="selectedSources"
       :sources-loading="sourcesLoading"
@@ -97,6 +98,7 @@
         selectedNavigationIndex >= 0 && selectedNavigationIndex < navigationItems.length - 1
       "
       @close="closeDetail"
+      @select="selectItem"
       @previous="navigateRelative(-1)"
       @next="navigateRelative(1)"
       @retry-sources="loadSources"
@@ -210,9 +212,11 @@ const visibleEntries = computed<FurnitureGridEntry[]>(() =>
   }))
 )
 const hasMore = computed(() => visibleItems.value.length < filteredItems.value.length)
-const selectedItem = computed(
-  () => items.value.find((item) => item.itemId === routeState.value.item) ?? null
-)
+const itemsById = computed(() => new Map(items.value.map((item) => [item.itemId, item])))
+const selectedItem = computed(() => {
+  const id = routeState.value.item
+  return id === null ? null : (itemsById.value.get(id) ?? null)
+})
 const sortedAllItems = computed(() =>
   sortFurnitureItems(items.value, routeState.value.sort, current.value)
 )
@@ -327,7 +331,10 @@ function resetFilters() {
 
 function selectItem(itemId: number) {
   mobileFiltersOpen.value = false
-  syncRoute(setFurnitureRouteItem(routeState.value, itemId), 'push')
+  syncRoute(
+    setFurnitureRouteItem(routeState.value, itemId),
+    selectedItem.value ? 'replace' : 'push'
+  )
 }
 
 function closeDetail() {

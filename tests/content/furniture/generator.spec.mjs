@@ -149,15 +149,17 @@ function emptyOverrides() {
 
 async function writeOverrides(overrides = emptyOverrides()) {
   const directory = await temporaryDirectory()
+  const store = path.join(directory, 'cn-store.json')
+  await writeFile(store, '[]', 'utf8')
   const item = path.join(directory, 'item-overrides.json')
   const acquisition = path.join(directory, 'acquisition-overrides.json')
   await writeFile(item, JSON.stringify(overrides.item), 'utf8')
   await writeFile(acquisition, JSON.stringify(overrides.acquisition), 'utf8')
-  return { item, acquisition }
+  return { item, acquisition, store }
 }
 
 function overrideArgs(overrides) {
-  return ['--item-overrides', overrides.item, '--acquisition-overrides', overrides.acquisition]
+  return ['--item-overrides', overrides.item, '--acquisition-overrides', overrides.acquisition, '--cn-store', overrides.store]
 }
 
 function localized(value) {
@@ -273,7 +275,7 @@ describe('furniture catalog generator', () => {
     assert.equal(manifest.provenance.specialShopValueLocale, 'ja')
     assert.deepEqual(manifest.provenance.versionInputs.map((input) => input.role), [
       'dataPatch.patchlist', 'dataPatch.items', 'releasePatch.manual',
-      'releasePatch.item-overrides', 'acquisition.overrides',
+      'releasePatch.item-overrides', 'acquisition.overrides', 'acquisition.cn-store',
     ])
     assert.deepEqual(manifest.provenance.manualEvidence, [])
     assert.ok(manifest.provenance.sources.every((source) => source.sha256.length === 64 && source.source.startsWith('csv/')))
@@ -295,6 +297,23 @@ describe('furniture catalog generator', () => {
     await writeFile(path.join(output, 'catalog.json'), JSON.stringify(catalog), 'utf8')
     const rejected = run(CHECK, ['--data-dir', output], 1)
     expect(rejected.stderr).toContain('duplicate itemId')
+  })
+
+  it('merges a linked offer with existing game sources and rejects stale store IDs', async () => {
+    const sourceRoot = await createSourceRoot()
+    const overrides = await writeOverrides()
+    const output = await temporaryDirectory()
+    const args = ['--source-root', sourceRoot, '--output', output, ...overrideArgs(overrides)]
+    const product = { url: 'https://qu.sdo.com/product-detail/abc123', name: '海报套装', points: 9800, itemIds: [10, 11] }
+    await writeFile(overrides.store, JSON.stringify([product]))
+    run(BUILD, args)
+    run(CHECK, ['--data-dir', output])
+    const { items } = JSON.parse(await readFile(path.join(output, 'acquisitions.json'), 'utf8'))
+    expect(items[10].map((entry) => entry.kind)).toEqual(['craft', 'quest', 'store'])
+    expect(items[10].at(-1)).toEqual(items[11].at(-1))
+    expect(items[10].at(-1).store).toEqual({ type: 'set', name: '海报套装', points: 9800, itemIds: [10, 11] })
+    await writeFile(overrides.store, JSON.stringify([{ ...product, itemIds: [10, 99] }]))
+    expect(run(BUILD, args, 1).stderr).toContain('Acquisition for non-catalog item 99')
   })
 
   it('applies evidenced item and manual acquisition overrides ahead of legacy patches', { timeout: 60_000 }, async () => {

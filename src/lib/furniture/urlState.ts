@@ -26,6 +26,7 @@ const ACQUISITIONS = new Set<FurnitureRouteState['acquisition']>([
   'gil-shop',
   'special-shop',
   'quest',
+  'store',
   'manual'
 ])
 const ATTRIBUTE_VALUES = new Set<FurnitureAttributeFilter>(['all', 'yes', 'no'])

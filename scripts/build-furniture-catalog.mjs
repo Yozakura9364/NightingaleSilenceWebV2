@@ -6,6 +6,7 @@ import { optionValue } from './lib/game-data-batch.mjs'
 import { buildFurnitureCatalog } from './furniture/generator.mjs'
 
 const DEFAULT_OUTPUT = fileURLToPath(new URL('../public/data/ffxiv/furniture/', import.meta.url))
+const DEFAULT_CN_STORE = fileURLToPath(new URL('../data/furniture/cn-store.json', import.meta.url))
 const DEFAULT_ITEM_OVERRIDES = fileURLToPath(new URL('../data/furniture/item-overrides.json', import.meta.url))
 const DEFAULT_ACQUISITION_OVERRIDES = fileURLToPath(new URL('../data/furniture/acquisition-overrides.json', import.meta.url))
 
@@ -16,12 +17,14 @@ async function main() {
   const patchlistPath = optionValue('--patchlist')
   const itemPatchdataPath = optionValue('--item-patchdata')
   const manualItemPatchesPath = optionValue('--manual-item-patches')
+  const storePath = optionValue('--cn-store') || DEFAULT_CN_STORE
   const itemOverridesPath = optionValue('--item-overrides') || DEFAULT_ITEM_OVERRIDES
   const acquisitionOverridesPath = optionValue('--acquisition-overrides') || DEFAULT_ACQUISITION_OVERRIDES
 
   console.log('参数: --source-batch <manifest.json> 或 --source-root <CSV 根目录>；--output <目录>')
   console.log('版本: --patchlist <patchlist.json> + --item-patchdata <Item.json>；--manual-item-patches <物品补丁.csv>')
   console.log('覆盖: --item-overrides <item-overrides.json>；--acquisition-overrides <acquisition-overrides.json>；默认读取仓库 data/furniture')
+  console.log('商城: --cn-store <cn-store.json>；默认读取仓库 data/furniture')
   const { stats } = await buildFurnitureCatalog({
     sourceBatch,
     sourceRoot,
@@ -29,6 +32,7 @@ async function main() {
     patchlistPath,
     itemPatchdataPath,
     manualItemPatchesPath,
+    storePath,
     itemOverridesPath,
     acquisitionOverridesPath,
   })

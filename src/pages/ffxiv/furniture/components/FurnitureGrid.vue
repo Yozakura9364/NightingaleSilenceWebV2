@@ -94,6 +94,7 @@ const factLabels = computed<FurnitureCardFactLabels>(() => ({
     'gil-shop': t(textKeys.sourceGilShop),
     'special-shop': t(textKeys.sourceSpecialShop),
     quest: t(textKeys.sourceQuest),
+    store: t(textKeys.sourceStore),
     manual: t(textKeys.sourceManual)
   }
 }))

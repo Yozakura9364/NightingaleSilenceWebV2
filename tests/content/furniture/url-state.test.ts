@@ -63,6 +63,13 @@ describe('parseFurnitureRouteQuery', () => {
     })
   })
 
+  it('retains the CN store filter when sharing a product detail', () => {
+    const query = { source: 'store', item: '28501' }
+    const state = parseFurnitureRouteQuery(query)
+    expect(state.acquisition).toBe('store')
+    expect(buildFurnitureRouteQuery(state)).toEqual(query)
+  })
+
   it('canonicalizes positive integers with leading zeroes', () => {
     const state = parseFurnitureRouteQuery({ ui: '065', page: '03', item: '00456' })
 

@@ -117,6 +117,23 @@ export const furnitureUiMessages: UiMessageMap = {
     ja: 'クエスト報酬',
     ko: '퀘스트 보상'
   }),
+  'furniture.sourceStore': msg({
+    zh: '国服商城',
+    en: 'CN Online Store',
+    ja: '中国版オンラインストア',
+    ko: '중국 온라인 스토어'
+  }),
+  'furniture.storeAvailable': msg({ zh: '在售', en: 'Available', ja: '販売中', ko: '판매 중' }),
+  'furniture.storeItem': msg({ zh: '单品', en: 'Single item', ja: '単品', ko: '단품' }),
+  'furniture.storePack': msg({ zh: '多件装', en: 'Multipack', ja: 'まとめ売り', ko: '묶음' }),
+  'furniture.storeSet': msg({ zh: '套装', en: 'Set', ja: 'セット', ko: '세트' }),
+  'furniture.storeLink': msg({
+    zh: '前往商城',
+    en: 'View in store',
+    ja: 'ストアで見る',
+    ko: '스토어에서 보기'
+  }),
+  'furniture.currencyPoints': msg({ zh: '点券', en: 'points', ja: 'ポイント', ko: '포인트' }),
   'furniture.sourceManual': msg({
     zh: '其他已核实来源',
     en: 'Other verified source',
