@@ -7,12 +7,22 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from server.glamour.tools.sync_kr_item_icons import (
+    find_placeholder_ids,
     icon_relative_path,
+    is_placeholder_png,
     load_config,
     parse_csv_icon_ids,
+    purge_icon_cache,
     scan_baseline_ids,
     source_url_for,
+    write_all_targets,
 )
+
+try:
+    from PIL import Image
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
 
 
 ITEM_CSV_TEXT = """key,0,1
@@ -107,6 +117,91 @@ class LoadConfigTest(unittest.TestCase):
             }), encoding="utf-8")
             config = load_config({"workers": None}, config_path=config_path)
             self.assertEqual(config["workers"], 4)
+
+
+class WriteAllTargetsTest(unittest.TestCase):
+    def test_does_not_overwrite_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "057000" / "057387_hd.png"
+            target.parent.mkdir()
+            target.write_bytes(b"old")
+            write_all_targets(b"new", "057000/057387_hd.png", [root])
+            self.assertEqual(target.read_bytes(), b"old")
+
+    def test_overwrite_flag_replaces_existing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "057000" / "057387_hd.png"
+            target.parent.mkdir()
+            target.write_bytes(b"old")
+            write_all_targets(b"new", "057000/057387_hd.png", [root], overwrite=True)
+            self.assertEqual(target.read_bytes(), b"new")
+
+
+@unittest.skipUnless(HAS_PIL, "Pillow 未安装，跳过占位图检测测试")
+class PlaceholderDetectionTest(unittest.TestCase):
+    def _make_png(self, path: Path, kind: str):
+        image = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        pixels = image.load()
+        for y in range(128):
+            for x in range(128):
+                if kind == "placeholder":
+                    # 灰底 + 大块白字：模拟 "X.Y" 版本占位图（白占比约 19%，贴近真实占位）
+                    if 30 < x < 98 and 30 < y < 98 and (x + y) % 3 != 0:
+                        pixels[x, y] = (255, 255, 255, 255)
+                    else:
+                        pixels[x, y] = (90, 90, 95, 255)
+                else:
+                    # 彩色真实图标
+                    pixels[x, y] = ((x * 2) % 256, (y * 3) % 256, (x + y) % 256, 255)
+        image.save(path)
+
+    def test_flags_placeholder_but_not_real_icon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "057000"
+            folder.mkdir()
+            placeholder = folder / "057385_hd.png"
+            real = folder / "057386_hd.png"
+            self._make_png(placeholder, "placeholder")
+            self._make_png(real, "real")
+            self.assertTrue(is_placeholder_png(placeholder))
+            self.assertFalse(is_placeholder_png(real))
+            self.assertEqual(find_placeholder_ids(root), [57385])
+
+
+class PurgeIconCacheTest(unittest.TestCase):
+    def test_purges_matching_hd_and_hr1_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "057000"
+            folder.mkdir(parents=True)
+            for name in ("057385_hd.png", "057385_hr1.png", "057386_hd.png"):
+                (folder / name).write_bytes(b"x")
+            purged = purge_icon_cache([57385], {"iconCacheDir": root})
+            self.assertEqual(purged, 2)
+            self.assertTrue((folder / "057386_hd.png").is_file())
+
+    def test_purges_via_env_cache_dir(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "057000"
+            folder.mkdir(parents=True)
+            for name in ("057385_hd.png", "057385_hr1.png", "057386_hd.png"):
+                (folder / name).write_bytes(b"x")
+            old = os.environ.get("NSGLAMOUR_ICON_CACHE_DIR")
+            os.environ["NSGLAMOUR_ICON_CACHE_DIR"] = str(root)
+            try:
+                purged = purge_icon_cache([57385])
+            finally:
+                if old is None:
+                    os.environ.pop("NSGLAMOUR_ICON_CACHE_DIR", None)
+                else:
+                    os.environ["NSGLAMOUR_ICON_CACHE_DIR"] = old
+            self.assertEqual(purged, 2)
+            self.assertTrue((folder / "057386_hd.png").is_file())
 
 
 if __name__ == "__main__":
