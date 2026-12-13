@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 // @ts-expect-error 插件为纯 JS（项目不含 @types/node）
-import localAssetsPlugin from './scripts/vite-plugin-local-assets.mjs'
+import localAssetsPlugin, { hasFittingRoomPreview } from './scripts/vite-plugin-local-assets.mjs'
 
 declare const process: {
   env: Record<string, string | undefined>
@@ -33,16 +33,18 @@ export default defineConfig(({ command, mode }) => {
     env.VITE_ENABLE_INTERNAL_ROUTES,
     enableDevelopmentRoutesByDefault
   )
+  const fittingRoom = command === 'serve' && enableInternalRoutes && hasFittingRoomPreview()
 
   return {
     define: {
       'import.meta.env.VITE_ENABLE_SILENCE': JSON.stringify(String(enableSilence)),
       'import.meta.env.VITE_ENABLE_INTERNAL_ROUTES': JSON.stringify(String(enableInternalRoutes)),
+      'import.meta.env.VITE_ENABLE_FITTING_ROOM': JSON.stringify(String(fittingRoom)),
       'import.meta.env.VITE_LOCAL_ASSET_BASE': JSON.stringify(
         command === 'serve' ? '/local-assets' : ''
       )
     },
-    plugins: [vue(), localAssetsPlugin()],
+    plugins: [vue(), localAssetsPlugin({ fittingRoom })],
     publicDir: process.env.VITE_PUBLIC_DIR || 'public',
     build: {
       rollupOptions: {
@@ -60,6 +62,13 @@ export default defineConfig(({ command, mode }) => {
       }
     },
     server: {
+      fs: {
+        // 保留 Vite 默认拒绝项，另外禁止直接下载本地归档和预览素材。
+        deny: [
+          '.env', '.env.*', '*.{crt,pem}', '**/.git/**',
+          '**/.codex/**', '**/.codex-tmp/**', '**/.content-studio/**', '**/local-assets/**'
+        ]
+      },
       host: '0.0.0.0',
       port: 5175,
       strictPort: true,

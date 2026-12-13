@@ -4,6 +4,7 @@ import 'vue-router'
 
 interface ImportMetaEnv {
   readonly VITE_ENABLE_INTERNAL_ROUTES?: string
+  readonly VITE_ENABLE_FITTING_ROOM?: string
   readonly VITE_ENABLE_SILENCE?: string
   readonly VITE_LOCAL_ASSET_BASE?: string
   readonly VITE_SILENCE_LAYOUT_BASE?: string

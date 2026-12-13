@@ -3,7 +3,8 @@ import { coreUiMessages } from '@/locales/modules/core'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { furnitureTextKeys } from '@/locales/keys/furniture'
-import { isSilenceEnabled } from '@/config/features'
+import { fittingRoomTextKeys } from '@/locales/keys/fittingRoom'
+import { isFittingRoomEnabled, isSilenceEnabled } from '@/config/features'
 
 export type RoutePath =
   | '/'
@@ -25,6 +26,7 @@ export type RoutePath =
   | '/ffxiv/plate'
   | '/ffxiv/armoire'
   | '/ffxiv/fashioncheck'
+  | '/ffxiv/fitting-room'
   | '/ffxiv/fashioncheck/tags'
   | '/ffxiv/fashioncheck/sources'
   | '/silence'
@@ -282,6 +284,18 @@ export const ffxivTools: ToolEntry[] = [
     summaryKey: textKeys.placeholder,
     statusLabelKey: textKeys.placeholder
   },
+  ...(isFittingRoomEnabled
+    ? [
+        {
+          id: 'fittingRoom',
+          titleKey: fittingRoomTextKeys.fittingRoomTitle,
+          projectName: 'Fitting Room',
+          route: '/ffxiv/fitting-room',
+          summaryKey: fittingRoomTextKeys.fittingRoomSummary,
+          statusLabelKey: textKeys.statusWip
+        } satisfies ToolEntry
+      ]
+    : []),
   {
     id: 'itemCard',
     titleKey: textKeys.itemCardTitle,

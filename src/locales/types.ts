@@ -16,6 +16,7 @@ export type UiMessageModuleName =
   | 'silence'
   | 'styleLab'
   | 'fashionCheck'
+  | 'fittingRoom'
   | 'island'
   | 'gearCoffer'
   | 'contentStudio'

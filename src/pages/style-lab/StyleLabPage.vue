@@ -1154,7 +1154,7 @@
 <script setup lang="ts">
 import '@/styles/experiments/pixel-soft.css'
 import { computed, onBeforeUnmount, ref, watch, type CSSProperties } from 'vue'
-import yoineCharacterArt from '@/assets/home/yoine-1.webp'
+import { isDev } from '@/config/env'
 import pixelChevronLeftIcon from '@/assets/icons/chevron-left.svg'
 import pixelChevronRightIcon from '@/assets/icons/chevron-right.svg'
 import pixelArchiveIcon from '@/assets/icons/pixelarticons/archive.svg'
@@ -1219,7 +1219,7 @@ type PixelIconBarAction = PixelIconAction & {
 const { t } = useLocale()
 const { current: themeMode } = useTheme()
 const styleLabCharacterArtStyle = {
-  '--style-lab-character-art-url': `url("${yoineCharacterArt}")`
+  '--style-lab-character-art-url': isDev ? 'url("/src/assets/home/yoine-1.webp")' : 'none'
 } as CSSProperties
 const fontMode = ref<FontMode>('decorative')
 const pixelTone = ref<PixelTone>(defaultPixelTone(themeMode.value))

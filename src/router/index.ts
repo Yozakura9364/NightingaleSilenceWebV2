@@ -6,6 +6,7 @@ import { formatDocumentTitle, getCategory, getFfxivTool, siteMeta, siteRoutes } 
 import {
   areInternalRoutesEnabled,
   isContentStudioEnabled,
+  isFittingRoomEnabled,
   isSilenceEnabled
 } from '@/config/features'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
@@ -24,6 +25,7 @@ const glamourTool = getFfxivTool('glamour')
 const plateTool = getFfxivTool('plate')
 const armoireTool = getFfxivTool('armoire')
 const fashionCheckTool = getFfxivTool('fashionCheck')
+const fittingRoomTool = isFittingRoomEnabled ? getFfxivTool('fittingRoom') : undefined
 const { current: locale, messages, t } = useLocale()
 
 const snapshotHashRoute = createV2SnapshotHashRoute(window.location)
@@ -136,7 +138,10 @@ const internalRoutes: RouteRecordRaw[] = areInternalRoutesEnabled
         path: '/style-lab/legacy-home',
         name: 'style-lab-legacy-home',
         meta: { titleKey: siteMeta.zhNameKey, hideTopNav: true, showTaskbar: true },
-        component: loadLocalizedPage(['home'], () => import('@/pages/home/HomePage.vue'))
+        component: loadLocalizedPage(
+          isFittingRoomEnabled ? ['home', 'fittingRoom'] : ['home'],
+          () => import('@/pages/home/HomePage.vue')
+        )
       }
     ]
   : []
@@ -283,6 +288,19 @@ const router = createRouter({
         }
       ]
     },
+    ...(isFittingRoomEnabled && fittingRoomTool
+      ? [
+          {
+            path: fittingRoomTool.route,
+            name: 'ffxiv-fitting-room',
+            meta: { titleKey: fittingRoomTool.titleKey },
+            component: loadLocalizedPage(
+              ['fittingRoom'],
+              () => import('@/pages/fitting-room/FittingRoomPage.vue')
+            )
+          } satisfies RouteRecordRaw
+        ]
+      : []),
     ...armoireRoutes,
     ...silenceRoutes,
     {

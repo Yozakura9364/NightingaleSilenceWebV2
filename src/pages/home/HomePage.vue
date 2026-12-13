@@ -457,9 +457,7 @@ import naiyiPixelAvatar from '@/assets/home/奈伊-像素小人.webp'
 import nightingalePixelAvatar from '@/assets/home/南丁格尔-像素小人.webp'
 import shalewanPixelAvatar from '@/assets/home/沙乐万-像素小人.webp'
 import yoinArt from '@/assets/home/yoin-3.webp'
-import yoinMobileArt from '@/assets/home/yoin-1.webp'
 import yoinAvatar from '@/assets/home/yoin-avatar.webp'
-import yoineCharacterArt from '@/assets/home/yoine-1.webp'
 import yoineArt from '@/assets/home/yoine-6.webp'
 import yoinePortraitArt from '@/assets/home/yoine-8.webp'
 import yoineAvatar from '@/assets/home/yoine-avatar.webp'
@@ -471,6 +469,7 @@ import ffxivWorkshopIcon from '@/assets/icons/site/ffxiv-workshop-64.png'
 import glamourIcon from '@/assets/icons/site/glamour-64.png'
 import itemCardIcon from '@/assets/icons/site/item-card-64.png'
 import blogIcon from '@/assets/icons/pixelarticons/note.svg'
+import { isDev } from '@/config/env'
 import { ffxivTools, siteMeta, siteRoutes } from '@/config/site'
 import { homeTextKeys as textKeys } from '@/locales/keys/home'
 import { homeUiMessages } from '@/locales/modules/home'
@@ -490,7 +489,7 @@ const { t } = useLocale()
 const { current: themeMode } = useTheme()
 const desktopEl = ref<HTMLElement | null>(null)
 const homeMobileNightArtStyle = {
-  '--home-mobile-night-art-url': `url("${yoinMobileArt}")`
+  '--home-mobile-night-art-url': isDev ? 'url("/src/assets/home/yoin-1.webp")' : 'none'
 } as CSSProperties
 
 // ---- Composables ----
@@ -614,7 +613,7 @@ const { nightMetrics, nightFragmentRecords, nightWorldStability, nightDialogueMe
 const homeCharacterArtStyle = computed(
   () =>
     ({
-      '--home-character-art-url': `url("${yoineCharacterArt}")`
+      '--home-character-art-url': isDev ? 'url("/src/assets/home/yoine-1.webp")' : 'none'
     }) as CSSProperties
 )
 const homeLogoArtStyle = computed(

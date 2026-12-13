@@ -1,6 +1,11 @@
 import type { UiMessageMap, UiMessageModuleName } from '@/locales/types'
 import { loadMessages } from '@/stores/locale'
-import { areInternalRoutesEnabled, isContentStudioEnabled, isSilenceEnabled } from '@/config/features'
+import {
+  areInternalRoutesEnabled,
+  isContentStudioEnabled,
+  isFittingRoomEnabled,
+  isSilenceEnabled
+} from '@/config/features'
 
 type UiMessageLoader = () => Promise<UiMessageMap>
 
@@ -15,6 +20,12 @@ const messageLoaders: Partial<Record<UiMessageModuleName, UiMessageLoader>> = {
   armoire: () => import('@/locales/modules/armoire').then((module) => module.armoireUiMessages),
   fashionCheck: () =>
     import('@/locales/modules/fashionCheck').then((module) => module.fashionCheckUiMessages),
+  ...(isFittingRoomEnabled
+    ? {
+        fittingRoom: () =>
+          import('@/locales/modules/fittingRoom').then((module) => module.fittingRoomUiMessages)
+      }
+    : {}),
   island: () => import('@/locales/modules/island').then((module) => module.islandUiMessages),
   gearCoffer: () =>
     import('@/locales/modules/gearCoffer').then((module) => module.gearCofferUiMessages),

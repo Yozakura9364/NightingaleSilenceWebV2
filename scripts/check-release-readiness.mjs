@@ -58,6 +58,9 @@ const FORBIDDEN_GLAMOUR_PATH_PARTS = [
 ]
 
 const FORBIDDEN_DIST_FILE_PATTERNS = [
+  /(?:^|\/)fitting-room(?:\/|$)/i,
+  /\.bak(?:[.-]|$)/i,
+  /(?:^|\/)yoine?-1(?:-[\w-]+)?\.webp$/i,
   /item_model_mapping/i,
   /(^|[\\/])font([\\/]|$)/i,
   /cropper/i,
@@ -65,6 +68,10 @@ const FORBIDDEN_DIST_FILE_PATTERNS = [
 ]
 
 const FORBIDDEN_PUBLIC_CHUNK_PATTERNS = [
+  {
+    pattern: /^(?:FittingRoomPage|fittingRoom)-/i,
+    label: 'Fitting Room'
+  },
   {
     pattern:
       /^(?:Silence(?:IndexPage|GroupPage|CharacterPage|TurnHint)|useSilenceTurnNavigation)-/i,
@@ -96,6 +103,11 @@ const TEXT_DIST_EXTENSIONS = new Set([
 ])
 
 const FORBIDDEN_DIST_TEXT_PATTERNS = [
+  {
+    pattern: /(?:\/ffxiv\/fitting-room|ffxiv\.(?:tool\.)?fittingRoom\.)/i,
+    label: 'internal fitting room route or locale',
+    severity: 'fail'
+  },
   {
     pattern: /(?:^|[^a-zA-Z])(?:[A-Z]:[\\/])/,
     label: 'Windows absolute path',
@@ -265,7 +277,7 @@ async function checkDistForbiddenFiles() {
     const relativePath = toPosixPath(relative(DIST_DIR, file))
 
     if (FORBIDDEN_DIST_FILE_PATTERNS.some((pattern) => pattern.test(relativePath))) {
-      fail(`dist/${relativePath} must not ship with NSGlamour runtime assets.`)
+      fail(`dist/${relativePath} must not enter the public build.`)
     }
   }
 }
