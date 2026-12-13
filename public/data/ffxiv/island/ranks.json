@@ -26,7 +26,7 @@
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-12-03T14:03:33.199Z",
+  "generatedAt": "2026-12-06T13:35:52.500Z",
   "ranks": [
     {
       "rank": 1,
@@ -1186,6 +1186,171 @@
       }
     }
   ],
+  "objectives": {
+    "12": [
+      {
+        "vision": {
+          "zh": "开拓目标：调查小岛的传闻",
+          "en": "Delightful Discovery",
+          "ja": "開拓目標：島の噂を調査しよう",
+          "ko": "개척 목표: 무인도에 대한 소문 조사하기",
+          "tc": "開拓目標：調查小島的傳聞",
+          "fr": "Objectif de développement : enquêter sur les rumeurs autour de l'île",
+          "de": "Meilenstein: Erkunden mit Erkundigunde"
+        },
+        "steps": [
+          {
+            "id": "30",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>听取猫耳小员的说明<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Speak with the felicitous furball.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>ねこみみさんに話を聞く<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>야옹 선생과 대화하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>聽取貓耳小員的說明<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Parler à Chamoiselle<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Mit Miaurizius sprechen<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "31",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>调查山脉<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Investigate the mossy mountains.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>山を調査する<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>산 조사하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>調查山脈<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Inspecter les alentours de la montagne moussue<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Den Piz Paradies untersuchen<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "32",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>向猫耳小员报告<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Report back to the felicitous furball.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>ねこみみさんに報告する<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>야옹 선생에게 말하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>向貓耳小員報告<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Parler à Chamoiselle<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Miaurizius Bericht erstatten<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "33",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>听取探险小员的说明<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Speak with the determined digger.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>たんけんくんに話を聞く<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>탐험돌이와 대화하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>聽取探險小員的說明<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Parler à Édouarpenteur<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Mit Erkundigunde sprechen<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "34",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>在开拓制作面板中制作魔法人偶用碎岩设备\n向探险小员报告<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Craft a set of mammet-sized spelunking tools and report back to the determined digger.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>開拓製作で魔法人形用の砕岩装備を作り\nたんけんくんに報告する<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>개척 제작으로 마법인형용 암석 분쇄기를 만들고,\n탐험돌이에게 말하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>在開拓製作視窗中製作魔法人偶用碎岩設備\r\n向探險小員報告<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Fabriquer des outils de forage taille réduite et les donner à Édouarpenteur<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Im Pionierswerk eine Felsbrecher-Ausstattung in Marionettengröße herstellen\nErkundigunde Bericht erstatten<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          }
+        ]
+      }
+    ],
+    "15": [
+      {
+        "vision": {
+          "zh": "开拓目标：调查山洞",
+          "en": "A Subterranean Investigation",
+          "ja": "開拓目標：洞窟を調査しよう",
+          "ko": "개척 목표: 동굴 조사하기",
+          "tc": "開拓目標：調查山洞",
+          "fr": "Objectif de développement : explorer la caverne croulante",
+          "de": "Meilenstein: Die Heulenden Höhlen erkunden"
+        },
+        "steps": [
+          {
+            "id": "37",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>听取猫耳小员的说明<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Speak with the felicitous furball.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>ねこみみさんに話を聞く<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>야옹 선생과 대화하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>聽取貓耳小員的說明<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Parler à Chamoiselle<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Mit Miaurizius sprechen<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "38",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>听取探险小员的说明<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Speak with the determined digger.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>たんけんくんに話を聞く<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>탐험돌이와 대화하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>聽取探險小員的說明<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Parler à Édouarpenteur<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Mit Erkundigunde sprechen<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "39",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>调查山洞<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Investigate the mountain hollow.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>洞窟を調査する<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>동굴 조사하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>調查山洞<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Inspecter la caverne croulante<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Die Heulenden Höhlen erkunden<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": {
+              "zh": "游戏内地图要切到洞内，才能看到感叹号。",
+              "en": "Switch the in-game map to the cave layer to see the exclamation mark."
+            }
+          },
+          {
+            "id": "40",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>向探险小员报告<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Report to the determined digger.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>たんけんくんに報告する<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>탐험돌이에게 말하기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>向探險小員報告<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Parler à Édouarpenteur<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Erkundigunde Bericht erstatten<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          },
+          {
+            "id": "41",
+            "names": {
+              "zh": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>在开拓制作面板中制作真厉害级魔法人偶用碎岩设备\n交给探险小员<Unknown14>EC</Unknown14></Color>",
+              "en": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Craft a set of splendiferous mammet-sized spelunking tools and report back to the determined digger.<Unknown14>EC</Unknown14></Color>",
+              "ja": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>開拓製作で魔法人形用のすごい砕岩装備を作り\nたんけんくんに渡す<Unknown14>EC</Unknown14></Color>",
+              "ko": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>개척 제작으로 마법인형용 굉장한 암석 분쇄기를 만들고,\n탐험돌이에게 건네기<Unknown14>EC</Unknown14></Color>",
+              "tc": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>在開拓製作視窗中製作真厲害級魔法人偶用碎岩設備\r\n交給探險小員<Unknown14>EC</Unknown14></Color>",
+              "fr": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Fabriquer des outils de forage supérieurs taille réduite et les donner à Édouarpenteur<Unknown14>EC</Unknown14></Color>",
+              "de": "<Color(-1)><Unknown14>FEFF0A6992</Unknown14>Im Pionierswerk eine fantastische Felsbrecher-Ausstattung in Marionettengröße herstellen\nErkundigunde übergeben<Unknown14>EC</Unknown14></Color>"
+            },
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
   "unlocks": {
     "1": [
       {
@@ -3071,7 +3236,7 @@
           "en": "Makeshift Soporific",
           "ja": "捕獲睡眠玉",
           "ko": "포획 수면제",
-          "tc": "捕獸用催眠球",
+          "tc": "捕獸用睡眠球",
           "fr": "Balle hypodermique",
           "de": "Selbstgemachter Schlafköder"
         },
@@ -4998,5 +5163,104 @@
         }
       }
     ]
+  },
+  "quests": {
+    "questIconId": 71141,
+    "list": [
+      {
+        "id": "70179",
+        "names": {
+          "zh": "出发！前往无人岛！",
+          "en": "Seeking Sanctuary",
+          "ja": "出航！ いざ、無人島へ！",
+          "fr": "Départ pour une vie de rêve !",
+          "de": "Sonne, Sand und Inselstrand",
+          "ko": "Seeking Sanctuary",
+          "tc": "Seeking Sanctuary"
+        },
+        "previousId": null
+      },
+      {
+        "id": "70180",
+        "names": {
+          "zh": "冒险者们的无人岛",
+          "en": "Seeing the Cieldalaes",
+          "ja": "冒険者たちの無人島",
+          "fr": "En quête des îles Cieldalaes",
+          "de": "Trautes Heim, Inselglück allein",
+          "ko": "Seeing the Cieldalaes",
+          "tc": "Seeing the Cieldalaes"
+        },
+        "previousId": "70179"
+      },
+      {
+        "id": "70181",
+        "names": {
+          "zh": "稀客？晚年的慢生活计划",
+          "en": "The Land, Wind, and Sea",
+          "ja": "珍客？ 老後のスローライフ計画",
+          "fr": "Bien profiter de ses congés",
+          "de": "Pensionierte Pioniere",
+          "ko": "The Land, Wind, and Sea",
+          "tc": "The Land, Wind, and Sea"
+        },
+        "previousId": "70179"
+      },
+      {
+        "id": "70265",
+        "names": {
+          "zh": "稀客？来自东方的访客",
+          "en": "A Far Eastern Yarn",
+          "ja": "珍客？ 東方からの来訪者！",
+          "fr": "Des invitées venues de loin",
+          "de": "Besuch aus Fernost",
+          "ko": "A Far Eastern Yarn",
+          "tc": "A Far Eastern Yarn"
+        },
+        "previousId": "70181"
+      },
+      {
+        "id": "70299",
+        "names": {
+          "zh": "稀客！享乐臭小子联盟",
+          "en": "An Ideal Marriage",
+          "ja": "珍客？ エンジョイ野郎ども",
+          "fr": "Petite balade entre amis",
+          "de": "Wie Pech und Schwefel",
+          "ko": "An Ideal Marriage",
+          "tc": "An Ideal Marriage"
+        },
+        "previousId": "70265"
+      },
+      {
+        "id": "70329",
+        "names": {
+          "zh": "大团圆？甜美的无人岛开拓秘闻",
+          "en": "The Sweetest Thing",
+          "ja": "大団円？ 幸せ無人島開拓",
+          "fr": "Un final flan-tastique !",
+          "de": "Paradiesische Glücksmomente",
+          "ko": "The Sweetest Thing",
+          "tc": "The Sweetest Thing"
+        },
+        "previousId": "70299"
+      },
+      {
+        "id": "70330",
+        "names": {
+          "zh": "外传故事？工作狂乐享无人岛",
+          "en": "Where Worries Melt Away",
+          "ja": "余談？ エンジョイ不足な野郎ども",
+          "fr": "Repos, soldats",
+          "de": "Sommerfrische leicht gemacht",
+          "ko": "Where Worries Melt Away",
+          "tc": "Where Worries Melt Away"
+        },
+        "previousId": "70329"
+      }
+    ],
+    "levelQuest": {
+      "1": "70179"
+    }
   }
 }

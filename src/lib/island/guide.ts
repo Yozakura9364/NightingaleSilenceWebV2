@@ -126,7 +126,7 @@ export const ISLAND_GUIDES: IslandGuideEntry[] = [
       }
     ],
     links: [
-      { route: siteRoutes.islandAnimals, label: { zh: '牧场动物', en: 'Pasture Animals' } },
+      { route: siteRoutes.islandCodex, label: { zh: '图鉴 · 牧场动物', en: 'Codex · Animals' } },
       { route: siteRoutes.islandMap, label: { zh: '岛屿地图', en: 'Island Map' } }
     ]
   },

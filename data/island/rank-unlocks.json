@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ffxiv.island.rankUnlocks.v1",
-  "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标；item 为捕获用制作道具（itemId 走物品表解析，note 为行动说明）；plot 为耕地/牧场等无物品图标的设施条目（icon 用客户端无人岛标识图标 063949 起，names 手写七语）；feature 为纯机制说明（AI 依据 wiki 起草待审校；2026-12-03 按用户行式格式拆为单事实条目，R1 引导任务行由 quests 数据渲染故不重复保留）。2026-12-04 按官方客户端文本修正术语：寻路者机关→开拓小员（chs MJIProgress 仅见「开拓小员1号」，Mk.V/VI 无客户端中文名）、妖精委托→猫耳小员委托（猫耳小员 = Felicitous Furball 系官方名）、完美捕网系→高级捕兽系（Item 41643-41645，Flawless 官方中文为「高级」非「完美」）。",
+  "note": "各开拓等级的具体解锁内容：游戏 CSV 无等级→解锁映射，清单取自社区 wiki 逐级进度表；tool/seed/gather/build 条目由生成器用本仓库数据解析出七语名称与图标；item 为捕获用制作道具（itemId 走物品表解析，note 为行动说明）；plot 为耕地/牧场等无物品图标的设施条目（icon 用客户端无人岛标识图标 063949 起，names 手写七语）；feature 为纯机制说明（AI 依据 wiki 起草待审校；2026-12-03 按用户行式格式拆为单事实条目，R1 引导任务行由 quests 数据渲染故不重复保留）。2026-12-04 按官方客户端文本修正术语：寻路者机关→开拓小员（chs MJIProgress 仅见「开拓小员1号」，Mk.V/VI 无客户端中文名）、妖精委托→猫耳小员委托（猫耳小员 = Felicitous Furball 系官方名）、完美捕网系→高级捕兽系（Item 41643-41645，Flawless 官方中文为「高级」非「完美」）。objectives 为洞区开放步骤（等级 → MJIProgress 行 ID）：等级归属取社区进度表，步骤原文取客户端；R15 第 39 步的游戏内洞层提示来自玩家实测（2026-12-06）。这些目标不是升到对应等级的前置条件。",
   "source": [
     {
       "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Sanctuary",
@@ -11,8 +11,20 @@
       "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Tools",
       "role": "采集工具解锁等级",
       "fetchedAt": "2026-11-22"
+    },
+    {
+      "url": "https://ffxiv.consolegameswiki.com/wiki/Island_Materials",
+      "role": "洞窟区域开放条件（洞穴探查设备 → 深山洞窟 / 富矿脉）",
+      "fetchedAt": "2026-12-06"
     }
   ],
+  "objectives": {
+    "12": [["30", "31", "32", "33", "34"]],
+    "15": [["37", "38", "39", "40", "41"]]
+  },
+  "objectiveNotes": {
+    "39": { "zh": "游戏内地图要切到洞内，才能看到感叹号。", "en": "Switch the in-game map to the cave layer to see the exclamation mark." }
+  },
   "ranks": {
     "1": [
       { "type": "build", "match": "cozy cabin i" },

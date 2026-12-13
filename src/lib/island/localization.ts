@@ -59,7 +59,8 @@ export function stripIslandTextMarkup(value: string): string {
 
 export function pickIslandName(
   names: IslandLocaleNames | null | undefined,
-  locale: IslandUiLocale
+  locale: IslandUiLocale,
+  { preserveCase = false }: { preserveCase?: boolean } = {}
 ): string {
   if (!names) {
     return ''
@@ -70,5 +71,5 @@ export function pickIslandName(
   if (!raw) {
     return ''
   }
-  return locale === 'zh-CN' || locale === 'ja' || locale === 'ko' ? raw : capitalizeWords(raw)
+  return preserveCase || locale === 'zh-CN' || locale === 'ja' || locale === 'ko' ? raw : capitalizeWords(raw)
 }

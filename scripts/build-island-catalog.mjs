@@ -270,6 +270,7 @@ const rankUnlocksFile = JSON.parse(await readFile(fileURLToPath(RANK_UNLOCKS_URL
 // 无人岛任务桥接：七语任务名/前置链/通用任务图标/等级→开启任务映射（仅 R1 有实证）。
 const islandQuestsFile = JSON.parse(await readFile(fileURLToPath(ISLAND_QUESTS_URL), 'utf8'))
 const islandQuests = islandQuestsFile.quests
+const questById = new Map(islandQuests.map((quest) => [quest.id, quest]))
 // 岛建阶段工房路线桥接。
 const phaseRoutesFile = JSON.parse(await readFile(fileURLToPath(PHASE_ROUTES_URL), 'utf8'))
 const rewardGroupsFile = JSON.parse(await readFile(fileURLToPath(REWARD_GROUPS_URL), 'utf8'))
@@ -425,6 +426,26 @@ const materials = materialRows
     }
   })
   .filter(Boolean)
+
+// 海岛幻象棱晶（Item 38536，变更岛动物外形）：不在 MJIItemPouch（客户端口袋表无此行），
+// 归入“其他”分类与猫耳小员票据并列展示。
+{
+  const prismItemId = '38536'
+  const names = itemNames.get(prismItemId) || {}
+  if (Object.keys(names).length) {
+    materials.push({
+      id: 'prism-38536',
+      itemId: prismItemId,
+      icon: itemIcons.get(prismItemId) ?? null,
+      name: displayName(names),
+      names,
+      categoryId: '10',
+      toolId: null,
+      tool: null,
+      gathering: null
+    })
+  }
+}
 
 // 工具图鉴 = MJIKeyItem 全量（key 1-19：10 采集工具 + 9 魔法人偶设备）；
 // MJIGatheringTool 只覆盖采集侧，游戏口袋“その他”标签按 MJIKeyItem 全部展示。
@@ -757,6 +778,20 @@ function structureRows(sheet) {
 }
 const buildings = await structureRows('MJIBuilding')
 const landmarks = await structureRows('MJILandmark')
+// 建筑/地标解锁等级回填：rank-unlocks 桥接（英文名匹配）里 build 条目所在等级即该建筑解锁等级。
+// 木屋/工房/仓库每阶段一行（I~V = 建造+改建链），等级来自社区逐级进度表（客户端无此映射）。
+const structureRankByEn = new Map()
+for (const [rank, entries] of Object.entries(rankUnlocksFile.ranks ?? {})) {
+  for (const entry of entries) {
+    if (entry.type === 'build') {
+      structureRankByEn.set(String(entry.match || '').toLowerCase(), num(rank))
+    }
+  }
+}
+for (const structure of [...buildings, ...landmarks]) {
+  const rank = structureRankByEn.get((structure.names?.en || '').toLowerCase())
+  structure.unlockRank = Number.isFinite(rank) ? rank : null
+}
 
 // ranks.json —— 开发等级 + 岛屿进程 + 逐级解锁清单（桥接解析）
 const toolsByItemId = new Map(tools.map((tool) => [tool.itemId, tool]))
@@ -891,6 +926,26 @@ const progress = (await table('chs', 'MJIProgress')).rows
     }
   }))
   .filter((step) => step.objective)
+
+// 等级归属和实测提示取桥接，判断地图图层不依赖客户端匿名列。
+const progressById = new Map(progress.map((step) => [step.id, step]))
+const rankObjectives = {}
+for (const [rank, groups] of Object.entries(rankUnlocksFile.objectives ?? {})) {
+  rankObjectives[rank] = groups.map((ids) => {
+    const steps = ids.map((id) => {
+      const step = progressById.get(id)
+      if (!step) {
+        throw new Error(`Missing MJIProgress step ${id} for rank ${rank}`)
+      }
+      return {
+        id,
+        names: step.names.objective,
+        note: rankUnlocksFile.objectiveNotes?.[id] ?? null
+      }
+    })
+    return { vision: progressById.get(ids[0])?.names.vision ?? {}, steps }
+  })
+}
 
 // shop.json —— 珊瑚贝商店
 const shopCategoryNames = localizedColumn(
@@ -1319,8 +1374,20 @@ await writeJson('ranks.json', {
   generatedAt,
   ranks,
   progress,
+  // 逐级开拓目标（等级归属和实测提示取桥接，步骤原文取客户端）
+  objectives: rankObjectives,
   // 逐级解锁（桥接清单解析；feature 文案为 AI 依据 wiki 起草待审校）
-  unlocks: rankUnlocks
+  unlocks: rankUnlocks,
+  // 无人岛任务（桥接；questIconId 为通用任务图标，levelQuest 仅 R1 有实证）
+  quests: {
+    questIconId: islandQuestsFile.questIconId,
+    list: islandQuests.map((quest) => ({
+      id: quest.id,
+      names: quest.names,
+      previousId: quest.previousId
+    })),
+    levelQuest: islandQuestsFile.levelQuest
+  }
 })
 
 await writeJson('shop.json', {

@@ -4,7 +4,7 @@
     class="island-icon"
     :src="src"
     :alt="alt || ''"
-    loading="lazy"
+    :loading="eager ? 'eager' : 'lazy'"
     @error="failed = true"
   />
 </template>
@@ -16,6 +16,8 @@ import { islandIconUrl } from '@/lib/island/icons'
 const props = defineProps<{
   icon: number | null | undefined
   alt?: string
+  /** 立即加载（详情卡等需要即时显示的场景） */
+  eager?: boolean
 }>()
 
 const failed = ref(false)

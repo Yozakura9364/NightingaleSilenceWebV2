@@ -20,6 +20,7 @@
               :tags="itemTags(item)"
               :meta="itemMeta(item)"
               :currency="itemCurrency(item)"
+              :unlock-rank="seedUnlockByItemId.get(item.itemId) ?? null"
             />
             <!-- 二级兑换：该物品作为代价时可换到的内容（如蔬菜券 → 坐骑角笛） -->
             <div v-if="item.exchanges?.length" class="island-rewards__extra">
@@ -213,13 +214,9 @@ function localName(names: Record<string, string>, fallback: string) {
   return pickIslandName(names, current.value) || fallback
 }
 
-function itemTags(item: IslandRewardItem): string[] {
-  const tags: string[] = []
-  const seedRank = seedUnlockByItemId.value.get(item.itemId)
-  if (seedRank) {
-    tags.push(`${t(islandTextKeys.unlockRankLabel)} ${seedRank}`)
-  }
-  return tags
+function itemTags(_item: IslandRewardItem): string[] {
+  // 等级走 unlockRank prop（标题行右侧）；tag 位留空
+  return []
 }
 
 /** 货币价格：图标 + 数量（青船币/绿岛币/猫耳小员票据），由 CodexRow 图标化展示。 */

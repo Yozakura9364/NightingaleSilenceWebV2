@@ -8,6 +8,25 @@
         class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact island-ranks__card"
       >
         <h2>{{ t(islandTextKeys.colRank) }} {{ card.rank }}</h2>
+        <!-- 等级开启任务（仅 R1 有数据实证）：完成[图标][任务名]后解锁 -->
+        <p v-if="card.quest" class="island-ranks__quest">
+          {{ t(islandTextKeys.questUnlockPrefix) }}
+          <IslandItemIcon :icon="questIconId" :alt="card.quest.name" />
+          <strong>{{ card.quest.name }}</strong>
+        </p>
+        <section
+          v-for="objective in card.objectives"
+          :key="objective.id"
+          class="island-ranks__objective"
+        >
+          <h3>{{ objective.title }}</h3>
+          <ol>
+            <li v-for="step in objective.steps" :key="step.id">
+              <span class="island-ranks__objective-text">{{ step.text }}</span>
+              <strong v-if="step.note" class="island-ranks__objective-note">{{ step.note }}</strong>
+            </li>
+          </ol>
+        </section>
         <ul v-if="card.unlocks.length" class="island-ranks__rows">
           <li
             v-for="(unlock, index) in card.unlocks"
@@ -60,7 +79,7 @@ import {
   stripIslandTextMarkup
 } from '@/lib/island/localization'
 import { formatIslandCountTemplate } from '@/lib/island/animalLabels'
-import type { IslandProgressStep, IslandRankUnlock } from '@/lib/island/types'
+import type { IslandProgressStep, IslandRankObjective, IslandRankUnlock } from '@/lib/island/types'
 import { loadIslandRanks } from '@/services/island/islandApi'
 import { islandTextKeys, type IslandTextKey } from '@/locales/keys/island'
 import { useLocale } from '@/stores/locale'
@@ -68,6 +87,8 @@ import { useLocale } from '@/stores/locale'
 interface RankCard {
   rank: number
   expToNext: number
+  quest: { id: string; name: string } | null
+  objectives: { id: string; title: string; steps: { id: string; text: string; note: string }[] }[]
   unlocks: { kind: string; icon: number | null; label: string; tooltip: string; prefix: string; note: string }[]
 }
 
@@ -94,6 +115,10 @@ const error = ref(false)
 const ranks = ref<{ rank: number; expToNext: number }[]>([])
 const unlocks = ref<Record<string, IslandRankUnlock[]>>({})
 const progress = ref<IslandProgressStep[]>([])
+const objectives = ref<Record<string, IslandRankObjective[]>>({})
+const questIconId = ref(0)
+const questsById = ref<Map<string, { name: string }>>(new Map())
+const levelQuest = ref<Record<string, string>>({})
 
 function unlockLabel(unlock: IslandRankUnlock): string {
   if (unlock.kind === 'feature') {
@@ -116,8 +141,25 @@ function unlockTooltip(unlock: IslandRankUnlock): string {
 
 const rankCards = computed<RankCard[]>(() =>
   ranks.value.map((rank) => {
+    const questId = levelQuest.value[String(rank.rank)]
+    const quest = questId ? questsById.value.get(questId) : undefined
     return {
       ...rank,
+      quest: quest ? { id: questId, name: quest.name } : null,
+      objectives: (objectives.value[String(rank.rank)] ?? []).map((group) => {
+        const heading = t(islandTextKeys.ranksObjectiveTitle)
+        const vision = stripIslandTextMarkup(pickIslandName(group.vision, current.value, { preserveCase: true }))
+        const hasHeading = vision.startsWith(heading) && /^\s*[:：]/.test(vision.slice(heading.length))
+        return {
+          id: group.steps[0].id,
+          title: hasHeading ? vision : `${heading}: ${vision}`,
+          steps: group.steps.map((step) => ({
+            id: step.id,
+            text: stripIslandTextMarkup(pickIslandName(step.names, current.value, { preserveCase: true })),
+            note: step.note ? (current.value.startsWith('zh') ? step.note.zh : step.note.en) : ''
+          }))
+        }
+      }),
       unlocks: (unlocks.value[String(rank.rank)] ?? []).map((unlock) => ({
         kind: unlock.kind,
         icon: unlock.icon,
@@ -138,6 +180,14 @@ onMounted(async () => {
     const file = await loadIslandRanks()
     ranks.value = file.ranks
     unlocks.value = file.unlocks ?? {}
+    objectives.value = file.objectives ?? {}
+    questIconId.value = file.quests?.questIconId ?? 0
+    levelQuest.value = file.quests?.levelQuest ?? {}
+    const questMap = new Map<string, { name: string }>()
+    for (const quest of file.quests?.list ?? []) {
+      questMap.set(quest.id, { name: pickIslandName(quest.names, current.value) || quest.id })
+    }
+    questsById.value = questMap
     progress.value = file.progress.map((step) => ({
       ...step,
       vision: stripIslandTextMarkup(pickIslandName(step.names.vision, current.value)),
@@ -156,6 +206,48 @@ onMounted(async () => {
 .island-ranks__card h2 {
   margin: 0 0 8px;
   font-size: 17px;
+}
+.island-ranks__quest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
+}
+.island-ranks__quest :deep(.island-icon) {
+  width: 22px;
+  height: 22px;
+}
+.island-ranks__quest strong {
+  color: var(--ns-color-text);
+  font-size: 13px;
+}
+.island-ranks__objective {
+  margin: 0 0 12px;
+  padding-left: 10px;
+  border-left: 2px solid var(--ns-color-accent-strong);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.island-ranks__objective h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.island-ranks__objective ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+.island-ranks__objective-text {
+  white-space: pre-line;
+}
+.island-ranks__objective-note {
+  display: block;
+  color: var(--ns-color-accent-strong);
 }
 .island-ranks__rows {
   list-style: none;

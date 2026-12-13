@@ -26,7 +26,7 @@
     "source_mode": "remote",
     "detail": "island-sources.json"
   },
-  "generatedAt": "2026-12-03T09:34:55.473Z",
+  "generatedAt": "2026-12-06T13:35:52.500Z",
   "materials": [
     {
       "id": "0",
@@ -2939,6 +2939,25 @@
         "tc": "貓耳小員票據",
         "fr": "Avoir de Chamoiselle",
         "de": "Miaurizius' Miarke"
+      },
+      "categoryId": "10",
+      "toolId": null,
+      "tool": null,
+      "gathering": null
+    },
+    {
+      "id": "prism-38536",
+      "itemId": "38536",
+      "icon": 26235,
+      "name": "海岛幻象棱晶",
+      "names": {
+        "zh": "海岛幻象棱晶",
+        "en": "Island Prism",
+        "ja": "アイルプリズム",
+        "ko": "무인도 프리즘",
+        "tc": "海島幻象棱晶",
+        "fr": "Prisme insulaire",
+        "de": "Inselprisma"
       },
       "categoryId": "10",
       "toolId": null,

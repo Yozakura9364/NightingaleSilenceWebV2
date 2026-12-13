@@ -292,6 +292,35 @@ for (const [rank, entries] of Object.entries(ranks.unlocks ?? {})) {
     checkNames('ranks.json', entry.names, `rank ${rank} ${entry.kind} unlock`)
   }
 }
+const knownRankNumbers = new Set(ranks.ranks.map((rank) => String(rank.rank)))
+const progressOrder = new Map(ranks.progress.map((step, index) => [step.id, index]))
+const objectiveStepIds = new Set()
+for (const [rank, groups] of Object.entries(ranks.objectives ?? {})) {
+  assert(knownRankNumbers.has(rank), `ranks.json: objectives refers to unknown rank ${rank}`)
+  assert(Array.isArray(groups) && groups.length > 0, `ranks.json: rank ${rank} objectives must be a non-empty array`)
+  for (const group of groups) {
+    checkNames('ranks.json', group.vision, `rank ${rank} objective vision`)
+    assert(Object.keys(group.vision).length > 0, `ranks.json: rank ${rank} objective has no vision title`)
+    assert(Array.isArray(group.steps) && group.steps.length > 0, `ranks.json: rank ${rank} objective has no steps`)
+    let previousIndex = -1
+    for (const step of group.steps) {
+      const index = progressOrder.get(step.id)
+      assert(index !== undefined, `ranks.json: rank ${rank} objective step ${step.id} is not in progress`)
+      assert(index > previousIndex, `ranks.json: rank ${rank} objective steps are out of order`)
+      previousIndex = index
+      assert(!objectiveStepIds.has(step.id), `ranks.json: duplicate objective step ${step.id}`)
+      objectiveStepIds.add(step.id)
+      checkNames('ranks.json', step.names, `rank ${rank} objective step ${step.id}`)
+      assert(Object.keys(step.names).length > 0, `ranks.json: objective step ${step.id} has no text`)
+      if (step.note) {
+        assert(
+          typeof step.note.zh === 'string' && step.note.zh && typeof step.note.en === 'string' && step.note.en,
+          `ranks.json: objective step ${step.id} note must have zh and en`
+        )
+      }
+    }
+  }
+}
 
 const shop = files['shop.json']
 checkList('shop.json', 'items', shop.items)

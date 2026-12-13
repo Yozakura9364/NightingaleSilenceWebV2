@@ -167,8 +167,9 @@ test('shared dye facts refresh from Stain while preserving manual value categori
 })
 
 const islandSheets = (locale) => ({
-  MJIRank: `key,0\n#,ExpToNext\nint32,uint32\n1,900\n2,1300\n3,1700\n`,
-  MJIProgress: `key,0,1,2\n#,Vision,Objective,PreviousObjective\nint32,str,str,str\n1,Vision-${locale},Objective-${locale},\n2,Vision2-${locale},Objective2-${locale},\n`,
+  MJIRank: `key,0\n#,ExpToNext\nint32,uint32\n1,900\n2,1300\n3,1700\n12,44000\n15,65000\n`,
+  MJIProgress: `key,0,1,2\n#,Vision,Objective,PreviousObjective\nint32,str,str,str\n1,Vision-${locale},Objective-${locale},\n2,Vision2-${locale},Objective2-${locale},\n`
+    + [30, 31, 32, 33, 34, 37, 38, 39, 40, 41].map((id) => `${id},CaveVision-${locale},Step ${id}-${locale},\n`).join(''),
   MJIItemPouch: `key,0,1,2,3\n#,Item,Category,Crop,Sort\nint32,Item,MJIItemCategory,MJICropSeed,byte\n0,37551,1,0,0\n2,37585,2,1,2\n`,
   MJIItemCategory: `key,0,1\n#,Singular,Plural\nint32,str,str\n1,Materials-${locale},Materials-${locale}\n2,Produce-${locale},Produce-${locale}\n`,
   MJIGatheringItem: `key,0,1,2,3,4,5,6\n#,Item,Sort,Tool,X,Y,Radius,Map\nint32,Item,byte,MJIGatheringTool,int16,int16,uint16,byte\n1,37551,0,1,20,0,100,0\n`,
@@ -290,8 +291,15 @@ test('Island catalog builds all slices from the fixed batch and passes the check
   assert.equal(crops.crops[0].crop.names.zh, '作物-chs')
   assert.equal(crops.crops[0].fieldNames.zh, 'CropField-chs')
   const ranks = JSON.parse(await readFile(path.join(output, 'ranks.json'), 'utf8'))
-  assert.equal(ranks.ranks.length, 3)
+  assert.equal(ranks.ranks.length, 5)
   assert.equal(ranks.progress[0].names.objective.ja, 'Objective-ja')
+  assert.deepEqual(Object.keys(ranks.objectives), ['12', '15'])
+  assert.deepEqual(ranks.objectives['12'][0].steps.map((step) => step.id), ['30', '31', '32', '33', '34'])
+  const caveSteps = ranks.objectives['15'][0].steps
+  assert.deepEqual(caveSteps.map((step) => step.id), ['37', '38', '39', '40', '41'])
+  assert.equal(caveSteps[2].names.ja, 'Step 39-ja')
+  assert.deepEqual(caveSteps.filter((step) => step.note).map((step) => step.id), ['39'])
+  assert.match(caveSteps[2].note.zh, /切到洞内.*感叹号/)
   const rank7Seed = ranks.unlocks['7'].find((entry) => entry.kind === 'seed' && entry.name === '种子-chs')
   assert.equal(rank7Seed.names.ko, '种子-ko')
   const shop = JSON.parse(await readFile(path.join(output, 'shop.json'), 'utf8'))

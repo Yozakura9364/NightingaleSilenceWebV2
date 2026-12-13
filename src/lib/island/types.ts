@@ -247,6 +247,8 @@ export interface IslandStructure {
   name: string
   names: IslandLocaleNames
   materials: IslandMaterialEntry[]
+  /** 解锁开拓等级（rank-unlocks 桥接反查；null = 无等级数据） */
+  unlockRank?: number | null
 }
 
 export interface IslandBuildingsFile extends IslandDataFileBase {
@@ -266,6 +268,20 @@ export interface IslandProgressStep {
   vision: string
   objective: string
   names: { vision: IslandLocaleNames; objective: IslandLocaleNames }
+}
+
+/** 逐级开拓目标（按桥接登记的 MJIProgress 步骤归组） */
+export interface IslandRankObjectiveStep {
+  id: string
+  names: IslandLocaleNames
+  /** 游戏内实测提示，例如切换到洞内地图才能看到标记。 */
+  note?: { zh: string; en: string } | null
+}
+
+export interface IslandRankObjective {
+  /** 愿景标题（中文自带“开拓目标：”前缀，展示时剥离） */
+  vision: IslandLocaleNames
+  steps: IslandRankObjectiveStep[]
 }
 
 /** 逐级解锁条目（feature 为事实性说明文本，其余为数据解析出的物品/设施） */
@@ -289,6 +305,15 @@ export interface IslandRanksFile extends IslandDataFileBase {
   progress: IslandProgressStep[]
   /** 等级 → 具体解锁内容（'1'..'20'） */
   unlocks: Record<string, IslandRankUnlock[]>
+  /** 等级 → 该级开拓目标（'1'..'20'；多数等级无目标条目） */
+  objectives?: Record<string, IslandRankObjective[]>
+  /** 无人岛任务（桥接；客户端 Quest 表无图标列，图标为通用任务图标） */
+  quests: {
+    questIconId: number
+    list: { id: string; names: IslandLocaleNames; previousId: string | null }[]
+    /** 等级 → 开启任务 id（仅 R1 有数据实证） */
+    levelQuest: Record<string, string>
+  }
 }
 
 /** 无人岛货币物品（青船币/绿岛币，名称图标直出 Item.csv） */

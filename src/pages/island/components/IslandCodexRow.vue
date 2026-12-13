@@ -9,6 +9,7 @@
         {{ currency.price }}
         <span class="island-codex-row__currency-name">{{ currency.name }}</span>
       </small>
+      <small v-if="unlockRank" class="island-codex-row__rank">{{ unlockRankLabel }} {{ unlockRank }}</small>
     </div>
     <div
       v-if="meta.length || materialList.length || producers.length || locationText"
@@ -59,6 +60,8 @@ const props = withDefaults(
     materialList?: { icon?: number | null; name: string; amount: number }[]
     /** 产出动物（畜产素材）：name + role（primary=主产物，secondary=副产物） */
     producers?: { name: string; role: 'primary' | 'secondary' }[]
+    /** 解锁等级：渲染在标题行右侧，不与素材/说明并列 */
+    unlockRank?: number | null
   }>(),
   {
     tags: () => [],
@@ -78,6 +81,8 @@ const emit = defineEmits<{
 const { t, current } = useLocale()
 
 const producersLabel = computed(() => t(islandTextKeys.codexProducersLabel))
+
+const unlockRankLabel = computed(() => t(islandTextKeys.unlockRankLabel))
 
 const producersText = computed(() =>
   formatIslandProducerList(
