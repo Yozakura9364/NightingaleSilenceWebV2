@@ -1,9 +1,9 @@
-"""Run the CN housing history collector and its read-only API.
+"""Run the housing API and optionally the CN housing history collector.
 
 usage:
     python server/housing/run.py            # collector thread + API on 127.0.0.1:8790
     python server/housing/run.py --once     # collect one round and exit
-    python server/housing/run.py --api-only # only serve the API over the existing DB
+    python server/housing/run.py --api-only # serve the API without polling upstream
 """
 
 import argparse

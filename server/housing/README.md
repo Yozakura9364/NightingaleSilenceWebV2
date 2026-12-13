@@ -12,10 +12,10 @@
 # 采集一轮并退出（验证用）
 python server/housing/run.py --once
 
-# 常驻：后台采集线程 + 只读查询 API（默认 127.0.0.1:8790）
+# 常驻：后台采集线程 + API（默认 127.0.0.1:8790）
 python server/housing/run.py
 
-# 只对已有数据库开查询 API
+# 启动本地 API，不轮询上游
 python server/housing/run.py --api-only
 ```
 
@@ -41,7 +41,31 @@ python server/housing/run.py --api-only
 | `GET /api/housing/transfers?server=1179&limit=100&offset=0` | 过户流水 |
 | `GET /api/housing/polls?limit=20` | 采集轮次记录 |
 
-全部只读、带 `Access-Control-Allow-Origin: *`，V2 前端后续可直接切换到这个自建数据源。
+以上历史接口均只读，响应带 `Access-Control-Allow-Origin: *`。
+
+## 本地房屋观测接口
+
+默认监听 `127.0.0.1:8790`。使用 `--api-only` 可单独运行 API。启动前在服务端环境中设置 `HOUSING_INGEST_TOKEN` 才能上报，查询无需令牌。
+
+| 路由 | 说明 |
+| ---- | ---- |
+| `POST /api/housing/observations` | 需要 `Authorization: Bearer <token>` 和 `Content-Type: application/json`。成功返回已验证的输入批次，即使其中含有未覆盖当前数据的较旧记录。 |
+| `GET /api/housing/observations?region=cn&worldId=123` | 按区、房区和地块编号返回该服最新观测。无记录时返回空数组。 |
+| `GET /api/housing/observations?region=global` | 返回该区域已有观测的世界列表。响应保留 `schema` 和空的 `observations`，另含 `worlds` 数组，元素为 `{region, worldId, observedAt}`。世界按 ID 排序，时间为该服最新观测时间。可用现有世界选择器将 ID 映射为名称。 |
+
+POST 和单服 GET 的数据外层为 `{"schema":"housing.observations.v1","observations":[...]}`。
+
+- 必填字段为 `region`（`cn` / `global`）、正整数 `worldId`、`districtId`（户外地图编号 `339`、`340`、`341`、`641`、`979`）、`ward`（1–30）、`plot`（1–60）、`observedAt`（Unix 毫秒整数）、`status`（`vacant` / `occupied` / `unknown`）和 `coverage`（`plot` / `ward`）。
+- `size`（`small` / `medium` / `large`）、`audience`（`individual` / `freeCompany` / `both`）、`purchase`（`lottery` / `firstCome`）、`phase`（`entry` / `results` / `upcoming`）、非负整数 `price`、非负整数 `entries` 和 Unix 毫秒整数 `phaseEndsAt` 均可省略或为 `null`。
+- 每批最多 9,000 条、4 MiB。整批校验通过后才写入。无效令牌返回 `401`，未配置令牌返回 `503`。
+- `housing_observations` 表以区域、世界、地图、房区和地块为联合主键。时间较新的记录优先。同毫秒时，`plot` 优先于 `ward`，相同覆盖范围保留先收到的记录。
+- 新的空置房区扫描缺少尺寸时，可沿用已知的地块尺寸。价格、报名数和抽选阶段等详情以各自的观测时间独立保存在表内。单服 GET 仅返回当前记录携带的此类详情。
+
+标准库本地测试使用临时数据库和回环地址：
+
+```bash
+python -B server/housing/test_observations.py -v
+```
 
 ## 服务器 ID
 
