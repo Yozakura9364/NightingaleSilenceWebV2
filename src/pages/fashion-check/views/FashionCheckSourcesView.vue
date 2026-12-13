@@ -1,19 +1,22 @@
 <template>
   <section class="fashion-check-sources" :aria-label="t(keys.sources)">
     <AppStatus v-if="!loading && !sources.length" tone="warning" :message="t(keys.sourcesUnavailable)" />
-    <template v-else>
+    <div v-else-if="sources.length" class="fashion-check-sources__list ns-workbench-panel">
       <a
         v-for="source in sources"
         :key="source.url"
-        class="fashion-check-sources__item ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact"
+        class="fashion-check-sources__item"
         :href="source.url"
         target="_blank"
         rel="noreferrer"
       >
         <strong>{{ source.author }}</strong>
         <small>{{ source.url }}</small>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5" />
+        </svg>
       </a>
-    </template>
+    </div>
   </section>
 </template>
 
@@ -31,6 +34,8 @@ const loading = ref(true)
 onMounted(async () => {
   try {
     sources.value = await loadFashionCheckSources()
+  } catch {
+    sources.value = []
   } finally {
     loading.value = false
   }
@@ -38,39 +43,77 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.fashion-check-sources {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
+.fashion-check-sources__list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: clip;
 }
 .fashion-check-sources__item {
-  color: inherit;
+  display: grid;
+  grid-template-columns: var(--fashion-slot-width) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding-right: 18px;
   text-decoration: none;
-  transition:
-    transform var(--ns-transition-fast),
-    border-color var(--ns-transition-fast),
-    background var(--ns-transition-fast),
-    box-shadow var(--ns-transition-fast);
+  overflow-wrap: anywhere;
+  color: var(--fashion-ink);
 }
-.fashion-check-sources__item:hover,
-.fashion-check-sources__item:focus-visible {
-  border-color: var(--ns-color-border-strong);
-  background: var(--ns-color-surface-solid);
-  box-shadow: var(--ns-shadow-panel);
-  outline: 0;
+.fashion-check-sources__item + .fashion-check-sources__item {
+  border-top: var(--fashion-line);
 }
 .fashion-check-sources__item strong {
-  font-size: 16px;
-  overflow-wrap: anywhere;
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  padding: 16px;
+  background: var(--fashion-tint);
+  border-right: var(--fashion-line);
+  font-size: 15px;
 }
 .fashion-check-sources__item small {
-  overflow-wrap: anywhere;
-  color: var(--ns-color-text-muted);
+  padding-block: 12px;
+  color: var(--fashion-muted);
+  font-size: 14px;
+}
+.fashion-check-sources__item svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fashion-check-sources__item:is(:hover, :focus-visible) {
+  background: var(--ns-color-bg-soft);
+}
+.fashion-check-sources__item:is(:hover, :focus-visible) small {
+  color: var(--ns-color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fashion-check-sources__item:focus-visible {
+  outline: 2px solid var(--ns-color-cyan);
+  outline-offset: -2px;
 }
 @media (max-width: 760px) {
-  .fashion-check-sources {
-    grid-template-columns: 1fr;
+  .fashion-check-sources__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 12px;
+    padding: 12px 14px;
+  }
+  .fashion-check-sources__item strong {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .fashion-check-sources__item small {
+    padding: 0;
+    font-size: 13px;
+  }
+  .fashion-check-sources__item svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
   }
 }
 </style>

@@ -3,6 +3,7 @@
     class="fashion-check-item-line"
     :class="{
       'fashion-check-item-line--has-slot': slotLabel,
+      'fashion-check-item-line--has-points': points !== undefined,
       'fashion-check-item-line--has-secondary': secondaryText,
       'fashion-check-item-line--stacked-slot': stackedSlot,
       'fashion-check-item-line--actionable': item
@@ -183,14 +184,25 @@ onBeforeUnmount(() => {
 <style scoped>
 .fashion-check-item-line {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
   min-width: 0;
+  min-height: 40px;
+  padding: 4px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .fashion-check-item-line--actionable {
   cursor: context-menu;
+}
+.fashion-check-item-line--actionable:hover {
+  background-color: var(--ns-color-bg-soft);
+}
+
+.fashion-check-item-line--has-points {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
 }
 
 .fashion-check-item-line--has-slot {
@@ -223,32 +235,28 @@ onBeforeUnmount(() => {
 .fashion-check-item-line--stacked-slot {
   grid-template-columns: 32px minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
-  row-gap: 5px;
+  row-gap: 2px;
 }
 
 .fashion-check-item-line--stacked-slot .fashion-check-item-line__slot {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   grid-row: 1;
+  color: var(--fashion-muted);
   font-size: 12px;
 }
 
 .fashion-check-item-line--stacked-slot .fashion-check-item-line__icon {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 1 / -1;
 }
 
-.fashion-check-item-line--stacked-slot > span:not(.fashion-check-item-line__swatch) {
+.fashion-check-item-line--stacked-slot > span {
   grid-column: 2;
   grid-row: 2;
 }
 
 .fashion-check-item-line--stacked-slot.fashion-check-item-line--has-secondary {
   grid-template-rows: auto auto auto;
-}
-
-.fashion-check-item-line--stacked-slot.fashion-check-item-line--has-secondary
-  .fashion-check-item-line__icon {
-  grid-row: 2 / span 2;
 }
 
 .fashion-check-item-line--stacked-slot .fashion-check-item-line__secondary {
@@ -262,7 +270,7 @@ onBeforeUnmount(() => {
 }
 
 .fashion-check-item-line__slot {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .fashion-check-item-line__icon {
@@ -296,6 +304,13 @@ onBeforeUnmount(() => {
 }
 
 .fashion-check-item-line small {
-  color: var(--ns-color-text-muted);
+  color: var(--fashion-muted);
+}
+
+@media (max-width: 760px) {
+  .fashion-check-item-line:lang(zh) {
+    column-gap: 6px;
+    font-size: 13px;
+  }
 }
 </style>

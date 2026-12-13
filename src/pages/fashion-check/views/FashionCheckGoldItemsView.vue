@@ -1,30 +1,27 @@
 <template>
-  <section class="fashion-check-gold-items" :aria-label="t(keys.goldItems)">
-    <article
+  <section class="fashion-check-gold-items ns-workbench-panel" :aria-label="t(keys.goldItems)">
+    <FashionCheckGoldGroup
       v-for="slot in week.slots"
       :key="slot.slotId"
-      class="fashion-check-gold-items__slot ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact"
+      class="fashion-check-gold-items__slot"
+      :slot-label="slotLabel(slot.slotId)"
+      :tag="tagName(slot.categoryId, slot.tag)"
+      :points="slot.gold.points"
     >
-      <header class="ns-workbench-panel__header">
-        <h2 class="ns-workbench-panel__title">
-          {{ slotLabel(slot.slotId) }} | {{ tagName(slot.categoryId, slot.tag) }}
-        </h2>
-        <strong>{{ t(keys.gold) }} +{{ slot.gold.points }}</strong>
-      </header>
-      <div class="fashion-check-gold-items__list">
-        <div
-          v-for="item in slot.gold.items"
-          :key="item.itemId"
-          class="fashion-check-gold-items__item"
-        >
-          <FashionCheckItemLine :item="item" :display-name="itemName(item.itemId, item.name)" :locale-catalog="localeCatalog" />
-        </div>
-      </div>
-    </article>
+      <FashionCheckItemLine
+        v-for="item in slot.gold.items"
+        :key="item.itemId"
+        class="fashion-check-gold-items__item"
+        :item="item"
+        :display-name="itemName(item.itemId, item.name)"
+        :locale-catalog="localeCatalog"
+      />
+    </FashionCheckGoldGroup>
   </section>
 </template>
 
 <script setup lang="ts">
+import FashionCheckGoldGroup from '@/pages/fashion-check/components/FashionCheckGoldGroup.vue'
 import FashionCheckItemLine from '@/pages/fashion-check/components/FashionCheckItemLine.vue'
 import { fashionCheckTextKeys as keys } from '@/locales/keys/fashionCheck'
 import { resolveFashionCheckName } from '@/lib/fashion-check/localization'
@@ -68,39 +65,9 @@ function slotLabel(slotId: string) {
 
 <style scoped>
 .fashion-check-gold-items {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.fashion-check-gold-items__slot {
-  align-content: start;
-}
-.fashion-check-gold-items__slot header {
-  align-items: baseline;
-  flex-wrap: wrap;
-}
-.fashion-check-gold-items__slot h2 {
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-.fashion-check-gold-items__slot strong {
-  color: var(--ns-color-text-muted);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.fashion-check-gold-items__list {
-  display: grid;
-  gap: 8px;
-}
-.fashion-check-gold-items__item {
-  padding: 8px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface);
-}
-@media (max-width: 760px) {
-  .fashion-check-gold-items {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  padding: 0;
+  gap: 0;
 }
 </style>
