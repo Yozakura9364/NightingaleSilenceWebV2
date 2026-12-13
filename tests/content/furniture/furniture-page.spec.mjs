@@ -204,7 +204,7 @@ suite('furniture catalog browser workflow', () => {
       const count = items.filter((item) => item.acquisitionKinds.includes('store')).length
       expect(count).toBeGreaterThan(0)
       const source = page.locator('#furniture-source')
-      await source.selectOption({ label: '国服商城' })
+      await source.selectOption({ label: '商城' })
       await expect.poll(() => page.url()).toContain('source=store')
       await expect.poll(() => page.locator('.furniture-browser__count').innerText()).toContain(String(count))
       await page.getByRole('searchbox', { name: '搜索', exact: true }).fill('28501')
@@ -212,6 +212,7 @@ suite('furniture catalog browser workflow', () => {
       await card.click()
       const offers = page.locator('.store-offer')
       await expect.poll(() => offers.count()).toBe(2)
+      expect(await offers.locator('.store-offer__source').allInnerTexts()).toEqual(['商城', '商城'])
       expect(await offers.locator('.store-offer__status').allTextContents()).toEqual(['在售', '在售'])
       expect(await offers.locator('.store-offer__type').allTextContents()).toEqual(['单品', '套装'])
       expect(await offers.locator('.store-offer__price strong').allTextContents()).toEqual(['7,000', '17,500'])

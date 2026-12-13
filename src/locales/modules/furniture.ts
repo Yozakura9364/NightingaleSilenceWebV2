@@ -118,7 +118,7 @@ export const furnitureUiMessages: UiMessageMap = {
     ko: '퀘스트 보상'
   }),
   'furniture.sourceStore': msg({
-    zh: '国服商城',
+    zh: '商城',
     en: 'CN Online Store',
     ja: '中国版オンラインストア',
     ko: '중국 온라인 스토어'

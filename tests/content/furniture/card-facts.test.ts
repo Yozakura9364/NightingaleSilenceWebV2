@@ -18,7 +18,7 @@ const labels: FurnitureCardFactLabels = {
     'gil-shop': '金币商店',
     'special-shop': '特殊兑换',
     quest: '任务奖励',
-    store: '国服商城',
+    store: '商城',
     manual: '其他已核实来源'
   }
 }
@@ -85,7 +85,7 @@ describe('buildFurnitureCardFacts', () => {
     const facts = build(
       item({ acquisitionKinds: ['special-shop', 'store', 'quest', 'craft', 'manual', 'gil-shop'] })
     )
-    expect(facts.at(-1)?.value).toBe('制作、金币商店、特殊兑换、任务奖励、国服商城、其他已核实来源')
+    expect(facts.at(-1)?.value).toBe('制作、金币商店、特殊兑换、任务奖励、商城、其他已核实来源')
   })
 
   it('says so when no acquisition source is confirmed', () => {
