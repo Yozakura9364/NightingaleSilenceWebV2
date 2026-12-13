@@ -1,5 +1,6 @@
 export const housingTextKeys = {
   title: 'housing.title',
+  filters: 'housing.filters',
   regionLabel: 'housing.regionLabel',
   regionCn: 'housing.regionCn',
   regionGlobal: 'housing.regionGlobal',
@@ -104,6 +105,8 @@ export const housingTextKeys = {
   districtEmpyreum: 'housing.district.empyreum',
   mapTitle: 'housing.map.title',
   mapClose: 'housing.map.close',
+  mapZoomIn: 'housing.map.zoomIn',
+  mapZoomOut: 'housing.map.zoomOut',
   mapLoading: 'housing.map.loading',
   mapLoadError: 'housing.map.loadError',
   tabPlots: 'housing.tabPlots',

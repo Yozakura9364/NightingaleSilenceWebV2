@@ -1,13 +1,17 @@
 <template>
-  <label class="housing-server-picker">
-    <span class="housing-server-picker__label">{{ t(housingTextKeys.serverLabel) }}</span>
+  <div class="housing-server-picker">
     <select
       class="housing-server-picker__select"
+      :aria-label="t(housingTextKeys.serverLabel)"
       :value="modelValue"
       :disabled="disabled"
       @change="onChange"
     >
+      <option v-if="isUnlistedSelection" :value="modelValue">{{ modelValue }}</option>
       <template v-if="region === 'global'">
+        <option v-for="world in ungroupedWorlds" :key="world.id" :value="world.id">
+          {{ world.name }}
+        </option>
         <optgroup
           v-for="group in worldGroups"
           :key="group.datacenterName"
@@ -30,7 +34,7 @@
         </optgroup>
       </template>
     </select>
-  </label>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -44,6 +48,8 @@ const props = defineProps<{
   region: HousingRegionKey
   modelValue: number
   worlds: readonly HousingWorld[]
+  ungroupedWorlds?: readonly Pick<HousingWorld, 'id' | 'name'>[]
+  includeUnlistedSelection?: boolean
   disabled?: boolean
 }>()
 
@@ -55,6 +61,14 @@ const { t } = useLocale()
 
 const worldGroups = computed(() => groupWorldsByDataCenter(props.worlds))
 const cnGroups = groupCnServersByDataCenter()
+const isUnlistedSelection = computed(() => {
+  if (!props.includeUnlistedSelection) return false
+  if (props.region === 'cn') {
+    return !cnGroups.some((group) => group.servers.some((server) => server.id === props.modelValue))
+  }
+  return !props.worlds.some((world) => world.id === props.modelValue) &&
+    !props.ungroupedWorlds?.some((world) => world.id === props.modelValue)
+})
 
 function onChange(event: Event): void {
   const value = Number((event.target as HTMLSelectElement).value)
@@ -68,15 +82,6 @@ function onChange(event: Event): void {
 .housing-server-picker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.housing-server-picker__label {
-  color: var(--ns-color-text-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .housing-server-picker__select {
@@ -88,7 +93,7 @@ function onChange(event: Event): void {
   background: var(--ns-color-surface);
   color: var(--ns-color-text);
   font-family: var(--ns-font-ui);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 

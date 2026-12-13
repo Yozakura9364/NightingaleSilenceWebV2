@@ -15,12 +15,22 @@
             {{ t(housingTextKeys.mapClose) }}
           </button>
         </div>
-        <div class="housing-map-modal__body">
-          <div
-            ref="mapContainer"
-            class="housing-map-modal__map"
-            :class="{ 'housing-map-modal__map--hidden': loading || error }"
-          ></div>
+        <div v-show="!loading && !error" class="housing-map-modal__toolbar">
+          <div class="housing-map-modal__zoom">
+            <button type="button" :aria-label="t(housingTextKeys.mapZoomOut)" @click="zoomMap(-1)">
+              <span aria-hidden="true">−</span>
+            </button>
+            <button type="button" :aria-label="t(housingTextKeys.mapZoomIn)" @click="zoomMap(1)">
+              <span aria-hidden="true">+</span>
+            </button>
+          </div>
+          <div ref="layerControls" class="housing-map-modal__layers"></div>
+        </div>
+        <div
+          class="housing-map-modal__body"
+          :class="{ 'housing-map-modal__body--pending': loading || error }"
+        >
+          <div ref="mapContainer" class="housing-map-modal__map"></div>
           <div v-if="error" class="housing-map-modal__error">
             <p>{{ t(housingTextKeys.mapLoadError) }}</p>
           </div>
@@ -37,12 +47,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { useLocale } from '@/stores/locale'
-import {
-  buildPlotMarkers,
-  getDistrictMapPrefix,
-  loadWardLayout,
-  PLOT_MARKER_ICON
-} from '@/lib/housing/wardMap'
+import { getDistrictMapPrefix } from '@/lib/housing/wardMap'
 import type { HousingPlot } from '@/lib/housing/types'
 import type { EoMap } from '@thewakingsands/eorzea-interactive-map'
 
@@ -63,10 +68,12 @@ const emit = defineEmits<{
 const { t } = useLocale()
 
 const mapContainer = ref<HTMLElement | null>(null)
+const layerControls = ref<HTMLElement | null>(null)
 const loading = ref(false)
 const error = ref(false)
 
 let mapInstance: EoMap | null = null
+let resizeObserver: ResizeObserver | undefined
 
 const title = computed(() => {
   if (!props.districtNameKey) return t(housingTextKeys.mapTitle)
@@ -86,73 +93,122 @@ async function loadMapLib() {
   return lib
 }
 
-async function initMap() {
-  if (!mapContainer.value || !props.districtNameKey) return
-  const prefix = getDistrictMapPrefix(props.districtNameKey)
-  if (!prefix) { error.value = true; return }
+function zoomMap(step: number) {
+  mapInstance?.setZoom(mapInstance.getZoom() + step / 2)
+}
 
-  loading.value = true
-  error.value = false
+async function initMap(container: HTMLElement, isCurrent: () => boolean) {
+  const prefix = getDistrictMapPrefix(props.districtNameKey)
+  if (!prefix) {
+    error.value = true
+    return
+  }
 
   try {
-    const [lib, layout] = await Promise.all([loadMapLib(), loadWardLayout()])
+    const lib = await loadMapLib()
+    if (!isCurrent()) return
 
-    const districtPlots = props.plots.filter(p => p.districtNameKey === props.districtNameKey)
+    const districtPlots = props.plots.filter(plot => plot.districtNameKey === props.districtNameKey)
     const targetPlot = props.highlightPlot ?? districtPlots[0]
-    const districtLayout = layout[prefix] ?? {}
-    const targetCoord = targetPlot ? districtLayout[String(targetPlot.plot)] : null
-    // 使用资源 ID，避免坐标表的数字行号与当前地图库错配。
-    const isExpansion = targetPlot ? targetPlot.plot > 30 : false
+    const isExpansion = (targetPlot?.plot ?? 0) > 30
     const mapId = `${prefix}/${isExpansion ? '02' : '01'}`
 
-    // 销毁旧实例
-    if (mapInstance) {
-      mapInstance.remove()
-      mapInstance = null
-    }
+    // The composed endpoint returns a solid black image for some subdivisions.
+    lib.setMapUrlResolver((id) => {
+      const [district, part] = id.split('/')
+      if (/^[sfwer]1h1$/.test(district) && (part === '01' || part === '02')) {
+        return `https://xivapi-v2.xivcdn.com/api/asset?path=ui/map/${id}/${district}${part}_m.tex&format=webp`
+      }
+      return `https://xivapi-v2.xivcdn.com/api/asset/map/${id}?format=webp`
+    })
 
-    // 创建地图
-    const map = await lib.create(mapContainer.value!)
+    const map = await lib.create(container)
+    if (!isCurrent()) {
+      map.remove()
+      return
+    }
     mapInstance = map
+    map.options.zoomSnap = 0.25
+    map.onUpdateInfo(() => {
+      if (!isCurrent()) return
+      const control = container.querySelector('.leaflet-control-layers')
+      if (control) layerControls.value?.replaceChildren(control)
+    })
     await map.loadMapId(mapId)
+    if (!isCurrent()) return
 
-    // 两张底图各自只显示对应半区的在售地块。
-    const visiblePlots = districtPlots.filter(plot => (plot.plot > 30) === isExpansion)
-    const markers = buildPlotMarkers(visiblePlots, districtLayout)
-    for (const { coord } of markers) {
-      const [mx, my] = map.toMapXY3D(coord.x, coord.z)
-      const iconUrl = lib.loader.getIconUrl(PLOT_MARKER_ICON)
-      if (!iconUrl) continue
-      const marker = lib.simpleMarker(mx, my, iconUrl, map.mapInfo)
-      map.addMaker(marker)
+    const baseImage = Array.from(container.querySelectorAll<HTMLImageElement>('img.leaflet-image-layer'))
+      .find(image => image.src === lib.loader.getMapUrl(mapId))
+    if (!baseImage) throw new Error(`Missing ward map image: ${mapId}`)
+    await baseImage.decode()
+    if (!isCurrent()) return
+
+    // Match the built-in plot labels on this map instead of projecting the older world coordinates.
+    const plotPositions = new Map<number, [number, number]>()
+    const firstPlot = isExpansion ? 31 : 1
+    const lastPlot = isExpansion ? 60 : 30
+    map.eachLayer((layer) => {
+      if (!(layer instanceof lib.L.Marker)) return
+      const label = layer.getTooltip()?.getContent()
+      if (!(label instanceof HTMLElement)) return
+      const plotNumber = Number(label.textContent)
+      if (!Number.isInteger(plotNumber) || plotNumber < firstPlot || plotNumber > lastPlot) return
+      const { lat, lng } = layer.getLatLng()
+      plotPositions.set(plotNumber, [lat, lng])
+    })
+
+    const targetPosition = targetPlot && plotPositions.get(targetPlot.plot)
+    const flagUrl = lib.loader.getIconUrl(60561)
+    if (targetPosition && flagUrl) {
+      map.addMarker(lib.L.marker(targetPosition, {
+        icon: lib.L.icon({
+          iconUrl: flagUrl,
+          className: 'housing-map-modal__selected-plot',
+          iconSize: [32, 32],
+          iconAnchor: [5, 25]
+        }),
+        pane: 'popupPane',
+        alt: '',
+        interactive: false,
+        keyboard: false
+      }))
     }
 
-    // 定位到高亮地块
-    if (targetPlot && targetCoord) {
-      const [mx, my] = map.toMapXY3D(targetCoord.x, targetCoord.z)
-      map.setView(map.mapToLatLng2D(mx, my), 0)
-    }
-  } catch {
-    error.value = true
-  } finally {
     loading.value = false
+    await nextTick()
+    if (!isCurrent()) return
+    map.invalidateSize()
+    if (plotPositions.size > 1) {
+      map.fitBounds([...plotPositions.values()], { padding: [40, 40], maxZoom: -0.75, animate: false })
+    }
+    resizeObserver = new ResizeObserver(() => map.invalidateSize({ pan: false }))
+    resizeObserver.observe(container)
+  } catch {
+    if (isCurrent()) error.value = true
+  } finally {
+    if (isCurrent()) loading.value = false
   }
 }
 
 function destroyMap() {
-  if (mapInstance) {
-    mapInstance.remove()
-    mapInstance = null
-  }
+  resizeObserver?.disconnect()
+  resizeObserver = undefined
+  mapInstance?.remove()
+  mapInstance = null
 }
 
-watch(() => props.open, async (isOpen) => {
-  if (isOpen) {
-    await nextTick()
-    await initMap()
-  } else {
+watch(() => props.open, async (isOpen, _, onCleanup) => {
+  if (!isOpen) return
+  let active = true
+  onCleanup(() => {
+    active = false
     destroyMap()
-  }
+  })
+  loading.value = true
+  error.value = false
+  await nextTick()
+  const container = mapContainer.value
+  if (active && container) await initMap(container, () => active)
 })
 
 onBeforeUnmount(destroyMap)
@@ -167,17 +223,19 @@ onBeforeUnmount(destroyMap)
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.5);
-  padding: 24px;
+  padding: clamp(8px, 2vw, 24px);
 }
 
 .housing-map-modal__panel {
   display: flex;
   flex-direction: column;
-  width: min(640px, 100%);
-  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+  width: min(900px, 100%);
+  height: min(800px, 100%);
+  min-height: 0;
+  overflow: auto;
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-md);
-  overflow: hidden;
 }
 
 .housing-map-modal__head {
@@ -185,6 +243,7 @@ onBeforeUnmount(destroyMap)
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex: none;
   padding: 12px 16px;
   border-bottom: var(--ns-line-width) solid var(--ns-color-border);
   background: var(--ns-color-surface);
@@ -214,23 +273,84 @@ onBeforeUnmount(destroyMap)
   background: var(--ns-color-bg-soft);
 }
 
+.housing-map-modal__toolbar,
+.housing-map-modal__zoom,
+.housing-map-modal__layers :deep(.leaflet-control-layers-overlays) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.housing-map-modal__toolbar {
+  flex: none;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: var(--ns-line-width) solid var(--ns-color-border);
+}
+
+.housing-map-modal__zoom button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-surface);
+  color: var(--ns-color-text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.housing-map-modal__layers :deep(.leaflet-control-layers) {
+  float: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-color-text);
+  font: 12px var(--ns-font-ui);
+}
+
+.housing-map-modal__layers :deep(label > span) {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  gap: 4px;
+  min-height: 34px;
+  padding-inline: 4px;
+  cursor: pointer;
+}
+
+.housing-map-modal__layers :deep(.leaflet-control-layers-selector) {
+  position: static;
+  margin: 0;
+  accent-color: var(--ns-color-accent-strong);
+}
+
 .housing-map-modal__body {
   position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 
 .housing-map-modal__map {
   width: 100%;
-  height: 480px;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--ns-color-bg-soft);
 }
 
-.housing-map-modal__map--hidden {
+.housing-map-modal__body--pending .housing-map-modal__map {
   visibility: hidden;
 }
 
 /* Leaflet 按坐标计算底图宽度，不能用零宽图层容器的宽度限制图片。 */
-.housing-map-modal__map :deep(.leaflet-image-layer) {
-  max-width: none;
+.housing-map-modal__map :deep(.leaflet-image-layer),
+.housing-map-modal__map :deep(img.leaflet-marker-icon) {
+  max-inline-size: none;
+  max-block-size: none;
 }
 
 .housing-map-modal__loading,
@@ -249,28 +369,18 @@ onBeforeUnmount(destroyMap)
   color: var(--ns-color-danger);
 }
 
-/* 地图库样式覆盖：弹窗内隔离 */
-.housing-map-modal__map :deep(.erozea-map-outer) {
-  width: 100% !important;
-  height: 100% !important;
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  transform: none !important;
+.housing-map-modal__map :deep(.leaflet-control-container) {
+  display: none;
 }
 
-.housing-map-modal__map :deep(.eorzea-map-inner) {
-  width: 100% !important;
-  height: 100% !important;
+/* Match Leaflet's centered anchor without scaling its position transform. */
+.housing-map-modal__map :deep(.leaflet-marker-pane img.leaflet-marker-icon) {
+  width: 22px !important;
+  height: 22px !important;
+  margin: -11px 0 0 -11px !important;
 }
 
-@media (max-width: 680px) {
-  .housing-map-modal {
-    padding: 12px;
-  }
-
-  .housing-map-modal__map {
-    height: 360px;
-  }
+.housing-map-modal__map.eorzea-map-zoom-m :deep(.eorzea-map-label-normal.eorzea-map-label-no-icon) {
+  display: block;
 }
 </style>

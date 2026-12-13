@@ -142,9 +142,10 @@ function mapPlot(plot: PaissaOpenPlot, districtName: string, nowMs: number): Hou
     districtId: plot.district_id,
     districtNameKey: resolveDistrictNameKey(districtName),
     districtNameFallback: districtName,
-    // PaissaDB 的小区号从 0 开始，展示时归一化为 1 开始
+    // PaissaDB 的小区号、房号都从 0 开始，展示时归一化为 1 开始
+    // （房号 0 起算已用全球服白银乡 L 地房号验证：原始 6/15/29/36/45/59，+1 后为 7/16/30/37/46/60）
     ward: plot.ward_number + 1,
-    plot: plot.plot_number,
+    plot: plot.plot_number + 1,
     size: mapSize(plot.size),
     price: plot.price,
     audience: mapAudience(plot.purchase_system),

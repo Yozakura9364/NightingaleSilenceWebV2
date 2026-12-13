@@ -6,14 +6,15 @@
       :title="t(housingTextKeys.mapTitle)"
       @click="emit('showMap', plot)"
     >
-      <span class="housing-plot-bar__district">{{ districtPrefix }}</span>{{ districtGap }}{{ plot.ward }}<span class="housing-plot-bar__loc-label">{{ t(housingTextKeys.wardLabel) }}</span>{{ wardPlotGap }}{{ plot.plot }}<span class="housing-plot-bar__loc-label">{{ t(housingTextKeys.plotLabel) }}</span>
+      <span class="housing-plot-bar__district">{{ districtPrefix }}</span
+      >{{ districtGap }}{{ plot.ward
+      }}<span class="housing-plot-bar__loc-label">{{ t(housingTextKeys.wardLabel) }}</span
+      >{{ wardPlotGap }}{{ plot.plot
+      }}<span class="housing-plot-bar__loc-label">{{ t(housingTextKeys.plotLabel) }}</span>
     </button>
 
     <span class="housing-plot-bar__attributes">
-      <span
-        class="housing-plot-bar__badge"
-        :class="`housing-plot-bar__badge--size-${plot.size}`"
-      >
+      <span class="housing-plot-bar__badge" :class="`housing-plot-bar__badge--size-${plot.size}`">
         {{ sizeLabel }}
       </span>
 
@@ -28,8 +29,11 @@
       </span>
     </span>
 
-    <span class="housing-plot-bar__entries" :class="{ 'housing-plot-bar__entries--open': isWideOpen }">
-      <template v-if="plot.entries === null">—</template>
+    <span
+      class="housing-plot-bar__entries"
+      :class="{ 'housing-plot-bar__entries--open': isWideOpen }"
+    >
+      <template v-if="plot.phase === 'upcoming' || plot.entries === null">—</template>
       <template v-else-if="plot.entries === 0">{{ t(housingTextKeys.entriesNone) }}</template>
       <template v-else>{{ plot.entries }}</template>
     </span>
@@ -174,7 +178,9 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-xs);
   background: var(--ns-color-surface);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .housing-plot-bar:hover {
@@ -192,9 +198,9 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
 
 .housing-plot-bar__location {
   color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
+  font-family: var(--ns-font-data);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -206,8 +212,6 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
   padding: 0;
   cursor: pointer;
   text-align: left;
-  font: inherit;
-  color: inherit;
   border-radius: var(--ns-radius-xs);
   transition: color 0.15s ease;
 }
@@ -216,17 +220,6 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
   color: var(--ns-color-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-/* 行首分区前缀与「区」「号」：统一为与数字一致的参数，避免混排字号字重跳变 */
-.housing-plot-bar__district {
-  color: var(--ns-color-text);
-}
-
-.housing-plot-bar__loc-label {
-  color: var(--ns-color-text);
-  font-size: 14px;
-  font-weight: 800;
 }
 
 /* 尺寸徽章：S/M/L 文字胶囊，色系区分尺寸 */
@@ -334,7 +327,7 @@ const scanParts = computed(() => formatRelativeTime(props.plot.lastUpdatedAt, pr
 
 /* 窄屏：降级为紧凑卡片，2 列（内容 | 价格）：
  * 第 1 行 房号 | 价格；第 2 行 attributes（尺寸+人群+阶段 tag）横排换行 */
-@media (max-width: 899px) {
+@container housing-results (max-width: 899px) {
   .housing-plot-bar {
     grid-template-columns: 1fr auto;
     gap: 4px 10px;

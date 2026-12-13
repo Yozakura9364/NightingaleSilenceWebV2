@@ -8,6 +8,7 @@ export const housingUiMessages: UiMessageMap = {
     ja: 'ハウジング空き地検索',
     ko: '주택 공지 조회'
   }),
+  'housing.filters': msg({ zh: '筛选', en: 'Filters', ja: '絞り込み', ko: '필터' }),
   'housing.regionLabel': msg({
     zh: '服务器版本',
     en: 'Service region',
@@ -324,10 +325,10 @@ export const housingUiMessages: UiMessageMap = {
     ko: '결과 발표'
   }),
   'housing.phaseUpcoming': msg({
-    zh: '下一轮',
-    en: 'Next cycle',
-    ja: '次回',
-    ko: '다음 회차'
+    zh: '下轮待开放',
+    en: 'Next cycle · Pending',
+    ja: '次回受付待ち',
+    ko: '다음 회차 접수 대기'
   }),
   'housing.phaseUnknown': msg({
     zh: '无轮次信息',
@@ -547,6 +548,8 @@ export const housingUiMessages: UiMessageMap = {
     ja: '閉じる',
     ko: '닫기'
   }),
+  'housing.map.zoomIn': msg({ zh: '放大地图', en: 'Zoom in', ja: '地図を拡大', ko: '지도 확대' }),
+  'housing.map.zoomOut': msg({ zh: '缩小地图', en: 'Zoom out', ja: '地図を縮小', ko: '지도 축소' }),
   'housing.map.loading': msg({
     zh: '地图加载中…',
     en: 'Loading map…',

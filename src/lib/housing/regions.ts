@@ -54,7 +54,7 @@ export function getCnServer(id: number): CnServer {
 }
 
 export function getCnServerOrDefault(id: number): CnServer {
-  return cnServers.find((item) => item.id === id) ?? cnServers[2]
+  return cnServers.find((item) => item.id === id) ?? getCnServer(defaultServerIdByRegion.cn)
 }
 
 /** 国服按数据中心分组（服务器选择器 optgroup 用） */
@@ -62,9 +62,13 @@ export function groupCnServersByDataCenter(): Array<{
   dataCenterName: string
   servers: CnServer[]
 }> {
+  const uniqueServers = [...new Map(cnServers.map((server) => [server.id, server])).values()]
+  const pinyin = new Intl.Collator('zh-CN-u-co-pinyin')
   return cnDataCenterOrder.map((dataCenterName) => ({
     dataCenterName,
-    servers: cnServers.filter((server) => server.datacenter === dataCenterName)
+    servers: uniqueServers
+      .filter((server) => server.datacenter === dataCenterName)
+      .sort((a, b) => pinyin.compare(a.name, b.name))
   }))
 }
 

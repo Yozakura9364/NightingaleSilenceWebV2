@@ -1,19 +1,25 @@
 <template>
-  <section class="housing-preferences">
-    <button
-      type="button"
-      class="housing-preferences__header"
-      :aria-expanded="open"
-      @click="open = !open"
-    >
-      <span class="housing-preferences__title">{{ t(housingTextKeys.prefTitle) }}</span>
-      <span class="housing-preferences__count">{{ preferences.length }}</span>
-      <span class="housing-preferences__chevron">
-        {{ open ? t(housingTextKeys.groupCollapse) : t(housingTextKeys.groupExpand) }}
-      </span>
-    </button>
+  <AppButton size="compact" class="housing-preferences__trigger" aria-haspopup="dialog" @click="openDialog">
+    {{ t(housingTextKeys.prefTitle) }}
+    <span class="housing-preferences__count">{{ preferences.length }}</span>
+  </AppButton>
 
-    <div v-if="open" class="housing-preferences__body">
+  <dialog
+    ref="dialog"
+    class="ns-form-dialog housing-preferences__dialog"
+    aria-labelledby="housing-preferences-title"
+    @click.self="onBackdropClick"
+  >
+    <header class="ns-form-dialog__header">
+      <h2 id="housing-preferences-title" class="ns-form-dialog__title">
+        {{ t(housingTextKeys.prefTitle) }}
+      </h2>
+      <AppButton size="compact" variant="ghost" autofocus @click="dialog?.close()">
+        {{ t(coreTextKeys.closeWindow) }}
+      </AppButton>
+    </header>
+
+    <div class="housing-preferences__body">
       <p v-if="preferences.length === 0" class="housing-preferences__hint">
         {{ t(housingTextKeys.prefEmptyHint) }}
       </p>
@@ -49,11 +55,13 @@
         <button type="submit" class="housing-preferences__add">{{ t(housingTextKeys.prefAdd) }}</button>
       </form>
     </div>
-  </section>
+  </dialog>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import AppButton from '@/components/AppButton.vue'
+import { coreTextKeys } from '@/locales/keys/core'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { useLocale } from '@/stores/locale'
 import { districtNameKeyBySlug, districtOptions } from '@/lib/housing/regions'
@@ -68,11 +76,26 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocale()
-const open = ref(false)
+const dialog = ref<HTMLDialogElement | null>(null)
 const districts = districtOptions
 const draftDistrict = ref('mist')
 const draftAudience = ref<PlotPreferenceAudience>('all')
 const draftPlot = ref<number | null>(null)
+
+function openDialog(event: MouseEvent): void {
+  if (!dialog.value || dialog.value.open) return
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+  dialog.value.showModal()
+}
+
+function onBackdropClick(event: MouseEvent): void {
+  const panel = dialog.value
+  if (!panel) return
+  const { left, right, top, bottom } = panel.getBoundingClientRect()
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+    panel.close()
+  }
+}
 
 function labelFor(pref: PlotPreference): string {
   const district = t(districtNameKeyBySlug[pref.district] ?? pref.district)
@@ -123,26 +146,20 @@ function remove(index: number): void {
 </script>
 
 <style scoped>
-.housing-preferences {
+.housing-preferences__trigger {
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--housing-control-height, 38px);
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-sm);
   background: var(--ns-color-surface);
+  font: 700 12px var(--ns-font-ui);
+  white-space: nowrap;
+  box-shadow: none;
 }
 
-.housing-preferences__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 14px;
-  border: 0;
-  background: transparent;
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  text-align: left;
+.housing-preferences__trigger:focus-visible {
+  box-shadow: var(--ns-focus-ring);
 }
 
 .housing-preferences__count {
@@ -151,18 +168,28 @@ function remove(index: number): void {
   font-variant-numeric: tabular-nums;
 }
 
-.housing-preferences__chevron {
-  margin-left: auto;
-  color: var(--ns-color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
+.housing-preferences__dialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overscroll-behavior: contain;
+}
+
+.housing-preferences__dialog:not([open]) {
+  display: none;
+}
+
+.housing-preferences__dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+:global(html:has(.housing-preferences__dialog[open])) {
+  overflow: hidden;
 }
 
 .housing-preferences__body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 14px 12px;
+  display: grid;
+  gap: 12px;
 }
 
 .housing-preferences__hint {
@@ -173,21 +200,18 @@ function remove(index: number): void {
 }
 
 .housing-preferences__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .housing-preferences__list li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-xs);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: var(--ns-line-width) solid var(--ns-color-border);
   font-family: var(--ns-font-ui);
   font-size: 12px;
 }

@@ -20,114 +20,179 @@
         :now="now"
       />
       <HousingDistrictGuide v-else-if="housingTab === 'districts'" />
-      <template v-else>
-      <div class="housing-controls">
-        <div class="housing-controls__row">
-          <HousingRegionSwitch
-            :model-value="activeRegion"
-            :disabled="loading"
-            @update:model-value="onRegionChange"
-          />
-          <HousingServerPicker
-            :region="activeRegion"
-            :model-value="activeServerId"
-            :worlds="worlds"
-            :disabled="loading"
-            @update:model-value="onServerChange"
-          />
-          <HousingFilterBar
-            v-model:size="filters.size"
-            v-model:audience="filters.audience"
-            v-model:group="filters.group"
-          />
-        </div>
-        <HousingPreferences v-model:preferences="preferences" />
-      </div>
-      <HousingLotteryClock :region="region" />
-
-      <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
-        <h2 class="housing-district__title">
-          <span>{{ t(housingTextKeys.prefPinnedTitle) }}</span>
-          <span class="housing-district__count">
-            {{ pinnedPlots.length }}{{ t(housingTextKeys.plotCountUnit) }}
-          </span>
-        </h2>
-        <div class="housing-district__list">
-          <div class="housing-table-head" aria-hidden="true">
-            <span>{{ t(housingTextKeys.columnPlot) }}</span>
-            <span>{{ t(housingTextKeys.columnAttributes) }}</span>
-            <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
-            <span class="housing-table-head__num">{{ t(housingTextKeys.columnRemaining) }}</span>
-            <span class="housing-table-head__num housing-table-head__num--price">{{ t(housingTextKeys.priceColumnLabel) }}</span>
-            <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
-          </div>
-          <HousingPlotBar v-for="plot in pinnedPlots" :key="plot.key" :plot="plot" :now="now" @show-map="onShowMap" />
-        </div>
-      </section>
-
-      <div v-if="error" class="housing-state housing-state--error" role="alert">
-        <p>{{ t(housingTextKeys.loadError) }}</p>
-        <button type="button" class="housing-state__retry" @click="retry">{{ t(coreTextKeys.retry) }}</button>
-      </div>
-
-      <div v-else-if="loading && !serverData" class="housing-state">
-        <p>{{ t(housingTextKeys.loading) }}</p>
-      </div>
-
-      <div v-else-if="!serverData || serverData.plots.length === 0" class="housing-state housing-state--empty">
-        <p class="housing-state__title">{{ t(housingTextKeys.emptyTitle) }}</p>
-        <p class="housing-state__hint">{{ t(housingTextKeys.emptyHint) }}</p>
-      </div>
-
-      <div v-else-if="baseFilteredPlots.length === 0" class="housing-state housing-state--empty">
-        <p class="housing-state__title">{{ t(housingTextKeys.filterEmptyTitle) }}</p>
-      </div>
-
-      <template v-else>
-        <section
-          v-for="group in plotGroups"
-          :key="group.key"
-          class="housing-district"
+      <div v-else class="housing-workspace">
+        <dialog
+          id="housing-filter-drawer"
+          ref="filterDrawer"
+          class="housing-filter-drawer"
+          aria-labelledby="housing-filter-drawer-title"
+          @click.self="closeDrawerFromBackdrop"
+          @close="filterDrawerOpen = false"
         >
-          <h2 class="housing-district__title">
-            <button
-              type="button"
-              class="housing-district__toggle"
-              :aria-expanded="!isCollapsed(group.key)"
-              @click="toggleGroup(group.key)"
-            >
-              <span>{{ group.label }}</span>
-              <span class="housing-district__count">{{ group.countText }}</span>
-              <span class="housing-district__chevron">
-                {{ isCollapsed(group.key) ? t(housingTextKeys.groupExpand) : t(housingTextKeys.groupCollapse) }}
-              </span>
-            </button>
-          </h2>
-          <div v-if="!isCollapsed(group.key)" class="housing-district__list">
-            <div class="housing-table-head" aria-hidden="true">
-              <span>{{ t(housingTextKeys.columnPlot) }}</span>
-              <span>{{ t(housingTextKeys.columnAttributes) }}</span>
-              <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
-              <span class="housing-table-head__num">{{ t(housingTextKeys.columnRemaining) }}</span>
-              <span class="housing-table-head__num housing-table-head__num--price">{{ t(housingTextKeys.priceColumnLabel) }}</span>
-              <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
-            </div>
-            <HousingPlotBar
-              v-for="plot in group.plots"
-              :key="plot.key"
-              :plot="plot"
-              :now="now"
-              @show-map="onShowMap"
-            />
-          </div>
-        </section>
-      </template>
+          <header class="housing-filter-drawer__header">
+            <h2 id="housing-filter-drawer-title">{{ t(housingTextKeys.filters) }}</h2>
+            <AppButton size="compact" variant="ghost" autofocus @click="filterDrawer?.close()">
+              {{ t(coreTextKeys.closeWindow) }}
+            </AppButton>
+          </header>
+          <div id="housing-filter-drawer-body" />
+        </dialog>
 
-      <footer class="housing-source">
-        <span class="housing-source__label">{{ t(housingTextKeys.dataSourceLabel) }}</span>
-        <span>{{ region === 'global' ? t(housingTextKeys.dataSourcePaissa) : t(housingTextKeys.dataSourceCyou) }}</span>
-      </footer>
-      </template>
+        <aside ref="filterSidebar" class="housing-sidebar" :aria-label="t(housingTextKeys.filters)">
+          <h2 class="housing-sidebar__title">{{ t(housingTextKeys.filters) }}</h2>
+          <div id="housing-sidebar-body" />
+          <Teleport
+            defer
+            :to="useFilterDrawer ? '#housing-filter-drawer-body' : '#housing-sidebar-body'"
+          >
+            <div class="housing-controls">
+              <HousingRegionSwitch
+                :model-value="activeRegion"
+                :disabled="loading"
+                @update:model-value="onRegionChange"
+              />
+              <HousingServerPicker
+                :region="activeRegion"
+                :model-value="activeServerId"
+                :worlds="worlds"
+                :disabled="loading"
+                @update:model-value="onServerChange"
+              />
+              <HousingFilterBar
+                v-model:size="filters.size"
+                v-model:audience="filters.audience"
+                v-model:group="filters.group"
+              />
+              <HousingPreferences v-model:preferences="preferences" />
+            </div>
+          </Teleport>
+        </aside>
+
+        <div class="housing-results">
+          <AppButton
+            size="compact"
+            class="housing-filter-toggle"
+            aria-haspopup="dialog"
+            aria-controls="housing-filter-drawer"
+            :aria-expanded="filterDrawerOpen"
+            @click="openFilterDrawer"
+          >
+            {{ t(housingTextKeys.filters) }}
+          </AppButton>
+          <HousingLotteryClock :region="region" />
+
+          <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
+            <h2 class="housing-district__title">
+              <span>{{ t(housingTextKeys.prefPinnedTitle) }}</span>
+              <span class="housing-district__count">
+                {{ pinnedPlots.length }}{{ t(housingTextKeys.plotCountUnit) }}
+              </span>
+            </h2>
+            <div class="housing-district__list">
+              <div class="housing-table-head" aria-hidden="true">
+                <span>{{ t(housingTextKeys.columnPlot) }}</span>
+                <span>{{ t(housingTextKeys.columnAttributes) }}</span>
+                <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
+                <span class="housing-table-head__num">{{
+                  t(housingTextKeys.columnRemaining)
+                }}</span>
+                <span class="housing-table-head__num housing-table-head__num--price">{{
+                  t(housingTextKeys.priceColumnLabel)
+                }}</span>
+                <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
+              </div>
+              <HousingPlotBar
+                v-for="plot in pinnedPlots"
+                :key="plot.key"
+                :plot="plot"
+                :now="now"
+                @show-map="onShowMap"
+              />
+            </div>
+          </section>
+
+          <div v-if="error" class="housing-state housing-state--error" role="alert">
+            <p>{{ t(housingTextKeys.loadError) }}</p>
+            <button type="button" class="housing-state__retry" @click="retry">
+              {{ t(coreTextKeys.retry) }}
+            </button>
+          </div>
+
+          <div v-else-if="loading && !serverData" class="housing-state">
+            <p>{{ t(housingTextKeys.loading) }}</p>
+          </div>
+
+          <div
+            v-else-if="!serverData || serverData.plots.length === 0"
+            class="housing-state housing-state--empty"
+          >
+            <p class="housing-state__title">{{ t(housingTextKeys.emptyTitle) }}</p>
+            <p class="housing-state__hint">{{ t(housingTextKeys.emptyHint) }}</p>
+          </div>
+
+          <div
+            v-else-if="baseFilteredPlots.length === 0"
+            class="housing-state housing-state--empty"
+          >
+            <p class="housing-state__title">{{ t(housingTextKeys.filterEmptyTitle) }}</p>
+          </div>
+
+          <template v-else>
+            <section v-for="group in plotGroups" :key="group.key" class="housing-district">
+              <h2 class="housing-district__title">
+                <button
+                  type="button"
+                  class="housing-district__toggle"
+                  :aria-expanded="!isCollapsed(group.key)"
+                  @click="toggleGroup(group.key)"
+                >
+                  <span>{{ group.label }}</span>
+                  <span class="housing-district__count">{{ group.countText }}</span>
+                  <span class="housing-district__chevron">
+                    {{
+                      isCollapsed(group.key)
+                        ? t(housingTextKeys.groupExpand)
+                        : t(housingTextKeys.groupCollapse)
+                    }}
+                  </span>
+                </button>
+              </h2>
+              <div v-if="!isCollapsed(group.key)" class="housing-district__list">
+                <div class="housing-table-head" aria-hidden="true">
+                  <span>{{ t(housingTextKeys.columnPlot) }}</span>
+                  <span>{{ t(housingTextKeys.columnAttributes) }}</span>
+                  <span class="housing-table-head__num">{{
+                    t(housingTextKeys.columnEntries)
+                  }}</span>
+                  <span class="housing-table-head__num">{{
+                    t(housingTextKeys.columnRemaining)
+                  }}</span>
+                  <span class="housing-table-head__num housing-table-head__num--price">{{
+                    t(housingTextKeys.priceColumnLabel)
+                  }}</span>
+                  <span class="housing-table-head__num">{{ t(housingTextKeys.columnScan) }}</span>
+                </div>
+                <HousingPlotBar
+                  v-for="plot in group.plots"
+                  :key="plot.key"
+                  :plot="plot"
+                  :now="now"
+                  @show-map="onShowMap"
+                />
+              </div>
+            </section>
+          </template>
+
+          <footer class="housing-source">
+            <span class="housing-source__label">{{ t(housingTextKeys.dataSourceLabel) }}</span>
+            <span>{{
+              region === 'global'
+                ? t(housingTextKeys.dataSourcePaissa)
+                : t(housingTextKeys.dataSourceCyou)
+            }}</span>
+          </footer>
+        </div>
+      </div>
 
       <HousingMapModal
         :open="mapModalOpen"
@@ -141,7 +206,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { parseObservationSelection } from '@/lib/housing/observations'
 import HousingObservations from './components/HousingObservations.vue'
@@ -166,11 +231,7 @@ import {
   districtNameKeyBySlug,
   getCnServerOrDefault
 } from '@/lib/housing/regions'
-import type {
-  HousingRegionKey,
-  HousingServerData,
-  HousingWorld
-} from '@/lib/housing/types'
+import type { HousingRegionKey, HousingServerData, HousingWorld } from '@/lib/housing/types'
 import HousingRegionSwitch from './components/HousingRegionSwitch.vue'
 import HousingServerPicker from './components/HousingServerPicker.vue'
 import HousingFilterBar from './components/HousingFilterBar.vue'
@@ -183,6 +244,7 @@ import HousingPlotBar from './components/HousingPlotBar.vue'
 import HousingPreferences from './components/HousingPreferences.vue'
 import HousingLotteryClock from './components/HousingLotteryClock.vue'
 import HousingDistrictGuide from './components/HousingDistrictGuide.vue'
+import AppButton from '@/components/AppButton.vue'
 import AppTabs from '@/components/AppTabs.vue'
 import HousingMapModal from './components/HousingMapModal.vue'
 import type { HousingPlot } from '@/lib/housing/types'
@@ -194,6 +256,55 @@ interface HousingFilters {
 }
 
 const { t } = useLocale()
+
+const filterDrawerBreakpoint = window.matchMedia('(max-width: 860px)')
+const useFilterDrawer = ref(filterDrawerBreakpoint.matches)
+const filterDrawer = ref<HTMLDialogElement | null>(null)
+const filterSidebar = ref<HTMLElement | null>(null)
+const filterDrawerOpen = ref(false)
+
+function openFilterDrawer(event: MouseEvent): void {
+  const drawer = filterDrawer.value
+  if (!useFilterDrawer.value || !drawer || drawer.open) return
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+  drawer.showModal()
+  filterDrawerOpen.value = true
+}
+
+function closeDrawerFromBackdrop(event: MouseEvent): void {
+  const drawer = filterDrawer.value
+  if (!drawer) return
+  const { left, right, top, bottom } = drawer.getBoundingClientRect()
+  if (
+    event.clientX < left ||
+    event.clientX > right ||
+    event.clientY < top ||
+    event.clientY > bottom
+  ) {
+    drawer.close()
+  }
+}
+
+function closeFilterDrawer(): boolean {
+  const drawer = filterDrawer.value
+  if (!drawer?.open) return false
+  drawer.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((dialog) => dialog.close())
+  drawer.close()
+  filterDrawerOpen.value = false
+  return true
+}
+
+function syncFilterDrawerBreakpoint(event: MediaQueryListEvent): void {
+  const wasOpen = !event.matches && closeFilterDrawer()
+  useFilterDrawer.value = event.matches
+  if (wasOpen) {
+    void nextTick(() => {
+      filterSidebar.value
+        ?.querySelector<HTMLElement>('button:not([disabled]), select:not([disabled])')
+        ?.focus()
+    })
+  }
+}
 
 // 地块地图弹窗状态
 const mapModalOpen = ref(false)
@@ -221,7 +332,9 @@ const route = useRoute()
 const router = useRouter()
 const isObservations = computed(() => route.query.source === 'observations')
 const observationSelection = computed(() => parseObservationSelection(route.query, region.value))
-const activeRegion = computed(() => isObservations.value ? observationSelection.value.region : region.value)
+const activeRegion = computed(() =>
+  isObservations.value ? observationSelection.value.region : region.value
+)
 const activeServerId = computed(() =>
   isObservations.value ? observationSelection.value.worldId : selectedServerId.value
 )
@@ -237,7 +350,11 @@ function selectObservationWorld(region: HousingRegionKey, worldId: number): void
 }
 
 // 三个筛选字段通过 defineModel 双向绑定，整体保持 ref 响应性
-const filters = ref<HousingFilters>({ group: 'district', size: 'all', audience: 'all' })
+const filters = ref<HousingFilters>({
+  group: 'district',
+  size: ['small', 'medium', 'large'],
+  audience: ['individual', 'freeCompany']
+})
 // 心仪地块偏好：命中当前服务器在售地块时自动置顶
 const preferences = ref<PlotPreference[]>(loadPreferences())
 watch(preferences, (value) => savePreferences(value), { deep: true })
@@ -262,23 +379,29 @@ function toggleGroup(groupKey: string): void {
 
 let nowTimer: ReturnType<typeof setInterval> | undefined
 
+watch(housingTab, (tab) => {
+  if (tab !== 'plots') closeFilterDrawer()
+})
+
+watch(isObservations, (enabled) => {
+  if (enabled) closeFilterDrawer()
+  else if (!serverData.value && !loading.value) void initialize()
+})
+
 onMounted(() => {
+  filterDrawerBreakpoint.addEventListener('change', syncFilterDrawerBreakpoint)
   nowTimer = setInterval(() => {
     now.value = Date.now()
   }, 30_000)
   if (!isObservations.value) {
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      PerformanceNavigationTiming | undefined
     void initialize(navigation?.type !== 'reload')
   }
 })
 
-watch(isObservations, (enabled) => {
-  if (!enabled && !serverData.value && !loading.value) {
-    void initialize()
-  }
-})
-
 onBeforeUnmount(() => {
+  filterDrawerBreakpoint.removeEventListener('change', syncFilterDrawerBreakpoint)
   if (nowTimer !== undefined) {
     clearInterval(nowTimer)
   }
@@ -433,25 +556,14 @@ interface PlotGroup {
 const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
   const plots = serverData.value?.plots ?? []
   return plots.filter((plot) => {
-    if (filters.value.size === 'ml') {
-      if (plot.size === 'small') {
-        return false
-      }
-    } else if (filters.value.size !== 'all' && plot.size !== filters.value.size) {
-      return false
-    }
-    if (filters.value.audience !== 'all') {
-      // 个人/部队筛选包含“个人·部队均可”的地块
-      const matches =
-        plot.audience === 'both' ||
-        (filters.value.audience === 'individual' && plot.audience === 'individual') ||
-        (filters.value.audience === 'freeCompany' && plot.audience === 'freeCompany')
-      if (!matches) {
-        return false
-      }
-    }
-    // 移除轮次切换后继续展示本轮地块。
-    return plot.phase === 'entry' || plot.phase === 'results'
+    const { size, audience } = filters.value
+    const matchesAudience =
+      plot.audience === 'both' ? audience.length > 0 : audience.includes(plot.audience)
+    return (
+      size.includes(plot.size) &&
+      matchesAudience &&
+      (plot.phase === 'entry' || plot.phase === 'results' || plot.phase === 'upcoming')
+    )
   })
 })
 
@@ -568,26 +680,133 @@ const plotGroups = computed<PlotGroup[]>(() =>
     overflow-y: auto;
   }
 
-  .housing-shell > * {
+  .housing-shell > :not(.housing-workspace) {
     flex-shrink: 0;
   }
 }
 
-/* 控制面板：区服选择、筛选和心仪地块集中一处 */
-.housing-controls {
+.housing-workspace {
   display: grid;
-  gap: 10px;
+  min-width: 0;
+  grid-template-columns: 250px minmax(0, 1fr);
 }
 
-.housing-controls__row {
+.housing-sidebar {
+  min-width: 0;
+  padding: 16px;
+  border-right: var(--ns-line-width) solid var(--ns-color-border);
+  background: var(--ns-color-surface-solid);
+}
+
+.housing-sidebar__title,
+.housing-filter-drawer__header h2 {
+  margin: 0;
+  font: 800 14px var(--ns-font-ui);
+}
+
+.housing-sidebar__title {
+  margin-bottom: 16px;
+}
+
+.housing-controls,
+.housing-results {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 16px;
+}
+
+.housing-controls {
+  --housing-control-height: 38px;
+}
+
+.housing-controls :deep(.housing-server-picker__select) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: var(--housing-control-height);
+  appearance: auto;
+}
+
+.housing-results {
+  container: housing-results / inline-size;
+  padding: 0 0 0 16px;
+}
+
+.housing-filter-toggle,
+.housing-filter-drawer {
+  display: none;
+}
+
+.housing-filter-drawer[open] {
+  display: block;
+}
+
+.housing-filter-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(350px, 90vw);
+  max-width: none;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-right: var(--ns-line-width) solid var(--ns-color-border);
+  background: var(--ns-color-surface-solid);
+  color: var(--ns-color-text);
+}
+
+.housing-filter-drawer::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.housing-filter-drawer__header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  padding: 10px 14px;
-  border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface);
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+:global(html:has(.housing-filter-drawer[open])) {
+  overflow: hidden;
+}
+
+@media (min-width: 1081px) {
+  .housing-workspace {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .housing-sidebar,
+  .housing-results {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .housing-workspace {
+    display: block;
+  }
+
+  .housing-sidebar {
+    display: none;
+  }
+
+  .housing-results {
+    padding: 0;
+  }
+
+  .housing-filter-toggle {
+    position: sticky;
+    z-index: 20;
+    top: var(--ns-app-chrome-height, 0px);
+    display: inline-flex;
+    justify-self: start;
+  }
 }
 
 .housing-summary__fav {
@@ -739,7 +958,7 @@ const plotGroups = computed<PlotGroup[]>(() =>
   color: var(--housing-ink);
 }
 
-@media (max-width: 899px) {
+@container housing-results (max-width: 899px) {
   .housing-table-head {
     display: none;
   }

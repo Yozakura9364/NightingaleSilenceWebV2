@@ -1,5 +1,3 @@
-import type { HousingPlot } from './types'
-
 /**
  * 住宅区地块坐标数据层。
  *
@@ -54,26 +52,4 @@ export async function loadWardLayout(): Promise<WardLayoutData> {
     layoutCache.catch(() => { layoutCache = null })
   }
   return layoutCache
-}
-
-/** 地块标记图标（游戏内土地购买图标 060561） */
-export const PLOT_MARKER_ICON = 'ui/icon/060000/060561.tex'
-
-/** 从地块列表提取需要打点的坐标条目 */
-export interface PlotMarkerInput {
-  plot: HousingPlot
-  coord: WardPlotCoord
-}
-
-/** 组装某地所有在售地块的标记输入 */
-export function buildPlotMarkers(
-  plots: readonly HousingPlot[],
-  layout: WardLayout
-): PlotMarkerInput[] {
-  const markers: PlotMarkerInput[] = []
-  for (const plot of plots) {
-    const coord = layout[String(plot.plot)]
-    if (coord) markers.push({ plot, coord })
-  }
-  return markers
 }
