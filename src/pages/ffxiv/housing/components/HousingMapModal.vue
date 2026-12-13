@@ -124,7 +124,7 @@ async function initMap(container: HTMLElement, isCurrent: () => boolean) {
 
     const map = await lib.create(container)
     if (!isCurrent()) {
-      map.remove()
+      releaseMap(map)
       return
     }
     mapInstance = map
@@ -190,10 +190,22 @@ async function initMap(container: HTMLElement, isCurrent: () => boolean) {
   }
 }
 
+function releaseMap(map: EoMap) {
+  // Leaflet 的 remove 不会取消已排队的滚轮和缩放回调。弹窗立即关闭，旧实例在回调结束后独立释放。
+  map.scrollWheelZoom.disable()
+  window.setTimeout(() => {
+    if (map.getPane('mapPane')?.classList.contains('leaflet-zoom-anim')) {
+      map.once('zoomend', () => queueMicrotask(() => map.remove()))
+    } else {
+      map.remove()
+    }
+  }, map.options.wheelDebounceTime)
+}
+
 function destroyMap() {
   resizeObserver?.disconnect()
   resizeObserver = undefined
-  mapInstance?.remove()
+  if (mapInstance) releaseMap(mapInstance)
   mapInstance = null
 }
 
