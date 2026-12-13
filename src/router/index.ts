@@ -20,6 +20,7 @@ const itemCardTool = getFfxivTool('itemCard')
 const housingTool = getFfxivTool('housing')
 const furnitureTool = getFfxivTool('furniture')
 const islandTool = getFfxivTool('island')
+const legacyIslandPath = '/ffxiv/island-sanctuary'
 const gearCofferTool = getFfxivTool('gearCoffer')
 const glamourTool = getFfxivTool('glamour')
 const plateTool = getFfxivTool('plate')
@@ -184,8 +185,16 @@ const router = createRouter({
       component: loadLocalizedPage(['furniture'], () => import('@/pages/ffxiv/furniture/FurniturePage.vue'))
     },
     {
+      // 旧书签与新地址共用同一条懒加载记录，切换地址时保留子页、开拓等级和锚点。
+      path: `${legacyIslandPath}/:section?`,
+      redirect: ({ path, query, hash }) => ({
+        path: siteRoutes.island + path.slice(legacyIslandPath.length),
+        query,
+        hash
+      })
+    },
+    {
       path: siteRoutes.island,
-      alias: '/ffxiv/island-sanctuary',
       meta: { titleKey: islandTool?.titleKey ?? 'island.title' },
       component: loadLocalizedPage(['island'], () => import('@/pages/island/IslandPage.vue')),
       children: [

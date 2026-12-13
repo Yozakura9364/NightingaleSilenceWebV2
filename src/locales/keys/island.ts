@@ -109,7 +109,6 @@ export const islandTextKeys = {
   sectionQuestRewards: 'island.sectionQuestRewards',
   rewardUnlocksLabel: 'island.rewardUnlocksLabel',
   achievementPointsUnit: 'island.achievementPointsUnit',
-  guideDraftBadge: 'island.guideDraftBadge',
   workshopHoursUnit: 'island.workshopHoursUnit',
   animalsSpawnNote: 'island.animalsSpawnNote',
   animalsEorzeaTime: 'island.animalsEorzeaTime',

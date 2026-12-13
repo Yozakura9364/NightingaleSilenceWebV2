@@ -43,11 +43,12 @@ const tabItems = computed(() => [
   { value: 'map', label: t(islandTextKeys.tabMap) },
   { value: 'codex', label: t(islandTextKeys.tabCodex) },
   { value: 'rewards', label: t(islandTextKeys.tabRewards) },
-  { value: 'ranks', label: t(islandTextKeys.tabRanks) }
+  { value: 'ranks', label: t(islandTextKeys.tabRanks) },
+  { value: 'guide', label: t(islandTextKeys.tabGuide) }
 ])
 
 const activeTab = computed(
-  () => Object.entries(tabRoutes).find(([, path]) => path === route.path)?.[0] ?? 'goods'
+  () => Object.keys(tabRoutes).find((tab) => route.name === `ffxiv-island-${tab}`) ?? 'goods'
 )
 
 function selectView(value: string) {
@@ -76,6 +77,26 @@ function selectView(value: string) {
   margin: 0;
   font-family: var(--ns-font-ui);
   font-size: 28px;
+}
+@media (max-width: 960px) {
+  .island-page__shell > .app-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .island-page__shell > .app-tabs :deep(.app-tabs__tab) {
+    padding-inline: 4px;
+    border-bottom: 1px solid var(--ns-color-border);
+  }
+  .island-page__shell > .app-tabs :deep(.app-tabs__tab:nth-child(3n)) {
+    border-right: 0;
+  }
+  .island-page__shell > .app-tabs :deep(.app-tabs__tab:nth-last-child(-n+3)) {
+    border-bottom: 0;
+  }
+  .island-page__shell > .app-tabs :deep(.app-tabs__tab span) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 @media (max-width: 760px) {
   .island-page__shell {
