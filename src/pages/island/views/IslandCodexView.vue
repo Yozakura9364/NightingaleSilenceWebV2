@@ -10,8 +10,7 @@
           v-for="tab in pouchTabs"
           :key="tab.id"
           type="button"
-          class="island-codex__tab"
-          :class="{ 'island-codex__tab--active': activePouchTab === tab.id }"
+          class="island-codex__tab island-choice"
           role="tab"
           :aria-selected="activePouchTab === tab.id"
           @click="activePouchTab = tab.id"
@@ -35,7 +34,7 @@
       <!-- 牧场动物标签：完整移植动物页图标流（稀有/普通分组 + 可抓置顶 + 详情卡全字段） -->
       <template v-if="activePouchTab === 'animals'">
         <!-- 稀有动物图标区：可抓亮起置顶，不可抓灰罩 -->
-        <div v-if="rareAnimalEntries.length" class="island-codex__pouch-group">
+        <div v-if="rareAnimalEntries.length" class="island-codex__pouch-group ns-workbench-panel">
           <h3>{{ t(islandTextKeys.animalsRareTitle) }} <small>{{ rareAnimalEntries.length }}</small></h3>
           <div class="island-codex__icon-grid" role="listbox" :aria-label="t(islandTextKeys.animalsRareTitle)">
             <button
@@ -66,7 +65,7 @@
         </div>
 
         <!-- 普通动物图标区 -->
-        <div v-if="commonAnimalEntries.length" class="island-codex__pouch-group">
+        <div v-if="commonAnimalEntries.length" class="island-codex__pouch-group ns-workbench-panel">
           <h3>{{ t(islandTextKeys.animalsCommonTitle) }} <small>{{ commonAnimalEntries.length }}</small></h3>
           <div class="island-codex__icon-grid" role="listbox" :aria-label="t(islandTextKeys.animalsCommonTitle)">
             <button
@@ -152,7 +151,7 @@
       <div
         v-for="section in pouchSections"
         :key="section.title"
-        class="island-codex__pouch-group"
+        class="island-codex__pouch-group ns-workbench-panel"
       >
         <h3>{{ section.title }} <small>{{ section.entries.length }}</small></h3>
         <div class="island-codex__icon-grid" role="listbox" :aria-label="section.title">
@@ -764,34 +763,30 @@ onMounted(async () => {
   gap: 8px;
 }
 .island-codex__tab {
-  padding: 7px 14px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 8px;
-  background: var(--ns-color-surface-solid);
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  font-size: 14px;
-  cursor: pointer;
+  flex: 1 1 auto;
 }
-.island-codex__tab--active {
-  border-color: var(--ns-color-accent-strong);
-  color: var(--ns-color-accent-strong);
-  font-weight: 600;
+.island-codex__pouch-group {
+  grid-template-columns: minmax(0, 1fr);
+}
+.island-codex__icon-btn:is(:hover, :focus-visible) {
+  border-color: var(--ns-color-cyan);
+  box-shadow: 0 0 0 2px var(--ns-color-cyan-soft);
 }
 .island-codex__pouch-group h3 {
-  margin: 14px 0 8px;
-  font-size: 15px;
+  margin: 0;
+  font-size: 16px;
 }
 .island-codex__pouch-group h3 small {
   margin-left: 6px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
   font-weight: normal;
 }
 .island-codex__icon-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  justify-items: center;
+  gap: 10px 4px;
 }
 .island-codex__icon-btn {
   position: relative;
@@ -828,7 +823,7 @@ onMounted(async () => {
   align-items: center;
   gap: 8px 28px;
   font-size: 15px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 .island-codex__status > span {
   display: inline-flex;

@@ -306,7 +306,7 @@ const references = [
 .guide small,
 .guide__note {
   display: block;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .guide :is(a, b, summary),
@@ -326,14 +326,22 @@ const references = [
 .guide__row {
   justify-content: space-between;
 }
+.guide h2 {
+  color: var(--island-ink);
+}
 .guide__levels {
   display: grid;
+  box-shadow: none;
   grid-template-columns: repeat(20, minmax(0, 1fr));
 }
 .guide__levels :deep(.app-tabs__tab) {
   padding: 4px 1px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+.guide :deep(.app-tabs__tab--active) {
+  background: var(--ns-color-accent-soft);
+  color: var(--ns-color-accent-strong);
 }
 .guide__brief,
 .guide__columns {
@@ -354,7 +362,7 @@ const references = [
   flex: none;
   padding: 0 8px;
   border-radius: 5px;
-  background: var(--ns-color-surface-tint);
+  background: var(--ns-color-accent-soft);
   font-size: 14px;
 }
 .guide__budget {
@@ -407,7 +415,7 @@ const references = [
   border-radius: 6px;
 }
 .guide__next {
-  background: var(--ns-color-surface-tint);
+  background: var(--ns-color-cyan-soft);
 }
 .guide__expeditions button {
   flex: none;
@@ -432,7 +440,7 @@ const references = [
   gap: 5px;
 }
 .guide__day li span {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 @media (max-width: 1000px) {
   .guide__levels {

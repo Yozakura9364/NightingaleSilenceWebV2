@@ -12,8 +12,13 @@
           {{ shopLabel(shop) }}
           <small>{{ shop.items.length }}</small>
         </h2>
-        <div class="island-codex__list">
-          <template v-for="item in shop.items" :key="item.id">
+        <div class="island-codex__list island-rewards__shop">
+          <div
+            v-for="item in shop.items"
+            :key="item.id"
+            class="island-rewards__item"
+            :class="{ 'island-rewards__item--wide': item.exchanges?.length || item.contents?.items.length }"
+          >
             <IslandCodexRow
               :icon="item.icon"
               :title="itemName(item)"
@@ -55,7 +60,7 @@
                 </span>
               </div>
             </details>
-          </template>
+          </div>
         </div>
       </div>
 
@@ -86,8 +91,12 @@
         </div>
       </div>
 
-      <div class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
-        <h2>{{ t(islandTextKeys.sectionAchievements) }}</h2>
+      <AppStatus
+        v-if="!filteredShops.length && !filteredQuests.length && !filteredAchievements.length"
+        :message="t(islandTextKeys.noResults)"
+      />
+      <div v-if="filteredAchievements.length" class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
+        <h2>{{ t(islandTextKeys.sectionAchievements) }} <small>{{ filteredAchievements.length }}</small></h2>
         <div class="island-codex__list">
           <article
             v-for="achievement in filteredAchievements"
@@ -261,6 +270,37 @@ onMounted(async () => {
 
 <style scoped>
 @import './island-view-shared.css';
+.island-codex__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.island-rewards__shop {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.island-rewards__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.island-rewards__item--wide {
+  grid-column: 1 / -1;
+}
+.island-rewards__item :deep(.island-codex-row) {
+  align-content: center;
+  border-color: var(--island-line);
+}
+.island-rewards__item :deep(.island-codex-row:hover) {
+  background: var(--ns-color-bg-soft);
+}
+.island-rewards__item :deep(.island-codex-row__currency) {
+  margin-inline-start: auto;
+  font-weight: 700;
+  color: var(--island-ink);
+}
+.island-rewards__item :deep(.island-codex-row__currency-name) {
+  font-weight: 400;
+  color: var(--island-muted);
+}
 .island-rewards__achievement {
   padding: 10px 14px;
   border: 1px solid var(--ns-color-border);
@@ -279,12 +319,12 @@ onMounted(async () => {
   overflow-wrap: anywhere;
 }
 .island-rewards__achievement-main small {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-rewards__achievement-desc {
   margin: 0;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-rewards__unlocks {
@@ -295,7 +335,7 @@ onMounted(async () => {
   margin-top: 4px;
 }
 .island-rewards__unlocks-label {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-rewards__unlock-chip {
@@ -321,7 +361,7 @@ onMounted(async () => {
   margin-top: -1px;
 }
 .island-rewards__extra-label {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-rewards__exchange {
@@ -340,7 +380,7 @@ onMounted(async () => {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 .island-rewards__contents summary {
   cursor: pointer;

@@ -97,6 +97,8 @@ async function download() {
 <style scoped>
 .card-preview-row {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 10px;
   border: var(--ns-line-width) solid var(--ns-color-border);
@@ -118,7 +120,7 @@ async function download() {
 
 .card-preview-row header strong {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -133,9 +135,9 @@ async function download() {
   border: var(--ns-line-width) solid var(--ns-color-border-strong);
   border-radius: var(--ns-radius-md);
   background: var(--ns-color-surface-solid);
-  box-shadow: var(--ns-shadow-soft);
+  box-shadow: none;
   color: var(--ns-color-text);
-  font: 700 11px/1.15 var(--ns-font-ui);
+  font: 600 13px/1.15 var(--ns-font-ui);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -154,22 +156,22 @@ async function download() {
 
 .card-preview-row__canvas {
   min-width: 0;
-  padding: 8px;
+  padding: 10px;
+  border-radius: var(--ns-radius-sm);
 }
 
 .card-preview-row canvas {
   display: block;
-  max-width: none;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto !important;
 }
 
 @media (max-width: 640px) {
-  .card-preview-row header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .card-preview-row__actions {
-    justify-content: space-between;
+  .card-preview-row header strong {
+    font-size: 13px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 </style>

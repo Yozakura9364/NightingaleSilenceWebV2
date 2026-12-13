@@ -1,9 +1,9 @@
 <template>
   <div class="item-card-workspace">
     <div class="item-card-workspace__body">
-      <aside class="item-card-workspace__sidebar ns-scroll-area">
+      <aside ref="sidebar" class="item-card-workspace__sidebar ns-scroll-area">
         <div class="item-card-workspace__tabs">
-          <AppTabs v-model="activeTab" :items="sidebarTabs" stretch density="compact" />
+          <AppTabs v-model="activeTab" :items="sidebarTabs" :aria-label="t(textKeys.nsglamourWorkspace)" stretch />
         </div>
 
         <section v-if="activePreviewView === 'canvas'" class="item-card-workspace__controls">
@@ -26,7 +26,7 @@
               </button>
               <button
                 type="button"
-                class="ns-button ns-button--compact"
+                class="ns-button ns-button--compact card-primary"
                 :disabled="!canvasBackground || canvasExporting"
                 @click="exportCanvas"
               >
@@ -46,16 +46,24 @@
           </div>
         </section>
 
+        <AppStatus
+          v-if="activeTab === 'equipment' && !importOpen && !textImportOpen && importAttempted && statusMessage"
+          class="item-card-workspace__notice"
+          :tone="statusTone"
+          :message="statusMessage"
+        />
         <ItemCardEquipmentEditor
           v-show="activeTab === 'equipment'"
           :draft="draft"
           :has-entries="Boolean(filledEntries.length)"
+          :busy="busy"
           :mode="settings.mode"
           :api-base="apiBase"
           :search-catalog-items="searchCatalogItems"
           :search-emotes="searchEmotes"
           :load-stains="loadStains"
           :layouts="layouts"
+          @open-import="openImport"
           @update-locale="selectEquipmentLocale"
           @add-catalog-item="emit('add-catalog-item', $event)"
           @clear-entry="emit('clear-entry', $event)"
@@ -86,6 +94,8 @@
           :layouts="layouts"
           :api-base="apiBase"
           @update-view="activePreviewView = $event"
+          @start-editing="focusEditor"
+          @upload-background="openCanvasFilePicker"
         />
       </main>
     </div>
@@ -94,20 +104,20 @@
       v-if="importOpen"
       :url="importUrl"
       :busy="busy"
-      :status-message="statusMessage"
+      :status-message="importAttempted ? statusMessage : ''"
       :status-tone="statusTone"
       @update:url="importUrl = $event"
       @close="closeImport"
       @submit="submitImport"
       @open-text="openTextImportFromLink"
-      @parse-chara="emit('import-chara', $event)"
+      @parse-chara="submitChara"
     />
     <ItemCardTextImportDialog
       v-if="textImportOpen"
       :text="textImportValue"
       :source-locale="textImportLocale"
       :busy="busy"
-      :status-message="statusMessage"
+      :status-message="importAttempted ? statusMessage : ''"
       :status-tone="statusTone"
       @update:text="textImportValue = $event"
       @update:source-locale="textImportLocale = $event"
@@ -118,7 +128,8 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, computed, ref, watch } from 'vue'
+import { defineAsyncComponent, computed, nextTick, ref, watch } from 'vue'
+import AppStatus from '@/components/AppStatus.vue'
 import AppTabs from '@/components/AppTabs.vue'
 
 const ItemCardImportDialog = defineAsyncComponent({
@@ -184,7 +195,18 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocale()
+const sidebar = ref<HTMLElement | null>(null)
 const activeTab = ref('equipment')
+
+async function focusEditor(tab: 'equipment' | 'customText') {
+  activeTab.value = tab
+  await nextTick()
+  const selector = tab === 'equipment' ? 'input[type="search"]' : '#item-card-custom-text-input'
+  const input = sidebar.value?.querySelector<HTMLElement>(selector)
+  input?.focus({ preventScroll: true })
+  input?.scrollIntoView({ block: 'center' })
+}
+
 const activePreviewView = ref<'cards' | 'canvas'>('cards')
 const sidebarTabs = computed(() => [
   { value: 'equipment', label: t(textKeys.nsglamourEquipmentPanel) },
@@ -192,6 +214,7 @@ const sidebarTabs = computed(() => [
   { value: 'customText', label: t(textKeys.customTextPanel) }
 ])
 const importOpen = ref(false)
+const importAttempted = ref(false)
 const importUrl = ref('')
 const textImportOpen = ref(false)
 const textImportValue = ref('')
@@ -248,7 +271,13 @@ function forwardMoveEntry(sourceRowId: string, targetRowId: string, placement: '
   emit('move-entry', sourceRowId, targetRowId, placement)
 }
 
+function openImport() {
+  importAttempted.value = false
+  importOpen.value = true
+}
+
 function closeImport() {
+  importAttempted.value = false
   importOpen.value = false
 }
 
@@ -297,11 +326,18 @@ async function exportCanvas() {
   }
 }
 
+function submitChara(file: File) {
+  importAttempted.value = true
+  emit('import-chara', file)
+}
+
 function submitImport() {
+  importAttempted.value = true
   emit('import-link', { url: importUrl.value, preferredLocale: props.draft.locale })
 }
 
 function openTextImport() {
+  importAttempted.value = false
   textImportLocale.value = props.draft.locale || 'zh'
   textImportOpen.value = true
 }
@@ -312,10 +348,12 @@ function openTextImportFromLink() {
 }
 
 function closeTextImport() {
+  importAttempted.value = false
   textImportOpen.value = false
 }
 
 function submitTextImport() {
+  importAttempted.value = true
   emit('import-text', {
     text: textImportValue.value,
     sourceLocale: textImportLocale.value
@@ -325,6 +363,10 @@ function submitTextImport() {
 
 <style scoped>
 .item-card-workspace {
+  --card-muted: color-mix(in srgb, var(--ns-color-text-muted) 75%, var(--ns-color-text));
+  --card-ink: color-mix(in srgb, var(--ns-color-cyan) 82%, var(--ns-color-text));
+  --card-line: color-mix(in srgb, var(--ns-color-border) 70%, transparent);
+  --card-inset: 18px;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -336,7 +378,7 @@ function submitTextImport() {
    窄屏单列时菜单排在预览上方，键盘顺序也不变。 */
 .item-card-workspace__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+  grid-template-columns: minmax(0, 1fr) clamp(376px, 32vw, 460px);
   height: 100%;
   min-height: 0;
 }
@@ -358,19 +400,67 @@ function submitTextImport() {
   flex: 0 0 auto;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  padding: 10px;
+  padding: 10px var(--card-inset);
   border-bottom: var(--ns-line-width) solid var(--ns-color-border);
-  background: color-mix(in srgb, var(--ns-color-surface-solid) 88%, transparent);
+  background: var(--ns-color-surface-solid);
 }
 
-.item-card-workspace__tabs :deep(.app-tabs) {
-  width: 100%;
+.item-card-workspace :deep(.app-tabs) {
+  gap: 4px;
+  padding: 3px;
+  border: none;
+  background: var(--ns-color-bg-soft);
+  box-shadow: none;
+}
+.item-card-workspace :deep(.app-tabs__tab) {
+  min-height: 34px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--ns-radius-sm);
+  color: var(--card-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.item-card-workspace :deep(.app-tabs__tab--active) {
+  background: var(--ns-color-surface-solid);
+  color: var(--ns-color-accent-strong);
+  box-shadow: var(--ns-shadow-soft);
+}
+.item-card-workspace :deep(.app-tabs__tab span) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.item-card-workspace__tabs:is(:lang(fr), :lang(de)) :deep(.app-tabs__tab) {
+  flex-basis: auto;
+}
+.item-card-workspace :deep(button:focus-visible) {
+  outline: 2px solid var(--ns-color-cyan);
+  outline-offset: -2px;
+}
+.item-card-workspace :deep(.card-primary:not(:disabled)) {
+  border-color: var(--ns-color-accent);
+  background: var(--ns-color-accent);
+  color: var(--ns-color-on-accent);
+  box-shadow: none;
+}
+.item-card-workspace :deep(.card-primary:hover:not(:disabled)) {
+  border-color: var(--ns-color-accent-strong);
+  background: var(--ns-color-accent-strong);
+}
+[data-theme='night'] .item-card-workspace :deep(.card-primary:not(:disabled)) {
+  color: var(--ns-color-bg);
 }
 
+.item-card-workspace__notice {
+  padding: 12px var(--card-inset);
+  border-bottom: 1px solid var(--card-line);
+  background: var(--ns-color-bg-soft);
+  font-size: 13px;
+}
 .item-card-workspace__controls {
   display: grid;
   gap: 8px;
-  padding: 10px;
+  padding: 12px var(--card-inset);
   border-bottom: var(--ns-line-width) solid var(--ns-color-border);
   background: var(--ns-color-surface-solid);
 }
@@ -402,12 +492,17 @@ function submitTextImport() {
 
 @media (max-width: 860px) {
   .item-card-workspace {
+    --card-inset: 12px;
     height: auto;
   }
 
   .item-card-workspace__body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
+  }
+
+  .item-card-workspace__tabs {
+    top: var(--ns-app-chrome-height, 29px);
   }
 
   .item-card-workspace__sidebar {
@@ -423,6 +518,12 @@ function submitTextImport() {
     grid-row: auto;
     grid-column: auto;
     overflow: visible;
+  }
+}
+@media (max-width: 420px) {
+  .item-card-workspace :deep(.app-tabs__tab) {
+    padding-inline: 4px;
+    font-size: 12px;
   }
 }
 </style>

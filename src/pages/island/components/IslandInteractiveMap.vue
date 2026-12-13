@@ -17,7 +17,7 @@
       ref="viewport"
       class="island-imap__viewport"
       :class="{ 'island-imap__viewport--grabbing': dragging }"
-      role="img"
+      role="group"
       :aria-label="label"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -56,13 +56,41 @@
           }"
           :style="{ left: `${percent(marker.x)}%`, top: `${percent(marker.y)}%` }"
           :title="marker.name"
+          :aria-pressed="marker.id === selectedId"
           @pointerdown.stop
           @click.stop="emit('select', marker.id)"
         >
           <IslandItemIcon :icon="marker.icon" :alt="marker.name" />
         </button>
       </div>
-      <button type="button" class="island-imap__reset" @click="resetView">↺</button>
+      <div class="island-imap__zoom" @pointerdown.stop>
+        <button
+          type="button"
+          :disabled="scale <= MIN_SCALE"
+          :aria-label="t(islandTextKeys.mapZoomOut)"
+          @click="zoomTo(scale / 1.5)"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>
+        </button>
+        <button
+          type="button"
+          class="island-imap__reset"
+          :title="t(islandTextKeys.mapReset)"
+          :aria-label="t(islandTextKeys.mapReset)"
+          @click="resetView"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" /></svg>
+          {{ Math.round(scale * 100) }}%
+        </button>
+        <button
+          type="button"
+          :disabled="scale >= MAX_SCALE"
+          :aria-label="t(islandTextKeys.mapZoomIn)"
+          @click="zoomTo(scale * 1.5)"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
+        </button>
+      </div>
     </div>
     <p class="island-imap__hint">{{ t(islandTextKeys.mapHint) }}</p>
     <div v-if="selected" class="island-imap__info">
@@ -295,7 +323,11 @@ function onWheel(event: WheelEvent) {
   const rect = viewportEl.getBoundingClientRect()
   const mx = event.clientX - rect.left - rect.width / 2
   const my = event.clientY - rect.top - rect.height / 2
-  const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale.value * (1 - event.deltaY * 0.0015)))
+  zoomTo(scale.value * (1 - event.deltaY * 0.0015), mx, my)
+}
+
+function zoomTo(value: number, mx = 0, my = 0) {
+  const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, value))
   if (next === scale.value) {
     return
   }
@@ -366,7 +398,8 @@ watch(activeMap, () => {
   width: 34px;
   height: 34px;
   padding: 0;
-  transform: translate(-50%, -50%) scale(calc(1 / var(--marker-scale, 1)));
+  /* 平面已缩放，标记用其倒数保持点击区域大小不变。 */
+  transform: translate(-50%, -50%) scale(var(--marker-scale, 1));
   border: 0;
   background: none;
   cursor: pointer;
@@ -390,21 +423,55 @@ watch(activeMap, () => {
 .island-imap__marker--highlight :deep(.island-icon) {
   filter: drop-shadow(0 0 3px var(--ns-color-accent-strong));
 }
+.island-imap__marker--active,
+.island-imap__marker:is(:hover, :focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--ns-color-accent);
+  outline-offset: 2px;
+  border-radius: var(--ns-radius-sm);
+}
 .island-imap__marker--active :deep(.island-icon) {
   filter: drop-shadow(0 0 3px var(--ns-color-accent-strong));
 }
-.island-imap__reset {
+.island-imap__zoom {
   position: absolute;
   right: 10px;
   bottom: 10px;
-  width: 32px;
-  height: 32px;
+  z-index: 2;
+  display: flex;
   border: 1px solid var(--ns-color-border-strong);
-  border-radius: 50%;
+  border-radius: var(--ns-radius-md);
   background: var(--ns-color-surface-solid);
+  box-shadow: var(--ns-shadow-panel);
+}
+.island-imap__zoom button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 38px;
+  min-height: 38px;
+  padding-inline: 8px;
+  border: none;
+  border-radius: var(--ns-radius-sm);
+  background: transparent;
   color: var(--ns-color-text);
-  font-size: 15px;
+  font: 600 12px var(--ns-font-data);
   cursor: pointer;
+}
+.island-imap__zoom svg {
+  width: 17px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+.island-imap__zoom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.island-imap__zoom button:enabled:hover {
+  background: var(--ns-color-cyan-soft);
 }
 .island-imap__hint {
   margin: 6px 0 0;

@@ -1,7 +1,9 @@
 /* 无人岛各图鉴视图共享的列表布局（页面级私有，不上提公共层）。 */
 .island-view {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  overflow-wrap: anywhere;
 }
 .island-view__list {
   display: grid;
@@ -43,7 +45,29 @@
 .island-view__meta > span {
   white-space: nowrap;
 }
+.island-view h2 small {
+  margin-left: 6px;
+  color: var(--island-ink);
+  font: 600 14px var(--ns-font-data);
+}
 .island-view h2 {
   margin: 0;
   font-size: 17px;
+}
+.island-view .island-choice {
+  padding: 8px 14px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: var(--ns-radius-md);
+  background: var(--ns-color-surface-solid);
+  color: var(--island-muted);
+  font: 600 14px var(--ns-font-ui);
+  cursor: pointer;
+}
+.island-view .island-choice:is(:hover, :focus-visible) {
+  border-color: var(--ns-color-cyan);
+}
+.island-view .island-choice:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--ns-color-cyan-soft);
+  border-color: color-mix(in srgb, var(--ns-color-cyan) 50%, transparent);
+  color: var(--island-ink);
 }

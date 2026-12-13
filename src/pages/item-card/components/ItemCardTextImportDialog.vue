@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="overlay"
     class="ns-form-dialog-overlay"
     aria-modal="true"
     role="dialog"
@@ -9,7 +10,7 @@
   >
     <form
       class="ns-form-dialog ns-form-dialog--wide ns-scroll-area ns-scroll-area--compact"
-      @submit.prevent="emit('submit')"
+      @submit.prevent="!busy && emit('submit')"
     >
       <header class="ns-form-dialog__header">
         <h2 :id="titleId" class="ns-form-dialog__title">
@@ -55,7 +56,7 @@
       </AppField>
 
       <AppStatus
-        v-if="statusMessage && statusTone !== 'loading'"
+        v-if="statusMessage"
         compact
         :tone="statusTone"
         :message="statusMessage"
@@ -64,7 +65,7 @@
       <footer class="ns-form-dialog__footer">
         <button
           type="submit"
-          class="ns-button ns-button--compact ns-button--primary"
+          class="ns-button ns-button--compact ns-button--primary card-primary"
           :disabled="busy"
         >
           {{ t(textKeys.importTextSubmit) }}
@@ -76,6 +77,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
+import { useFocusTrap } from '@/composables/useFocusTrap'
 import AppField from '@/components/AppField.vue'
 import AppStatus from '@/components/AppStatus.vue'
 import { itemCardTextKeys as textKeys } from '@/pages/item-card/locales/keys'
@@ -97,6 +99,8 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocale()
+const overlay = ref<HTMLElement | null>(null)
+useFocusTrap(overlay, ref(true))
 const titleId = 'item-card-text-import-title'
 const textInput = ref<HTMLTextAreaElement | null>(null)
 const localeOptions = [

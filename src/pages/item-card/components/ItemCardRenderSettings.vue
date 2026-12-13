@@ -301,7 +301,9 @@ async function loadLocalFonts() {
 .card-settings {
   display: grid;
   gap: 12px;
-  padding: 14px;
+  padding: var(--card-inset);
+  grid-template-columns: minmax(0, 1fr);
+  accent-color: var(--ns-color-cyan);
 }
 
 .card-settings h2 {
@@ -312,24 +314,25 @@ async function loadLocalFonts() {
 
 .card-settings__group {
   display: grid;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
+  padding: 0 0 16px;
+  border: none;
+  border-bottom: 1px solid var(--card-line);
 }
 
 .card-settings__group legend,
 .card-settings__color > span {
-  color: var(--ns-color-text-muted);
-  font-size: 11px;
+  color: var(--card-muted);
+  font-size: 13px;
   font-weight: 700;
 }
 
 .card-settings__checks {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  margin-top: 8px;
   gap: 8px 12px;
 }
 
@@ -337,8 +340,8 @@ async function loadLocalFonts() {
 .card-settings__toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12px;
+  gap: 6px;
+  font-size: 13px;
 }
 
 .card-settings__grid {
@@ -347,8 +350,15 @@ async function loadLocalFonts() {
   gap: 8px;
 }
 
-.card-settings__text-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.card-settings__text-grid:not(:lang(zh)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+
+.card-settings__field :deep(.app-field__label span:first-child) {
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .card-settings__font-row {
@@ -360,17 +370,23 @@ async function loadLocalFonts() {
 
 .card-settings__status {
   margin: -5px 0 0;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 11px;
 }
 
 .card-settings__color {
+  display: grid;
+  gap: 8px;
   grid-template-columns: auto 1fr;
   align-items: center;
 }
 
 .card-settings__appearance-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--card-line);
+  padding-top: 14px;
   align-items: center;
+  row-gap: 14px;
 }
 
 .card-settings__toggle {
@@ -378,8 +394,8 @@ async function loadLocalFonts() {
 }
 
 .card-settings input[type='color'] {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -399,5 +415,17 @@ async function loadLocalFonts() {
 .card-settings input[type='color']::-moz-color-swatch {
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-sm);
+}
+@media (max-width: 460px) {
+  .card-settings__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card-settings__font-row {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .card-settings__font-row .card-settings__field {
+    width: 100%;
+  }
 }
 </style>

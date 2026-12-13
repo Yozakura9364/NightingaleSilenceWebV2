@@ -1,93 +1,110 @@
 <template>
   <section class="island-view">
-    <a
-      class="island-goods__reference ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact"
-      :href="NGA_REFERENCE_URL"
-      target="_blank"
-      rel="noreferrer"
+    <AppStatus v-if="error" tone="warning" :message="t(islandTextKeys.unavailable)" />
+    <IslandRotationPlanner
+      v-else-if="!loading"
+      v-model:workshop-level="workshopLevel"
+      v-model:island-rank="islandRank"
+      v-model:rest-cycle="restCycle"
+      :products="plannerProducts"
+      :popularity="effectivePopularity"
+      :popularity-ratios="popularityRatios"
+      :workshop-rank-ratio="workshopRankRatio"
+      :groove-bonuses="grooveBonuses"
+      :currency="currency"
+      :supply-defines="workshopFile?.supplyDefines ?? []"
+      :themes="workshopFile?.themes ?? []"
+      :product-theme-ids="productThemeIds"
+      :favor-product-ids="plannerFavorProductIds"
     >
-      <span class="island-goods__reference-label">{{ t(islandTextKeys.scheduleReferenceLabel) }}</span>
-      <strong>{{ t(islandTextKeys.scheduleReferenceNgaTitle) }}</strong>
-      <small>{{ t(islandTextKeys.scheduleReferenceNgaSource) }}</small>
-    </a>
-
-    <div class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
-      <h2>{{ t(islandTextKeys.sectionDynamic) }}</h2>
-      <p class="island-goods__note">{{ t(islandTextKeys.weeklyResetNote) }}</p>
-      <p class="island-goods__note">{{ t(islandTextKeys.scheduleDynamicHint) }}</p>
-      <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
-      <template v-if="!loading && !error">
-        <div v-if="currentCycle" class="island-goods__cycle">
+      <template #week>
+        <div class="island-goods__cycle">
           <div class="island-goods__cycle-summary">
-            <strong>{{ cycleModeLabel }} · {{ cycleWeekLabel }} · {{ cyclePatternLabel }}</strong>
-            <small>{{ cycleDateRange }}</small>
-            <a v-if="cycleSourceUrl" :href="cycleSourceUrl" target="_blank" rel="noreferrer">
-              {{ t(islandTextKeys.weeklyCycleSource) }}
-            </a>
+            <h2>{{ t(islandTextKeys.sectionDynamic) }}</h2>
+            <template v-if="currentCycle">
+              <strong>{{ cycleDateRange }}</strong>
+              <span>{{ cycleModeLabel }} · {{ cycleWeekLabel }} · {{ cyclePatternLabel }}</span>
+            </template>
           </div>
-          <div class="island-goods__cycle-actions">
-            <button type="button" :aria-pressed="viewWeek === 'current'" @click="setCycleView('current')">
-              {{ t(islandTextKeys.weeklyCurrent) }}
-            </button>
-            <button type="button" :aria-pressed="viewWeek === 'next'" @click="setCycleView('next')">
-              {{ t(islandTextKeys.weeklyNext) }}
-            </button>
-            <button v-if="popularityMode === 'auto'" type="button" @click="switchToManual">
+          <div v-if="currentCycle" class="island-goods__cycle-actions">
+            <div class="ns-segmented-control">
+              <button type="button" :aria-pressed="viewWeek === 'current'" @click="setCycleView('current')">
+                {{ t(islandTextKeys.weeklyCurrent) }}
+              </button>
+              <button type="button" :aria-pressed="viewWeek === 'next'" @click="setCycleView('next')">
+                {{ t(islandTextKeys.weeklyNext) }}
+              </button>
+            </div>
+            <button v-if="popularityMode === 'auto'" type="button" class="ns-button ns-button--compact" @click="switchToManual">
               {{ t(islandTextKeys.weeklyManual) }}
             </button>
-            <button v-else type="button" @click="restoreAuto">
+            <button v-else type="button" class="ns-button ns-button--compact" @click="restoreAuto">
               {{ t(islandTextKeys.weeklyRestoreAuto) }}
             </button>
           </div>
-          <p v-if="viewWeek === 'next'" class="island-goods__note">{{ t(islandTextKeys.weeklyNextPreview) }}</p>
+          <AppStatus v-else tone="warning" :message="t(islandTextKeys.weeklyCycleUnavailable)" />
         </div>
-        <AppStatus v-else tone="warning" :message="t(islandTextKeys.weeklyCycleUnavailable)" />
-        <h3>{{ t(islandTextKeys.weeklyManualTitle) }}</h3>
-        <div class="island-goods__identify">
-          <label class="island-goods__field">
-            <span>{{ t(islandTextKeys.weeklyAddProduct) }}</span>
-            <select v-model="selectedProduct" :aria-label="t(islandTextKeys.weeklyAddProduct)">
-              <option value="">{{ t(islandTextKeys.weeklyAddProduct) }}</option>
-              <option v-for="product in products" :key="product.id" :value="product.id">
-                {{ nameOf(product) }}
-              </option>
-            </select>
-          </label>
-          <div class="island-goods__levels" role="group" :aria-label="t(islandTextKeys.weeklyPopularity)">
+      </template>
+      <template #manual>
+        <div v-if="popularityMode === 'manual' || !currentCycle" class="island-goods__manual">
+          <h3>{{ t(islandTextKeys.weeklyManualTitle) }}</h3>
+          <div class="island-goods__identify">
+            <label class="island-goods__field">
+              <span>{{ t(islandTextKeys.weeklyAddProduct) }}</span>
+              <select v-model="selectedProduct" :aria-label="t(islandTextKeys.weeklyAddProduct)">
+                <option value="">{{ t(islandTextKeys.weeklyAddProduct) }}</option>
+                <option v-for="product in products" :key="product.id" :value="product.id">
+                  {{ nameOf(product) }}
+                </option>
+              </select>
+            </label>
+            <div class="island-goods__levels" role="group" :aria-label="t(islandTextKeys.weeklyPopularity)">
+              <button
+                v-for="level in POPULARITY_LEVELS"
+                :key="level"
+                type="button"
+                class="island-goods__level"
+                :disabled="!selectedProduct"
+                @click="setPopularity(level)"
+              >
+                <IslandWorkshopStatusIcon type="popularity" :value="level" :label="levelLabel(level)" />
+                {{ levelLabel(level) }}
+                <small v-if="popularityRatios[level]" class="island-goods__level-ratio">
+                  {{ Math.round(popularityRatios[level] * 100) }}%
+                </small>
+              </button>
+            </div>
+          </div>
+          <div v-if="popularityMode === 'manual' && constraintEntries.length" class="island-goods__constraints ns-scroll-area ns-scroll-area--compact">
             <button
-              v-for="level in POPULARITY_LEVELS"
-              :key="level"
+              v-for="entry in constraintEntries"
+              :key="entry.productId"
               type="button"
-              class="island-goods__level"
-              :disabled="!selectedProduct"
-              @click="setPopularity(level)"
+              class="island-goods__chip"
+              :aria-label="`${entry.name} ${levelLabel(entry.level)} - ${t(islandTextKeys.weeklyClear)}`"
+              @click="removeConstraint(entry.productId)"
             >
-              <IslandWorkshopStatusIcon type="popularity" :value="level" :label="levelLabel(level)" />
-              {{ levelLabel(level) }}
-              <small v-if="popularityRatios[level]" class="island-goods__level-ratio">
-                {{ Math.round(popularityRatios[level] * 100) }}%
-              </small>
+              <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
+              <IslandWorkshopStatusIcon type="popularity" :value="entry.level" :size="16" decorative />
+              {{ entry.name }} · {{ levelLabel(entry.level) }} ✕
             </button>
           </div>
         </div>
-        <div v-if="popularityMode === 'manual' && constraintEntries.length" class="island-goods__constraints">
-          <button
-            v-for="entry in constraintEntries"
-            :key="entry.productId"
-            type="button"
-            class="island-goods__chip"
-            :aria-label="`${entry.name} ${levelLabel(entry.level)} - ${t(islandTextKeys.weeklyClear)}`"
-            @click="removeConstraint(entry.productId)"
-          >
-            <IslandItemIcon :icon="entry.icon" :alt="entry.name" />
-            <IslandWorkshopStatusIcon type="popularity" :value="entry.level" :size="16" decorative />
-            {{ entry.name }} · {{ levelLabel(entry.level) }} ✕
-          </button>
-        </div>
-
-        <div class="island-goods__favor">
-          <h3>{{ t(islandTextKeys.favorTitle) }}</h3>
-          <p class="island-goods__note">{{ t(islandTextKeys.favorNote) }}</p>
+      </template>
+      <template #favor>
+        <p v-if="viewWeek === 'next'" class="island-goods__note">{{ t(islandTextKeys.weeklyNextPreview) }}</p>
+        <div v-else class="island-goods__favor">
+          <div class="island-goods__favor-header">
+            <h3>{{ t(islandTextKeys.favorTitle) }}</h3>
+            <button
+              v-if="favorProductIds.length"
+              type="button"
+              class="island-goods__chip"
+              @click="clearFavor"
+            >
+              {{ t(islandTextKeys.favorClear) }} ✕
+            </button>
+          </div>
           <div class="island-goods__favor-picks">
             <label
               v-for="slot in FAVOR_SLOTS"
@@ -106,14 +123,6 @@
                 </option>
               </select>
             </label>
-            <button
-              v-if="favorProductIds.length"
-              type="button"
-              class="island-goods__chip"
-              @click="clearFavor"
-            >
-              {{ t(islandTextKeys.favorClear) }} ✕
-            </button>
           </div>
           <p v-if="favorSummary.crafts.length" class="island-goods__note">
             {{ favorSummaryLine }}
@@ -122,27 +131,23 @@
             </template>
           </p>
         </div>
-
-        <div class="island-goods__planner">
-          <h3>{{ t(islandTextKeys.scheduleTitle) }}</h3>
-          <IslandRotationPlanner
-            v-model:workshop-level="workshopLevel"
-            v-model:island-rank="islandRank"
-            v-model:rest-cycle="restCycle"
-            :products="plannerProducts"
-            :popularity="effectivePopularity"
-            :popularity-ratios="popularityRatios"
-            :workshop-rank-ratio="workshopRankRatio"
-            :groove-bonuses="grooveBonuses"
-            :currency="currency"
-            :supply-defines="workshopFile?.supplyDefines ?? []"
-            :themes="workshopFile?.themes ?? []"
-            :product-theme-ids="productThemeIds"
-            :favor-product-ids="plannerFavorProductIds"
-          />
-        </div>
       </template>
-    </div>
+      <template #notes>
+        <p>{{ t(islandTextKeys.scheduleDynamicHint) }}</p>
+        <p>{{ t(islandTextKeys.favorNote) }}</p>
+        <p>
+          {{ t(islandTextKeys.weeklyResetNote) }}
+          <a v-if="cycleSourceUrl" :href="cycleSourceUrl" target="_blank" rel="noreferrer">
+            {{ t(islandTextKeys.weeklyCycleSource) }} ↗
+          </a>
+        </p>
+      </template>
+      <template #reference>
+        <a class="island-goods__reference" :href="NGA_REFERENCE_URL" target="_blank" rel="noreferrer">
+          {{ t(islandTextKeys.scheduleReferenceNgaTitle) }} ↗
+        </a>
+      </template>
+    </IslandRotationPlanner>
 
     <div class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact">
       <h2>{{ t(islandTextKeys.sectionFixed) }}</h2>
@@ -426,99 +431,81 @@ onUnmounted(() => {
 
 <style scoped>
 @import './island-view-shared.css';
+.island-view a {
+  color: var(--island-ink);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
 .island-goods__reference {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 10px;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color var(--ns-transition-fast),
-    background var(--ns-transition-fast);
-}
-.island-goods__reference:hover,
-.island-goods__reference:focus-visible {
-  border-color: var(--ns-color-accent-strong);
-  outline: 0;
-}
-.island-goods__reference-label {
-  padding: 3px 8px;
-  border: 1px solid var(--ns-color-accent-strong);
-  border-radius: 6px;
-  color: var(--ns-color-accent-strong);
-  font-size: 12px;
-}
-.island-goods__reference strong {
-  font-size: 15px;
   overflow-wrap: anywhere;
 }
-.island-goods__reference small {
-  color: var(--ns-color-text-muted);
-  font-size: 13px;
-}
-.island-view h2,
-.island-goods h2,
-section h2 {
-  margin: 0 0 8px;
-  font-size: 17px;
-}
-section h3 {
-  margin: 10px 0 6px;
+.island-view h3 {
+  margin: 0;
   font-size: 15px;
 }
 .island-goods__cycle {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 16px;
+  gap: 12px;
+  align-content: center;
+}
+.island-goods__cycle-summary,
+.island-goods__cycle-actions,
+.island-goods__favor-header {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  margin: 10px 0;
-  padding: 10px 12px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 6px;
+  gap: 6px 12px;
 }
-.island-goods__cycle-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+.island-goods__cycle-summary h2 {
+  font-size: 21px;
 }
-.island-goods__cycle-summary small,
-.island-goods__cycle-summary a {
-  color: var(--ns-color-text-muted);
-  font-size: 12px;
+.island-goods__cycle-summary strong {
+  color: var(--island-ink);
+  font: 700 17px var(--ns-font-data);
 }
-.island-goods__cycle-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.island-goods__cycle-summary span {
+  color: var(--island-muted);
+  font-size: 13px;
 }
 .island-goods__cycle-actions button {
-  padding: 5px 9px;
+  min-height: 34px;
+  padding-inline: 16px;
+  font-size: 13px;
+}
+.island-goods__cycle-actions .ns-segmented-control button {
   border: 1px solid var(--ns-color-border);
-  border-radius: 6px;
-  background: var(--ns-color-surface-solid);
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-ui);
-  cursor: pointer;
+  color: var(--island-muted);
+}
+.island-goods__cycle-actions .ns-segmented-control button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.island-goods__cycle-actions .ns-segmented-control button:last-child {
+  border-inline-start: none;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 .island-goods__cycle-actions button[aria-pressed='true'] {
-  border-color: var(--ns-color-accent-strong);
-  color: var(--ns-color-accent-strong);
+  background: var(--ns-color-accent);
+  border-color: var(--ns-color-accent);
+  color: var(--ns-color-on-accent);
 }
-.island-goods__cycle > .island-goods__note {
-  grid-column: 1 / -1;
-  margin: 0;
+[data-theme="night"] .island-goods__cycle-actions button[aria-pressed='true'] {
+  color: var(--ns-color-bg);
 }
-@media (max-width: 640px) {
-  .island-goods__cycle {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.island-goods__cycle-actions button:focus-visible {
+  outline: 2px solid var(--ns-color-cyan);
+  outline-offset: -3px;
 }
 .island-goods__note {
-  margin: 4px 0;
-  color: var(--ns-color-text-muted);
-  font-size: 14px;
+  margin: 0;
+  color: var(--island-muted);
+  font-size: 13px;
+}
+.island-goods__manual {
+  min-width: 0;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--island-line);
 }
 .island-goods__identify {
   display: flex;
@@ -529,24 +516,34 @@ section h3 {
 }
 .island-goods__field {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   font-size: 13px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 .island-goods__field select {
-  min-width: 220px;
-  padding: 8px 10px;
+  min-width: 0;
+  width: 100%;
+  height: 37px;
+  padding: 8px 30px 8px 10px;
   border: 1px solid var(--ns-color-border);
   border-radius: 8px;
-  background: var(--ns-color-surface-solid);
+  background-color: var(--ns-color-surface-solid);
   color: var(--ns-color-text);
   font-family: var(--ns-font-ui);
+}
+.island-goods__identify .island-goods__field {
+  width: min(100%, 260px);
 }
 .island-goods__levels {
   display: flex;
   gap: 6px;
 }
 .island-goods__level {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
   padding: 7px 12px;
   border: 1px solid var(--ns-color-border);
   border-radius: 6px;
@@ -561,6 +558,9 @@ section h3 {
   cursor: default;
 }
 .island-goods__constraints {
+  max-height: 172px;
+  margin-top: 12px;
+  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -583,13 +583,8 @@ section h3 {
   width: 20px;
   height: 20px;
 }
-.island-goods__level {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-}
 .island-goods__level-ratio {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 11px;
 }
 @media (max-width: 640px) {
@@ -604,18 +599,37 @@ section h3 {
     padding: 7px 8px;
   }
 }
-.island-goods__planner {
-  margin-top: 10px;
-}
 .island-goods__favor {
-  margin-top: 12px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.island-goods__favor-header {
+  justify-content: space-between;
+}
+.island-goods__favor-header button {
+  padding: 0;
+  border: 0;
+  color: var(--ns-color-accent-strong);
 }
 .island-goods__favor-picks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .island-goods__favor-picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .island-goods__favor-picks label {
+    grid-template-columns: 38% minmax(0, 1fr);
+    align-items: center;
+    font-size: 12px;
+  }
+  .island-goods__cycle-actions button {
+    padding-inline: 10px;
+  }
 }
 .island-goods__phases {
   display: grid;
@@ -633,7 +647,7 @@ section h3 {
 }
 .island-goods__phase h3 small {
   margin-left: 8px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-weight: normal;
   font-size: 13px;
 }
@@ -655,7 +669,7 @@ section h3 {
 .island-goods__route h4 {
   margin: 0;
   font-size: 13px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 .island-goods__route-crafts {
   display: grid;
@@ -677,7 +691,7 @@ section h3 {
 }
 .island-goods__route-craft-meta {
   flex-shrink: 0;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 @media (max-width: 1080px) {
   .island-goods__routes {
@@ -687,12 +701,6 @@ section h3 {
 @media (max-width: 640px) {
   .island-goods__routes {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 760px) {
-  .island-goods__field select {
-    min-width: 0;
-    width: 100%;
   }
 }
 </style>

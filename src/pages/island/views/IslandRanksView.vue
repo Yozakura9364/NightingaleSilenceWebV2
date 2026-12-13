@@ -7,7 +7,7 @@
         :key="card.rank"
         class="ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact island-ranks__card"
       >
-        <h2>{{ t(islandTextKeys.colRank) }} {{ card.rank }}</h2>
+        <h2>{{ t(islandTextKeys.colRank) }} <strong>{{ card.rank }}</strong></h2>
         <!-- 等级开启任务（仅 R1 有数据实证）：完成[图标][任务名]后解锁 -->
         <p v-if="card.quest" class="island-ranks__quest">
           {{ t(islandTextKeys.questUnlockPrefix) }}
@@ -203,17 +203,43 @@ onMounted(async () => {
 
 <style scoped>
 @import './island-view-shared.css';
+.island-ranks__card {
+  grid-template-columns: minmax(0, 1fr);
+}
 .island-ranks__card h2 {
-  margin: 0 0 8px;
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--island-ink);
+  font-size: 15px;
+}
+.island-ranks__card h2 strong {
+  font: 700 20px var(--ns-font-data);
+}
+@media (min-width: 720px) {
+  .island-ranks__card {
+    grid-template-columns: 102px minmax(0, 1fr);
+    column-gap: 20px;
+    background: linear-gradient(90deg, var(--ns-color-cyan-soft) 116px, var(--ns-color-surface) 116px);
+  }
+  .island-ranks__card h2 {
+    grid-row: 1;
+    align-self: start;
+    justify-content: center;
+    padding-right: 12px;
+  }
+  .island-ranks__card > :not(h2) {
+    grid-column: 2;
+  }
 }
 .island-ranks__quest {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 10px;
-  color: var(--ns-color-text-muted);
+  margin: 0;
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-ranks__quest :deep(.island-icon) {
@@ -264,7 +290,7 @@ onMounted(async () => {
   font-size: 14px;
 }
 .island-ranks__row-prefix {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-ranks__row :deep(.island-icon) {
@@ -275,23 +301,23 @@ onMounted(async () => {
   overflow-wrap: anywhere;
 }
 .island-ranks__row-note {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-ranks__row--feature {
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-ranks__exp {
-  margin: 10px 0 0;
+  margin: 0;
   padding-top: 8px;
   border-top: 1px solid var(--ns-color-border);
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-ranks__empty {
   margin: 0;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
   font-size: 13px;
 }
 .island-ranks__progress-row {
@@ -303,6 +329,6 @@ onMounted(async () => {
 .island-ranks__progress summary {
   cursor: pointer;
   font-size: 15px;
-  color: var(--ns-color-text-muted);
+  color: var(--island-muted);
 }
 </style>

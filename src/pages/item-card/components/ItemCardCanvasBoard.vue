@@ -20,8 +20,22 @@
       @drop.prevent="onDrop"
     >
       <div v-if="!background" class="canvas-board__empty">
+        <svg viewBox="0 0 56 50" aria-hidden="true" fill="none" stroke="currentColor"
+          stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="6" width="43" height="37" rx="5" />
+          <circle cx="18" cy="18" r="4" />
+          <path d="m6 37 11-10 6 5 10-12 14 14" />
+        </svg>
         <p>{{ t(textKeys.canvasEmpty) }}</p>
         <span>{{ t(textKeys.canvasDropHint) }}</span>
+        <button
+          type="button"
+          class="ns-button card-primary"
+          @pointerdown.stop
+          @click="emit('upload')"
+        >
+          {{ t(textKeys.canvasUpload) }}
+        </button>
       </div>
       <div v-else class="canvas-board__scene" :style="sceneStyle">
         <img
@@ -125,6 +139,7 @@ import { itemCardTextKeys as textKeys } from '@/pages/item-card/locales/keys'
 import { useLocale } from '@/stores/locale'
 
 const { t } = useLocale()
+const emit = defineEmits<{ upload: [] }>()
 const props = defineProps<{
   entries: GlamourEquipmentEntry[]
   draft: GlamourDraft
@@ -575,7 +590,7 @@ function clearLayerListDrag() {
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 0 14px 14px;
+  padding: 0 var(--card-inset);
 }
 
 .canvas-board__status {
@@ -586,7 +601,7 @@ function clearLayerListDrag() {
 
 .canvas-board__guide {
   margin: -2px 0 0;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -595,7 +610,8 @@ function clearLayerListDrag() {
   position: relative;
   min-width: 0;
   width: 100%;
-  height: clamp(360px, calc(100vh - 170px), 1000px);
+  height: clamp(360px, calc(100dvh - 144px), 1000px);
+  border-radius: var(--ns-radius-md);
   overflow: hidden;
   border: 1px solid var(--ns-color-border);
   background: var(--ns-color-surface);
@@ -608,7 +624,27 @@ function clearLayerListDrag() {
 }
 
 .canvas-board__viewport--empty {
+  border: 1px dashed var(--ns-color-border-strong);
   background: var(--ns-color-surface);
+  touch-action: auto;
+}
+.canvas-board__empty svg {
+  width: 56px;
+  color: var(--card-ink);
+}
+.canvas-board__empty button {
+  margin-top: 10px;
+  pointer-events: auto;
+}
+.canvas-board__empty p {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ns-color-text);
+}
+@media (max-width: 860px) {
+  .canvas-board__viewport {
+    height: clamp(300px, 56dvh, 620px);
+  }
 }
 
 .canvas-board__viewport--drag-active {
@@ -624,7 +660,7 @@ function clearLayerListDrag() {
   place-content: center;
   justify-items: center;
   padding: 24px;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 12px;
   line-height: 1.8;
   text-align: center;

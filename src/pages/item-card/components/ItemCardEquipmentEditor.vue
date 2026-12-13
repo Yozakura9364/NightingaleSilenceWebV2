@@ -2,10 +2,31 @@
   <section class="equipment-editor">
     <header class="equipment-editor__head">
       <div class="equipment-editor__head-row">
-        <h2 class="equipment-editor__title ns-heading-bloom">
-          {{ t(textKeys.nsglamourEquipmentPanel) }}
-        </h2>
+        <h2 class="equipment-editor__title">{{ t(textKeys.catalogSearchLabel) }}</h2>
+        <button
+          type="button"
+          class="equipment-editor__import ns-button ns-button--compact card-primary"
+          :disabled="busy"
+          @click="emit('open-import')"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor"
+            stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2v10m-4-4 4 4 4-4M3 12v4q0 1 1 1h12q1 0 1-1v-4" />
+          </svg>
+          {{ t(textKeys.importAction) }}
+        </button>
+      </div>
+      <ItemCardCatalogSearch
+        :api-base="apiBase"
+        :locale="draft.locale"
+        :search-items="searchCatalogItems"
+        :search-emotes="searchEmotes"
+        @select="emit('add-catalog-item', $event)"
+      />
+      <div class="equipment-editor__head-row">
+        <span>{{ t(textKeys.nsglamourEquipmentLanguage) }}</span>
         <div
+          role="group"
           class="equipment-editor__locales ns-segmented-control ns-segmented-control--small"
           :aria-label="t(textKeys.nsglamourEquipmentLanguage)"
         >
@@ -21,7 +42,9 @@
         </div>
       </div>
       <div class="equipment-editor__head-row">
+        <span>{{ t(textKeys.modeLabel) }}</span>
         <div
+          role="group"
           class="equipment-editor__modes ns-segmented-control ns-segmented-control--small"
           :aria-label="t(textKeys.modeLabel)"
         >
@@ -40,27 +63,12 @@
             {{ t(textKeys.modeFull) }}
           </button>
         </div>
-        <button
-          type="button"
-          class="equipment-editor__clear"
-          :disabled="!hasEntries"
-          @click="emit('clear-draft')"
-        >
-          {{ t(textKeys.nsglamourClearDraft) }}
-        </button>
       </div>
     </header>
 
     <div class="equipment-editor__rows">
-      <ItemCardCatalogSearch
-        :api-base="apiBase"
-        :locale="draft.locale"
-        :search-items="searchCatalogItems"
-        :search-emotes="searchEmotes"
-        @select="emit('add-catalog-item', $event)"
-      />
       <div v-if="hasEntries" class="equipment-editor__bulk-layout">
-        <span class="equipment-editor__bulk-label">{{ t(textKeys.singlePreviews) }}</span>
+        <span class="equipment-editor__bulk-label">{{ t(textKeys.nsglamourEquipmentPanel) }} · {{ draft.entries.length }}</span>
         <div
           class="equipment-editor__bulk-actions ns-segmented-control ns-segmented-control--small"
         >
@@ -71,6 +79,14 @@
             {{ t(textKeys.allRight) }}
           </button>
         </div>
+        <button
+          type="button"
+          class="equipment-editor__clear"
+          :disabled="!hasEntries"
+          @click="emit('clear-draft')"
+        >
+          {{ t(textKeys.nsglamourClearDraft) }}
+        </button>
       </div>
       <article
         v-for="entry in draft.entries"
@@ -223,6 +239,7 @@ import { useLocale } from '@/stores/locale'
 const props = defineProps<{
   draft: GlamourDraft
   hasEntries: boolean
+  busy: boolean
   mode: ItemCardMode
   apiBase: string
   searchCatalogItems: (options: {
@@ -243,6 +260,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  'open-import': []
   'update-locale': [locale: string]
   'add-catalog-item': [candidate: GlamourCandidate]
   'clear-entry': [rowId: string]
@@ -451,31 +469,60 @@ function clearEntryDrag() {
 
 .equipment-editor__head {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: 12px;
+  padding: 16px var(--card-inset);
   border-bottom: var(--ns-line-width) solid var(--ns-color-border);
 }
 
 .equipment-editor__head-row {
   display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--card-muted);
   min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
+.equipment-editor__import {
+  gap: 6px;
+  font-size: 13px;
+}
+.equipment-editor__import svg {
+  width: 16px;
+}
 .equipment-editor__title {
+  color: var(--ns-color-text);
   margin: 0;
   font-size: 16px;
   line-height: 1.35;
 }
 
-.equipment-editor__locales {
-  flex: 0 1 auto;
+.equipment-editor .ns-segmented-control {
+  flex-wrap: wrap;
+  gap: 3px;
+  overflow: visible;
 }
-
-.equipment-editor__modes {
-  flex: 0 0 auto;
+.equipment-editor .ns-segmented-control button {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--card-line);
+  color: var(--card-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.equipment-editor__head .equipment-editor__locales button {
+  padding-inline: 6px;
+  font-size: 11px;
+}
+.equipment-editor .ns-segmented-control button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--ns-color-cyan-soft);
+  color: var(--card-ink);
+}
+.equipment-editor .ns-segmented-control button:hover {
+  border-color: var(--ns-color-cyan);
 }
 
 .equipment-editor__clear {
@@ -484,8 +531,8 @@ function clearEntryDrag() {
   border: var(--ns-line-width) solid transparent;
   border-radius: var(--ns-radius-sm);
   background: transparent;
-  color: var(--ns-color-text-muted);
-  font: 700 10px/1 var(--ns-font-ui);
+  color: var(--card-muted);
+  font: 600 12px/1 var(--ns-font-ui);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -511,21 +558,23 @@ function clearEntryDrag() {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px var(--card-inset);
+  flex-wrap: wrap;
   border-bottom: var(--ns-line-width) solid var(--ns-color-border);
 }
 
 .equipment-editor__bulk-label {
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font: 700 12px/1.3 var(--ns-font-ui);
 }
 
 .equipment-editor__bulk-actions {
-  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .equipment-editor__rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .equipment-row {
@@ -537,6 +586,9 @@ function clearEntryDrag() {
 
 .equipment-row--draggable {
   cursor: grab;
+}
+.equipment-row--draggable:hover {
+  background: var(--ns-color-bg-soft);
 }
 
 .equipment-row--draggable:active {
@@ -560,8 +612,9 @@ function clearEntryDrag() {
   align-items: center;
   justify-content: center;
   padding: 8px 5px;
-  border-right: var(--ns-line-width) solid var(--ns-color-border);
-  color: var(--ns-color-text-muted);
+  overflow-wrap: anywhere;
+  border-right: var(--ns-line-width) solid var(--card-line);
+  color: var(--card-muted);
   font-size: 11px;
   font-weight: 800;
   text-align: center;
@@ -572,7 +625,7 @@ function clearEntryDrag() {
   display: grid;
   gap: 7px;
   min-width: 0;
-  padding: 8px 36px 8px 8px;
+  padding: 12px 38px 12px 12px;
 }
 
 .equipment-row--plain-item .equipment-row__slot {
@@ -603,12 +656,11 @@ function clearEntryDrag() {
 }
 
 .equipment-row__item strong {
-  overflow: hidden;
   font-size: 14px;
   font-weight: 700;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .equipment-row__item select,
@@ -651,7 +703,7 @@ function clearEntryDrag() {
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-sm);
   background: transparent;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font: 700 16px/1 var(--ns-font-ui);
   cursor: pointer;
 }
@@ -729,7 +781,7 @@ function clearEntryDrag() {
 
 .equipment-row__undyeable {
   flex: 0 0 auto;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 10px;
 }
 
@@ -760,17 +812,30 @@ function clearEntryDrag() {
 
 .dye-picker__group-title {
   padding: 6px 7px 3px;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 10px;
   font-weight: 800;
 }
 
 .dye-picker p {
   margin: 0;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 11px;
 }
 
+@media (max-width: 420px) {
+  .equipment-row__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equipment-editor__head .equipment-editor__locales {
+    flex: 1 1 100%;
+  }
+  .equipment-editor__head .equipment-editor__locales button {
+    flex: 1;
+    padding-inline: 4px;
+    min-height: 34px;
+  }
+}
 @media (max-width: 760px) {
   .dye-picker {
     position: fixed;

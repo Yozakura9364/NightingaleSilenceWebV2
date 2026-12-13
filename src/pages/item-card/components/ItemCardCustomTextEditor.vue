@@ -18,7 +18,7 @@
         />
         <button
           type="button"
-          class="ns-button ns-button--compact"
+          class="ns-button ns-button--compact card-primary"
           :disabled="!newText.trim()"
           @click="addText"
         >
@@ -164,7 +164,7 @@ async function renderAll() {
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 14px;
+  padding: var(--card-inset);
 }
 
 .custom-text-editor__head,
@@ -188,8 +188,8 @@ async function renderAll() {
 
 .custom-text-editor__add label,
 .custom-text-item textarea {
-  color: var(--ns-color-text-muted);
-  font-size: 11px;
+  color: var(--card-muted);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -201,7 +201,7 @@ async function renderAll() {
   border-radius: var(--ns-radius-sm);
   background: var(--ns-color-surface-solid);
   color: var(--ns-color-text);
-  font: 12px/1.45 var(--ns-font-ui);
+  font: 14px/1.5 var(--ns-font-ui);
   resize: vertical;
 }
 
@@ -231,7 +231,7 @@ async function renderAll() {
 .custom-text-item__drag-handle {
   display: inline-flex;
   width: fit-content;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font: 700 14px/1 var(--ns-font-ui);
   letter-spacing: -2px;
   cursor: grab;
@@ -267,7 +267,7 @@ async function renderAll() {
 
 .custom-text-editor__empty {
   margin: 0;
-  color: var(--ns-color-text-muted);
+  color: var(--card-muted);
   font-size: 12px;
 }
 </style>

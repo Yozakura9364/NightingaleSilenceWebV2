@@ -1,21 +1,22 @@
 <template>
-  <section class="island-view">
-    <p class="island-map-page__note">{{ t(islandTextKeys.mapHint) }}</p>
+  <section class="island-view island-map-page">
     <AppStatus v-if="!loading && error" tone="warning" :message="t(islandTextKeys.unavailable)" />
     <template v-else-if="!loading">
-      <div class="island-map-page__filters" role="group" :aria-label="t(islandTextKeys.mapTitle)">
+      <div class="island-map-page__filters ns-workbench-panel" role="group" :aria-label="t(islandTextKeys.mapTitle)">
+        <h2>{{ t(islandTextKeys.mapTitle) }}</h2>
+        <IslandFilterBar v-model="query" />
         <button
           type="button"
-          class="island-map-page__filter"
-          :class="{ 'island-map-page__filter--on': showAnimals }"
+          class="island-map-page__filter island-choice"
+          :aria-pressed="showAnimals"
           @click="showAnimals = !showAnimals"
         >
           {{ t(islandTextKeys.mapFilterAnimals) }} ({{ animalMarkers.length }})
         </button>
         <button
           type="button"
-          class="island-map-page__filter"
-          :class="{ 'island-map-page__filter--on': showGathering }"
+          class="island-map-page__filter island-choice"
+          :aria-pressed="showGathering"
           @click="showGathering = !showGathering"
         >
           {{ t(islandTextKeys.mapFilterGathering) }} ({{ gatherMarkers.length }})
@@ -24,13 +25,16 @@
           v-for="option in mapOptions"
           :key="option.id"
           type="button"
-          class="island-map-page__filter"
-          :class="{ 'island-map-page__filter--on': activeMap === option.id }"
+          class="island-map-page__filter island-choice"
           :aria-pressed="activeMap === option.id"
           @click="activeMap = option.id"
         >
           {{ option.label }}
         </button>
+        <AppStatus
+          v-if="query.trim() && !visibleMarkers.some(marker => marker.kind !== 'facility')"
+          :message="t(islandTextKeys.noResults)"
+        />
       </div>
       <IslandInteractiveMap
         :label="t(islandTextKeys.mapTitle)"
@@ -50,6 +54,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
+import IslandFilterBar from '@/pages/island/components/IslandFilterBar.vue'
 import IslandInteractiveMap, { type IslandInteractiveMarker } from '@/pages/island/components/IslandInteractiveMap.vue'
 import { ISLAND_MAP_BACKGROUNDS, ISLAND_MAP_SIZE_FACTOR, type IslandMapId } from '@/lib/island/map'
 import { loadIslandMapMarkers, type IslandMapMarkerData } from '@/services/island/islandMarkers'
@@ -62,6 +67,7 @@ const error = ref(false)
 const markerData = ref<IslandMapMarkerData>({ animals: [], gathering: [], facilities: [] })
 const showAnimals = ref(true)
 const showGathering = ref(true)
+const query = ref('')
 const selectedId = ref('')
 const activeMap = ref<IslandMapId>('surface')
 
@@ -83,7 +89,11 @@ const visibleMarkers = computed(() => {
   if (showGathering.value) {
     list.push(...gatherMarkers.value)
   }
-  return list
+  const term = query.value.trim().toLowerCase()
+  return list.filter(marker =>
+    (marker.mapId ?? 'surface') === activeMap.value &&
+    (marker.kind === 'facility' || marker.name.toLowerCase().includes(term))
+  )
 })
 
 function select(id: string | null) {
@@ -103,28 +113,49 @@ onMounted(async () => {
 
 <style scoped>
 @import './island-view-shared.css';
-.island-map-page__note {
-  margin: 0;
-  color: var(--ns-color-text-muted);
-  font-size: 14px;
-}
 .island-map-page__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
-.island-map-page__filter {
-  padding: 7px 14px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: 8px;
-  background: var(--ns-color-surface-solid);
-  color: var(--ns-color-text-muted);
-  font-family: var(--ns-font-ui);
-  font-size: 14px;
-  cursor: pointer;
+.island-map-page__filters > :not(button) {
+  grid-column: 1 / -1;
 }
-.island-map-page__filter--on {
-  border-color: var(--ns-color-accent-strong);
+.island-map-page__filters .island-choice {
+  padding: 9px 4px;
+}
+.island-map-page__filters .island-choice:nth-of-type(-n+2)[aria-pressed="true"]::before {
+  content: '✓ ';
+}
+.island-map-page__filters .island-choice:nth-of-type(n+3)[aria-pressed="true"] {
+  background: var(--ns-color-accent-soft);
+  border-color: var(--ns-color-accent);
   color: var(--ns-color-accent-strong);
+}
+.island-map-page :deep(.island-imap__info) {
+  padding: 14px;
+  background: var(--ns-color-surface);
+}
+@media (min-width: 840px) {
+  .island-map-page {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 12px 20px;
+  }
+  .island-map-page__filters {
+    grid-column: 2;
+  }
+  .island-map-page :deep(.island-imap) {
+    display: contents;
+  }
+  .island-map-page :deep(.island-imap__viewport) {
+    grid-row: 1 / 4;
+    grid-column: 1;
+  }
+  .island-map-page :deep(.island-imap__hint) {
+    color: var(--island-muted);
+    margin: 0;
+  }
 }
 </style>

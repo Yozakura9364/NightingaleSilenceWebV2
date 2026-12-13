@@ -2,6 +2,9 @@ import type { UiMessageMap } from '@/locales/types'
 import { msg } from '@/locales/messageHelpers'
 
 export const islandUiMessages: UiMessageMap = {
+  'island.mapZoomIn': msg({ zh: '放大地图', en: 'Zoom in', ja: '地図を拡大', ko: '지도 확대', fr: 'Zoom avant', de: 'Vergrößern' }),
+  'island.mapZoomOut': msg({ zh: '缩小地图', en: 'Zoom out', ja: '地図を縮小', ko: '지도 축소', fr: 'Zoom arrière', de: 'Verkleinern' }),
+  'island.mapReset': msg({ zh: '重置视口', en: 'Reset view', ja: 'ビューをリセット', ko: '보기 초기화', fr: 'Réinitialiser la vue', de: 'Ansicht zurücksetzen' }),
   'island.title': msg({ zh: '无人岛', en: 'Island Sanctuary', ja: '無人島', ko: '무인도' }),
   'island.unavailable': msg({ zh: '无人岛数据暂不可用', en: 'Island data is unavailable', ja: '無人島データは現在利用できません', ko: '무인도 데이터를 사용할 수 없습니다', fr: 'Les données de l’île sont indisponibles', de: 'Insel-Daten sind nicht verfügbar' }),
   'island.views': msg({ zh: '无人岛内容分类', en: 'Island sections', ja: '無人島のカテゴリー', ko: '무인도 카테고리', fr: 'Sections de l’île', de: 'Insel-Bereiche' }),

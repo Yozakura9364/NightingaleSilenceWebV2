@@ -118,28 +118,66 @@ function onSelect(candidate: GlamourSearchCandidate) {
 .catalog-search-row {
   position: relative;
   min-width: 0;
-  padding: 8px;
-  border-bottom: var(--ns-line-width) solid var(--ns-color-border);
+}
+
+.catalog-search-row :deep(.glamour-search-field__controls) {
+  border-radius: var(--ns-radius-md);
+  border-color: var(--ns-color-border-strong);
+}
+.catalog-search-row :deep(.glamour-search-field__controls:focus-within) {
+  box-shadow: var(--ns-focus-ring);
+  border-color: var(--ns-color-accent);
+}
+.catalog-search-row :deep(.glamour-search-field__controls input) {
+  min-height: 42px;
+  font-size: 14px;
+}
+.catalog-search-row :deep(.glamour-search-field__results) {
+  gap: 4px;
+  border-radius: var(--ns-radius-md);
+}
+.catalog-search-row :deep(.glamour-search-field__results button) {
+  min-height: 40px;
+  border-radius: var(--ns-radius-sm);
+  font-size: 13px;
+}
+.catalog-search-row :deep(.glamour-search-field__results button:is(:hover, :focus-visible)) {
+  background: var(--ns-color-cyan-soft);
 }
 
 .catalog-search-row__category {
   flex: 0 0 auto;
-  min-width: 0;
-  height: 30px;
+  height: 42px;
+  field-sizing: content;
+  min-width: 84px;
+  max-width: 44%;
   padding: 0 22px 0 8px;
   border: 0;
   border-right: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: 0;
+  border-radius: var(--ns-radius-md) 0 0 var(--ns-radius-md);
   appearance: none;
-  background: transparent
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E")
-    no-repeat right 7px center;
+  background-color: var(--ns-color-bg-soft);
+  background-position: right 7px center;
   color: var(--ns-color-text);
-  font: 11px var(--ns-font-ui);
+  font: 600 13px var(--ns-font-ui);
   cursor: pointer;
 }
 
 .catalog-search-row__category:focus {
-  outline: none;
+  outline: 2px solid var(--ns-color-accent);
+  outline-offset: -2px;
+}
+@media (max-width: 420px) {
+  .catalog-search-row:is(:lang(en), :lang(fr), :lang(de)) :deep(.glamour-search-field__controls) {
+    flex-direction: column;
+  }
+  .catalog-search-row__category:is(:lang(en), :lang(fr), :lang(de)) {
+    max-width: 100%;
+    width: 100%;
+    height: 36px;
+    border-radius: var(--ns-radius-md) var(--ns-radius-md) 0 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--ns-color-border);
+  }
 }
 </style>

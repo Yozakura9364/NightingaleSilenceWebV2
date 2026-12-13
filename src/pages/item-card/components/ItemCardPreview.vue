@@ -1,12 +1,11 @@
 <template>
-  <section class="card-preview">
+  <section class="card-preview" :class="{ 'card-preview--empty': showStart }">
     <header class="card-preview__toolbar ns-panel">
       <div class="card-preview__view-tabs">
         <AppTabs
           :model-value="activeView"
           :items="previewViews"
           stretch
-          density="compact"
           :aria-label="t(textKeys.previewTitle)"
           @update:model-value="updatePreviewView"
         />
@@ -32,10 +31,14 @@
         <button
           v-if="activeView === 'cards'"
           type="button"
-          class="card-preview__action"
+          class="card-preview__action card-primary"
           :disabled="!entries.length || exporting"
           @click="downloadZip"
         >
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 5h14v12H3zM2 2h16v3H2zM8 9h4" />
+          </svg>
           {{ t(textKeys.downloadZip) }}
         </button>
       </div>
@@ -49,8 +52,50 @@
       :layouts="layouts"
       :api-base="apiBase"
       :layer-menu-open="canvasLayerMenuOpen"
+      @upload="emit('upload-background')"
     />
 
+    <div v-else-if="showStart" class="card-preview__start">
+      <div class="card-preview__sample ns-transparency-grid">
+        <svg viewBox="0 0 304 146" class="card-preview__example" aria-hidden="true" fill="none"
+          stroke-linecap="round" stroke-linejoin="round">
+          <g stroke-width="1.6">
+            <rect x="53" y="36" width="208" height="78" rx="9" transform="rotate(9 157 75)"
+              fill="var(--ns-color-accent-soft)" stroke="var(--ns-color-accent)" />
+            <rect x="45" y="31" width="208" height="78" rx="9" transform="rotate(-7 149 70)"
+              fill="var(--ns-color-cyan-soft)" stroke="var(--ns-color-cyan)" />
+            <rect x="48" y="39" width="208" height="78" rx="9"
+              fill="var(--ns-color-surface)" stroke="var(--ns-color-border-strong)" />
+            <rect x="61" y="52" width="52" height="52" rx="7" fill="var(--ns-color-cyan-soft)" />
+            <g stroke="var(--card-ink)">
+              <path d="m87 58 14 15-14 26-14-26z" fill="var(--ns-color-cyan)" />
+              <path d="m87 58-5 17 5 24-14-26z" fill="var(--ns-color-cyan-soft)" />
+              <path d="m87 58 6 17-6 24m-14-26 9 2h11l8-2" />
+            </g>
+            <path d="M130 65h89" stroke="var(--card-muted)" stroke-width="8" />
+            <circle cx="130" cy="89" r="5" fill="var(--ns-color-accent)" />
+            <path d="M145 89h23M194 89h29" stroke="var(--ns-color-border-strong)" stroke-width="6" />
+            <circle cx="181" cy="89" r="5" fill="var(--ns-color-cyan)" />
+          </g>
+          <path d="M34 15q1 12 12 13-11 1-12 13-1-12-12-13 11-1 12-13ZM266 94q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" fill="var(--ns-color-warning)" />
+          <path d="M273 32v12m-6-6h12M28 96v8m-4-4h8" stroke="var(--ns-color-accent)" stroke-width="3" />
+        </svg>
+      </div>
+      <div class="card-preview__start-actions">
+        <button type="button" class="ns-button card-primary" @click="emit('start-editing', 'equipment')">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M10 3v14M3 10h14" />
+          </svg>
+          {{ t(textKeys.catalogSearchLabel) }}
+        </button>
+        <button type="button" class="ns-button" @click="emit('start-editing', 'customText')">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 7V4h14v3M10 4v12m-4 0h8" />
+          </svg>
+          {{ t(textKeys.customTextPanel) }}
+        </button>
+      </div>
+    </div>
     <template v-else>
       <section v-if="entries.length" class="card-preview__list">
         <header class="card-preview__list-header">
@@ -140,10 +185,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update-view': [view: ItemCardPreviewView]
+  'start-editing': [tab: 'equipment' | 'customText']
+  'upload-background': []
 }>()
 
 const { t } = useLocale()
 const { items: customTextItems } = useItemCardCustomText()
+const showStart = computed(() =>
+  props.activeView === 'cards' && !props.entries.length && !customTextItems.value.length
+)
 const previewViews = computed(() => [
   { value: 'cards', label: t(textKeys.previewCards) },
   { value: 'canvas', label: t(textKeys.canvasPanel) }
@@ -164,9 +214,11 @@ function updatePreviewView(value: string) {
 }
 
 watch(
-  () => [props.entries, props.draft.locale, props.settings, props.layouts],
-  () => void renderList(),
-  { deep: true }
+  () => [props.activeView, props.entries, props.draft.locale, props.settings, props.layouts],
+  () => {
+    if (props.activeView === 'cards') void renderList()
+  },
+  { deep: true, flush: 'post' }
 )
 onMounted(() => void renderList())
 onMounted(() => {
@@ -262,7 +314,56 @@ async function downloadZip() {
   align-content: start;
   gap: 16px;
   min-width: 0;
-  padding: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: var(--card-inset);
+}
+.card-preview--empty {
+  min-height: 100%;
+  grid-template-rows: auto 1fr;
+}
+.card-preview__start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  padding: 16px var(--card-inset) 7vh;
+}
+.card-preview__sample {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 560px);
+  min-width: 0;
+  min-height: 190px;
+  aspect-ratio: 2.25;
+  border-radius: var(--ns-radius-md);
+  border: 1px solid var(--ns-color-border);
+}
+.card-preview__example {
+  width: min(72%, 304px);
+}
+.card-preview__start-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.card-preview__start-actions button,
+.card-preview__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.card-preview__start-actions button {
+  font-size: 14px;
+  padding-inline: 16px;
+}
+.card-preview__start-actions svg,
+.card-preview__action svg {
+  width: 17px;
+  flex: none;
 }
 
 .card-preview__toolbar {
@@ -273,13 +374,18 @@ async function downloadZip() {
   min-width: 0;
   align-items: center;
   gap: 8px;
-  padding: 10px;
+  padding: 10px var(--card-inset);
+  border: 0;
+  border-bottom: 1px solid var(--ns-color-border);
+  border-radius: 0;
+  background: var(--ns-color-surface-solid);
   box-shadow: none;
+  justify-content: space-between;
 }
 
 .card-preview__view-tabs {
   display: grid;
-  flex: 1 1 auto;
+  flex: 0 1 255px;
   gap: 4px;
   min-width: 0;
 }
@@ -303,11 +409,7 @@ async function downloadZip() {
 
 .card-preview h3 {
   margin: 0;
-  font-family: var(--ns-font-ui);
-}
-
-.card-preview h3 {
-  font-size: 13px;
+  font: 600 15px var(--ns-font-ui);
 }
 
 .card-preview__action {
@@ -316,9 +418,9 @@ async function downloadZip() {
   border: var(--ns-line-width) solid var(--ns-color-border);
   border-radius: var(--ns-radius-md);
   background: var(--ns-color-surface-solid);
-  box-shadow: var(--ns-shadow-soft);
+  box-shadow: none;
   color: var(--ns-color-text);
-  font: 700 11px/1.15 var(--ns-font-ui);
+  font: 600 13px/1.15 var(--ns-font-ui);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -344,6 +446,9 @@ async function downloadZip() {
 .card-preview__singles,
 .card-preview__custom-text {
   display: grid;
+  justify-self: center;
+  width: min(calc(100% - 2 * var(--card-inset)), 792px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -370,24 +475,40 @@ async function downloadZip() {
 
 .card-preview__list-canvas {
   min-width: 0;
+  border-radius: var(--ns-radius-sm);
   padding: 14px;
 }
 
 .card-preview__list-canvas canvas {
   display: block;
+  margin-inline: auto;
   max-width: 100%;
   height: auto !important;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .card-preview__toolbar {
     position: static;
-    align-items: stretch;
-    flex-direction: column;
   }
-
-  .card-preview__floating-actions {
-    justify-content: flex-end;
+  .card-preview__start {
+    gap: 16px;
+    padding-block: 0 12px;
+  }
+}
+@media (max-width: 540px) {
+  .card-preview__action {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .card-preview__action svg {
+    display: none;
+  }
+  .card-preview__start-actions button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .card-preview__sample {
+    min-height: 154px;
   }
 }
 </style>
