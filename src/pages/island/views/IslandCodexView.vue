@@ -401,7 +401,10 @@ const producersByItemId = computed(() => {
 })
 
 function toPouchEntry(material: IslandMaterial, materials: IslandMaterialsFile): PouchEntry {
-  const category = materials.categories.find((item) => item.id === material.categoryId)
+  // 口袋分类 10 共用「其他」分组，原始分类名不适用于票据和幻象棱晶。
+  const category = material.categoryId === '10'
+    ? undefined
+    : materials.categories.find((item) => item.id === material.categoryId)
   const meta = [
     material.tool
       ? `${t(islandTextKeys.colTool)}: ${pickIslandName(material.tool.names, current.value)}`

@@ -21,10 +21,7 @@
         <div class="island-goods__cycle">
           <div class="island-goods__cycle-summary">
             <h2>{{ t(islandTextKeys.sectionDynamic) }}</h2>
-            <template v-if="currentCycle">
-              <strong>{{ cycleDateRange }}</strong>
-              <span>{{ cycleModeLabel }} · {{ cycleWeekLabel }} · {{ cyclePatternLabel }}</span>
-            </template>
+            <strong v-if="currentCycle">{{ cycleDateRange }}</strong>
           </div>
           <div v-if="currentCycle" class="island-goods__cycle-actions">
             <div class="ns-segmented-control">
@@ -50,7 +47,6 @@
           <h3>{{ t(islandTextKeys.weeklyManualTitle) }}</h3>
           <div class="island-goods__identify">
             <label class="island-goods__field">
-              <span>{{ t(islandTextKeys.weeklyAddProduct) }}</span>
               <select v-model="selectedProduct" :aria-label="t(islandTextKeys.weeklyAddProduct)">
                 <option value="">{{ t(islandTextKeys.weeklyAddProduct) }}</option>
                 <option v-for="product in products" :key="product.id" :value="product.id">
@@ -124,17 +120,17 @@
               </select>
             </label>
           </div>
-          <p v-if="favorSummary.crafts.length" class="island-goods__note">
-            {{ favorSummaryLine }}
-            <template v-if="favorSummary.allSelected">
-              {{ t(islandTextKeys.favorTokenBonusNote) }}
-            </template>
-          </p>
         </div>
       </template>
       <template #notes>
         <p>{{ t(islandTextKeys.scheduleDynamicHint) }}</p>
         <p>{{ t(islandTextKeys.favorNote) }}</p>
+        <p v-if="viewWeek === 'current' && favorSummary.crafts.length">
+          {{ favorSummaryLine }}
+          <template v-if="favorSummary.allSelected">
+            {{ t(islandTextKeys.favorTokenBonusNote) }}
+          </template>
+        </p>
         <p>
           {{ t(islandTextKeys.weeklyResetNote) }}
           <a v-if="cycleSourceUrl" :href="cycleSourceUrl" target="_blank" rel="noreferrer">
@@ -246,17 +242,6 @@ const effectivePopularity = computed(() =>
   popularityMode.value === 'auto' && cyclePopularity.value ? cyclePopularity.value : constraints.value
 )
 
-const cycleModeLabel = computed(() =>
-  popularityMode.value === 'auto' ? t(islandTextKeys.weeklyAuto) : t(islandTextKeys.weeklyManual)
-)
-const cycleWeekLabel = computed(() =>
-  viewWeek.value === 'next' ? t(islandTextKeys.weeklyNext) : t(islandTextKeys.weeklyCurrent)
-)
-const cyclePatternLabel = computed(() =>
-  currentCycle.value
-    ? t(islandTextKeys.weeklyCycleMode).replace('{id}', String(currentCycle.value.modeId))
-    : ''
-)
 const cycleDateRange = computed(() => {
   if (!currentCycle.value) return ''
   const formatter = new Intl.DateTimeFormat(current.value, { month: '2-digit', day: '2-digit' })
@@ -462,10 +447,6 @@ onUnmounted(() => {
 .island-goods__cycle-summary strong {
   color: var(--island-ink);
   font: 700 17px var(--ns-font-data);
-}
-.island-goods__cycle-summary span {
-  color: var(--island-muted);
-  font-size: 13px;
 }
 .island-goods__cycle-actions button {
   min-height: 34px;
