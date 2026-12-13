@@ -56,31 +56,6 @@
     />
 
     <div v-else-if="showStart" class="card-preview__start">
-      <div class="card-preview__sample ns-transparency-grid">
-        <svg viewBox="0 0 304 146" class="card-preview__example" aria-hidden="true" fill="none"
-          stroke-linecap="round" stroke-linejoin="round">
-          <g stroke-width="1.6">
-            <rect x="53" y="36" width="208" height="78" rx="9" transform="rotate(9 157 75)"
-              fill="var(--ns-color-accent-soft)" stroke="var(--ns-color-accent)" />
-            <rect x="45" y="31" width="208" height="78" rx="9" transform="rotate(-7 149 70)"
-              fill="var(--ns-color-cyan-soft)" stroke="var(--ns-color-cyan)" />
-            <rect x="48" y="39" width="208" height="78" rx="9"
-              fill="var(--ns-color-surface)" stroke="var(--ns-color-border-strong)" />
-            <rect x="61" y="52" width="52" height="52" rx="7" fill="var(--ns-color-cyan-soft)" />
-            <g stroke="var(--card-ink)">
-              <path d="m87 58 14 15-14 26-14-26z" fill="var(--ns-color-cyan)" />
-              <path d="m87 58-5 17 5 24-14-26z" fill="var(--ns-color-cyan-soft)" />
-              <path d="m87 58 6 17-6 24m-14-26 9 2h11l8-2" />
-            </g>
-            <path d="M130 65h89" stroke="var(--card-muted)" stroke-width="8" />
-            <circle cx="130" cy="89" r="5" fill="var(--ns-color-accent)" />
-            <path d="M145 89h23M194 89h29" stroke="var(--ns-color-border-strong)" stroke-width="6" />
-            <circle cx="181" cy="89" r="5" fill="var(--ns-color-cyan)" />
-          </g>
-          <path d="M34 15q1 12 12 13-11 1-12 13-1-12-12-13 11-1 12-13ZM266 94q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" fill="var(--ns-color-warning)" />
-          <path d="M273 32v12m-6-6h12M28 96v8m-4-4h8" stroke="var(--ns-color-accent)" stroke-width="3" />
-        </svg>
-      </div>
       <div class="card-preview__start-actions">
         <button type="button" class="ns-button card-primary" @click="emit('start-editing', 'equipment')">
           <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -326,22 +301,7 @@ async function downloadZip() {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: center;
-  gap: 24px;
   padding: 16px var(--card-inset) 7vh;
-}
-.card-preview__sample {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 560px);
-  min-width: 0;
-  min-height: 190px;
-  aspect-ratio: 2.25;
-  border-radius: var(--ns-radius-md);
-  border: 1px solid var(--ns-color-border);
-}
-.card-preview__example {
-  width: min(72%, 304px);
 }
 .card-preview__start-actions {
   display: flex;
@@ -491,7 +451,6 @@ async function downloadZip() {
     position: static;
   }
   .card-preview__start {
-    gap: 16px;
     padding-block: 0 12px;
   }
 }
@@ -506,9 +465,6 @@ async function downloadZip() {
   .card-preview__start-actions button {
     font-size: 13px;
     padding-inline: 10px;
-  }
-  .card-preview__sample {
-    min-height: 154px;
   }
 }
 </style>
