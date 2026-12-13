@@ -1,227 +1,207 @@
 {
   "schemaVersion": "fashion-check.current-locales.v3",
   "items": {
-    "2887": {
-      "zh-CN": "海盗三角帽",
-      "en": "Buccaneer's Tricorne",
-      "ja": "バッカニアトライコーン",
-      "ko": "해적 삼각모자"
+    "7171": {
+      "zh-CN": "亚拉戈高位御敌指环",
+      "en": "High Allagan Ring of Fending",
+      "ja": "ハイアラガン・ディフェンダーリング",
+      "ko": "상급 알라그 수호자 반지"
     },
-    "2915": {
-      "zh-CN": "白银三角帽",
-      "en": "Silver Tricorne",
-      "ja": "シルバートライコーン",
-      "ko": "은장식 삼각모자"
+    "7187": {
+      "zh-CN": "亚拉戈高位强攻指环",
+      "en": "High Allagan Ring of Slaying",
+      "ja": "ハイアラガン・アタッカーリング",
+      "ko": "상급 알라그 공격대 반지"
     },
-    "2933": {
-      "zh-CN": "特务三角帽",
-      "en": "Imperial Operative Tricorne",
-      "ja": "オペレーティブトライコーン",
-      "ko": "공작원 삼각모자"
+    "7197": {
+      "zh-CN": "亚拉戈高位精准指环",
+      "en": "High Allagan Ring of Aiming",
+      "ja": "ハイアラガン・レンジャーリング",
+      "ko": "상급 알라그 유격대 반지"
     },
-    "2965": {
-      "zh-CN": "梦幻装",
-      "en": "Dream Tunic",
-      "ja": "ドリームチュニック",
-      "ko": "꿈빛 튜닉"
+    "7207": {
+      "zh-CN": "亚拉戈高位治愈指环",
+      "en": "High Allagan Ring of Healing",
+      "ja": "ハイアラガン・ヒーラーリング",
+      "ko": "상급 알라그 치유사 반지"
     },
-    "6979": {
-      "zh-CN": "高地罩衫",
-      "en": "Highland Smock",
-      "ja": "ハイランドスモック",
-      "ko": "고원 작업복"
+    "7217": {
+      "zh-CN": "亚拉戈高位咏咒指环",
+      "en": "High Allagan Ring of Casting",
+      "ja": "ハイアラガン・キャスターリング",
+      "ko": "상급 알라그 마술사 반지"
     },
-    "6982": {
-      "zh-CN": "冰河外套",
-      "en": "Glacial Coat",
-      "ja": "グレイシャルコート",
-      "ko": "빙하 외투"
+    "10006": {
+      "zh-CN": "胜负师袖套",
+      "en": "Gambler's Gloves",
+      "ja": "ギャンブラーグローブ",
+      "ko": "도박사 장갑"
     },
-    "7471": {
-      "zh-CN": "朝圣者长裤",
-      "en": "Pilgrim's Slops",
-      "ja": "ピルグリムスロップ",
-      "ko": "순례자 일자바지"
+    "10011": {
+      "zh-CN": "兔女郎腕带",
+      "en": "Bunny Loops",
+      "ja": "バニーリストドレス",
+      "ko": "토끼 소매장식"
     },
-    "9052": {
-      "zh-CN": "奇蜥三角帽",
-      "en": "Kirimu Tricorne",
-      "ja": "キリムトライコーン",
-      "ko": "키리무 삼각모자"
+    "13253": {
+      "zh-CN": "黑兔女郎腕带",
+      "en": "Bunny Chief Loops",
+      "ja": "バニーチーフ・リストドレス",
+      "ko": "토끼 대장 소매장식"
     },
-    "9273": {
-      "zh-CN": "星芒装",
-      "en": "Starlight Tunic",
-      "ja": "スターライトチュニック",
-      "ko": "별빛 튜닉"
+    "21513": {
+      "zh-CN": "钻石御敌胫甲",
+      "en": "Diamond Greaves of Fending",
+      "ja": "ダイヤ・ディフェンダーグリーヴ",
+      "ko": "다이아몬드 수호자 갑주장화"
     },
-    "10394": {
-      "zh-CN": "萨维奈臂纱",
-      "en": "Thavnairian Armlets",
-      "ja": "サベネアンアームレット",
-      "ko": "사베네어 팔덮개"
+    "21519": {
+      "zh-CN": "钻石制敌胫甲",
+      "en": "Diamond Greaves of Maiming",
+      "ja": "ダイヤ・スレイヤーグリーヴ",
+      "ko": "다이아몬드 학살자 갑주장화"
     },
-    "10760": {
-      "zh-CN": "狮鹫革强袭三角帽",
-      "en": "Griffin Leather Tricorne of Striking",
-      "ja": "グリフィンストライカー・トライコーン",
-      "ko": "그리핀 타격대 삼각모자"
+    "21525": {
+      "zh-CN": "钻石强袭长靴",
+      "en": "Diamond Boots of Striking",
+      "ja": "ダイヤ・ストライカーブーツ",
+      "ko": "다이아몬드 타격대 장화"
     },
-    "10824": {
-      "zh-CN": "虹布精准长裤",
-      "en": "Rainbow Slops of Aiming",
-      "ja": "レインボークロス・レンジャースロップ",
-      "ko": "무지개 유격대 일자바지"
+    "21531": {
+      "zh-CN": "钻石精准长靴",
+      "en": "Diamond Boots of Aiming",
+      "ja": "ダイヤ・レンジャーブーツ",
+      "ko": "다이아몬드 유격대 장화"
     },
-    "10844": {
-      "zh-CN": "狮鹫革游击三角帽",
-      "en": "Griffin Leather Tricorne of Scouting",
-      "ja": "グリフィンスカウト・トライコーン",
-      "ko": "그리핀 정찰대 삼각모자"
+    "21537": {
+      "zh-CN": "钻石游击长靴",
+      "en": "Diamond Boots of Scouting",
+      "ja": "ダイヤ・スカウトブーツ",
+      "ko": "다이아몬드 정찰대 장화"
     },
-    "10908": {
-      "zh-CN": "虹布治愈长裤",
-      "en": "Rainbow Slops of Healing",
-      "ja": "レインボークロス・ヒーラースロップ",
-      "ko": "무지개 치유사 일자바지"
+    "21543": {
+      "zh-CN": "钻石治愈长靴",
+      "en": "Diamond Boots of Healing",
+      "ja": "ダイヤ・ヒーラーブーツ",
+      "ko": "다이아몬드 치유사 장화"
     },
-    "10950": {
-      "zh-CN": "虹布咏咒长裤",
-      "en": "Rainbow Slops of Casting",
-      "ja": "レインボークロス・キャスタースロップ",
-      "ko": "무지개 마술사 일자바지"
+    "21549": {
+      "zh-CN": "钻石咏咒长靴",
+      "en": "Diamond Boots of Casting",
+      "ja": "ダイヤ・キャスターブーツ",
+      "ko": "다이아몬드 마술사 장화"
     },
-    "16612": {
-      "zh-CN": "星芒长袍",
-      "en": "Starlight Robe",
-      "ja": "スターライトローブ",
-      "ko": "별빛 로브"
+    "21575": {
+      "zh-CN": "碳硅晶御敌胫甲",
+      "en": "Carborundum Greaves of Fending",
+      "ja": "カーボランダム・ディフェンダーグリーヴ",
+      "ko": "탄화규소 수호자 갑주장화"
     },
-    "16673": {
-      "zh-CN": "星绒治愈长手套",
-      "en": "Star Velvet Long Gloves of Healing",
-      "ja": "スタービロード・ヒーラーロンググローブ",
-      "ko": "별우단 치유사 긴 장갑"
+    "21581": {
+      "zh-CN": "碳硅晶制敌胫甲",
+      "en": "Carborundum Greaves of Maiming",
+      "ja": "カーボランダム・スレイヤーグリーヴ",
+      "ko": "탄화규소 학살자 갑주장화"
     },
-    "16679": {
-      "zh-CN": "星绒咏咒长手套",
-      "en": "Star Velvet Long Gloves of Casting",
-      "ja": "スタービロード・キャスターロンググローブ",
-      "ko": "별우단 마술사 긴 장갑"
+    "21587": {
+      "zh-CN": "碳硅晶强袭长靴",
+      "en": "Carborundum Boots of Striking",
+      "ja": "カーボランダム・ストライカーブーツ",
+      "ko": "탄화규소 타격대 장화"
     },
-    "17804": {
-      "zh-CN": "旧化的星座护臂",
-      "en": "Antiquated Constellation Armlets",
-      "ja": "ウェザード・コンステレーションアームレット",
-      "ko": "낡은 별자리 팔덮개"
+    "21593": {
+      "zh-CN": "碳硅晶精准长靴",
+      "en": "Carborundum Boots of Aiming",
+      "ja": "カーボランダム・レンジャーブーツ",
+      "ko": "탄화규소 유격대 장화"
     },
-    "18153": {
-      "zh-CN": "鬼船游击长手套",
-      "en": "Ghost Barque Long Gloves of Scouting",
-      "ja": "ゴーストバーク・スカウトロンググローブ",
-      "ko": "유령선 정찰대 긴 장갑"
+    "21599": {
+      "zh-CN": "碳硅晶游击长靴",
+      "en": "Carborundum Boots of Scouting",
+      "ja": "カーボランダム・スカウトブーツ",
+      "ko": "탄화규소 정찰대 장화"
     },
-    "21936": {
-      "zh-CN": "冬意毛衣",
-      "en": "Winter Sweater",
-      "ja": "ウィンターセーター",
-      "ko": "겨울 스웨터"
+    "21605": {
+      "zh-CN": "碳硅晶治愈长靴",
+      "en": "Carborundum Boots of Healing",
+      "ja": "カーボランダム・ヒーラーブーツ",
+      "ko": "탄화규소 치유사 장화"
     },
-    "21937": {
-      "zh-CN": "冒险者毛衣",
-      "en": "Adventuring Sweater",
-      "ja": "アドベンチャラーセーター",
-      "ko": "모험가의 스웨터"
+    "21611": {
+      "zh-CN": "碳硅晶咏咒长靴",
+      "en": "Carborundum Boots of Casting",
+      "ja": "カーボランダム・キャスターブーツ",
+      "ko": "탄화규소 마술사 장화"
     },
-    "25660": {
-      "zh-CN": "白麻强袭长手套",
-      "en": "Brightlinen Long Gloves of Striking",
-      "ja": "ホワイトヘンプ・ストライカーロンググローブ",
-      "ko": "백아마 타격대 긴 장갑"
+    "25406": {
+      "zh-CN": "隆卡御敌头盔",
+      "en": "Ronkan Helm of Fending",
+      "ja": "ロンカディフェンダーヘルム",
+      "ko": "롱카 수호자 투구"
     },
-    "25666": {
-      "zh-CN": "白麻精准长手套",
-      "en": "Brightlinen Long Gloves of Aiming",
-      "ja": "ホワイトヘンプ・レンジャーロンググローブ",
-      "ko": "백아마 유격대 긴 장갑"
+    "25412": {
+      "zh-CN": "隆卡制敌头盔",
+      "en": "Ronkan Helm of Maiming",
+      "ja": "ロンカスレイヤーヘルム",
+      "ko": "롱카 학살자 투구"
+    },
+    "25418": {
+      "zh-CN": "隆卡强袭头带",
+      "en": "Ronkan Headband of Striking",
+      "ja": "ロンカストライカー・ヘッドバンド",
+      "ko": "롱카 타격대 머리띠"
+    },
+    "25424": {
+      "zh-CN": "隆卡精准头带",
+      "en": "Ronkan Headband of Aiming",
+      "ja": "ロンカレンジャー・ヘッドバンド",
+      "ko": "롱카 유격대 머리띠"
+    },
+    "25430": {
+      "zh-CN": "隆卡游击头巾",
+      "en": "Ronkan Bandana of Scouting",
+      "ja": "ロンカスカウトバンダナ",
+      "ko": "롱카 정찰대 두건"
+    },
+    "25436": {
+      "zh-CN": "隆卡治愈面罩",
+      "en": "Ronkan Visor of Healing",
+      "ja": "ロンカヒーラーバイザー",
+      "ko": "롱카 치유사 얼굴가리개"
+    },
+    "25442": {
+      "zh-CN": "隆卡咏咒面罩",
+      "en": "Ronkan Visor of Casting",
+      "ja": "ロンカキャスターバイザー",
+      "ko": "롱카 마술사 얼굴가리개"
     }
   },
-  "dyes": {
-    "7": {
-      "zh-CN": "玫瑰粉",
-      "en": "Rose Pink",
-      "ja": "カララント:ローズピンク",
-      "ko": "염료: 장미색"
-    },
-    "60": {
-      "zh-CN": "寒冰蓝",
-      "en": "Ice Blue",
-      "ja": "カララント:アイスブルー",
-      "ko": "염료: 옅은 하늘색"
-    },
-    "78": {
-      "zh-CN": "忧郁紫",
-      "en": "Gloom Purple",
-      "ja": "カララント:グルームパープル",
-      "ko": "염료: 어두운 보라색"
-    }
-  },
-  "dyeItems": {
-    "7": {
-      "itemId": 52254,
-      "iconId": 22811,
-      "names": {
-        "zh-CN": "通用染剂",
-        "en": "Standard Spectrum Dye",
-        "ja": "カララント:ノーマルカラー",
-        "ko": "염료: 기본 색상"
-      }
-    },
-    "60": {
-      "itemId": 52254,
-      "iconId": 22811,
-      "names": {
-        "zh-CN": "通用染剂",
-        "en": "Standard Spectrum Dye",
-        "ja": "カララント:ノーマルカラー",
-        "ko": "염료: 기본 색상"
-      }
-    },
-    "78": {
-      "itemId": 52254,
-      "iconId": 22811,
-      "names": {
-        "zh-CN": "通用染剂",
-        "en": "Standard Spectrum Dye",
-        "ja": "カララント:ノーマルカラー",
-        "ko": "염료: 기본 색상"
-      }
-    }
-  },
+  "dyes": {},
+  "dyeItems": {},
   "tags": {
-    "5": {
-      "zh-CN": "适合冬天",
-      "en": "Winter Wonderland",
-      "ja": "冬向け",
-      "ko": "겨울"
+    "140": {
+      "zh-CN": "入侵",
+      "en": "Coiled Secondly",
+      "ja": "侵攻",
+      "ko": "침공"
     },
-    "9": {
-      "zh-CN": "戏法",
-      "en": "Sleight of Hand",
-      "ja": "手品",
-      "ko": "교묘한 손재주"
+    "171": {
+      "zh-CN": "金碟游乐场",
+      "en": "Simply Saucer",
+      "ja": "ゴールドソーサー",
+      "ko": "골드 소서"
     },
-    "11": {
-      "zh-CN": "海贼",
-      "en": "Shivering Timbers",
-      "ja": "海賊",
-      "ko": "해적"
+    "241": {
+      "zh-CN": "西格玛",
+      "en": "The Great Sigmascape",
+      "ja": "シグマ",
+      "ko": "시그마"
     },
-    "39": {
-      "zh-CN": "妖艳",
-      "en": "Bewitched",
-      "ja": "妖艶",
-      "ko": "요염함"
+    "253": {
+      "zh-CN": "隆卡",
+      "en": "Ronkan Robes",
+      "ja": "ロンカ",
+      "ko": "롱카"
     }
   },
   "themes": {

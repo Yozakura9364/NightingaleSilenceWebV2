@@ -1,10 +1,10 @@
 {
   "schemaVersion": "fashion-check.tag-database.v1",
-  "generatedAt": "2026-09-21T20:11:09.579Z",
+  "generatedAt": "2026-12-07T20:02:50.384Z",
   "summary": {
     "categories": 251,
-    "categorySlotPairs": 490,
-    "items": 3875
+    "categorySlotPairs": 491,
+    "items": 3895
   },
   "categories": [
     {
@@ -2096,6 +2096,32 @@
         "ko": "고저스"
       },
       "slots": [
+        {
+          "slotId": "neck",
+          "goldPoints": 6,
+          "itemIds": [
+            19422,
+            19423,
+            19424,
+            19425,
+            19426,
+            19484,
+            19485,
+            19486,
+            19487,
+            19488,
+            29386,
+            29387,
+            29388,
+            29389,
+            29390,
+            35080,
+            35081,
+            35082,
+            35083,
+            35084
+          ]
+        },
         {
           "slotId": "wrists",
           "goldPoints": 6,
@@ -37583,6 +37609,61 @@
       "iconId": 45930,
       "rarity": 3
     },
+    "19422": {
+      "itemId": 19422,
+      "names": {
+        "zh-CN": "源氏之豪士首饰",
+        "en": "Genji Necklace of Fending",
+        "ja": "源氏之首飾【武士】",
+        "ko": "겐지 수호자 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19423": {
+      "itemId": 19423,
+      "names": {
+        "zh-CN": "源氏之斗士首饰",
+        "en": "Genji Necklace of Slaying",
+        "ja": "源氏之首飾【闘士】",
+        "ko": "겐지 공격대 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19424": {
+      "itemId": 19424,
+      "names": {
+        "zh-CN": "源氏之弓士首饰",
+        "en": "Genji Necklace of Aiming",
+        "ja": "源氏之首飾【弓士】",
+        "ko": "겐지 유격대 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19425": {
+      "itemId": 19425,
+      "names": {
+        "zh-CN": "源氏之学士首饰",
+        "en": "Genji Necklace of Healing",
+        "ja": "源氏之首飾【学士】",
+        "ko": "겐지 치유사 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19426": {
+      "itemId": 19426,
+      "names": {
+        "zh-CN": "源氏之术士首饰",
+        "en": "Genji Necklace of Casting",
+        "ja": "源氏之首飾【術士】",
+        "ko": "겐지 마술사 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
     "19438": {
       "itemId": 19438,
       "names": {
@@ -37757,6 +37838,61 @@
         "ko": "겐타 마술사 하의"
       },
       "iconId": 45930,
+      "rarity": 3
+    },
+    "19484": {
+      "itemId": 19484,
+      "names": {
+        "zh-CN": "源太豪士首饰",
+        "en": "Genta Necklace of Fending",
+        "ja": "源太首飾【武士】",
+        "ko": "겐타 수호자 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19485": {
+      "itemId": 19485,
+      "names": {
+        "zh-CN": "源太斗士首饰",
+        "en": "Genta Necklace of Slaying",
+        "ja": "源太首飾【闘士】",
+        "ko": "겐타 공격대 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19486": {
+      "itemId": 19486,
+      "names": {
+        "zh-CN": "源太弓士首饰",
+        "en": "Genta Necklace of Aiming",
+        "ja": "源太首飾【弓士】",
+        "ko": "겐타 유격대 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19487": {
+      "itemId": 19487,
+      "names": {
+        "zh-CN": "源太学士首饰",
+        "en": "Genta Necklace of Healing",
+        "ja": "源太首飾【学士】",
+        "ko": "겐타 치유사 목걸이"
+      },
+      "iconId": 54983,
+      "rarity": 3
+    },
+    "19488": {
+      "itemId": 19488,
+      "names": {
+        "zh-CN": "源太术士首饰",
+        "en": "Genta Necklace of Casting",
+        "ja": "源太首飾【術士】",
+        "ko": "겐타 마술사 목걸이"
+      },
+      "iconId": 54983,
       "rarity": 3
     },
     "19613": {
@@ -46339,6 +46475,61 @@
       "iconId": 49216,
       "rarity": 2
     },
+    "29386": {
+      "itemId": 29386,
+      "names": {
+        "zh-CN": "追忆馆御敌项环",
+        "en": "Anamnesis Choker of Fending",
+        "ja": "アナムネーシス・ディフェンダーチョーカー",
+        "ko": "아남네시스 수호자 목장식"
+      },
+      "iconId": 55020,
+      "rarity": 2
+    },
+    "29387": {
+      "itemId": 29387,
+      "names": {
+        "zh-CN": "追忆馆强攻项环",
+        "en": "Anamnesis Choker of Slaying",
+        "ja": "アナムネーシス・アタッカーチョーカー",
+        "ko": "아남네시스 공격대 목장식"
+      },
+      "iconId": 55020,
+      "rarity": 2
+    },
+    "29388": {
+      "itemId": 29388,
+      "names": {
+        "zh-CN": "追忆馆精准项环",
+        "en": "Anamnesis Choker of Aiming",
+        "ja": "アナムネーシス・レンジャーチョーカー",
+        "ko": "아남네시스 유격대 목장식"
+      },
+      "iconId": 55020,
+      "rarity": 2
+    },
+    "29389": {
+      "itemId": 29389,
+      "names": {
+        "zh-CN": "追忆馆治愈项环",
+        "en": "Anamnesis Choker of Healing",
+        "ja": "アナムネーシス・ヒーラーチョーカー",
+        "ko": "아남네시스 치유사 목장식"
+      },
+      "iconId": 55020,
+      "rarity": 2
+    },
+    "29390": {
+      "itemId": 29390,
+      "names": {
+        "zh-CN": "追忆馆咏咒项环",
+        "en": "Anamnesis Choker of Casting",
+        "ja": "アナムネーシス・キャスターチョーカー",
+        "ko": "아남네시스 마술사 목장식"
+      },
+      "iconId": 55020,
+      "rarity": 2
+    },
     "29422": {
       "itemId": 29422,
       "names": {
@@ -50848,6 +51039,61 @@
       },
       "iconId": 47261,
       "rarity": 1
+    },
+    "35080": {
+      "itemId": 35080,
+      "names": {
+        "zh-CN": "古典风格御敌项环",
+        "en": "Classical Choker of Fending",
+        "ja": "クラシカル・ディフェンダーチョーカー",
+        "ko": "고전 수호자 목장식"
+      },
+      "iconId": 55035,
+      "rarity": 2
+    },
+    "35081": {
+      "itemId": 35081,
+      "names": {
+        "zh-CN": "古典风格强攻项环",
+        "en": "Classical Choker of Slaying",
+        "ja": "クラシカル・アタッカーチョーカー",
+        "ko": "고전 공격대 목장식"
+      },
+      "iconId": 55035,
+      "rarity": 2
+    },
+    "35082": {
+      "itemId": 35082,
+      "names": {
+        "zh-CN": "古典风格精准项环",
+        "en": "Classical Choker of Aiming",
+        "ja": "クラシカル・レンジャーチョーカー",
+        "ko": "고전 유격대 목장식"
+      },
+      "iconId": 55035,
+      "rarity": 2
+    },
+    "35083": {
+      "itemId": 35083,
+      "names": {
+        "zh-CN": "古典风格治愈项环",
+        "en": "Classical Choker of Healing",
+        "ja": "クラシカル・ヒーラーチョーカー",
+        "ko": "고전 치유사 목장식"
+      },
+      "iconId": 55035,
+      "rarity": 2
+    },
+    "35084": {
+      "itemId": 35084,
+      "names": {
+        "zh-CN": "古典风格咏咒项环",
+        "en": "Classical Choker of Casting",
+        "ja": "クラシカル・キャスターチョーカー",
+        "ko": "고전 마술사 목장식"
+      },
+      "iconId": 55035,
+      "rarity": 2
     },
     "35202": {
       "itemId": 35202,
