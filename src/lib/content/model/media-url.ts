@@ -1,6 +1,15 @@
 // Media URL policy — validates image URLs for safety and host allowlist
+import { contentMediaPublicBaseUrl } from '@/config/env'
 
-const CONTENT_IMAGE_HOST = 'img.nightingalesilence.com'
+const LEGACY_CONTENT_IMAGE_HOST = 'img.nightingalesilence.com'
+
+function configuredHost(): string {
+  try {
+    return new URL(contentMediaPublicBaseUrl).hostname
+  } catch {
+    return 'media.nightingalesilence.com'
+  }
+}
 
 // COS and cloud CDN temporary signature parameters.
 // Matching is case-insensitive; any URL containing these is NOT permanent.
@@ -12,7 +21,7 @@ const TEMP_PARAM_EXACT = new Set([
   'policy', 'key-pair-id', 'x-amz-content-sha256'
 ])
 
-export const ALLOWED_IMAGE_HOSTS = [CONTENT_IMAGE_HOST]
+export const ALLOWED_IMAGE_HOSTS = [...new Set([configuredHost(), LEGACY_CONTENT_IMAGE_HOST])]
 
 function isTempParam(key: string): boolean {
   const lower = key.toLowerCase()
@@ -36,6 +45,7 @@ export function isPermanentContentUrl(url: string): boolean {
     const parsed = new URL(url)
     if (parsed.protocol !== 'https:') return false
     if (!ALLOWED_IMAGE_HOSTS.includes(parsed.hostname)) return false
+    if (parsed.username || parsed.password) return false
     // stable URL contract (mirrors scripts/content/lib/public-content-core.mjs):
     // any query string — signed, unknown or even empty ("?") — disqualifies
     if (parsed.search !== '') return false
@@ -55,6 +65,7 @@ export function normalizeContentUrl(url: string): string | null {
     const parsed = new URL(url)
     if (parsed.protocol !== 'https:') return null
     if (!ALLOWED_IMAGE_HOSTS.includes(parsed.hostname)) return null
+    if (parsed.username || parsed.password) return null
     for (const key of parsed.searchParams.keys()) {
       if (isTempParam(key)) return null
     }

@@ -45,6 +45,11 @@ export interface Pagination {
   totalPages: number
 }
 
+export interface DraftListFilters {
+  keyword?: string
+  status?: ContentStatus
+}
+
 export interface DraftListResponse {
   data: DraftSummary[]
   pagination: Pagination

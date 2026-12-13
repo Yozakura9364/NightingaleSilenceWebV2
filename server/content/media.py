@@ -20,7 +20,7 @@ if not PUBLIC_BASE_URL.endswith("/"): PUBLIC_BASE_URL+="/"
 # (dedicated bucket → empty prefix; legacy shared bucket → "content/").
 _KEY_PREFIX=urlparse(PUBLIC_BASE_URL).path.strip("/")
 _R=Path(__file__).resolve().parent.parent.parent
-_S=_R/".content-studio"/"staging"
+_S=Path(os.environ.get("CONTENT_STUDIO_STAGING_DIR") or _R/".content-studio"/"staging").resolve()
 _I=_S/"_media.json"
 _L=_S/".index.lock"
 

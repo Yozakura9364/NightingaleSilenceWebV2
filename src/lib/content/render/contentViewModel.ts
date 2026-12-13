@@ -140,6 +140,8 @@ export interface SafeDocumentViewModel {
 
 export interface ViewModelOptions {
   mediaResolver: (mediaId: string) => string | null
+  /** 仅 Content Studio 内部预览开启；公开阅读始终保持永久 CDN 校验。 */
+  allowPreviewMedia?: boolean
 }
 
 // ---- allowlists (mirror editor-document.schema.json) ----
@@ -396,14 +398,24 @@ function validateAttrs(node: Record<string, unknown>, ctx: { path: string }): vo
 // ---- media validation ----
 function validateImageAttrs(attrs: Record<string, unknown>, opts: ViewModelOptions, ctx: { path: string }): SafeImage {
   const mediaId = attrs.mediaId as string
-  const src = attrs.src
   const alt = attrs.alt as string
-  if (typeof src !== 'string' || src.length === 0) fail(ctx, 'UNRESOLVED_MEDIA', `image ${mediaId} has no src`)
-  if (src.startsWith('media://')) fail(ctx, 'UNRESOLVED_MEDIA', `image ${mediaId} src not resolved (media://)`)
-  if (!isPermanentContentUrl(src)) fail(ctx, 'UNSAFE_URL', `image ${mediaId} src is not a stable CDN URL`)
   const resolved = opts.mediaResolver(mediaId)
-  if (!resolved) fail(ctx, 'UNRESOLVED_MEDIA', `image mediaId ${mediaId} not found`)
-  if (src !== resolved) fail(ctx, 'MEDIA_MISMATCH', `image ${mediaId} src does not match resolved URL`)
+  let src: string
+  if (opts.allowPreviewMedia) {
+    if (!resolved) fail(ctx, 'UNRESOLVED_MEDIA', `image mediaId ${mediaId} not found`)
+    if (!resolved.startsWith('blob:') && !isPermanentContentUrl(resolved)) {
+      fail(ctx, 'UNSAFE_URL', `image ${mediaId} preview URL is unsafe`)
+    }
+    src = resolved
+  } else {
+    const candidate = attrs.src
+    if (typeof candidate !== 'string' || candidate.length === 0) fail(ctx, 'UNRESOLVED_MEDIA', `image ${mediaId} has no src`)
+    if (candidate.startsWith('media://')) fail(ctx, 'UNRESOLVED_MEDIA', `image ${mediaId} src not resolved (media://)`)
+    if (!isPermanentContentUrl(candidate)) fail(ctx, 'UNSAFE_URL', `image ${mediaId} src is not a stable CDN URL`)
+    if (!resolved) fail(ctx, 'UNRESOLVED_MEDIA', `image mediaId ${mediaId} not found`)
+    if (candidate !== resolved) fail(ctx, 'MEDIA_MISMATCH', `image ${mediaId} src does not match resolved URL`)
+    src = candidate
+  }
   const caption = attrs.caption === undefined ? null : (attrs.caption as string)
   return {
     kind: 'image',
@@ -418,15 +430,25 @@ function validateImageAttrs(attrs: Record<string, unknown>, opts: ViewModelOptio
 
 function validateGalleryImage(attrs: Record<string, unknown>, opts: ViewModelOptions, ctx: { path: string }): SafeGalleryImage {
   const mediaId = attrs.mediaId as string
-  const src = attrs.src
   const alt = attrs.alt as string
-  if (typeof src !== 'string' || src.length === 0 || src.startsWith('media://')) {
-    fail(ctx, 'UNRESOLVED_MEDIA', `gallery image ${mediaId} src not resolved`)
-  }
-  if (!isPermanentContentUrl(src)) fail(ctx, 'UNSAFE_URL', `gallery image ${mediaId} src is not a stable CDN URL`)
   const resolved = opts.mediaResolver(mediaId)
-  if (!resolved) fail(ctx, 'UNRESOLVED_MEDIA', `gallery image mediaId ${mediaId} not found`)
-  if (src !== resolved) fail(ctx, 'MEDIA_MISMATCH', `gallery image ${mediaId} src does not match resolved URL`)
+  let src: string
+  if (opts.allowPreviewMedia) {
+    if (!resolved) fail(ctx, 'UNRESOLVED_MEDIA', `gallery image mediaId ${mediaId} not found`)
+    if (!resolved.startsWith('blob:') && !isPermanentContentUrl(resolved)) {
+      fail(ctx, 'UNSAFE_URL', `gallery image ${mediaId} preview URL is unsafe`)
+    }
+    src = resolved
+  } else {
+    const candidate = attrs.src
+    if (typeof candidate !== 'string' || candidate.length === 0 || candidate.startsWith('media://')) {
+      fail(ctx, 'UNRESOLVED_MEDIA', `gallery image ${mediaId} src not resolved`)
+    }
+    if (!isPermanentContentUrl(candidate)) fail(ctx, 'UNSAFE_URL', `gallery image ${mediaId} src is not a stable CDN URL`)
+    if (!resolved) fail(ctx, 'UNRESOLVED_MEDIA', `gallery image mediaId ${mediaId} not found`)
+    if (candidate !== resolved) fail(ctx, 'MEDIA_MISMATCH', `gallery image ${mediaId} src does not match resolved URL`)
+    src = candidate
+  }
   const caption = attrs.caption === undefined ? null : (attrs.caption as string)
   return {
     mediaId,

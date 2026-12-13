@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 const root = resolve(__dirname, '..')
 const helperPort = process.env.CONTENT_STUDIO_PORT || '8770'
+const vitePort = process.env.CONTENT_STUDIO_VITE_PORT || '5175'
 
 // Load local untracked .env.local (COS credentials, media public base URL).
 // It is gitignored; values here never reach the committed tree or logs.
@@ -50,8 +51,8 @@ const flaskHelper = spawn('python', ['-m', 'server.content.app'], {
   shell: true
 })
 
-// Start Vite (fixed port 5175 matches the helper's allowed origins in config.py)
-const vite = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', '5175'], {
+// Start Vite (5175/4178 are in the helper's allowed origins in config.py)
+const vite = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', vitePort], {
   cwd: root,
   env,
   stdio: 'inherit',

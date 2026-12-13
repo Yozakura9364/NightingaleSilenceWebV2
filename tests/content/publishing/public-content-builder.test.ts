@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildPublicContent } from '../../../scripts/content/build-public-content.mjs'
 import { checkPublicContent } from '../../../scripts/content/check-public-content.mjs'
-import { snapshotHash } from '../../../scripts/content/lib/public-content-core.mjs'
+import { snapshotHash, resolveMediaHosts } from '../../../scripts/content/lib/public-content-core.mjs'
 
 const MEDIA_HOST = 'https://img.nightingalesilence.com/content/'
 
@@ -60,6 +60,19 @@ function build(ctx, snapshots, extra = {}) {
 }
 
 describe('buildPublicContent', () => {
+  it('resolves configured media hosts while preserving legacy compatibility', () => {
+    const previous = process.env.CONTENT_MEDIA_PUBLIC_BASE_URL
+    process.env.CONTENT_MEDIA_PUBLIC_BASE_URL = 'https://cdn.example.com/blog/'
+    try {
+      expect(resolveMediaHosts()).toEqual(expect.arrayContaining([
+        'https://cdn.example.com/blog/',
+        'https://img.nightingalesilence.com/content/',
+      ]))
+    } finally {
+      if (previous === undefined) delete process.env.CONTENT_MEDIA_PUBLIC_BASE_URL
+      else process.env.CONTENT_MEDIA_PUBLIC_BASE_URL = previous
+    }
+  })
   it('generates index + entries with ascending publicId and no internal fields', () => {
     const ctx = makeSnapshotDir()
     const r = build(ctx, [makeSnapshot({ publicId: 2 }), makeSnapshot({ publicId: 1 })])
@@ -193,6 +206,25 @@ describe('buildPublicContent', () => {
     expect(r.error).toMatch(/unresolved media|media reference/i)
     // no output may contain an unresolved internal reference
     expect(existsSync(join(ctx.outDir, 'index.json'))).toBe(false)
+    rmSync(ctx.root, { recursive: true, force: true })
+  })
+
+  it('resolves editor images without src from mediaId during public generation', () => {
+    const ctx = makeSnapshotDir()
+    const snapshot = makeSnapshot({ publicId: 1 })
+    const mediaId = '00000000-0000-4000-8000-000000000001'
+    const publicUrl = `${MEDIA_HOST}${mediaId}.png`
+    snapshot.media = [{ id: mediaId, mediaType: 'image/png', status: 'REMOTE_VERIFIED', publicUrl }]
+    snapshot.document.doc.content = [{
+      type: 'image',
+      attrs: { mediaId, alt: 'editor image', align: 'center', displayWidth: 75 },
+    }]
+    snapshot.generationHash = snapshotHash(snapshot)
+    const result = build(ctx, [snapshot])
+    expect(result.ok).toBe(true)
+    const entry = readJson(join(ctx.outDir, 'entries', '1.json'))
+    expect(entry.document.doc.content[0].attrs.src).toBe(publicUrl)
+    expect(entry.document.doc.content[0].attrs.mediaId).toBe(mediaId)
     rmSync(ctx.root, { recursive: true, force: true })
   })
 
@@ -375,6 +407,17 @@ describe('checkPublicContent', () => {
     const r2 = checkPublicContent({ publishedDir: ctx.publishedDir, outDir: ctx.outDir, mediaHost: MEDIA_HOST })
     expect(r2.ok).toBe(false)
     expect(r2.errors.join('\n')).toMatch(/media|url|host/i)
+    rmSync(ctx.root, { recursive: true, force: true })
+  })
+
+  it('removes public output after the last publication is withdrawn', () => {
+    const ctx = makeSnapshotDir()
+    expect(build(ctx, [makeSnapshot({ publicId: 1 })]).ok).toBe(true)
+    rmSync(join(ctx.publishedDir, '1.json'))
+    const result = buildPublicContent({ publishedDir: ctx.publishedDir, outDir: ctx.outDir, mediaHost: MEDIA_HOST })
+    expect(result).toEqual({ ok: true, publicIds: [] })
+    expect(existsSync(ctx.outDir)).toBe(false)
+    expect(checkPublicContent({ publishedDir: ctx.publishedDir, outDir: ctx.outDir, mediaHost: MEDIA_HOST }).ok).toBe(true)
     rmSync(ctx.root, { recursive: true, force: true })
   })
 

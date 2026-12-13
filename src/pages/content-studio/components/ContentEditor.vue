@@ -1,5 +1,5 @@
 <template>
-  <div class="content-editor">
+  <div class="content-editor" @paste="onPaste" @drop="onDrop" @dragover="onDragOver">
     <ContentToolbar :editor="editor ?? null" />
     <EditorBubbleMenu :editor="editor ?? null" />
     <EditorSlashMenu @request-media-insert="emit('request-media-insert')" />
@@ -36,7 +36,32 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: unknown): void
   (e: 'change'): void
   (e: 'request-media-insert'): void
+  (e: 'media-files', files: File[]): void
 }>()
+
+function supportedImages(files: FileList | null | undefined): File[] {
+  return Array.from(files ?? []).filter((file) =>
+    ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)
+  )
+}
+
+function onPaste(event: ClipboardEvent) {
+  const files = supportedImages(event.clipboardData?.files)
+  if (!files.length) return
+  event.preventDefault()
+  emit('media-files', files)
+}
+
+function onDragOver(event: DragEvent) {
+  if (Array.from(event.dataTransfer?.types ?? []).includes('Files')) event.preventDefault()
+}
+
+function onDrop(event: DragEvent) {
+  const files = supportedImages(event.dataTransfer?.files)
+  if (!files.length) return
+  event.preventDefault()
+  emit('media-files', files)
+}
 
 let suppressEmit = false
 
@@ -51,16 +76,16 @@ const editor = useEditor({
 })
 
 watch(
-  () => props.modelValue,
-  (val) => {
-    if (editor.value && val) {
+  [() => props.modelValue, editor],
+  ([val, instance]) => {
+    if (instance && val) {
       // Compare canonical forms so runtime-only attrs (gid) don't trigger setContent loops
-      const currentCanonical = toCanonicalDocument(editor.value.getJSON())
+      const currentCanonical = toCanonicalDocument(instance.getJSON())
       const incomingCanonical = toCanonicalDocument(val as any)
       if (JSON.stringify(currentCanonical) !== JSON.stringify(incomingCanonical)) {
         suppressEmit = true
         try {
-          editor.value.commands.setContent(val)
+          instance.commands.setContent(val)
         } finally {
           suppressEmit = false
         }

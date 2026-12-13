@@ -14,7 +14,6 @@ import {
   deriveIndexView,
   findLeaks,
   isStableMediaUrl,
-  DEFAULT_MEDIA_HOST,
   resolveMediaHosts,
 } from './lib/public-content-core.mjs'
 import { entryGenerationHash } from './lib/canonical-hash.mjs'
@@ -195,8 +194,12 @@ if (isMain) {
   const { resolve } = await import('node:path')
   const root = resolve(import.meta.dirname, '..', '..')
   const r = checkPublicContent({
-    publishedDir: join(root, 'content', 'published'),
-    outDir: join(root, 'public', 'data', 'content'),
+    publishedDir: process.env.CONTENT_PUBLISHED_DIR
+      ? resolve(root, process.env.CONTENT_PUBLISHED_DIR)
+      : join(root, 'content', 'published'),
+    outDir: process.env.CONTENT_PUBLIC_OUTPUT_DIR
+      ? resolve(root, process.env.CONTENT_PUBLIC_OUTPUT_DIR)
+      : join(root, 'public', 'data', 'content'),
     log: (m) => console.log(m),
   })
   if (!r.ok) process.exit(1)

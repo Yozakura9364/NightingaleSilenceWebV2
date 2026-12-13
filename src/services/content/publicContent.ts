@@ -12,6 +12,7 @@ import {
   type SafeDocumentViewModel,
 } from '@/lib/content/render/contentViewModel'
 import type { ContentDocument } from '@/lib/content/model/types'
+import { isPermanentContentUrl } from '@/lib/content/model/media-url'
 // Browser-side canonical hash (Web Crypto); node-side generator/checker use the
 // equivalent scripts/content/lib/canonical-hash.mjs — a test locks both to
 // byte-identical canonicalJson output.
@@ -22,7 +23,6 @@ export const PUBLIC_INDEX_SCHEMA = 'content.index.v1'
 export const PUBLIC_ENTRY_SCHEMA = 'content.entry.v1'
 const HASH_RE = /^[0-9a-f]{64}$/
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-const DEFAULT_MEDIA_HOST = 'https://img.nightingalesilence.com/content/'
 
 export interface PublicEntrySummary {
   publicId: number
@@ -74,9 +74,9 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v)
 }
 
-/** Stable HTTPS CDN URL: exact configured host prefix, no query/credential params. */
+/** Stable HTTPS CDN URL on the configured or legacy content host. */
 function isStableMediaUrl(url: unknown): url is string {
-  return typeof url === 'string' && url.startsWith(DEFAULT_MEDIA_HOST) && !url.includes('?')
+  return typeof url === 'string' && isPermanentContentUrl(url)
 }
 
 function assertNoExtraFields(obj: Record<string, unknown>, allowed: string[], where: string): void {
@@ -251,8 +251,15 @@ export function createPublicContentClient() {
   const { api } = useFetch()
 
   async function fetchPublicIndex(): Promise<PublicIndex> {
-    const raw = await api<unknown>(PUBLIC_INDEX_URL, { timeoutMs: 10000 })
-    return validateIndex(raw)
+    try {
+      const raw = await api<unknown>(PUBLIC_INDEX_URL, { timeoutMs: 10000 })
+      return validateIndex(raw)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        return { schemaVersion: PUBLIC_INDEX_SCHEMA, entries: [] }
+      }
+      throw error
+    }
   }
 
   async function fetchPublicEntry(publicId: number): Promise<PublicEntry> {

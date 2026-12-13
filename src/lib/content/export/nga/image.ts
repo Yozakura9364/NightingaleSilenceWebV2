@@ -2,6 +2,7 @@
 // Temporary/signed/foreign URLs produce a BLOCKING loss and no [img] tag.
 
 import { escapeNgaUrl } from './escaping'
+import { isPermanentContentUrl } from '@/lib/content/model/media-url'
 import type { ExportLoss, GalleryNode, ImageNode } from '@/lib/content/model/types'
 
 export interface ImageResult {
@@ -9,11 +10,8 @@ export interface ImageResult {
   losses: ExportLoss[]
 }
 
-// The project's stable media host (content CDN). Anything else is unstable.
-const STABLE_HOST = 'https://img.nightingalesilence.com/content/'
-
 export function isStableImageUrl(url: string | null | undefined): url is string {
-  return typeof url === 'string' && url.startsWith(STABLE_HOST) && !url.includes('?')
+  return typeof url === 'string' && isPermanentContentUrl(url)
 }
 
 function loss(severity: ExportLoss['severity'], nodePath: number[], nodeType: string, code: string, fallback: string | null): ExportLoss {

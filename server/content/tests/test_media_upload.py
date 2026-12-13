@@ -37,6 +37,7 @@ class UploadToCdnTests(unittest.TestCase):
         media._I = media._S / "_media.json"
         media._L = media._S / ".index.lock"
         self._old_base = media.PUBLIC_BASE_URL
+        self._old_prefix = media._KEY_PREFIX
         media.PUBLIC_BASE_URL = "https://media.example.com/"
         media._KEY_PREFIX = ""
 
@@ -44,7 +45,7 @@ class UploadToCdnTests(unittest.TestCase):
         media._S = self._old_s
         media._I, media._L = self._old_i, self._old_l
         media.PUBLIC_BASE_URL = self._old_base
-        media._KEY_PREFIX = "content"
+        media._KEY_PREFIX = self._old_prefix
         self._tmp.cleanup()
 
     def _store(self, obj, with_file=True):

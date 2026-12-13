@@ -1,6 +1,29 @@
 <template>
   <aside class="draft-list">
     <AppButton block size="compact" @click="$emit('create')">+ {{ t(keys.createDraft) }}</AppButton>
+    <div class="draft-filters">
+      <input
+        class="draft-search"
+        type="search"
+        :value="keyword"
+        :placeholder="t(keys.draftSearchPlaceholder)"
+        :aria-label="t(keys.draftSearchPlaceholder)"
+        @input="onKeywordInput"
+      />
+      <select
+        class="draft-status-filter"
+        :value="status"
+        :aria-label="t(keys.draftStatusAll)"
+        @change="onStatusChange"
+      >
+        <option value="ALL">{{ t(keys.draftStatusAll) }}</option>
+        <option value="DRAFT">{{ t(keys.statusDraft) }}</option>
+        <option value="PUBLISHED">{{ t(keys.statusPublished) }}</option>
+        <option value="ARCHIVED">{{ t(keys.statusArchived) }}</option>
+      </select>
+    </div>
+    <p v-if="loadError" class="draft-list-message" role="alert">{{ t(keys.draftListLoadFailed) }}</p>
+    <p v-else-if="!drafts.length" class="draft-list-message">{{ t(keys.draftListEmpty) }}</p>
     <div
       v-for="d in drafts"
       :key="d.id"
@@ -26,12 +49,26 @@
       <div class="draft-title">{{ d.title || t(keys.untitled) }}</div>
       <div class="draft-meta">{{ d.updatedAt?.slice(0, 10) }}</div>
     </div>
+    <nav class="draft-pagination" :aria-label="t(keys.draftPaginationLabel)">
+      <AppButton size="compact" :disabled="page <= 1 || loading" @click="$emit('change-page', page - 1)">
+        {{ t(keys.draftPreviousPage) }}
+      </AppButton>
+      <span>{{ page }} / {{ totalPages }}</span>
+      <AppButton
+        size="compact"
+        :disabled="page >= totalPages || loading"
+        @click="$emit('change-page', page + 1)"
+      >
+        {{ t(keys.draftNextPage) }}
+      </AppButton>
+    </nav>
   </aside>
 </template>
 
 <script setup lang="ts">
 import { useLocale } from '@/stores/locale'
 import { contentStudioKeys } from '@/locales/keys/content'
+import type { ContentStatus, DraftSummary } from '@/services/contentStudio/contentStudioTypes'
 import AppButton from '@/components/AppButton.vue'
 
 const { t } = useLocale()
@@ -41,19 +78,45 @@ const keys = {
   deleteDraft: contentStudioKeys.deleteDraft,
   statusDraft: contentStudioKeys.statusDraft,
   statusPublished: contentStudioKeys.statusPublished,
-  statusArchived: contentStudioKeys.statusArchived
+  statusArchived: contentStudioKeys.statusArchived,
+  draftSearchPlaceholder: contentStudioKeys.draftSearchPlaceholder,
+  draftStatusAll: contentStudioKeys.draftStatusAll,
+  draftPreviousPage: contentStudioKeys.draftPreviousPage,
+  draftNextPage: contentStudioKeys.draftNextPage,
+  draftPaginationLabel: contentStudioKeys.draftPaginationLabel,
+  draftListLoadFailed: contentStudioKeys.draftListLoadFailed,
+  draftListEmpty: contentStudioKeys.draftListEmpty
 }
 
 defineProps<{
-  drafts: Array<{ id: string; title?: string; status?: string; updatedAt?: string }>
+  drafts: DraftSummary[]
   selectedId?: string | null
+  keyword: string
+  status: 'ALL' | ContentStatus
+  page: number
+  totalPages: number
+  loading: boolean
+  loadError: boolean
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'create'): void
   (e: 'select', id: string): void
   (e: 'remove', id: string): void
+  (e: 'update:keyword', value: string): void
+  (e: 'update:status', value: 'ALL' | ContentStatus): void
+  (e: 'change-page', page: number): void
 }>()
+
+function onKeywordInput(event: Event) {
+  if (event.target instanceof HTMLInputElement) emit('update:keyword', event.target.value)
+}
+
+function onStatusChange(event: Event) {
+  if (event.target instanceof HTMLSelectElement) {
+    emit('update:status', event.target.value as 'ALL' | ContentStatus)
+  }
+}
 
 function statusClass(status?: string): string {
   return (status ?? 'DRAFT').toLowerCase()
@@ -78,6 +141,28 @@ function statusLabel(status?: string): string {
   border-radius: var(--ns-radius-md);
   background: var(--ns-color-surface-solid);
   box-shadow: var(--ns-shadow-panel);
+}
+.draft-filters {
+  display: grid;
+  gap: 6px;
+  margin-block: 6px;
+}
+.draft-search,
+.draft-status-filter {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-surface-solid);
+  color: var(--ns-color-text);
+  font: inherit;
+  font-size: 12px;
+}
+.draft-list-message {
+  margin: 4px 0;
+  color: var(--ns-color-text-muted);
+  font-size: 12px;
 }
 .draft-item {
   display: grid;
@@ -156,5 +241,15 @@ function statusLabel(status?: string): string {
 .draft-meta {
   font-size: 11px;
   color: var(--ns-color-text-muted);
+}
+.draft-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--ns-color-text-muted);
+  font-size: 11px;
 }
 </style>

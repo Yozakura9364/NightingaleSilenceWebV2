@@ -13,4 +13,6 @@ export const nsplateManifestBase = import.meta.env.VITE_NSPLATE_MANIFEST_BASE ??
 export const silenceLayoutBase = import.meta.env.VITE_SILENCE_LAYOUT_BASE ?? ''
 export const ffxivCommunityEventsUrl = import.meta.env.VITE_FFXIV_COMMUNITY_EVENTS_URL ?? ''
 export const contentStudioToken = import.meta.env.VITE_CONTENT_STUDIO_TOKEN ?? ''
+export const contentMediaPublicBaseUrl =
+  import.meta.env.VITE_CONTENT_MEDIA_PUBLIC_BASE_URL ?? 'https://media.nightingalesilence.com/'
 export const localAssetBase = import.meta.env.VITE_LOCAL_ASSET_BASE ?? ''

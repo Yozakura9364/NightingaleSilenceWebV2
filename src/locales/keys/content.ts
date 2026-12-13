@@ -114,6 +114,11 @@ export const contentStudioKeys = {
   statusArchived: 'contentStudio.status.archived',
   publicationPreview: 'contentStudio.publication.preview',
   publicationPublish: 'contentStudio.publication.publish',
+  publicationRepublish: 'contentStudio.publication.republish',
+  publicationRebuild: 'contentStudio.publication.rebuild',
+  publicationBuildUpdated: 'contentStudio.publication.buildUpdated',
+  publicationBuildFailed: 'contentStudio.publication.buildFailed',
+  publicationBuildPendingDeploy: 'contentStudio.publication.buildPendingDeploy',
   publicationWithdraw: 'contentStudio.publication.withdraw',
   publicationArchive: 'contentStudio.publication.archive',
   publicationRestore: 'contentStudio.publication.restore',
@@ -139,6 +144,13 @@ export const contentStudioKeys = {
   // Draft list
   deleteDraft: 'contentStudio.deleteDraft',
   deleteDraftConfirm: 'contentStudio.deleteDraftConfirm',
+  draftSearchPlaceholder: 'contentStudio.draftList.searchPlaceholder',
+  draftStatusAll: 'contentStudio.draftList.statusAll',
+  draftPreviousPage: 'contentStudio.draftList.previousPage',
+  draftNextPage: 'contentStudio.draftList.nextPage',
+  draftPaginationLabel: 'contentStudio.draftList.paginationLabel',
+  draftListLoadFailed: 'contentStudio.draftList.loadFailed',
+  draftListEmpty: 'contentStudio.draftList.empty',
   // Preview dialog
   previewDialogTitle: 'contentStudio.preview.title'
 } as const

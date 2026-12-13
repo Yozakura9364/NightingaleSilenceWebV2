@@ -14,25 +14,28 @@ export const INDEX_SCHEMA = 'content.index.v1'
 export const ENTRY_SCHEMA = 'content.entry.v1'
 export const SNAPSHOT_SCHEMA = 'content.publication.v1'
 
-export const DEFAULT_MEDIA_HOST = 'https://img.nightingalesilence.com/content/'
+export const DEFAULT_MEDIA_HOST = 'https://media.nightingalesilence.com/'
+export const LEGACY_MEDIA_HOST = 'https://img.nightingalesilence.com/content/'
 
 /**
- * Allowed media host prefixes: default plus comma-separated CONTENT_MEDIA_HOSTS
- * (transition support while published entries move from the legacy shared
- * content/ prefix to the dedicated blog bucket domain).
+ * Allowed media host prefixes: configured public base URL plus the legacy
+ * shared content/ prefix. CONTENT_MEDIA_HOSTS can provide an explicit list.
  */
 export function resolveMediaHosts() {
   const raw = String(process.env.CONTENT_MEDIA_HOSTS || '').trim()
-  if (!raw) return [DEFAULT_MEDIA_HOST]
+  const configured = String(
+    process.env.CONTENT_MEDIA_PUBLIC_BASE_URL ||
+    process.env.VITE_CONTENT_MEDIA_PUBLIC_BASE_URL ||
+    DEFAULT_MEDIA_HOST
+  ).trim()
   const list = raw
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean)
-  return list.length ? list : [DEFAULT_MEDIA_HOST]
+    ? raw.split(',').map((item) => item.trim()).filter(Boolean)
+    : [configured]
+  return [...new Set([...list, LEGACY_MEDIA_HOST])]
 }
 
 /** A stable public media URL: exact configured HTTPS host prefix, no query/credential params. */
-export function isStableMediaUrl(url, mediaHost = DEFAULT_MEDIA_HOST) {
+export function isStableMediaUrl(url, mediaHost = resolveMediaHosts()) {
   if (typeof url !== 'string' || !url) return false
   const hosts = Array.isArray(mediaHost) ? mediaHost : [mediaHost]
   if (!hosts.some((host) => url.startsWith(host))) return false
@@ -383,13 +386,13 @@ export function collectMediaRefs(doc) {
   return refs
 }
 
-/** Resolve media://<id> src references inside the document to public CDN URLs. */
+/** Resolve image mediaId references to public CDN URLs, including editor nodes without src. */
 export function resolveDocumentMedia(doc, mediaByPublicUrl) {
   const clone = structuredClone ? structuredClone(doc) : JSON.parse(JSON.stringify(doc))
   const walk = (n) => {
     if (!n || typeof n !== 'object') return
-    if (n.attrs && typeof n.attrs.src === 'string' && n.attrs.src.startsWith('media://')) {
-      const url = mediaByPublicUrl.get(n.attrs.src)
+    if (n.type === 'image' && n.attrs && typeof n.attrs.mediaId === 'string') {
+      const url = mediaByPublicUrl.get(`media://${n.attrs.mediaId}`)
       if (url) n.attrs.src = url
     }
     if (Array.isArray(n.content)) n.content.forEach(walk)
@@ -399,7 +402,7 @@ export function resolveDocumentMedia(doc, mediaByPublicUrl) {
 }
 
 /** Validate a snapshot before it may enter the public output. Returns error list. */
-export function validateSnapshot(snapshot, mediaHost = DEFAULT_MEDIA_HOST) {
+export function validateSnapshot(snapshot, mediaHost = resolveMediaHosts()) {
   const errors = []
   if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
     return ['snapshot is not an object']
@@ -457,7 +460,7 @@ export function loadSnapshots(publishedDir) {
 }
 
 /** Build the public entry view for one snapshot. Throws on invalid input. */
-export function deriveEntryView(snapshot, mediaHost = DEFAULT_MEDIA_HOST) {
+export function deriveEntryView(snapshot, mediaHost = resolveMediaHosts()) {
   const errs = validateSnapshot(snapshot, mediaHost)
   if (errs.length > 0) throw new Error(errs.join('; '))
   const media = snapshot.media || []

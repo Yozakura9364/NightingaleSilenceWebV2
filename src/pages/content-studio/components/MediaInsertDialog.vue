@@ -8,7 +8,7 @@
         <input
           ref="fileInput"
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,image/gif"
           @change="onFileSelect"
         />
         <p v-if="error" class="error">{{ error }}</p>
@@ -63,12 +63,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useLocale } from '@/stores/locale'
-import { ApiError } from '@/composables/useFetch'
-import { contentStudioToken } from '@/config/env'
-import {
-  uploadContentStudioMedia,
-  type ContentStudioMediaUpload
-} from '@/services/contentStudio/contentStudioApi'
+import type { ContentStudioMediaUpload } from '@/services/contentStudio/contentStudioApi'
+import { useContentMediaUpload } from '../composables/useContentMediaUpload'
 import { contentStudioKeys } from '@/locales/keys/content'
 import AppButton from '@/components/AppButton.vue'
 import AppField from '@/components/AppField.vue'
@@ -97,9 +93,7 @@ const emit = defineEmits<{
   (e: 'addToGallery', mediaId: string, attrs: Record<string, unknown>): void
 }>()
 
-const token = contentStudioToken
-const error = ref('')
-const uploading = ref(false)
+const { uploading, error, upload } = useContentMediaUpload()
 const uploadedMedia = ref<ContentStudioMediaUpload | null>(null)
 const imageAlt = ref('')
 const imageCaption = ref('')
@@ -108,29 +102,13 @@ const imageWidth = ref(75)
 let lastFile: File | null = null
 
 async function uploadFile(file: File) {
-  uploading.value = true
-  error.value = ''
-  try {
-    const obj = await uploadContentStudioMedia(file, token)
-    uploadedMedia.value = obj
-    imageAlt.value = obj.publicObjectKey || ''
-    imageCaption.value = ''
-    imageAlign.value = 'center'
-    imageWidth.value = 75
-  } catch (e: any) {
-    if (e instanceof ApiError) {
-      try {
-        const errBody = JSON.parse(e.bodyText)
-        error.value = errBody?.error?.message || t(keys.retry)
-      } catch {
-        error.value = t(keys.retry)
-      }
-    } else {
-      error.value = e?.message || t(keys.retry)
-    }
-  } finally {
-    uploading.value = false
-  }
+  const obj = await upload(file)
+  if (!obj) return
+  uploadedMedia.value = obj
+  imageAlt.value = obj.publicObjectKey || ''
+  imageCaption.value = ''
+  imageAlign.value = 'center'
+  imageWidth.value = 75
 }
 
 function onFileSelect(event: Event) {

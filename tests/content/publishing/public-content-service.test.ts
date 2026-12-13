@@ -92,6 +92,13 @@ describe('publicContent service validation (T042)', () => {
     expect(index.entries[0].publicId).toBe(1)
   })
 
+  it('treats a missing index as an empty blog after the last withdrawal', async () => {
+    stubFetch(() => ({ status: 404, body: {} }))
+    const mod = await loadClient()
+    const index = await mod.createPublicContentClient().fetchPublicIndex()
+    expect(index).toEqual({ schemaVersion: 'content.index.v1', entries: [] })
+  })
+
   it('rejects index with extra fields', async () => {
     await expect(fetchIndex(makeIndex({ extra: 1 }))).rejects.toThrow(/unknown field/)
   })
@@ -189,21 +196,24 @@ describe('publicContent service validation (T042)', () => {
     await expect(fetchIndex(index)).rejects.toThrow(/duplicate/)
   })
 
-  it('accepts a valid entry with media', async () => {
-    const entry = makeEntry({
-      media: [{ mediaId: UUID, mediaType: 'image/png', publicUrl: `${CDN}${UUID}.png` }],
-      document: {
-        schemaVersion: 'content.document.v1',
-        doc: {
-          type: 'doc',
-          content: [
-            { type: 'image', attrs: { mediaId: UUID, src: `${CDN}${UUID}.png`, alt: '', align: 'center', displayWidth: 75 } },
-          ],
+  it('accepts valid entries on current and legacy media hosts', async () => {
+    for (const base of [CDN, 'https://media.nightingalesilence.com/']) {
+      const publicUrl = `${base}${UUID}.png`
+      const entry = makeEntry({
+        media: [{ mediaId: UUID, mediaType: 'image/png', publicUrl }],
+        document: {
+          schemaVersion: 'content.document.v1',
+          doc: {
+            type: 'doc',
+            content: [
+              { type: 'image', attrs: { mediaId: UUID, src: publicUrl, alt: '', align: 'center', displayWidth: 75 } },
+            ],
+          },
         },
-      },
-    })
-    const e = await fetchEntry(entry)
-    expect(e.media[0].mediaId).toBe(UUID)
+      })
+      const e = await fetchEntry(entry)
+      expect(e.media[0].publicUrl).toBe(publicUrl)
+    }
   })
 
   it('rejects entry with extra fields', async () => {

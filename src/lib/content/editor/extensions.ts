@@ -52,6 +52,7 @@ const ContentImage = TiptapImage.extend({
       dom.className = 'content-image'
       const render = () => {
         dom.setAttribute('data-media-id', currentNode.attrs.mediaId || '')
+        dom.alt = currentNode.attrs.alt || ''
         const url = getPreviewUrl(currentNode.attrs.mediaId) || ''
         if (url) dom.src = url
       }

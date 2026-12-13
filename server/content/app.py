@@ -2,7 +2,7 @@
 from __future__ import annotations
 import re, uuid as _uuid
 from flask import Flask, jsonify, request
-from . import config, schema, storage, media as media_handler, publishing, audit
+from . import config, schema, storage, media as media_handler, publishing, audit, public_build
 from .security import require_security
 
 app = Flask(__name__)
@@ -88,9 +88,13 @@ def _audit_failure(action, content_id, entry, reason_code):
 @app.route("/api/content-studio/drafts",methods=["GET"])
 @require_security
 def list_drafts():
-    page=request.args.get("page",1,type=int)
-    ps=request.args.get("pageSize",20,type=int)
-    return jsonify(storage.list_entries(page,ps))
+    page=max(1,request.args.get("page",1,type=int))
+    ps=max(1,min(100,request.args.get("pageSize",20,type=int)))
+    keyword=request.args.get("keyword","").strip()[:200]
+    status=request.args.get("status","").strip().upper() or None
+    if status and status not in {"DRAFT","PUBLISHED","ARCHIVED"}:
+        return jsonify({"error":{"code":"VALIDATION_ERROR","message":"invalid draft status"}}),422
+    return jsonify(storage.list_entries(page,ps,keyword,status))
 
 @app.route("/api/content-studio/drafts",methods=["POST"])
 @require_security
@@ -244,6 +248,16 @@ def restore_draft(content_id):
     except Exception:
         _audit_failure("RESTORE",content_id,storage.get_entry(content_id),"INTERNAL_ERROR")
         return jsonify({"error":{"code":"INTERNAL_ERROR","message":"Internal server error"}}),500
+
+@app.route("/api/content-studio/public-content/build",methods=["POST"])
+@require_security
+def rebuild_public_content():
+    if app.config.get("TESTING"):
+        return jsonify({"ok": True, "skipped": True})
+    result = public_build.rebuild_public_content()
+    if result.get("ok"):
+        return jsonify({"ok": True})
+    return jsonify({"error": {"code": "PUBLIC_BUILD_FAILED", "message": result.get("error", "Public content build failed")}}), 500
 
 @app.route("/api/content-studio/media",methods=["POST"])
 @require_security

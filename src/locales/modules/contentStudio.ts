@@ -547,6 +547,36 @@ export const contentStudioUiMessages: UiMessageMap = {
     ja: '公開する',
     ko: '게시'
   }),
+  'contentStudio.publication.republish': msg({
+    zh: '重新发布',
+    en: 'Republish',
+    ja: '再公開',
+    ko: '다시 게시'
+  }),
+  'contentStudio.publication.rebuild': msg({
+    zh: '重试更新公开文件',
+    en: 'Retry public file update',
+    ja: '公開ファイルの更新を再試行',
+    ko: '공개 파일 업데이트 재시도'
+  }),
+  'contentStudio.publication.buildUpdated': msg({
+    zh: '本地公开博客文件已更新。',
+    en: 'Local public blog files updated.',
+    ja: 'ローカルの公開ブログファイルを更新しました。',
+    ko: '로컬 공개 블로그 파일이 업데이트되었습니다.'
+  }),
+  'contentStudio.publication.buildFailed': msg({
+    zh: '快照已保存，但公开文件更新失败。',
+    en: 'Snapshot saved, but public files could not be updated.',
+    ja: 'スナップショットは保存しましたが、公開ファイルを更新できませんでした。',
+    ko: '스냅샷은 저장했지만 공개 파일을 업데이트하지 못했습니다.'
+  }),
+  'contentStudio.publication.buildPendingDeploy': msg({
+    zh: '网站仍需构建并部署后才会上线。',
+    en: 'The site still needs to be built and deployed before changes go live.',
+    ja: 'サイトの反映にはビルドとデプロイが必要です。',
+    ko: '사이트에 반영하려면 빌드와 배포가 필요합니다.'
+  }),
   'contentStudio.publication.withdraw': msg({
     zh: '撤回',
     en: 'Withdraw',
@@ -573,10 +603,10 @@ export const contentStudioUiMessages: UiMessageMap = {
     ko: '게시일'
   }),
   'contentStudio.publication.publishConfirm': msg({
-    zh: '确认发布？发布后公开访客即可读取当前版本。',
-    en: 'Publish now? Visitors will be able to read the current version.',
-    ja: '公開しますか？現在のバージョンが訪問者に表示されます。',
-    ko: '게시할까요? 현재 버전이 방문자에게 공개됩니다.'
+    zh: '确认发布当前版本并更新本地博客文件？网站仍需部署后才会上线。',
+    en: 'Publish this version and update local blog files? The site still needs deployment to go live.',
+    ja: 'このバージョンを公開し、ローカルのブログファイルを更新しますか？サイトの反映にはデプロイが必要です。',
+    ko: '이 버전을 게시하고 로컬 블로그 파일을 업데이트할까요? 사이트 반영에는 배포가 필요합니다.'
   }),
   'contentStudio.publication.withdrawConfirm': msg({
     zh: '确认撤回？公开页面将不再显示这篇文章。',
@@ -679,6 +709,48 @@ export const contentStudioUiMessages: UiMessageMap = {
     en: 'Delete this draft? This cannot be undone.',
     ja: 'この下書きを削除しますか？元に戻せません。',
     ko: '이 초안을 삭제할까요? 되돌릴 수 없습니다.'
+  }),
+  'contentStudio.draftList.searchPlaceholder': msg({
+    zh: '搜索草稿标题',
+    en: 'Search draft titles',
+    ja: '下書きのタイトルを検索',
+    ko: '초안 제목 검색'
+  }),
+  'contentStudio.draftList.statusAll': msg({
+    zh: '全部状态',
+    en: 'All statuses',
+    ja: 'すべての状態',
+    ko: '모든 상태'
+  }),
+  'contentStudio.draftList.previousPage': msg({
+    zh: '上一页',
+    en: 'Previous',
+    ja: '前へ',
+    ko: '이전'
+  }),
+  'contentStudio.draftList.nextPage': msg({
+    zh: '下一页',
+    en: 'Next',
+    ja: '次へ',
+    ko: '다음'
+  }),
+  'contentStudio.draftList.paginationLabel': msg({
+    zh: '草稿分页',
+    en: 'Draft pagination',
+    ja: '下書きのページネーション',
+    ko: '초안 페이지네이션'
+  }),
+  'contentStudio.draftList.loadFailed': msg({
+    zh: '草稿列表加载失败，请重试。',
+    en: 'Could not load drafts. Please retry.',
+    ja: '下書きを読み込めませんでした。再試行してください。',
+    ko: '초안 목록을 불러오지 못했습니다. 다시 시도하세요.'
+  }),
+  'contentStudio.draftList.empty': msg({
+    zh: '没有匹配的草稿',
+    en: 'No matching drafts',
+    ja: '一致する下書きはありません',
+    ko: '일치하는 초안이 없습니다'
   }),
   'contentStudio.preview.title': msg({
     zh: '发布预览',

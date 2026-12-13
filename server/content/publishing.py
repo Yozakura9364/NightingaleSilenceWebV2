@@ -21,7 +21,7 @@ from . import schema, storage, media
 from .audit import record
 
 _R = Path(__file__).resolve().parent.parent.parent
-PUBLISHED_DIR = _R / "content" / "published"
+PUBLISHED_DIR = Path(os.environ.get("CONTENT_PUBLISHED_DIR") or _R / "content" / "published").resolve()
 SNAPSHOT_SCHEMA_VERSION = "content.publication.v1"
 PUBLIC_ENTRIES_PREFIX = "/data/content/entries/"
 
@@ -270,7 +270,7 @@ def publish(content_id: str, expected_revision: int) -> Dict[str, Any]:
            revision=expected_revision, public_id=updated["publicId"])
     return {
         "entryId": content_id,
-        "revision": expected_revision,
+        "revision": updated["revision"],
         "publicId": updated["publicId"],
         "publicPath": f"{PUBLIC_ENTRIES_PREFIX}{updated['publicId']}.json",
         "publishedAt": updated["publishedAt"],

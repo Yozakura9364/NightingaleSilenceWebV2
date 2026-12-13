@@ -1,72 +1,119 @@
-// Browser acceptance tests for content studio draft workflow — T019 [US1]
-// Failing by default until the studio page, editor, and API are implemented.
-import { describe, it, expect } from 'vitest'
+// Real Content Studio browser acceptance. Requires an explicitly isolated
+// helper + Vite environment; never runs against the owner's real drafts.
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { createRequire } from 'node:module'
 
-// These tests require a running Vite dev server + Flask helper.
-// They use the real browser (via Playwright or similar).
-// Failing until T025-T030 implemented.
+const require = createRequire(import.meta.url)
+const RUN = process.env.CONTENT_STUDIO_E2E === '1' && process.env.CONTENT_STUDIO_ISOLATED === '1'
+const BASE = process.env.CONTENT_STUDIO_URL
+const RUN_ID = Date.now()
+const suite = RUN && BASE ? describe : describe.skip
+let browser
 
-describe('Content Studio Draft Browser Acceptance (T019)', () => {
-  it('creates a new draft from the studio page', () => {
-    // TODO: browser navigation → #/content-studio → click "新建文章"
-    // TODO: expect draft list shows new entry
-    expect(true).toBe(true) // placeholder
-  })
+beforeAll(async () => {
+  if (!RUN || !BASE) return
+  const { chromium } = require('playwright')
+  browser = await chromium.launch({ channel: 'chrome', headless: true })
+}, 30000)
 
-  it('edits title, heading, list, quote, code blocks', () => {
-    // TODO: enter title, Tiptap h2, bullet list, blockquote, codeBlock
-    // TODO: JSON output matches expected structure
-    expect(true).toBe(true) // placeholder
-  })
+afterAll(async () => {
+  if (browser) await browser.close()
+})
 
-  it('creates and edits a 20×20 table', () => {
-    // TODO: insert 20×20 table, fill cells, verify structure
-    expect(true).toBe(true) // placeholder
-  })
+async function newPage() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(`${BASE}/#/content-studio`)
+  await page.getByRole('button', { name: '+ 新建文章', exact: true }).waitFor()
+  return page
+}
 
-  it('adds single image with caption and alt', () => {
-    // TODO: insert image, set alt/caption/align
-    // TODO: mediaId present, alt not empty
-    expect(true).toBe(true) // placeholder
-  })
+async function createDraft(page, title) {
+  await page.getByRole('button', { name: '+ 新建文章', exact: true }).click()
+  const input = page.getByRole('textbox', { name: '标题', exact: true })
+  await input.waitFor()
+  await input.fill(title)
+}
 
-  it('adds three-image gallery and reorders', () => {
-    // TODO: gallery of 3 images, drag to reorder, verify order in JSON
-    expect(true).toBe(true) // placeholder
-  })
+async function openDraft(page, title) {
+  await page.getByText(title, { exact: true }).click()
+  await page.getByRole('textbox', { name: '标题', exact: true }).waitFor()
+}
 
-  it('pastes image from clipboard', () => {
-    // TODO: simulate clipboard paste → image upload → insert
-    expect(true).toBe(true) // placeholder
-  })
+async function confirmOperation(page, buttonName) {
+  await page.getByRole('button', { name: buttonName, exact: true }).click()
+  await page.getByRole('button', { name: '确定', exact: true }).click()
+  const updated = page.getByText('本地公开博客文件已更新。', { exact: true })
+  const retry = page.getByRole('button', { name: '重试更新公开文件', exact: true })
+  const outcome = await Promise.race([
+    updated.waitFor({ timeout: 15000 }).then(() => 'updated'),
+    retry.waitFor({ timeout: 15000 }).then(() => 'retry'),
+  ])
+  if (outcome === 'retry') {
+    await retry.click()
+    await updated.waitFor({ timeout: 15000 })
+  }
+}
 
-  it('drags image from file system', () => {
-    // TODO: simulate drag-and-drop → upload → insert
-    expect(true).toBe(true) // placeholder
-  })
+suite('Content Studio isolated browser acceptance', () => {
+  it('creates, recovers, publishes, republishes and withdraws a draft', async () => {
+    const page = await newPage()
+    const title = `自动化隔离：完整发布生命周期 ${RUN_ID}`
+    await createDraft(page, title)
+    await page.getByRole('textbox', { name: '摘要', exact: true }).fill('自动化公开版本验证。')
+    await page.getByRole('textbox', { name: '标签', exact: true }).fill('博客, 自动化')
+    await page.locator('.ProseMirror').fill('自动保存的原始正文。')
+    await page.waitForTimeout(2400)
 
-  it('auto-saves after changes', () => {
-    // TODO: type text, wait for debounce, check save indicator
-    expect(true).toBe(true) // placeholder
-  })
+    await page.reload()
+    await openDraft(page, title)
+    await expect(page.locator('.ProseMirror').textContent()).resolves.toContain('自动保存的原始正文。')
+    await confirmOperation(page, '发布')
 
-  it('recovers content after page refresh', () => {
-    // TODO: create draft, edit, refresh page, verify content restored
-    expect(true).toBe(true) // placeholder
-  })
+    await page.locator('.ProseMirror').fill('重新发布后的正文，摘要和标签保留。')
+    await page.waitForTimeout(2400)
+    await confirmOperation(page, '重新发布')
 
-  it('shows conflict error on dual-tab concurrent save', () => {
-    // TODO: open two tabs, save in both, second gets 409
-    expect(true).toBe(true) // placeholder
-  })
+    await page.goto(`${BASE}/#/blog`)
+    const article = page.getByRole('link', { name: new RegExp(title) })
+    await article.waitFor()
+    await expect(article.textContent()).resolves.toContain('自动化公开版本验证。')
+    await expect(article.textContent()).resolves.toContain('博客')
+    await article.click()
+    await expect(page.locator('.ns-content').textContent()).resolves.toContain('重新发布后的正文，摘要和标签保留。')
 
-  it('refuses paste of raw HTML', () => {
-    // TODO: paste <b>HTML</b> → should be stripped to plain text
-    expect(true).toBe(true) // placeholder
-  })
+    await page.goto(`${BASE}/#/content-studio`)
+    await openDraft(page, title)
+    await confirmOperation(page, '撤回')
+    await page.goto(`${BASE}/#/blog`)
+    await page.getByRole('searchbox', { name: '搜索标题或摘要' }).fill(title)
+    await page.getByText('没有匹配的文章', { exact: true }).waitFor()
+    await page.close()
+  }, 120000)
 
-  it('refuses paste of Base64 image', () => {
-    // TODO: paste data:image/png;base64,... → should be rejected
-    expect(true).toBe(true) // placeholder
-  })
+  it('uploads a pasted image, restores it and renders the internal preview', async () => {
+    const page = await newPage()
+    const title = `自动化隔离：剪贴板图片 ${RUN_ID}`
+    await createDraft(page, title)
+    await page.locator('.ProseMirror').fill('图片之前的正文。')
+    await page.locator('.ProseMirror').evaluate((editor) => {
+      const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGM8IRfAwMDAxMDAwMDAAAAPKgE66XdrdQAAAABJRU5ErkJggg=='
+      const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
+      const file = new File([bytes], 'clipboard-valid.png', { type: 'image/png' })
+      const transfer = new DataTransfer()
+      transfer.items.add(file)
+      const event = new Event('paste', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: transfer })
+      editor.dispatchEvent(event)
+    })
+    await page.waitForFunction(() => document.querySelector('.ProseMirror img')?.src.startsWith('blob:'))
+    await page.waitForTimeout(2400)
+
+    await page.reload()
+    await openDraft(page, title)
+    await page.waitForFunction(() => document.querySelector('.ProseMirror img')?.src.startsWith('blob:'))
+    await expect(page.locator('.ProseMirror').textContent()).resolves.toContain('图片之前的正文。')
+    await page.getByRole('button', { name: '预览', exact: true }).click()
+    await page.getByRole('dialog', { name: '发布预览' }).locator('figure img').waitFor()
+    await page.close()
+  }, 60000)
 })

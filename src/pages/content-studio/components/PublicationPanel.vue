@@ -22,6 +22,17 @@
     </div>
 
     <p v-if="error" class="publication-panel__error">{{ error }}</p>
+    <div v-if="buildStatus === 'updated'" class="publication-panel__build-success" role="status">
+      <p>{{ t(keys.publicationBuildUpdated) }}</p>
+      <p>{{ t(keys.publicationBuildPendingDeploy) }}</p>
+    </div>
+    <div v-else-if="buildStatus === 'error'" class="publication-panel__error" role="alert">
+      <p>{{ t(keys.publicationBuildFailed) }}</p>
+      <p v-if="buildError">{{ buildError }}</p>
+      <AppButton size="compact" :disabled="busy" @click="$emit('rebuild')">
+        {{ t(keys.publicationRebuild) }}
+      </AppButton>
+    </div>
 
     <div class="publication-panel__actions">
       <AppButton size="compact" :disabled="busy" @click="$emit('preview')">
@@ -35,6 +46,15 @@
         @click="$emit('publish')"
       >
         {{ t(keys.publicationPublish) }}
+      </AppButton>
+      <AppButton
+        v-if="status === 'PUBLISHED'"
+        variant="primary"
+        size="compact"
+        :disabled="busy"
+        @click="$emit('publish')"
+      >
+        {{ t(keys.publicationRepublish) }}
       </AppButton>
       <AppButton
         v-if="status === 'PUBLISHED'"
@@ -78,6 +98,11 @@ const keys = {
   statusArchived: contentStudioKeys.statusArchived,
   publicationPreview: contentStudioKeys.publicationPreview,
   publicationPublish: contentStudioKeys.publicationPublish,
+  publicationRepublish: contentStudioKeys.publicationRepublish,
+  publicationRebuild: contentStudioKeys.publicationRebuild,
+  publicationBuildUpdated: contentStudioKeys.publicationBuildUpdated,
+  publicationBuildFailed: contentStudioKeys.publicationBuildFailed,
+  publicationBuildPendingDeploy: contentStudioKeys.publicationBuildPendingDeploy,
   publicationWithdraw: contentStudioKeys.publicationWithdraw,
   publicationArchive: contentStudioKeys.publicationArchive,
   publicationRestore: contentStudioKeys.publicationRestore,
@@ -91,11 +116,14 @@ const props = defineProps<{
   publishedAt: string | null
   busy: boolean
   error: string | null
+  buildStatus: 'idle' | 'updated' | 'error'
+  buildError: string | null
 }>()
 
 defineEmits<{
   (e: 'preview'): void
   (e: 'publish'): void
+  (e: 'rebuild'): void
   (e: 'withdraw'): void
   (e: 'archive'): void
   (e: 'restore'): void
@@ -161,6 +189,22 @@ const publishedAtLabel = computed(() => {
   border-color: var(--ns-status-warning-border);
   background: var(--ns-status-warning-bg);
   color: var(--ns-status-warning-text);
+}
+.publication-panel__build-success {
+  padding: 8px 10px;
+  border: var(--ns-line-width) solid var(--ns-status-success-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-status-success-bg);
+  color: var(--ns-color-success);
+  font-size: 13px;
+}
+.publication-panel__build-success p,
+.publication-panel__error p {
+  margin: 0 0 6px;
+}
+.publication-panel__build-success p:last-child,
+.publication-panel__error p:last-child {
+  margin-bottom: 0;
 }
 .publication-panel__error {
   margin: 0;

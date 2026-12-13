@@ -235,6 +235,21 @@ describe('contentViewModel (T040)', () => {
       expect(image.displayWidth).toBe(75)
     }
   })
+
+  it('allows blob media only in the explicit internal preview mode', () => {
+    const node = img(UUID1)
+    delete node.attrs.src
+    const doc = makeDoc([node])
+    expect(() => buildContentViewModel(doc, { mediaResolver: resolveMedia })).toThrow(RenderValidationError)
+    const preview = buildContentViewModel(doc, {
+      mediaResolver: () => 'blob:http://127.0.0.1:5175/preview-id',
+      allowPreviewMedia: true,
+    })
+    expect(preview.blocks[0].kind).toBe('image')
+    if (preview.blocks[0].kind === 'image') {
+      expect(preview.blocks[0].src).toBe('blob:http://127.0.0.1:5175/preview-id')
+    }
+  })
 })
 
 describe('markRenderer (T040)', () => {

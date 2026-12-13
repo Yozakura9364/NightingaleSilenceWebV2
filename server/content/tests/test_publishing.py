@@ -29,6 +29,10 @@ def _doc_with_media(mid):
 class PublishingApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls._old_paths = (
+            storage._S, storage._E, storage._V, storage._L,
+            media._S, media._I, media._L, publishing.PUBLISHED_DIR, audit.AUDIT_DIR,
+        )
         cls._tmp = tempfile.TemporaryDirectory()
         base = Path(cls._tmp.name)
         # Isolate every persistent path from the real workspace.
@@ -55,6 +59,10 @@ class PublishingApiTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        (
+            storage._S, storage._E, storage._V, storage._L,
+            media._S, media._I, media._L, publishing.PUBLISHED_DIR, audit.AUDIT_DIR,
+        ) = cls._old_paths
         cls._tmp.cleanup()
 
     def _h(self):
@@ -111,7 +119,7 @@ class PublishingApiTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201, r.data)
         pub = json.loads(r.data)
         self.assertEqual(pub["entryId"], cid)
-        self.assertEqual(pub["revision"], 1)
+        self.assertEqual(pub["revision"], 2)
         self.assertIsInstance(pub["publicId"], int)
         self.assertRegex(pub["generationHash"], r'^[0-9a-f]{64}$')
         self.assertEqual(pub["publicPath"], f"/data/content/entries/{pub['publicId']}.json")

@@ -8,15 +8,29 @@
 // - media URL / base64 / local-path validation before anything is published
 // - atomic directory swap with last-known-good: on any failure the previous
 //   output tree stays untouched and no .tmp staging dir is left behind
-import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/** Windows file watchers/AV scans can briefly block directory swaps. */
+function renameWithRetry(from, to) {
+  let lastError
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      return renameSync(from, to)
+    } catch (error) {
+      if (!['EPERM', 'EBUSY'].includes(error?.code)) throw error
+      lastError = error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (attempt + 1))
+    }
+  }
+  throw lastError
+}
 import {
   loadSnapshots,
   deriveEntryView,
   deriveIndexView,
-  DEFAULT_MEDIA_HOST,
   resolveMediaHosts,
 } from './lib/public-content-core.mjs'
 
@@ -49,6 +63,17 @@ export function buildPublicContent({ publishedDir, outDir, mediaHost = resolveMe
   }
   const index = deriveIndexView(snapshots)
 
+  // Withdrawing the last publication leaves no public reader data behind.
+  if (entries.length === 0) {
+    try {
+      rmSync(outDir, { recursive: true, force: true })
+      log(`[OK] removed public output (no published entries) -> ${outDir}`)
+      return { ok: true, publicIds: [] }
+    } catch (e) {
+      return { ok: false, error: `cannot remove empty output tree: ${e.message}` }
+    }
+  }
+
   // stage into a sibling temp dir, then atomically swap
   const parent = join(outDir, '..')
   const tmpDir = join(parent, `content.tmp-${process.pid}-${randomBytes(4).toString('hex')}`)
@@ -60,15 +85,40 @@ export function buildPublicContent({ publishedDir, outDir, mediaHost = resolveMe
     }
     writeFileSync(join(tmpDir, 'index.json'), JSON.stringify(index, null, 2) + '\n', 'utf8')
 
-    // last-known-good swap: keep the old tree recoverable until the new one is live
+    // last-known-good swap: keep the old tree recoverable until the new one is live.
+    // Some Windows directory watchers also reject the remove-then-rename path;
+    // in that case fall back to a full backup + file-level staged-tree copy.
+    let copyFallback = false
     if (existsSync(outDir)) {
-      renameSync(outDir, backupDir)
+      try {
+        renameWithRetry(outDir, backupDir)
+      } catch (error) {
+        if (!['EPERM', 'EBUSY'].includes(error?.code)) throw error
+        cpSync(outDir, backupDir, { recursive: true })
+        copyFallback = true
+      }
     }
     try {
-      renameSync(tmpDir, outDir)
+      if (copyFallback) {
+        rmSync(outDir, { recursive: true, force: true })
+        mkdirSync(outDir, { recursive: true })
+        cpSync(tmpDir, outDir, { recursive: true })
+        rmSync(tmpDir, { recursive: true, force: true })
+      } else {
+        renameWithRetry(tmpDir, outDir)
+      }
     } catch (e) {
       // restore previous output, drop staging
-      if (existsSync(backupDir)) renameSync(backupDir, outDir)
+      if (existsSync(backupDir)) {
+        if (copyFallback) {
+          if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true })
+          mkdirSync(outDir, { recursive: true })
+          cpSync(backupDir, outDir, { recursive: true })
+          rmSync(backupDir, { recursive: true, force: true })
+        } else {
+          renameWithRetry(backupDir, outDir)
+        }
+      }
       rmSync(tmpDir, { recursive: true, force: true })
       return { ok: false, error: `cannot activate output tree: ${e.message}` }
     }
@@ -93,8 +143,12 @@ if (isMain) {
   const { resolve } = await import('node:path')
   const root = resolve(import.meta.dirname, '..', '..')
   const r = buildPublicContent({
-    publishedDir: join(root, 'content', 'published'),
-    outDir: join(root, 'public', 'data', 'content'),
+    publishedDir: process.env.CONTENT_PUBLISHED_DIR
+      ? resolve(root, process.env.CONTENT_PUBLISHED_DIR)
+      : join(root, 'content', 'published'),
+    outDir: process.env.CONTENT_PUBLIC_OUTPUT_DIR
+      ? resolve(root, process.env.CONTENT_PUBLIC_OUTPUT_DIR)
+      : join(root, 'public', 'data', 'content'),
     log: (m) => console.log(m),
   })
   if (!r.ok) {

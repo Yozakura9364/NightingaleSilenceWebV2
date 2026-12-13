@@ -7,6 +7,7 @@ import type {
   ContentStudioHealth,
   CreateDraftInput,
   Draft,
+  DraftListFilters,
   DraftListResponse,
   Publication,
   SaveDraftInput
@@ -69,8 +70,15 @@ export class ContentStudioApi {
     return this.request('/health')
   }
 
-  async listDrafts(page = 1, pageSize = 20): Promise<ApiResult<DraftListResponse>> {
-    return this.request(`/drafts?page=${page}&pageSize=${pageSize}`)
+  async listDrafts(
+    page = 1,
+    pageSize = 20,
+    filters: DraftListFilters = {}
+  ): Promise<ApiResult<DraftListResponse>> {
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
+    if (filters.keyword?.trim()) params.set('keyword', filters.keyword.trim())
+    if (filters.status) params.set('status', filters.status)
+    return this.request(`/drafts?${params.toString()}`)
   }
 
   async createDraft(input: CreateDraftInput): Promise<ApiResult<Draft>> {
@@ -117,6 +125,10 @@ export class ContentStudioApi {
       method: 'POST',
       body: JSON.stringify({ expectedRevision })
     })
+  }
+
+  async rebuildPublicContent(): Promise<ApiResult<{ ok: true; skipped?: boolean }>> {
+    return this.request('/public-content/build', { method: 'POST' })
   }
 }
 

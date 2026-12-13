@@ -1,12 +1,21 @@
 """Media upload tests — T018 [US1]."""
 from __future__ import annotations
-import io,json,os,sys,unittest
+import io,json,os,sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent.parent.parent))
-from server.content import config
+from server.content import config,media
 from server.content.media import validate_and_store,MediaValidationError,check_cdn_accessibility
 
 class MediaValidationUnitTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp=tempfile.TemporaryDirectory()
+        self._old_paths=(media._S,media._I,media._L)
+        media._S=Path(self._tmp.name)/"staging"; media._I=media._S/"_media.json"; media._L=media._S/".index.lock"
+
+    def tearDown(self):
+        media._S,media._I,media._L=self._old_paths
+        self._tmp.cleanup()
+
     def test_valid_png(self):
         from PIL import Image
         b=io.BytesIO(); Image.new("RGB",(100,100),"red").save(b,"PNG")
@@ -52,8 +61,16 @@ class MediaValidationUnitTests(unittest.TestCase):
 class MediaApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls._tmp=tempfile.TemporaryDirectory()
+        cls._old_paths=(media._S,media._I,media._L)
+        media._S=Path(cls._tmp.name)/"staging"; media._I=media._S/"_media.json"; media._L=media._S/".index.lock"
         from server.content.app import app as real_app
         cls.app=real_app; real_app.config['TESTING']=True; real_app.config['SERVER_NAME']='127.0.0.1:8770'
+
+    @classmethod
+    def tearDownClass(cls):
+        media._S,media._I,media._L=cls._old_paths
+        cls._tmp.cleanup()
 
     def _h(self): return {'X-Content-Studio-Token':config.get_token(),'Origin':'http://127.0.0.1:5175','Host':'127.0.0.1:8770'}
 

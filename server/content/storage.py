@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any,Dict,Optional
 
 _R=Path(__file__).resolve().parent.parent.parent
-_S=_R/".content-studio"/"drafts"
+_S=Path(os.environ.get("CONTENT_STUDIO_DRAFT_DIR") or _R/".content-studio"/"drafts").resolve()
 _E=_S/"_entries.json"
 _V=_S/"revisions"
 _L=_S/".global.lock"
@@ -99,9 +99,14 @@ def _read_entry(cid):
 
 get_entry=_read_entry
 
-def list_entries(page=1,ps=20):
+def list_entries(page=1,ps=20,keyword="",status=None):
     d=_load()
+    needle=(keyword or "").strip().casefold()
     r=sorted(((k,v) for k,v in d.items() if isinstance(v,dict) and "id" in v),key=lambda x:x[1].get("updatedAt",""),reverse=True)
+    if status:
+        r=[(k,v) for k,v in r if v.get("status")==status]
+    if needle:
+        r=[(k,v) for k,v in r if needle in str(v.get("title") or (v.get("metadata") or {}).get("title") or "").casefold()]
     t=len(r); p=r[(page-1)*ps:page*ps]
     return {"data":[{k:v for k,v in e.items() if k!="document"} for _,e in p],
             "pagination":{"page":page,"pageSize":ps,"totalItems":t,"totalPages":max(1,-(-t//ps))}}

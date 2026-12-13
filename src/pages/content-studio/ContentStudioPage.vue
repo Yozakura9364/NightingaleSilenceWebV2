@@ -4,9 +4,18 @@
       <DraftList
         :drafts="drafts"
         :selectedId="currentDraftId"
+        :keyword="draftKeyword"
+        :status="draftStatus"
+        :page="draftPage"
+        :total-pages="draftPagination.totalPages"
+        :loading="draftsLoading"
+        :load-error="draftsLoadError"
         @create="createDraft"
         @select="selectDraft"
         @remove="deleteDraftById"
+        @update:keyword="draftKeyword = $event"
+        @update:status="draftStatus = $event"
+        @change-page="loadDrafts"
       />
       <div class="studio-main">
         <ContentMetadataPanel v-if="currentDraftId" v-model="metadata" :publicId="publicId" />
@@ -18,8 +27,11 @@
           :publishedAt="publishedAt"
           :busy="pubBusy"
           :error="pubError"
+          :build-status="publicBuildStatus"
+          :build-error="publicBuildError"
           @preview="showPreview = true"
           @publish="onPublish"
+          @rebuild="onRebuildPublicContent"
           @withdraw="onWithdraw"
           @archive="onArchive"
           @restore="onRestore"
@@ -29,6 +41,7 @@
           v-model="editorContent"
           @change="onEditorChange"
           @request-media-insert="showMediaDialog = true"
+          @media-files="insertMediaFiles"
           ref="editorRef"
         />
         <TableToolbar :editor="editorRef?.editor ?? null" />
@@ -44,7 +57,9 @@
         />
         <div class="studio-footer">
           <div class="studio-status">
-            <span v-if="autosave?.saving.value">{{ t(statusKeys.saving) }}</span>
+            <span v-if="mediaUploading">{{ t(statusKeys.uploading) }}</span>
+            <span v-else-if="mediaUploadError" class="error" role="alert">{{ mediaUploadError }}</span>
+            <span v-else-if="autosave?.saving.value">{{ t(statusKeys.saving) }}</span>
             <span v-else-if="autosave?.error.value" class="error">{{ autosave.error.value }}</span>
             <span v-else-if="autosave?.lastSaved.value"
               >{{ t(statusKeys.saved) }} {{ autosave.lastSaved.value.toLocaleTimeString() }}</span
@@ -91,6 +106,7 @@
 
 <script setup lang="ts">
 import { ref, watch, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { useLocale } from '@/stores/locale'
 import { contentStudioKeys } from '@/locales/keys/content'
 import AppButton from '@/components/AppButton.vue'
@@ -112,8 +128,9 @@ import MediaInsertDialog from './components/MediaInsertDialog.vue'
 import ExportDialog from './components/ExportDialog.vue'
 import { ContentStudioApi } from '@/services/contentStudio/contentStudioApi'
 import { contentStudioToken } from '@/config/env'
-import type { ContentStatus } from '@/services/contentStudio/contentStudioTypes'
+import type { ContentStatus, DraftSummary } from '@/services/contentStudio/contentStudioTypes'
 import { useDraftAutosave } from './composables/useDraftAutosave'
+import { useContentMediaUpload } from './composables/useContentMediaUpload'
 import type { AutosaveState } from './composables/useDraftAutosave'
 import { extractEditorDoc, buildSaveDraftBody } from './helpers/contentDocumentHelpers'
 import { toCanonicalDocument } from '@/lib/content/editor/toCanonicalDocument'
@@ -139,13 +156,21 @@ const statusKeys = {
   saving: contentStudioKeys.saving,
   saved: contentStudioKeys.saved,
   insertImage: contentStudioKeys.insertImage,
+  uploading: contentStudioKeys.uploading,
   exportTitle: contentStudioKeys.exportTitle
 }
 
 const token = contentStudioToken
 const api = new ContentStudioApi(token)
+const { uploading: mediaUploading, error: mediaUploadError, upload: uploadMedia } = useContentMediaUpload()
 
-const drafts = ref<Array<{ id: string; title?: string; status?: string; updatedAt?: string }>>([])
+const drafts = ref<DraftSummary[]>([])
+const draftKeyword = ref('')
+const draftStatus = ref<'ALL' | ContentStatus>('ALL')
+const draftPage = ref(1)
+const draftPagination = ref({ page: 1, pageSize: 20, totalItems: 0, totalPages: 1 })
+const draftsLoading = ref(false)
+const draftsLoadError = ref(false)
 const currentDraftId = ref<string | null>(null)
 const editorContent = ref<BareDoc | null>(null)
 const metadata = ref<{ title: string; summary?: string; tags?: string[]; coverMediaId?: string }>({
@@ -160,6 +185,8 @@ const showExportDialog = ref(false)
 const showPreview = ref(false)
 const pubBusy = ref(false)
 const pubError = ref<string | null>(null)
+const publicBuildStatus = ref<'idle' | 'updated' | 'error'>('idle')
+const publicBuildError = ref<string | null>(null)
 const galleryState = ref<GalleryState | null>(null)
 // draftId → session gid (in-memory; re-derived on load when doc has gallery)
 const sessionGids = new Map<string, string>()
@@ -245,7 +272,10 @@ const previewViewModel = computed<SafeDocumentViewModel | null>(() => {
         schemaVersion: 'content.document.v1',
         doc: toCanonicalDocument(currentDoc() as any) as unknown as ContentDocument['doc']
       },
-      { mediaResolver: (mediaId: string) => getPreviewUrl(mediaId) ?? null }
+      {
+        mediaResolver: (mediaId: string) => getPreviewUrl(mediaId) ?? null,
+        allowPreviewMedia: true
+      }
     )
   } catch {
     return null
@@ -313,9 +343,24 @@ function setGalleryLayout(layout: string) {
 }
 
 // ---- Draft management ----
-async function loadDrafts() {
-  const r = await api.listDrafts()
-  if (r.ok) drafts.value = r.data.data
+async function loadDrafts(page = draftPage.value) {
+  draftsLoading.value = true
+  draftsLoadError.value = false
+  try {
+    const r = await api.listDrafts(page, 20, {
+      keyword: draftKeyword.value,
+      status: draftStatus.value === 'ALL' ? undefined : draftStatus.value
+    })
+    if (r.ok) {
+      drafts.value = r.data.data
+      draftPagination.value = r.data.pagination
+      draftPage.value = page
+    } else {
+      draftsLoadError.value = true
+    }
+  } finally {
+    draftsLoading.value = false
+  }
 }
 
 async function refreshDrafts() {
@@ -337,31 +382,39 @@ function entryStateFromResult(r: any) {
 }
 
 async function createDraft() {
+  if (autosave && !(await autosave.flushNow())) return
   const doc = { schemaVersion: 'content.document.v1', doc: { type: 'doc', content: [] } }
-  const r = await api.createDraft({ metadata: { title: '新建文章', tags: [] }, document: doc })
+  const r = await api.createDraft({ metadata: { title: t(contentStudioKeys.newDraft), tags: [] }, document: doc })
   if (r.ok) {
-    drafts.value.unshift(r.data)
+    await autosave?.dispose(false)
     currentDraftId.value = r.data.id
     editorContent.value = extractEditorDoc(r.data.document as any)
     metadata.value = metaFromResult(r.data)
     publicId.value = r.data.publicId
     entryStateFromResult(r.data)
     pubError.value = null
+    publicBuildStatus.value = 'idle'
+    publicBuildError.value = null
     galleryState.value = null
-    setupAutosave()
-    if (autosave) autosave.revision.value = r.data.revision
+    setupAutosave(r.data.revision)
+    await loadDrafts(1)
   }
 }
 
 async function selectDraft(id: string) {
+  if (id === currentDraftId.value) return
+  if (autosave && !(await autosave.flushNow())) return
   const r = await api.getDraft(id)
   if (r.ok) {
+    await autosave?.dispose(false)
     currentDraftId.value = id
     let bare = extractEditorDoc(r.data.document as any)
     metadata.value = metaFromResult(r.data)
     publicId.value = r.data.publicId
     entryStateFromResult(r.data)
     pubError.value = null
+    publicBuildStatus.value = 'idle'
+    publicBuildError.value = null
     // Re-derive gallery state on load: gallery node → adopt first gallery;
     // single standalone image matching persisted pending → adopt as candidate.
     const sessGid = sessionGids.get(id) || makeGid()
@@ -370,7 +423,7 @@ async function selectDraft(id: string) {
     galleryState.value = derived.state
     if (derived.state) rememberGid(id, derived.state.gid)
     editorContent.value = bare
-    setupAutosave()
+    setupAutosave(r.data.revision)
     loadPreviews(bare)
   }
 }
@@ -385,6 +438,7 @@ async function deleteDraftById(id: string) {
   if (r.ok) {
     drafts.value = drafts.value.filter((d) => d.id !== id)
     if (currentDraftId.value === id) {
+      await autosave?.dispose(false)
       currentDraftId.value = null
       editorContent.value = null
       galleryState.value = null
@@ -399,16 +453,16 @@ async function deleteDraftById(id: string) {
   }
 }
 
-function setupAutosave() {
+function setupAutosave(initialRevision: number) {
   autosave = useDraftAutosave(
     currentDraftId,
-    async (document, expectedRevision, meta) => {
+    async (id, document, expectedRevision, meta) => {
       const body = buildSaveDraftBody(
         document as BareDoc,
-        (meta as any) || { title: metadata.value.title, tags: [] },
+        (meta as any) || metadata.value,
         expectedRevision
       )
-      const r = await api.saveDraft(currentDraftId.value!, body as any)
+      const r = await api.saveDraft(id, body as any)
       if (!r.ok) throw r.error
       return { revision: r.data.revision }
     },
@@ -418,19 +472,7 @@ function setupAutosave() {
       return { revision: r.data.revision, document: r.data.document }
     }
   )
-  autosave.recover().then(async (result: any) => {
-    let bare = extractEditorDoc(result)
-    if (bare.content?.length > 0) {
-      const id = currentDraftId.value || ''
-      const sessGid = sessionGids.get(id) || makeGid()
-      const derived = deriveGalleryOnLoad(bare, sessGid, loadPending(id))
-      bare = derived.doc
-      galleryState.value = derived.state
-      if (derived.state) rememberGid(id, derived.state.gid)
-      editorContent.value = bare
-      await loadPreviews(bare)
-    }
-  })
+  autosave.revision.value = initialRevision
 }
 
 function onEditorChange() {
@@ -438,10 +480,28 @@ function onEditorChange() {
 }
 
 function insertSingleImage(mediaId: string, attrs: Record<string, unknown>) {
-  const doc = currentDoc()
-  doc.content.push({ type: 'image', attrs: { mediaId, ...attrs } })
-  commitDoc(doc)
+  const editor = editorRef.value?.editor
+  if (editor) {
+    editor.chain().focus().insertContent({ type: 'image', attrs: { mediaId, ...attrs } }).run()
+    nextTick(() => loadPreviews(currentDoc()))
+  } else {
+    const doc = currentDoc()
+    doc.content.push({ type: 'image', attrs: { mediaId, ...attrs } })
+    commitDoc(doc)
+  }
   showMediaDialog.value = false
+}
+
+async function insertMediaFiles(files: File[]) {
+  for (const file of files) {
+    const uploaded = await uploadMedia(file)
+    if (!uploaded) break
+    insertSingleImage(uploaded.id, {
+      alt: uploaded.publicObjectKey || '',
+      align: 'center',
+      displayWidth: 75
+    })
+  }
 }
 
 // ---- Publication actions (T046) ----
@@ -461,6 +521,29 @@ function describePublishError(code: string): string {
   return t(publishErrorKeyMap[code] ?? contentStudioKeys.publicationOperationFailed)
 }
 
+async function updatePublicFiles(): Promise<boolean> {
+  const r = await api.rebuildPublicContent()
+  if (r.ok) {
+    publicBuildStatus.value = 'updated'
+    publicBuildError.value = null
+    return true
+  }
+  publicBuildStatus.value = 'error'
+  publicBuildError.value = r.error.error.message
+  return false
+}
+
+async function onRebuildPublicContent() {
+  if (pubBusy.value) return
+  pubBusy.value = true
+  publicBuildStatus.value = 'idle'
+  try {
+    await updatePublicFiles()
+  } finally {
+    pubBusy.value = false
+  }
+}
+
 async function onPublish() {
   if (!currentDraftId.value || pubBusy.value) return
   const confirmed = await dialog.confirm(
@@ -470,6 +553,8 @@ async function onPublish() {
   if (!confirmed) return
   pubBusy.value = true
   pubError.value = null
+  publicBuildStatus.value = 'idle'
+  publicBuildError.value = null
   try {
     if (autosave && !(await autosave.flushNow())) {
       pubError.value = t(contentStudioKeys.publicationSaveFirst)
@@ -482,6 +567,7 @@ async function onPublish() {
       publishedAt.value = r.data.publishedAt
       if (autosave) autosave.revision.value = r.data.revision
       refreshDrafts()
+      await updatePublicFiles()
     } else {
       pubError.value = describePublishError(r.error.error.code)
     }
@@ -499,7 +585,13 @@ async function onWithdraw() {
   if (!confirmed) return
   pubBusy.value = true
   pubError.value = null
+  publicBuildStatus.value = 'idle'
+  publicBuildError.value = null
   try {
+    if (autosave && !(await autosave.flushNow())) {
+      pubError.value = t(contentStudioKeys.publicationSaveFirst)
+      return
+    }
     const r = await api.withdrawPublication(currentDraftId.value)
     if (r.ok) {
       status.value = 'DRAFT'
@@ -511,6 +603,7 @@ async function onWithdraw() {
         if (autosave) autosave.revision.value = g.data.revision
       }
       refreshDrafts()
+      await updatePublicFiles()
     } else {
       pubError.value = describePublishError(r.error.error.code)
     }
@@ -528,6 +621,8 @@ async function onArchive() {
   if (!confirmed) return
   pubBusy.value = true
   pubError.value = null
+  publicBuildStatus.value = 'idle'
+  publicBuildError.value = null
   try {
     if (autosave && !(await autosave.flushNow())) {
       pubError.value = t(contentStudioKeys.publicationSaveFirst)
@@ -539,6 +634,7 @@ async function onArchive() {
       publishedAt.value = null
       if (autosave) autosave.revision.value = r.data.revision
       refreshDrafts()
+      await updatePublicFiles()
     } else {
       pubError.value = describePublishError(r.error.error.code)
     }
@@ -556,6 +652,8 @@ async function onRestore() {
   if (!confirmed) return
   pubBusy.value = true
   pubError.value = null
+  publicBuildStatus.value = 'idle'
+  publicBuildError.value = null
   try {
     const r = await api.restoreDraft(currentDraftId.value, autosave?.revision.value ?? 0)
     if (r.ok) {
@@ -578,13 +676,35 @@ function onBeforeUnload(e: BeforeUnloadEvent) {
   }
 }
 
+onBeforeRouteLeave(async () => {
+  if (!autosave) return true
+  return autosave.flushNow()
+})
+
 onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeunload', onBeforeUnload)
+  if (draftFilterTimer) clearTimeout(draftFilterTimer)
+  void autosave?.dispose(false)
+})
+
+let draftFilterTimer: ReturnType<typeof setTimeout> | null = null
+watch([draftKeyword, draftStatus], () => {
+  if (draftFilterTimer) clearTimeout(draftFilterTimer)
+  draftFilterTimer = setTimeout(() => {
+    draftFilterTimer = null
+    void loadDrafts(1)
+  }, 250)
+})
 
 loadDrafts()
 watch(
   metadata,
   (val) => {
+    if (currentDraftId.value) {
+      const current = drafts.value.find((draft) => draft.id === currentDraftId.value)
+      if (current) current.title = val.title
+    }
     if (autosave && editorContent.value) autosave.markDirty(editorContent.value, val)
   },
   { deep: true }

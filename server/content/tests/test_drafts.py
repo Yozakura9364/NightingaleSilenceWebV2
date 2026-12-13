@@ -1,9 +1,9 @@
 """Draft API tests — T017 [US1]."""
 from __future__ import annotations
-import json,os,sys,unittest
+import json,os,sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent.parent.parent))
-from server.content import config
+from server.content import config,storage
 
 VALID_DOC={"schemaVersion":"content.document.v1","doc":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}}
 META={"title":"Test","tags":["test"]}
@@ -11,8 +11,18 @@ META={"title":"Test","tags":["test"]}
 class DraftApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls._tmp=tempfile.TemporaryDirectory()
+        cls._old_paths=(storage._S,storage._E,storage._V,storage._L)
+        base=Path(cls._tmp.name)
+        storage._S=base/"drafts"; storage._E=storage._S/"_entries.json"
+        storage._V=storage._S/"revisions"; storage._L=storage._S/".global.lock"
         from server.content.app import app as real_app
         cls.app=real_app; real_app.config['TESTING']=True; real_app.config['SERVER_NAME']='127.0.0.1:8770'
+
+    @classmethod
+    def tearDownClass(cls):
+        storage._S,storage._E,storage._V,storage._L=cls._old_paths
+        cls._tmp.cleanup()
 
     def _h(self): return {'X-Content-Studio-Token':config.get_token(),'Origin':'http://127.0.0.1:5175','Host':'127.0.0.1:8770'}
     def _post(self,p,d,**x):
