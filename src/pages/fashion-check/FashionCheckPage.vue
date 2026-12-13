@@ -24,15 +24,11 @@
         </div>
         <div v-else key="content" class="fashion-check-page__content">
           <div v-if="activeTab === 'solutions' && week" class="fashion-check-page__week">
-            <span>{{ t(keys.theme) }}</span>
-            <strong>{{ localizedTheme }}</strong>
-            <time v-if="challengePeriod">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3.5" y="5" width="17" height="16" rx="2" />
-                <path d="M8 3v4m8-4v4M4 10h16M8 14h1m3 0h1m3 0h.1M8 17h1m3 0h1" />
-              </svg>
-              {{ challengePeriod }}
-            </time>
+            <strong>
+              <span v-if="issueNumber">#{{ issueNumber }}</span>
+              {{ localizedTheme }}
+            </strong>
+            <time v-if="challengePeriod">{{ challengePeriod }}</time>
           </div>
           <RouterView v-slot="{ Component }">
             <FashionCheckSolutionsView
@@ -88,6 +84,12 @@ const activeTab = computed(
     Object.entries(tabRoutes).find(([, path]) => router.resolve(path).name === route.name)?.[0] ??
     'solutions'
 )
+const internationalIssue = computed(
+  () => week.value?.globalIssue ?? week.value?.referenceShowcase?.globalIssue
+)
+const issueNumber = computed(() =>
+  current.value === 'zh-CN' ? week.value?.cnIssue : internationalIssue.value
+)
 const challengePeriod = computed(() => {
   const challengeWindow = week.value?.challengeWindow
   if (!challengeWindow) return ''
@@ -98,7 +100,7 @@ const challengePeriod = computed(() => {
 // 主题名本地化：localeCatalog.themes[globalIssue] → 当前语言名；法德暂回退英文。
 const localizedTheme = computed(() => {
   const fallback = week.value?.theme ?? ''
-  const issue = String(week.value?.referenceShowcase?.globalIssue ?? '')
+  const issue = String(internationalIssue.value ?? '')
   const themeNames = localeCatalog.value?.themes?.[issue]
   if (!themeNames) return fallback
   const themeLocale = current.value === 'fr' || current.value === 'de' ? 'en' : current.value
@@ -221,32 +223,27 @@ onMounted(async () => {
 }
 .fashion-check-page__week {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  color: var(--fashion-muted);
-  font-size: 14px;
+  align-items: baseline;
+  gap: 4px 14px;
 }
 .fashion-check-page__week strong {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   font: 700 21px/1.4 var(--ns-font-ui);
   color: var(--ns-color-text);
   overflow-wrap: anywhere;
 }
-.fashion-check-page__week time {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  white-space: nowrap;
-  font: 600 15px var(--ns-font-data);
+.fashion-check-page__week strong span {
   color: var(--fashion-ink);
+  font: 700 17px var(--ns-font-data);
+  white-space: nowrap;
 }
-.fashion-check-page__week svg {
-  width: 18px;
-  fill: none;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke: currentColor;
+.fashion-check-page__week time {
+  color: var(--fashion-muted);
+  font: 600 15px var(--ns-font-data);
+  white-space: nowrap;
 }
 @media (max-width: 760px) {
   .fashion-check-page__shell {
@@ -268,17 +265,15 @@ onMounted(async () => {
     height: 36px;
   }
   .fashion-check-page__week {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    font-size: 13px;
+    column-gap: 10px;
   }
   .fashion-check-page__week strong {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: 19px;
+    gap: 8px;
+    font-size: clamp(16px, 4.7vw, 18px);
   }
+  .fashion-check-page__week strong span,
   .fashion-check-page__week time {
-    font-size: 14px;
+    font-size: clamp(13px, 3.7vw, 14px);
   }
 }
 

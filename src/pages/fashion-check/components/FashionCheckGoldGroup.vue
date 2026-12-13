@@ -5,14 +5,16 @@
         <span>{{ slotLabel }}</span>
         <strong v-if="tag">{{ tag }}</strong>
       </component>
-      <span class="fashion-gold-group__score">
-        <svg viewBox="0 0 20 22" aria-hidden="true">
-          <path d="M5 13 3 21l4-2 2 2 1-6 1 6 2-2 4 2-2-8" fill="currentColor" />
-          <circle cx="10" cy="8" r="7" fill="var(--ns-color-warning)" stroke="currentColor" />
-          <path d="m10 3.8 1.3 2.7 3 .5-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3L5.7 7l3-.5z" fill="currentColor" />
-        </svg>
-        {{ t(keys.gold) }} +{{ points }}
-      </span>
+      <svg
+        class="fashion-gold-group__medal"
+        viewBox="0 0 20 22"
+        role="img"
+        :aria-label="`${t(keys.gold)} +${points}`"
+      >
+        <path d="M5 13 3 21l4-2 2 2 1-6 1 6 2-2 4 2-2-8" fill="currentColor" />
+        <circle cx="10" cy="8" r="7" fill="var(--ns-color-warning)" stroke="currentColor" />
+        <path d="m10 3.8 1.3 2.7 3 .5-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3L5.7 7l3-.5z" fill="currentColor" />
+      </svg>
     </header>
     <div class="fashion-gold-group__items">
       <slot />
@@ -38,10 +40,11 @@ const { t } = useLocale()
   border-top: var(--fashion-line);
 }
 .fashion-gold-group header {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 8px;
   padding: 18px 16px;
   background: var(--fashion-tint);
   border-right: var(--fashion-line);
@@ -61,18 +64,9 @@ const { t } = useLocale()
   color: var(--ns-color-text);
   font-size: 16px;
 }
-.fashion-gold-group__score {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--ns-color-warning) 45%, var(--ns-color-text));
-  white-space: nowrap;
-}
-.fashion-gold-group__score svg {
+.fashion-gold-group__medal {
   width: 16px;
-  flex: none;
+  color: color-mix(in srgb, var(--ns-color-warning) 45%, var(--ns-color-text));
 }
 .fashion-gold-group__items {
   display: grid;
@@ -86,9 +80,6 @@ const { t } = useLocale()
     grid-template-columns: minmax(0, 1fr);
   }
   .fashion-gold-group header {
-    align-items: center;
-    justify-content: space-between;
-    flex-direction: row;
     border-right: none;
     padding: 12px 14px;
   }
