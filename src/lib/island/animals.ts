@@ -63,10 +63,10 @@ export function formatSpawnWindow(spawnHour: number, durationHours: number): str
 
 /**
  * ET 分钟数 → 现实时长倒计时文本（如 `3分20秒` / `1时02分`）。
- * 1 ET 分钟 = 175 现实秒；倒计时用现实分秒比 ET 抽象钟面直观。
+ * 1 ET 小时 = 175 现实秒。传入的是 ET 分钟，换算完再取整。
  */
 export function formatRealDuration(eorzeaMinutes: number): string {
-  const totalSeconds = Math.max(0, Math.round(eorzeaMinutes * EORZEA_HOUR_SECONDS))
+  const totalSeconds = Math.max(0, Math.round((eorzeaMinutes * EORZEA_HOUR_SECONDS) / 60))
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
   if (minutes >= 60) {
