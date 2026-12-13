@@ -58,6 +58,7 @@ const FORBIDDEN_GLAMOUR_PATH_PARTS = [
 ]
 
 const FORBIDDEN_DIST_FILE_PATTERNS = [
+  /(?:^|\/)icon-hd-list\.json$/i,
   /(?:^|\/)fitting-room(?:\/|$)/i,
   /\.bak(?:[.-]|$)/i,
   /(?:^|\/)yoine?-1(?:-[\w-]+)?\.webp$/i,

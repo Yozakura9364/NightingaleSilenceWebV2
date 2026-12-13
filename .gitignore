@@ -94,5 +94,10 @@ vite.config.ts.bak-*
 /dbg_*.png
 /dbg_*.webp
 
+# Local furniture and mobile regression outputs
+/tasks/furniture-*.png
+/tasks/mobile-fix-*.png
+/tasks/mobile-fix-metrics.json
+
 # local agent tooling
 /.openchamber/
