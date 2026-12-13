@@ -6,18 +6,14 @@ import ts from 'typescript'
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)))
 const srcDir = join(rootDir, 'src')
 const localeDir = join(srcDir, 'locales')
-const moduleNames = [
-  'core',
-  'home',
-  'plate',
-  'glamour',
-  'armoire',
-  'silence',
-  'styleLab',
-  'island',
-  'gearCoffer',
-  'furniture'
-]
+const moduleNames = (await readdir(join(localeDir, 'modules')))
+  .filter((name) => name.endsWith('.ts') && !name.endsWith('.d.ts'))
+  .map((name) => name.slice(0, -3))
+  .sort()
+const keyOverrides = new Map([
+  ['contentStudio', { file: 'content', variable: 'contentStudioKeys' }],
+  ['publicBlog', { file: 'publicBlog', variable: 'publicBlogKeys' }]
+])
 const errors = []
 const messageOwners = new Map()
 let messageCount = 0
@@ -25,9 +21,10 @@ let textKeyCount = 0
 
 for (const moduleName of moduleNames) {
   const messageFile = join(localeDir, 'modules', `${moduleName}.ts`)
-  const keyFile = join(localeDir, 'keys', `${moduleName}.ts`)
+  const override = keyOverrides.get(moduleName)
+  const keyFile = join(localeDir, 'keys', `${override?.file ?? moduleName}.ts`)
   const messageVariable = `${moduleName}UiMessages`
-  const keyVariable = `${moduleName}TextKeys`
+  const keyVariable = override?.variable ?? `${moduleName}TextKeys`
   const messageKeys = await readObjectPropertyNames(messageFile, messageVariable)
   const textKeys = await readTextKeyValues(keyFile, keyVariable)
   const messageSet = new Set(messageKeys)
@@ -80,7 +77,7 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `UI locale modules passed: ${messageCount} messages, ${textKeyCount} registered text keys.`
+  `UI locale modules passed: ${moduleNames.length} modules, ${messageCount} messages, ${textKeyCount} registered text keys.`
 )
 
 async function readObjectPropertyNames(filePath, variableName) {

@@ -1,6 +1,5 @@
 // Content studio localization keys — T031 [US1]
 export const contentStudioKeys = {
-  editorPlaceholder: 'contentStudio.editorPlaceholder',
   saving: 'contentStudio.saving',
   saved: 'contentStudio.saved',
   saveFailed: 'contentStudio.saveFailed',
@@ -99,14 +98,15 @@ export const contentStudioKeys = {
   exportLossHeading: 'contentStudio.export.lossHeading',
   exportLossNone: 'contentStudio.export.lossNone',
   // Loss message keys (also used by serializeNgaBbcode.messageKey)
-  lossUnknownNode: 'contentStudio.export.loss.unknownNode',
-  lossHeadingDegraded: 'contentStudio.export.loss.headingDegraded',
-  lossTextAlignDegraded: 'contentStudio.export.loss.textAlignDegraded',
-  lossCaptionAsText: 'contentStudio.export.loss.captionAsText',
-  lossGalleryFlattened: 'contentStudio.export.loss.galleryFlattened',
-  lossTableHeaderDegraded: 'contentStudio.export.loss.tableHeaderDegraded',
-  lossTableSpanDegraded: 'contentStudio.export.loss.tableSpanDegraded',
-  lossUnstableImageUrl: 'contentStudio.export.loss.unstableImageUrl',
+  lossUnknownNode: 'contentStudio.export.loss.unknown-node',
+  lossUnknownMark: 'contentStudio.export.loss.unknown-mark',
+  lossHeadingDegraded: 'contentStudio.export.loss.heading-degraded',
+  lossTextAlignDegraded: 'contentStudio.export.loss.text-align-degraded',
+  lossCaptionAsText: 'contentStudio.export.loss.caption-as-text',
+  lossGalleryFlattened: 'contentStudio.export.loss.gallery-flattened',
+  lossGalleryLayoutDegraded: 'contentStudio.export.loss.gallery-layout-degraded',
+  lossTableHeaderDegraded: 'contentStudio.export.loss.table-header-degraded',
+  lossUnstableImageUrl: 'contentStudio.export.loss.unstable-image-url',
   // Publication (T046)
   publicationTitle: 'contentStudio.publication.title',
   statusDraft: 'contentStudio.status.draft',

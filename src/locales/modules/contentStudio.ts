@@ -156,6 +156,12 @@ export const contentStudioUiMessages: UiMessageMap = {
     ja: '新規作成',
     ko: '새 글'
   }),
+  'contentStudio.newDraft': msg({
+    zh: '新建文章',
+    en: 'New Draft',
+    ja: '新規作成',
+    ko: '새 글'
+  }),
   'contentStudio.editorLoading': msg({
     zh: '加载编辑器中…',
     en: 'Loading editor…',
