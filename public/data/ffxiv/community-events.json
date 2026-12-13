@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-09-17T08:39:19Z",
+  "updatedAt": "2026-11-16T00:00:00+08:00",
   "events": [
     {
       "id": "fanfestival-2026-store-sale",
@@ -26,6 +26,15 @@
       "url": "https://actff1.web.sdo.com/20260704_CardBill/index.html#/index",
       "startsAt": "2026-07-25T18:00:00+08:00",
       "endsAt": "2027-02-01T14:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn"
+    },
+    {
+      "id": "756pvp",
+      "title": "7.56版本（PVP通行证结束）",
+      "url": "https://nightingalesilence.com",
+      "startsAt": "2026-08-01T00:00:00+08:00",
+      "endsAt": "2026-09-08T18:00:00+08:00",
       "timezone": "Asia/Shanghai",
       "region": "cn"
     },
@@ -57,15 +66,6 @@
       "region": "cn"
     },
     {
-      "id": "756pvp",
-      "title": "7.56版本（PVP通行证结束）",
-      "url": "https://nightingalesilence.com",
-      "startsAt": "2026-08-01T00:00:00+08:00",
-      "endsAt": "2026-09-08T18:00:00+08:00",
-      "timezone": "Asia/Shanghai",
-      "region": "cn"
-    },
-    {
       "id": "2026",
       "title": "新生庆典 2026",
       "url": "https://actff1.web.sdo.com/project/20260817The_Rising/7rzrnb48uiw9/index.html",
@@ -80,6 +80,42 @@
       "url": "http://ff.sdo.com/web8/index.html#/newstab/newscont/393210",
       "startsAt": "2026-09-24T16:00:00+08:00",
       "endsAt": "2026-10-13T22:59:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "common"
+    },
+    {
+      "id": "evt-2821f1b2dbbd",
+      "title": "糖豆人复刻",
+      "url": "http://ff.sdo.com/web8/index.html#/newstab/newscont/393660",
+      "startsAt": "2026-10-07T16:00:00+08:00",
+      "endsAt": "2026-10-27T22:59:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "common"
+    },
+    {
+      "id": "evt-3a502ece3659",
+      "title": "守护天节",
+      "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/393960",
+      "startsAt": "2026-10-15T16:00:00+08:00",
+      "endsAt": "2026-11-02T22:59:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "common"
+    },
+    {
+      "id": "mogkey-ff7remake-crossover-2026",
+      "title": "魔光键影（结束时间8.0更新前）",
+      "url": "https://actff1.web.sdo.com/project/20261014keybound_brawler/o48khqshmn6e/mob.html",
+      "startsAt": "2026-10-28T16:00:00+08:00",
+      "endsAt": "2026-12-31T23:59:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn"
+    },
+    {
+      "id": "ff16-crossover-2026",
+      "title": "《FF14》x《FF16》联动复刻「纵使前路狱火焰毒」",
+      "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/395456",
+      "startsAt": "2026-11-18T16:00:00+08:00",
+      "endsAt": "2026-12-09T22:59:00+08:00",
       "timezone": "Asia/Shanghai",
       "region": "common"
     }
