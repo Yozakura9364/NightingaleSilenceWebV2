@@ -23,7 +23,7 @@ async function saveScreenshot(page, name) {
   if (!SAVE_SCREENSHOTS) return
   await expect
     .poll(() =>
-      page.locator('.ffxiv-tool-workspace').evaluate((element) => getComputedStyle(element).opacity)
+      page.locator('.housing-page').evaluate((element) => getComputedStyle(element).opacity)
     )
     .toBe('1')
   await page.waitForLoadState('networkidle')
@@ -34,6 +34,8 @@ async function saveScreenshot(page, name) {
 // expect.poll 默认只等 1s；页面有入场动画且用例共享浏览器，统一放宽到 5s，
 // 避免偶发超时（超时的轮询会在页面关闭后残留为未处理拒绝，盖住真实失败原因）。
 const POLL = { timeout: 5000 }
+// 真实图标来自外部 CDN，和本地 UI 挂载使用不同的超时。
+const IMAGE_POLL = { timeout: 30000 }
 
 async function expectVisible(locator) {
   await expect.poll(() => locator.isVisible(), POLL).toBe(true)
@@ -55,7 +57,7 @@ async function openCatalog(page) {
   const response = page.waitForResponse(
     (entry) => entry.url().endsWith('/data/ffxiv/furniture/catalog.json') && entry.ok()
   )
-  await page.goto(`${BASE_URL}/#/ffxiv/furniture`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${BASE_URL}/#/ffxiv/housing/furniture`, { waitUntil: 'domcontentloaded' })
   await response
   await page.locator('.furniture-card').first().waitFor()
   await expect.poll(() => page.locator('.furniture-card').count()).toBe(24)
@@ -67,7 +69,7 @@ async function openCatalog(page) {
           .locator('.furniture-card img')
           .first()
           .evaluate((image) => image.naturalWidth),
-      { timeout: 15000 }
+      IMAGE_POLL
     )
     .toBeGreaterThan(0)
 }
@@ -105,8 +107,7 @@ suite('furniture catalog browser workflow', () => {
       const catalog = await catalogResponse.json()
       const craftItem = catalog.items.find((item) => item.acquisitionKinds.includes('craft'))
       expect(craftItem).toBeTruthy()
-      // 桌面端顶部不设工具条：结果数在筛选面板标题行，第一张卡片紧贴结果区内边距，
-      // 筛选按钮不渲染、不占位。
+      // 外层间距由房屋页统一提供，首张卡片与筛选栏顶端对齐，不再叠加工具栏或内边距。
       expect(
         await page.evaluate(() => {
           const results = document.querySelector('.furniture-browser__results')
@@ -121,6 +122,9 @@ suite('furniture catalog browser workflow', () => {
               firstCard.getBoundingClientRect().top - results.getBoundingClientRect().top
             ),
             resultsPaddingTop: parseFloat(getComputedStyle(results).paddingTop),
+            aligned:
+              firstCard.getBoundingClientRect().top ===
+              document.querySelector('.furniture-browser__sidebar').getBoundingClientRect().top,
             countInsideHeading: heading.contains(count),
             countText: count.textContent.replace(/\s+/g, ''),
             headingCount: heading.querySelectorAll('.furniture-browser__count').length
@@ -129,8 +133,9 @@ suite('furniture catalog browser workflow', () => {
       ).toEqual({
         toolbarCount: 0,
         filterButtonTakesSpace: false,
-        cardTopOffset: 16,
-        resultsPaddingTop: 16,
+        cardTopOffset: 0,
+        resultsPaddingTop: 0,
+        aligned: true,
         countInsideHeading: true,
         countText: `${catalog.items.length}件结果`,
         headingCount: 1
@@ -155,7 +160,9 @@ suite('furniture catalog browser workflow', () => {
       expect(page.url()).toContain(`item=${craftItem.itemId}`)
       const detailIcon = dialog.locator('.furniture-detail__media img')
       await expectVisible(detailIcon)
-      await expect.poll(() => detailIcon.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
+      await expect
+        .poll(() => detailIcon.evaluate((image) => image.naturalWidth), IMAGE_POLL)
+        .toBeGreaterThan(0)
       await saveScreenshot(page, 'detail')
 
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -261,8 +268,12 @@ suite('furniture catalog browser workflow', () => {
       await plainCard.waitFor()
       expect(await plainCard.locator('.furniture-card__shot').count()).toBe(0)
       await expect
-        .poll(() =>
-          plainCard.locator('.furniture-card__fallback img').evaluate((image) => image.naturalWidth)
+        .poll(
+          () =>
+            plainCard
+              .locator('.furniture-card__fallback img')
+              .evaluate((image) => image.naturalWidth),
+          IMAGE_POLL
         )
         .toBeGreaterThan(0)
       await saveScreenshot(page, 'desktop-icon-fallback')
@@ -378,9 +389,7 @@ suite('furniture catalog browser workflow', () => {
       // 入场动画期间 hover 可能被布局位移吃掉，先等动画结束。
       await expect
         .poll(() =>
-          page
-            .locator('.ffxiv-tool-workspace')
-            .evaluate((element) => getComputedStyle(element).opacity)
+          page.locator('.housing-page').evaluate((element) => getComputedStyle(element).opacity)
         )
         .toBe('1')
       await card.hover()
@@ -565,7 +574,114 @@ suite('furniture catalog browser workflow', () => {
     }
   }, 30000)
 
-  it('keeps furniture off the home desktop while the direct route and housing stay available', async () => {
+  it('preserves an old furniture link and keeps its filters separate from housing', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 800 } })
+    const housingRequests = []
+    const files = []
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname
+      if (path.startsWith('/data/ffxiv/furniture/')) files.push(path.split('/').pop())
+    })
+    await page.route(
+      /house(helper)?\.ffxiv\.cyou\/api\/|paissadb\.zhu\.codes\/worlds|\/api\/housing\//,
+      (route) => {
+        housingRequests.push(route.request().url())
+        return route.fulfill({ json: [] })
+      }
+    )
+    try {
+      const query = 'q=6513&category=furniture&source=craft&dye=yes&market=yes&sort=id&page=2'
+      const housing = `${BASE_URL}/#/ffxiv/housing`
+      const catalog = `${housing}/furniture?${query}`
+      await page.goto(`${BASE_URL}/#/ffxiv/furniture?${query}&item=6513`, {
+        waitUntil: 'domcontentloaded'
+      })
+      await expectVisible(page.getByRole('dialog', { name: '海滨座椅' }))
+      expect(page.url()).toBe(`${catalog}&item=6513`)
+      await expectVisible(page.locator('.acquisition-card').first())
+      const recipe = page.locator('.acquisition-card').first()
+      expect(await recipe.locator('.acquisition-items li').count()).toBeGreaterThan(0)
+      expect((await recipe.textContent()).match(/Recipe #/g)).toHaveLength(1)
+      await page.keyboard.press('Escape')
+      await expect.poll(() => page.url(), POLL).toBe(catalog)
+      const tabs = page.locator('.housing-tabs [role="tab"]')
+      expect(await tabs.allTextContents()).toEqual(['空地查询', '住宅区介绍', '家具一览'])
+      const activeTab = page.locator('.housing-tabs [aria-selected="true"]')
+      expect(await activeTab.textContent()).toBe('家具一览')
+      await page.getByRole('tab', { name: '住宅区介绍' }).click()
+      await expect.poll(() => page.url(), POLL).toBe(`${housing}/districts`)
+      await expectHidden(page.locator('.furniture-browser'))
+      expect(housingRequests).toEqual([])
+      await page.goBack()
+      await expectVisible(page.locator('[data-item-id="6513"]'))
+      expect(page.url()).toBe(catalog)
+      await page.getByRole('tab', { name: '空地查询' }).click()
+      await expectVisible(page.locator('.housing-workspace'))
+      expect(page.url()).toBe(housing)
+      await expect.poll(() => housingRequests.length, POLL).toBeGreaterThan(0)
+      await page.getByRole('tab', { name: '家具一览' }).click()
+      await expectVisible(page.locator('[data-item-id="6513"]'))
+      expect(page.url()).toBe(catalog)
+      expect(await page.locator('#furniture-search').inputValue()).toBe('6513')
+      expect(await page.locator('#furniture-source').inputValue()).toBe('craft')
+      expect(await page.getByRole('dialog').count()).toBe(0)
+      expect(files.sort()).toEqual(['acquisitions.json', 'catalog.json'])
+    } finally {
+      await page.close()
+    }
+  }, 30000)
+
+  it('restores the loaded grid and its scroll position until the user changes filters', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 720 } })
+    try {
+      await page.goto(`${BASE_URL}/#/ffxiv/housing/furniture?source=craft&page=3`, {
+        waitUntil: 'domcontentloaded'
+      })
+      const cards = page.locator('.furniture-card')
+      const results = page.locator('.furniture-browser__results')
+      const scrollTop = () => results.evaluate((panel) => panel.scrollTop)
+      await expect.poll(() => cards.count(), POLL).toBe(72)
+      await results.evaluate((panel) => {
+        panel.scrollTop = 450
+      })
+      expect(await scrollTop()).toBe(450)
+      await page.getByRole('tab', { name: '住宅区介绍' }).click()
+      await expectHidden(results)
+      await page.getByRole('tab', { name: '家具一览' }).click()
+      await expectVisible(results)
+      expect(await cards.count()).toBe(72)
+      expect(await scrollTop()).toBe(450)
+      await page.locator('#furniture-sort').selectOption('id')
+      await expect.poll(() => cards.count(), POLL).toBe(24)
+      expect(await scrollTop()).toBe(0)
+      expect(page.url()).toMatch(/source=craft&sort=id$/)
+    } finally {
+      await page.close()
+    }
+  }, 30000)
+
+  it('lets users open the correct detail even if both icon resolutions fail', async () => {
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 390, height: 844 } })
+    try {
+      await page.route('https://img.nightingalesilence.com/**', (route) => route.abort())
+      await page.route('**/local-assets/furniture/', (route) => route.fulfill({ json: [] }))
+      await page.goto(`${BASE_URL}/#/ffxiv/housing/furniture?q=6513`, {
+        waitUntil: 'domcontentloaded'
+      })
+      const card = page.locator('[data-item-id="6513"]')
+      await expectVisible(card.locator('.furniture-item-icon__fallback'))
+      await expect.poll(() => card.locator('img').count(), POLL).toBe(0)
+      await card.click()
+      const detail = page.getByRole('dialog', { name: '海滨座椅' })
+      await expectVisible(detail)
+      await expectVisible(detail.locator('.furniture-detail__media .furniture-item-icon__fallback'))
+      await expectVisible(detail.locator('.acquisition-card').first())
+    } finally {
+      await page.close()
+    }
+  }, 30000)
+
+  it('opens the catalog from the housing launcher without a duplicate desktop icon', async () => {
     const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 800 } })
     try {
       await page.goto(`${BASE_URL}/#/`, { waitUntil: 'domcontentloaded' })
@@ -582,9 +698,13 @@ suite('furniture catalog browser workflow', () => {
         )
       ).toBe(false)
 
-      await openCatalog(page)
-      await page.goto(`${BASE_URL}/#/ffxiv/housing`, { waitUntil: 'domcontentloaded' })
-      await expectVisible(page.getByRole('heading', { name: '房屋', exact: true }))
+      await page.route(/house(helper)?\.ffxiv\.cyou\/api\//, (route) => route.fulfill({ json: [] }))
+      await launcher.getByRole('link', { name: '房屋', exact: true }).click()
+      await expectVisible(page.locator('.housing-workspace'))
+      expect(await page.locator('.furniture-browser').count()).toBe(0)
+      await page.getByRole('tab', { name: '家具一览' }).click()
+      await expectVisible(page.locator('.furniture-card').first())
+      expect(page.url()).toBe(`${BASE_URL}/#/ffxiv/housing/furniture`)
       await expect.poll(() => page.locator('.vite-error-overlay').count()).toBe(0)
     } finally {
       await page.close()

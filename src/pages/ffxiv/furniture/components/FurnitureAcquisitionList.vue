@@ -2,11 +2,21 @@
   <div class="acquisition-list">
     <article v-for="source in sources" :key="source.id" class="acquisition-card">
       <header class="acquisition-card__header">
-        <div>
+        <h4>
           <span class="acquisition-card__kind">{{ kindLabel(source.kind) }}</span>
-          <h3>{{ sourceTitle(source) }}</h3>
-        </div>
-        <span class="acquisition-card__evidence">
+          <span v-if="sourceTitle(source)">{{ sourceTitle(source) }}</span>
+        </h4>
+        <a
+          v-if="safeEvidenceUrl(source.evidence.url)"
+          class="acquisition-card__evidence"
+          :href="safeEvidenceUrl(source.evidence.url)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ source.evidence.sheet }} #{{ source.evidence.rowId }}
+          <HousingIcon name="external" />
+        </a>
+        <span v-else class="acquisition-card__evidence">
           {{ source.evidence.sheet }} #{{ source.evidence.rowId }}
         </span>
       </header>
@@ -41,7 +51,7 @@
       </dl>
 
       <div v-if="source.ingredients?.length" class="acquisition-card__section">
-        <h4>{{ t(textKeys.ingredients) }}</h4>
+        <h5>{{ t(textKeys.ingredients) }}</h5>
         <ul class="acquisition-items">
           <li v-for="ingredient in source.ingredients" :key="ingredient.id">
             <FurnitureItemIcon :icon-id="ingredient.iconId" size="small" />
@@ -52,7 +62,7 @@
       </div>
 
       <div v-if="source.costs?.length" class="acquisition-card__section">
-        <h4>{{ t(textKeys.costs) }}</h4>
+        <h5>{{ t(textKeys.costs) }}</h5>
         <ul class="acquisition-items">
           <li v-for="cost in source.costs" :key="cost.id">
             <FurnitureItemIcon :icon-id="cost.iconId" size="small" />
@@ -63,19 +73,21 @@
       </div>
 
       <div v-if="source.unlocks?.length" class="acquisition-card__section">
-        <h4>{{ t(textKeys.unlockAchievement) }}</h4>
+        <h5>{{ t(textKeys.unlockAchievement) }}</h5>
         <p>{{ source.unlocks.map((entry) => resolveText(entry.names)).join(' / ') }}</p>
       </div>
 
       <div v-if="source.npcs?.length" class="acquisition-card__section">
-        <h4>{{ t(textKeys.npc) }}</h4>
+        <h5>{{ t(textKeys.npc) }}</h5>
         <div v-for="npc in source.npcs" :key="npc.id" class="acquisition-npc">
           <strong>{{ resolveText(npc.names) }}</strong>
           <p v-for="(location, index) in npc.locations" :key="index">
             <span v-if="location.placeNames">{{ resolveText(location.placeNames) }}</span>
             <span v-if="location.mapNames">{{ resolveText(location.mapNames) }}</span>
             <span v-if="location.x !== null && location.y !== null">
-              {{ t(textKeys.coordinates) }}: {{ formatCoordinate(location.x) }} /
+              <HousingIcon name="pin" />
+              <span class="ns-sr-only">{{ t(textKeys.coordinates) }}</span>
+              {{ formatCoordinate(location.x) }} /
               {{ formatCoordinate(location.y) }}
             </span>
           </p>
@@ -83,15 +95,6 @@
       </div>
 
       <p v-if="source.note" class="acquisition-card__note">{{ resolveText(source.note) }}</p>
-      <a
-        v-if="safeEvidenceUrl(source.evidence.url)"
-        class="acquisition-card__link"
-        :href="safeEvidenceUrl(source.evidence.url)"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {{ source.evidence.sheet }} #{{ source.evidence.rowId }}
-      </a>
     </article>
   </div>
 </template>
@@ -104,6 +107,7 @@ import type {
 } from '@/lib/furniture/types'
 import { furnitureTextKeys as textKeys } from '@/locales/keys/furniture'
 import { useLocale } from '@/stores/locale'
+import HousingIcon from '../../housing/components/HousingIcon.vue'
 import FurnitureItemIcon from './FurnitureItemIcon.vue'
 
 const props = defineProps<{
@@ -125,7 +129,8 @@ function kindLabel(kind: FurnitureAcquisitionKind): string {
 }
 
 function sourceTitle(source: FurnitureAcquisition): string {
-  return props.resolveText(source.names) || kindLabel(source.kind)
+  const name = props.resolveText(source.names)
+  return name === kindLabel(source.kind) ? '' : name
 }
 
 function formatNumber(value: number): string {
@@ -145,92 +150,103 @@ function safeEvidenceUrl(value: string | undefined): string {
 <style scoped>
 .acquisition-list {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
 .acquisition-card {
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--ns-color-border);
+  padding: 14px 16px;
+  border: var(--detail-line);
   border-radius: var(--ns-radius-md);
-  background: var(--ns-color-surface-tint);
-}
-
-.acquisition-card__header {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.acquisition-card__header > div {
-  min-width: 0;
-}
-
-.acquisition-card__kind {
-  color: var(--ns-color-cyan);
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.acquisition-card h3 {
-  margin: 3px 0 0;
-  font-family: var(--ns-font-ui);
-  font-size: 15px;
-  line-height: 1.4;
+  background: var(--ns-color-surface-solid);
+  box-shadow: var(--ns-shadow-panel);
   overflow-wrap: anywhere;
 }
 
+.acquisition-card__header,
+.acquisition-card h4,
+.acquisition-card__meta,
+.acquisition-card__meta div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.acquisition-card__header {
+  justify-content: space-between;
+}
+
+.acquisition-card h4 {
+  min-width: 0;
+  margin: 0;
+  font: 700 14px/1.4 var(--ns-font-ui);
+}
+
+.acquisition-card__kind {
+  padding: 3px 8px;
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-cyan-soft);
+  color: var(--detail-teal);
+  font-size: 13px;
+}
+
 .acquisition-card__evidence {
-  flex: 0 0 auto;
-  color: var(--ns-color-text-muted);
-  font-family: var(--ns-font-data);
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--detail-muted);
+  font: 500 11px/1.5 var(--ns-font-data);
+  text-decoration: none;
+}
+
+.acquisition-card__evidence .housing-icon,
+.acquisition-npc .housing-icon {
+  width: 13px;
+  height: 13px;
+}
+
+a.acquisition-card__evidence:hover {
+  color: var(--ns-color-accent-strong);
+  text-decoration: underline;
 }
 
 .acquisition-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 12px 0 0;
-}
-
-.acquisition-card__meta div {
-  display: grid;
-  gap: 2px;
-}
-
-.acquisition-card__meta dt {
-  color: var(--ns-color-text-muted);
-  font-size: 10px;
-}
-
-.acquisition-card__meta dd {
+  gap: 8px 24px;
   margin: 0;
-  font-size: 12px;
-  font-weight: 800;
 }
 
+.acquisition-card__meta:not(:empty),
 .acquisition-card__section {
   margin-top: 12px;
 }
 
-.acquisition-card__section h4 {
-  margin: 0 0 7px;
-  color: var(--ns-color-text-muted);
-  font-size: 11px;
+.acquisition-card__meta dt,
+.acquisition-card__section h5 {
+  color: var(--detail-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.acquisition-card__meta dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.acquisition-card__section h5 {
+  margin: 0 0 6px;
 }
 
 .acquisition-card__section p {
   margin: 4px 0 0;
-  font-size: 12px;
   line-height: 1.55;
 }
 
 .acquisition-items {
   display: grid;
-  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 204px), 1fr));
+  gap: 6px 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -242,54 +258,46 @@ function safeEvidenceUrl(value: string | undefined): string {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 5px 7px;
+  padding: 6px 10px 6px 6px;
   border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface-solid);
-  font-size: 12px;
-}
-
-.acquisition-items li span {
-  min-width: 0;
-  overflow-wrap: anywhere;
+  background: var(--ns-color-bg);
 }
 
 .acquisition-items li strong {
-  font-family: var(--ns-font-data);
-  font-size: 11px;
+  color: var(--ns-color-accent-strong);
+  font: 700 13px/1.4 var(--ns-font-data);
+  white-space: nowrap;
 }
 
-.acquisition-npc {
-  margin-top: 7px;
-  font-size: 12px;
+.acquisition-npc + .acquisition-npc {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: var(--detail-line);
 }
 
-.acquisition-npc p {
-  display: grid;
-  gap: 2px;
+.acquisition-npc p,
+.acquisition-npc p > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.acquisition-npc p > span {
+  gap: 4px;
+  color: var(--detail-teal);
 }
 
 .acquisition-card__note {
   margin: 12px 0 0;
-  color: var(--ns-color-text-muted);
-  font-size: 12px;
+  color: var(--detail-muted);
   line-height: 1.6;
   white-space: pre-wrap;
 }
 
-.acquisition-card__link {
-  display: inline-block;
-  margin-top: 10px;
-  color: var(--ns-color-accent);
-  font-size: 11px;
-}
-
-@media (max-width: 600px) {
-  .acquisition-card__header {
-    display: grid;
-  }
-
-  .acquisition-card__evidence {
-    grid-row: 1;
+@media (max-width: 480px) {
+  .acquisition-card {
+    padding: 12px;
   }
 }
 </style>

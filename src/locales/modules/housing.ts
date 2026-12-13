@@ -4,9 +4,9 @@ import type { UiMessageMap } from '@/locales/types'
 export const housingUiMessages: UiMessageMap = {
   'housing.title': msg({
     zh: '房屋',
-    en: 'Housing Plots',
-    ja: 'ハウジング空き地検索',
-    ko: '주택 공지 조회'
+    en: 'Housing',
+    ja: 'ハウジング',
+    ko: '하우징'
   }),
   'housing.filters': msg({ zh: '筛选', en: 'Filters', ja: '絞り込み', ko: '필터' }),
   'housing.regionLabel': msg({
@@ -573,6 +573,12 @@ export const housingUiMessages: UiMessageMap = {
     en: 'District Guide',
     ja: '住宅区ガイド',
     ko: '주택구 가이드'
+  }),
+  'housing.tabFurniture': msg({
+    zh: '家具一览',
+    en: 'Furniture',
+    ja: '家具一覧',
+    ko: '가구 목록'
   }),
   'housing.guideExpansion': msg({
     zh: '扩建区',

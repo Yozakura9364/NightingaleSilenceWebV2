@@ -1,89 +1,89 @@
 <template>
-  <FfxivToolShell :tool="tool" variant="workspace">
-    <div class="furniture-browser">
-      <div class="furniture-browser__layout">
-        <button
-          v-if="mobileFiltersOpen"
-          type="button"
-          class="furniture-browser__backdrop"
-          :aria-label="t(textKeys.closeFilters)"
-          @click="closeMobileFilters(true)"
-        />
-        <div
-          id="furniture-filter-panel"
-          class="furniture-browser__sidebar"
-          :class="{ 'furniture-browser__sidebar--open': mobileFiltersOpen }"
-          :role="mobileFiltersOpen ? 'dialog' : undefined"
-          :aria-modal="mobileFiltersOpen || undefined"
+  <div class="furniture-browser">
+    <div class="furniture-browser__layout">
+      <button
+        v-if="mobileFiltersOpen"
+        type="button"
+        class="furniture-browser__backdrop"
+        :aria-label="t(textKeys.closeFilters)"
+        @click="closeMobileFilters(true)"
+      />
+      <div
+        id="furniture-filter-panel"
+        class="furniture-browser__sidebar"
+        :class="{ 'furniture-browser__sidebar--open': mobileFiltersOpen }"
+        :role="mobileFiltersOpen ? 'dialog' : undefined"
+        :aria-modal="mobileFiltersOpen || undefined"
+        :aria-label="mobileFiltersOpen ? t(textKeys.filters) : undefined"
+      >
+        <FurnitureFilters
+          :model-value="filters"
+          :items="items"
+          closable
+          @update:model-value="updateFilters"
+          @reset="resetFilters"
+          @close="closeMobileFilters(true)"
         >
-          <FurnitureFilters
-            :model-value="filters"
-            :items="items"
-            closable
-            @update:model-value="updateFilters"
-            @reset="resetFilters"
-            @close="closeMobileFilters(true)"
-          >
-            <template #heading-end>
-              <span class="furniture-browser__count" role="status">
-                <strong>{{ filteredItems.length }}</strong> {{ t(textKeys.resultUnit) }}
-              </span>
-            </template>
-          </FurnitureFilters>
-        </div>
-
-        <section
-          ref="resultsElement"
-          class="furniture-browser__results"
-          :aria-label="t(textKeys.title)"
-        >
-          <AppButton
-            size="compact"
-            class="furniture-browser__filter-button"
-            :aria-expanded="mobileFiltersOpen"
-            :aria-label="t(textKeys.openFilters)"
-            aria-controls="furniture-filter-panel"
-            data-filter-toggle
-            @click="openMobileFilters"
-          >
-            {{ filterButtonLabel }}
-          </AppButton>
-          <AppStatus v-if="loading" :message="t(textKeys.loading)" tone="loading" />
-          <AppStatus v-else-if="loadError" :message="t(textKeys.loadError)" tone="danger">
-            <template #actions>
-              <AppButton size="compact" @click="loadCatalog">
-                {{ t(textKeys.retry) }}
-              </AppButton>
-            </template>
-          </AppStatus>
-          <AppStatus
-            v-else-if="!filteredItems.length"
-            :message="t(textKeys.emptyTitle)"
-            tone="neutral"
-          >
-            <template #actions>
-              <AppButton size="compact" @click="resetFilters">
-                {{ t(textKeys.resetFilters) }}
-              </AppButton>
-            </template>
-          </AppStatus>
-          <template v-else>
-            <FurnitureGrid
-              :entries="visibleEntries"
-              :selected-id="routeState.item"
-              :scroll-container="resultsElement"
-              @select="selectItem"
-              @shot-error="markShotFailed"
-            />
-            <div v-if="hasMore" class="furniture-browser__more">
-              <AppButton size="compact" variant="secondary" @click="loadMore">
-                {{ t(textKeys.loadMore) }}
-              </AppButton>
-            </div>
-            <div v-if="hasMore" ref="loadMoreSentinel" class="furniture-browser__sentinel" />
+          <template #heading-end>
+            <span class="furniture-browser__count" role="status">
+              <strong>{{ filteredItems.length }}</strong> {{ t(textKeys.resultUnit) }}
+            </span>
           </template>
-        </section>
+        </FurnitureFilters>
       </div>
+
+      <section
+        ref="resultsElement"
+        class="furniture-browser__results"
+        :aria-label="t(textKeys.title)"
+      >
+        <AppButton
+          size="compact"
+          class="furniture-browser__filter-button"
+          :aria-expanded="mobileFiltersOpen"
+          :aria-label="t(textKeys.openFilters)"
+          aria-controls="furniture-filter-panel"
+          data-filter-toggle
+          @click="openMobileFilters"
+        >
+          <HousingIcon name="filters" />
+          {{ filterButtonLabel }}
+        </AppButton>
+        <AppStatus v-if="loading" :message="t(textKeys.loading)" tone="loading" />
+        <AppStatus v-else-if="loadError" :message="t(textKeys.loadError)" tone="danger">
+          <template #actions>
+            <AppButton size="compact" @click="loadCatalog">
+              {{ t(textKeys.retry) }}
+            </AppButton>
+          </template>
+        </AppStatus>
+        <AppStatus
+          v-else-if="!filteredItems.length"
+          :message="t(textKeys.emptyTitle)"
+          tone="neutral"
+        >
+          <template #actions>
+            <AppButton size="compact" @click="resetFilters">
+              {{ t(textKeys.resetFilters) }}
+            </AppButton>
+          </template>
+        </AppStatus>
+        <template v-else>
+          <FurnitureGrid
+            :entries="visibleEntries"
+            :selected-id="routeState.item"
+            :scroll-container="resultsElement"
+            @select="selectItem"
+            @shot-error="markShotFailed"
+          />
+          <div v-if="hasMore" class="furniture-browser__more">
+            <AppButton size="compact" variant="secondary" @click="loadMore">
+              {{ t(textKeys.loadMore) }}
+            </AppButton>
+          </div>
+          <div v-if="hasMore" ref="loadMoreSentinel" class="furniture-browser__sentinel" />
+        </template>
+      </section>
     </div>
 
     <FurnitureDetailDialog
@@ -101,16 +101,25 @@
       @next="navigateRelative(1)"
       @retry-sources="loadSources"
     />
-  </FfxivToolShell>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {
+  computed,
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  shallowRef,
+  watch
+} from 'vue'
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppStatus from '@/components/AppStatus.vue'
 import { localAssetBase } from '@/config/env'
-import { getRequiredFfxivTool } from '@/config/site'
 import {
   createDefaultFurnitureFilterState,
   filterAndSortFurnitureItems,
@@ -140,12 +149,11 @@ import {
   loadFurnitureCatalog,
   loadFurnitureLocalShotFiles
 } from '@/services/furniture/furnitureApi'
-import FfxivToolShell from '@/pages/ffxiv/components/FfxivToolShell.vue'
+import HousingIcon from '../housing/components/HousingIcon.vue'
 import FurnitureDetailDialog from './components/FurnitureDetailDialog.vue'
 import FurnitureFilters from './components/FurnitureFilters.vue'
 import FurnitureGrid, { type FurnitureGridEntry } from './components/FurnitureGrid.vue'
 
-const tool = getRequiredFfxivTool('furniture')
 const route = useRoute()
 const router = useRouter()
 const { current, t } = useLocale()
@@ -157,11 +165,12 @@ const categoryTextKeys = {
   exterior: textKeys.categoryExterior
 } as const satisfies Record<FurnitureCategory, string>
 
-const items = ref<FurnitureItem[]>([])
+const items = shallowRef<FurnitureItem[]>([])
 const loading = ref(true)
 const loadError = ref(false)
 const mobileFiltersOpen = ref(false)
-const acquisitions = ref<FurnitureAcquisitionsFile | null>(null)
+const mobileBreakpoint = window.matchMedia('(max-width: 860px)')
+const acquisitions = shallowRef<FurnitureAcquisitionsFile | null>(null)
 const sourcesLoading = ref(false)
 const sourcesError = ref(false)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
@@ -174,7 +183,11 @@ let sourcesAbort: AbortController | null = null
 let shotsAbort: AbortController | null = null
 let loadMoreObserver: IntersectionObserver | null = null
 
-const routeState = computed(() => parseFurnitureRouteQuery(route.query))
+// 页签暂存期间不读取空地或观测的查询参数，也不在 body 保留详情弹窗。
+const routeState = computed<FurnitureRouteState>((previous) => {
+  if (route.params.tab !== 'furniture' && previous) return setFurnitureRouteItem(previous, null)
+  return parseFurnitureRouteQuery(route.query)
+})
 const filters = computed<FurnitureFilterState>(() => {
   const { page: _page, item: _item, ...currentFilters } = routeState.value
   return currentFilters
@@ -231,8 +244,9 @@ function markShotFailed(itemId: number) {
 }
 
 function syncRoute(next: FurnitureRouteState, mode: 'push' | 'replace' = 'replace') {
+  if (route.params.tab !== 'furniture') return
   const query = buildFurnitureRouteQuery(next)
-  void router[mode]({ name: 'ffxiv-furniture', query })
+  void router[mode]({ query, hash: route.hash })
 }
 
 /** 移动端筛选按钮文案：「筛选 · N 件」。数字随筛选结果实时变化。 */
@@ -255,6 +269,10 @@ function closeMobileFilters(restoreFocus = false) {
       document.querySelector<HTMLElement>('[data-filter-toggle]')?.focus()
     })
   }
+}
+
+function syncFilterLayout(event: MediaQueryListEvent) {
+  if (!event.matches) closeMobileFilters()
 }
 
 function handleMobileFiltersKeydown(event: KeyboardEvent) {
@@ -284,6 +302,14 @@ function handleMobileFiltersKeydown(event: KeyboardEvent) {
   }
 }
 
+function applyFilters(next: FurnitureFilterState) {
+  syncRoute(updateFurnitureRouteFilters(routeState.value, next))
+  const results = resultsElement.value
+  if (!results) return
+  results.scrollTop = 0
+  if (results.getBoundingClientRect().top < 0) results.scrollIntoView({ block: 'start' })
+}
+
 function updateFilters(next: FurnitureFilterState) {
   if (
     next.category !== filters.value.category ||
@@ -291,12 +317,12 @@ function updateFilters(next: FurnitureFilterState) {
   ) {
     closeMobileFilters(true)
   }
-  syncRoute(updateFurnitureRouteFilters(routeState.value, next))
+  applyFilters(next)
 }
 
 function resetFilters() {
   closeMobileFilters(true)
-  syncRoute(updateFurnitureRouteFilters(routeState.value, createDefaultFurnitureFilterState()))
+  applyFilters(createDefaultFurnitureFilterState())
 }
 
 function selectItem(itemId: number) {
@@ -405,12 +431,13 @@ watch(
 onMounted(() => {
   void loadCatalog()
   void loadLocalShots()
+  mobileBreakpoint.addEventListener('change', syncFilterLayout)
   document.addEventListener('keydown', handleMobileFiltersKeydown)
   loadMoreObserver = new IntersectionObserver(
     (entries) => {
       if (entries.some((entry) => entry.isIntersecting) && !selectedItem.value) loadMore()
     },
-    { rootMargin: '240px' }
+    { rootMargin: '80px' }
   )
   watch(
     loadMoreSentinel,
@@ -422,67 +449,81 @@ onMounted(() => {
   )
 })
 
+// KeepAlive 会把滚动容器移出文档，在移出前保存桌面列表位置。
+let savedList: { path: string; top: number } | null = null
+onBeforeRouteUpdate((to, from) => {
+  if (to.params.tab !== 'furniture' && resultsElement.value) {
+    savedList = { path: from.fullPath, top: resultsElement.value.scrollTop }
+  }
+})
+
+onActivated(() => {
+  if (resultsElement.value && savedList?.path === route.fullPath) {
+    resultsElement.value.scrollTop = savedList.top
+  }
+  savedList = null
+})
+
+onDeactivated(() => closeMobileFilters())
+
 onBeforeUnmount(() => {
   catalogAbort?.abort()
   sourcesAbort?.abort()
   shotsAbort?.abort()
   loadMoreObserver?.disconnect()
+  mobileBreakpoint.removeEventListener('change', syncFilterLayout)
   document.removeEventListener('keydown', handleMobileFiltersKeydown)
 })
 </script>
 
 <style scoped>
 .furniture-browser {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  background: var(--ns-body-background);
+  min-width: 0;
+  background: var(--ns-color-bg);
+}
+
+.furniture-browser__layout {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: var(--housing-gap);
+}
+
+.furniture-browser__sidebar {
+  min-width: 0;
+  align-self: start;
+  padding: 16px;
+  border: var(--ns-line-width) solid var(--housing-line);
+  border-radius: var(--ns-radius-md);
+  background: var(--housing-card-bg);
+  box-shadow: var(--ns-shadow-panel);
 }
 
 .furniture-browser__count {
-  color: var(--ns-color-text-muted);
+  color: var(--housing-muted);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .furniture-browser__count strong {
-  color: var(--ns-color-text);
-  font-family: var(--ns-font-data);
+  color: var(--housing-accent);
+  font: 700 14px/1.4 var(--ns-font-data);
 }
 
-/* 仅移动端显示：筛选面板收在抽屉里，这是打开它的唯一入口。 */
-.furniture-browser__filter-button {
+.furniture-browser__filter-button,
+.furniture-browser__backdrop {
   display: none;
-}
-
-.furniture-browser__layout {
-  display: grid;
-  min-height: 0;
-  flex: 1;
-  grid-template-columns: 250px minmax(0, 1fr);
-}
-
-.furniture-browser__sidebar {
-  min-width: 0;
-  overflow-y: auto;
-  padding: 16px;
-  border-right: 1px solid var(--ns-color-border);
-  background: var(--ns-color-surface-solid);
 }
 
 .furniture-browser__results {
   min-width: 0;
-  overflow-y: auto;
-  padding: 16px;
+  scroll-margin-top: var(--ns-app-chrome-height, 0px);
 }
 
 .furniture-browser__results > .app-status {
-  margin: 16px;
-  padding: 18px;
-  border: 1px solid var(--ns-color-border);
+  padding: 24px;
+  border: var(--ns-line-width) solid var(--housing-line);
   border-radius: var(--ns-radius-md);
-  background: var(--ns-color-surface-solid);
+  background: var(--housing-card-bg);
 }
 
 .furniture-browser__more {
@@ -495,8 +536,23 @@ onBeforeUnmount(() => {
   height: 1px;
 }
 
-.furniture-browser__backdrop {
-  display: none;
+@media (min-width: 1081px) {
+  .furniture-browser {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .furniture-browser__layout {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .furniture-browser__sidebar,
+  .furniture-browser__results {
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 @media (min-width: 861px) {
@@ -506,29 +562,22 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 860px) {
-  .furniture-browser {
-    min-height: calc(100vh - var(--ns-app-chrome-height, 0px));
-  }
-
-  /* 滚动时吸顶，停在系统标题栏下方（标题栏自身 sticky 且层级更高），
-     这样滚到列表深处仍能直接打开筛选。 */
-  .furniture-browser__filter-button {
-    position: sticky;
-    z-index: 20;
-    top: var(--ns-app-chrome-height, 0px);
-    display: inline-flex;
-    margin-bottom: 8px;
-    background: var(--ns-color-surface-solid);
-    box-shadow: var(--ns-shadow-soft);
-  }
-
   .furniture-browser__layout {
     display: block;
   }
 
-  .furniture-browser__results {
-    overflow: visible;
-    padding: 12px;
+  .furniture-browser__filter-button {
+    position: sticky;
+    z-index: 20;
+    top: var(--ns-app-chrome-height, 0px);
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    gap: 8px;
+    margin-bottom: var(--housing-gap);
+    background: var(--housing-card-bg);
+    color: var(--housing-accent);
+    box-shadow: var(--ns-shadow-panel);
   }
 
   .furniture-browser__backdrop {
@@ -543,12 +592,11 @@ onBeforeUnmount(() => {
   .furniture-browser__sidebar {
     position: fixed;
     z-index: 810;
-    top: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0 auto 0 0;
     width: min(350px, 90vw);
-    padding: 16px;
-    border-right: 1px solid var(--ns-color-border-strong);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0 var(--ns-radius-md) var(--ns-radius-md) 0;
     visibility: hidden;
     transform: translateX(-105%);
     transition: transform var(--ns-transition);
@@ -558,12 +606,9 @@ onBeforeUnmount(() => {
     visibility: visible;
     transform: translateX(0);
   }
-}
 
-@media (max-width: 430px) {
-  /* 结果数在筛选抽屉的标题行里，与关闭按钮同行，窄屏下需要让出空间。 */
-  .furniture-browser__count {
-    font-size: 10px;
+  :global(html:has(.furniture-browser__sidebar--open)) {
+    overflow: hidden;
   }
 }
 </style>

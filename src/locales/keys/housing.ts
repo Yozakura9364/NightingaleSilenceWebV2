@@ -111,6 +111,7 @@ export const housingTextKeys = {
   mapLoadError: 'housing.map.loadError',
   tabPlots: 'housing.tabPlots',
   tabDistrictGuide: 'housing.tabDistrictGuide',
+  tabFurniture: 'housing.tabFurniture',
   guideExpansion: 'housing.guideExpansion',
   guidePlaceholder: 'housing.guidePlaceholder'
 } as const

@@ -9,6 +9,23 @@
         aria-labelledby="furniture-detail-title"
       >
         <header class="furniture-detail__header">
+          <div class="furniture-detail__heading">
+            <div class="furniture-detail__category">
+              <span>
+                <span class="ns-sr-only">{{ t(textKeys.categoryLabel) }}</span>
+                {{ categoryLabel }}
+              </span>
+              <span v-if="uiCategoryName">
+                <span class="ns-sr-only">{{ t(textKeys.uiCategoryLabel) }}</span>
+                {{ uiCategoryName }}
+              </span>
+              <span class="furniture-detail__id">
+                <span class="ns-sr-only">{{ t(textKeys.itemId) }}</span>
+                #{{ item.itemId }}
+              </span>
+            </div>
+            <h2 id="furniture-detail-title" aria-live="polite">{{ itemName }}</h2>
+          </div>
           <AppButton
             variant="ghost"
             size="icon"
@@ -17,9 +34,8 @@
             :disabled="!hasPrevious"
             @click="emit('previous')"
           >
-            <span aria-hidden="true">‹</span>
+            <HousingIcon name="chevron" class="furniture-detail__previous" />
           </AppButton>
-          <span class="furniture-detail__id">#{{ item.itemId }}</span>
           <AppButton
             variant="ghost"
             size="icon"
@@ -28,7 +44,7 @@
             :disabled="!hasNext"
             @click="emit('next')"
           >
-            <span aria-hidden="true">›</span>
+            <HousingIcon name="chevron" class="furniture-detail__next" />
           </AppButton>
           <AppButton
             variant="ghost"
@@ -38,15 +54,16 @@
             :title="t(textKeys.closeDetail)"
             @click="emit('close')"
           >
-            <span aria-hidden="true">×</span>
+            <HousingIcon name="close" />
           </AppButton>
         </header>
 
-        <div class="furniture-detail__content">
+        <div ref="content" class="furniture-detail__content">
           <div class="furniture-detail__summary">
             <div class="furniture-detail__media">
               <img
                 v-if="previewUrl && !previewFailed"
+                :key="previewUrl"
                 class="furniture-detail__preview"
                 :src="previewUrl"
                 :alt="itemName"
@@ -54,56 +71,35 @@
               />
               <FurnitureItemIcon v-else :icon-id="item.iconId" size="detail" />
             </div>
-            <div class="furniture-detail__heading">
-              <span class="furniture-detail__category">{{ categoryLabel }}</span>
-              <h2 id="furniture-detail-title">{{ itemName }}</h2>
-              <p>{{ uiCategoryName }}</p>
-            </div>
-          </div>
-
-          <dl class="furniture-detail__properties">
-            <div>
-              <dt>{{ t(textKeys.itemId) }}</dt>
-              <dd>{{ item.itemId }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.categoryLabel) }}</dt>
-              <dd>{{ categoryLabel }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.uiCategoryLabel) }}</dt>
-              <dd>{{ uiCategoryName }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.rarity) }}</dt>
-              <dd>{{ item.rarity }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.dyeLabel) }}</dt>
-              <dd>{{ t(item.dyeCount > 0 ? textKeys.optionYes : textKeys.optionNo) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.marketLabel) }}</dt>
-              <dd>{{ t(item.isUntradable ? textKeys.optionNo : textKeys.optionYes) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.releasePatch) }}</dt>
-              <dd>{{ item.releasePatch ?? t(textKeys.patchUnknown) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t(textKeys.dataPatch) }}</dt>
-              <dd>{{ item.dataPatch ?? t(textKeys.patchUnknown) }}</dd>
-            </div>
-          </dl>
-
-          <section class="furniture-detail__section">
-            <h3>{{ t(textKeys.description) }}</h3>
             <p class="furniture-detail__description">
+              <span class="ns-sr-only">{{ t(textKeys.description) }}</span>
               {{ description || t(textKeys.noDescription) }}
             </p>
-          </section>
+            <dl class="furniture-detail__properties">
+              <div>
+                <dt>{{ t(textKeys.rarity) }}</dt>
+                <dd>{{ item.rarity }}</dd>
+              </div>
+              <div>
+                <dt>{{ t(textKeys.dyeLabel) }}</dt>
+                <dd>{{ t(item.dyeCount > 0 ? textKeys.optionYes : textKeys.optionNo) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t(textKeys.marketLabel) }}</dt>
+                <dd>{{ t(item.isUntradable ? textKeys.optionNo : textKeys.optionYes) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t(textKeys.releasePatch) }}</dt>
+                <dd>{{ item.releasePatch ?? t(textKeys.patchUnknown) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t(textKeys.dataPatch) }}</dt>
+                <dd>{{ item.dataPatch ?? t(textKeys.patchUnknown) }}</dd>
+              </div>
+            </dl>
+          </div>
 
-          <section class="furniture-detail__section">
+          <section class="furniture-detail__sources">
             <h3>{{ t(textKeys.acquisitionTitle) }}</h3>
             <AppStatus v-if="sourcesLoading" :message="t(textKeys.loading)" tone="loading" />
             <AppStatus v-else-if="sourcesError" :message="t(textKeys.loadError)" tone="danger">
@@ -121,20 +117,17 @@
             <FurnitureAcquisitionList v-else :sources="sources" :resolve-text="resolveText" />
           </section>
 
-          <section class="furniture-detail__section">
-            <h3>{{ t(textKeys.externalReferences) }}</h3>
-            <nav class="furniture-detail__references" :aria-label="t(textKeys.externalReferences)">
-              <a :href="huijiUrl" target="_blank" rel="noopener noreferrer">
-                {{ t(textKeys.huijiWiki) }}
-              </a>
-              <a v-if="lodestoneUrl" :href="lodestoneUrl" target="_blank" rel="noopener noreferrer">
-                {{ t(textKeys.lodestone) }}
-              </a>
-              <a :href="garlandUrl" target="_blank" rel="noopener noreferrer">
-                {{ t(textKeys.garlandData) }}
-              </a>
-            </nav>
-          </section>
+          <nav class="furniture-detail__references" :aria-label="t(textKeys.externalReferences)">
+            <a :href="huijiUrl" target="_blank" rel="noopener noreferrer">
+              {{ t(textKeys.huijiWiki) }} <HousingIcon name="external" />
+            </a>
+            <a v-if="lodestoneUrl" :href="lodestoneUrl" target="_blank" rel="noopener noreferrer">
+              {{ t(textKeys.lodestone) }} <HousingIcon name="external" />
+            </a>
+            <a :href="garlandUrl" target="_blank" rel="noopener noreferrer">
+              {{ t(textKeys.garlandData) }} <HousingIcon name="external" />
+            </a>
+          </nav>
         </div>
       </section>
     </div>
@@ -145,6 +138,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppStatus from '@/components/AppStatus.vue'
+import HousingIcon from '../../housing/components/HousingIcon.vue'
 import { resolveFurnitureName } from '@/lib/furniture/catalog'
 import { resolveFurniturePreviewUrl } from '@/lib/furniture/images'
 import type {
@@ -179,6 +173,7 @@ const emit = defineEmits<{
 
 const { current, t } = useLocale()
 const dialogPanel = ref<HTMLElement | null>(null)
+const content = ref<HTMLElement | null>(null)
 const previewFailed = ref(false)
 const lodestoneUrl = ref('')
 let previouslyFocused: HTMLElement | null = null
@@ -222,6 +217,7 @@ watch(previewUrl, () => {
 watch(
   () => props.item?.itemId ?? null,
   async (next, previous) => {
+    if (next !== null && content.value) content.value.scrollTop = 0
     if (next !== null && previous === null) {
       previouslyFocused =
         document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -334,158 +330,233 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   place-items: center;
   padding: 24px;
-  background: rgb(0 0 0 / 55%);
+  background: rgb(16 20 32 / 52%);
+  backdrop-filter: blur(4px);
 }
 
 .furniture-detail {
+  --detail-muted: color-mix(in srgb, var(--ns-color-text-muted) 76%, var(--ns-color-text));
+  --detail-teal: color-mix(in srgb, var(--ns-color-cyan) 78%, var(--ns-color-text));
+  --detail-line: var(--ns-line-width) solid var(--ns-color-border);
+  --detail-padding: 20px;
   display: flex;
   width: min(920px, 100%);
-  max-height: min(860px, calc(100vh - 48px));
+  max-height: min(820px, calc(100dvh - 48px));
+  min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--ns-color-border-strong);
-  border-radius: var(--ns-radius-md);
+  border: var(--detail-line);
+  border-radius: 12px;
   background: var(--ns-color-surface-solid);
-  box-shadow: var(--ns-shadow-lg, 0 18px 60px rgb(0 0 0 / 25%));
+  box-shadow: 0 20px 70px rgb(0 0 0 / 24%);
+  color: var(--ns-color-text);
+  font: 13px/1.5 var(--ns-font-ui);
 }
 
 .furniture-detail__header {
   display: grid;
-  flex: 0 0 auto;
-  grid-template-columns: auto 1fr auto auto;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 6px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--ns-color-border);
+  padding: 15px var(--detail-padding);
+  border-bottom: var(--detail-line);
 }
 
-.furniture-detail__header button {
-  font-size: 24px;
-  line-height: 1;
+.furniture-detail__category {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  color: var(--detail-teal);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.furniture-detail__category > span + span {
+  padding-inline-start: 10px;
+  border-inline-start: var(--detail-line);
 }
 
 .furniture-detail__id {
-  color: var(--ns-color-text-muted);
-  font-family: var(--ns-font-data);
-  font-size: 12px;
-  text-align: center;
+  color: var(--detail-muted);
+  font: 500 12px/1.3 var(--ns-font-data);
+}
+
+.furniture-detail__heading h2 {
+  margin: 4px 0 0;
+  font: 700 23px/1.3 var(--ns-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.furniture-detail__header button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  min-width: 36px;
+  box-shadow: none;
+}
+
+.furniture-detail__header button:hover:not(:disabled) {
+  color: var(--ns-color-accent-strong);
+}
+
+.furniture-detail__header .housing-icon {
+  width: 19px;
+  height: 19px;
+}
+
+.furniture-detail__previous {
+  transform: rotate(90deg);
+}
+
+.furniture-detail__next {
+  transform: rotate(-90deg);
+}
+
+.furniture-detail__header [data-dialog-close] {
+  margin-left: 8px;
 }
 
 .furniture-detail__content {
+  display: grid;
+  grid-template-columns: minmax(246px, 34%) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'summary sources'
+    'references sources';
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 22px;
+  scrollbar-width: thin;
 }
 
 .furniture-detail__summary {
-  display: flex;
+  grid-area: summary;
+  display: grid;
   min-width: 0;
-  align-items: center;
-  gap: 18px;
+  align-content: start;
+  gap: 12px;
+  padding: var(--detail-padding);
 }
 
 .furniture-detail__media {
   display: grid;
-  flex: 0 0 auto;
+  min-height: 176px;
   place-items: center;
+  overflow: hidden;
+  border-radius: var(--ns-radius-md);
+  background:
+    radial-gradient(ellipse at top, var(--ns-color-surface-solid), transparent),
+    linear-gradient(
+      130deg,
+      var(--ns-color-cyan-soft),
+      var(--ns-color-bg-soft) 60%,
+      var(--ns-color-accent-soft)
+    );
 }
 
 .furniture-detail__preview {
   display: block;
-  width: min(320px, 42vw);
+  width: 100%;
   aspect-ratio: 1;
-  border: 1px solid var(--ns-color-border);
-  border-radius: var(--ns-radius-md);
   object-fit: cover;
-}
-
-.furniture-detail__heading {
-  min-width: 0;
-}
-
-.furniture-detail__category {
-  color: var(--ns-color-cyan);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.furniture-detail__heading h2 {
-  margin: 5px 0;
-  font-family: var(--ns-font-ui);
-  font-size: clamp(22px, 4vw, 30px);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.furniture-detail__heading p {
-  margin: 0;
-  color: var(--ns-color-text-muted);
-  font-size: 13px;
-}
-
-.furniture-detail__properties {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 22px 0 0;
-}
-
-.furniture-detail__properties div {
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface-tint);
-}
-
-.furniture-detail__properties dt {
-  color: var(--ns-color-text-muted);
-  font-size: 10px;
-}
-
-.furniture-detail__properties dd {
-  margin: 4px 0 0;
-  font-size: 12px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.furniture-detail__section {
-  margin-top: 24px;
-}
-
-.furniture-detail__section > h3 {
-  margin: 0 0 10px;
-  font-family: var(--ns-font-ui);
-  font-size: 15px;
 }
 
 .furniture-detail__description {
   margin: 0;
-  color: var(--ns-color-text-muted);
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: pre-wrap;
+  color: var(--detail-muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.furniture-detail__properties {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: var(--detail-line);
+}
+
+.furniture-detail__properties div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.furniture-detail__properties dt {
+  color: var(--detail-muted);
+}
+
+.furniture-detail__properties dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.furniture-detail__sources {
+  min-width: 0;
+  grid-area: sources;
+  padding: var(--detail-padding);
+  border-left: var(--detail-line);
+  background: var(--ns-color-bg);
+}
+
+.furniture-detail__sources h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: 700 16px/1.4 var(--ns-font-ui);
+}
+
+.furniture-detail__sources h3::before {
+  width: 3px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--ns-color-accent);
+  content: '';
+}
+
+.furniture-detail__sources > .app-status {
+  padding: 16px;
+  border: var(--detail-line);
+  border-radius: var(--ns-radius-md);
+  background: var(--ns-color-surface-solid);
 }
 
 .furniture-detail__references {
   display: flex;
+  grid-area: references;
   flex-wrap: wrap;
-  gap: 8px;
+  align-self: start;
+  gap: 8px 10px;
+  margin-inline: var(--detail-padding);
+  padding-block: 14px var(--detail-padding);
+  border-top: var(--detail-line);
 }
 
 .furniture-detail__references a {
-  padding: 7px 10px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  color: var(--ns-color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ns-color-accent-strong);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
 }
 
+.furniture-detail__references .housing-icon {
+  width: 13px;
+  height: 13px;
+}
+
 .furniture-detail__references a:hover {
-  border-color: var(--ns-color-accent);
+  text-decoration: underline;
 }
 
 @media (max-width: 720px) {
@@ -494,34 +565,76 @@ onBeforeUnmount(() => {
   }
 
   .furniture-detail {
+    --detail-padding: 16px;
     width: 100%;
-    max-height: 100dvh;
-    min-height: 100dvh;
+    height: 100dvh;
+    max-height: none;
     border: 0;
     border-radius: 0;
   }
 
+  .furniture-detail__header {
+    gap: 4px;
+    padding-block: 12px;
+  }
+
+  .furniture-detail__header [data-dialog-close] {
+    margin-left: 0;
+  }
+
+  .furniture-detail__heading h2 {
+    font-size: 18px;
+  }
+
   .furniture-detail__content {
-    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'summary' 'sources' 'references';
   }
 
   .furniture-detail__summary {
-    align-items: flex-start;
-    gap: 14px;
+    grid-template-columns: 40% minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 16px;
   }
 
-  .furniture-detail__preview {
-    width: min(48vw, 260px);
+  .furniture-detail__media {
+    min-height: 0;
+    width: min(100%, 180px);
+    place-self: center;
+    aspect-ratio: 1;
   }
 
   .furniture-detail__properties {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-area: 1 / 2;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+  }
+
+  .furniture-detail__description {
+    grid-column: 1 / -1;
+  }
+
+  .furniture-detail__sources {
+    border-top: var(--detail-line);
+    border-left: 0;
+  }
+
+  .furniture-detail__references {
+    margin: 0;
+    padding: var(--detail-padding);
   }
 }
 
-@media (max-width: 390px) {
-  .furniture-detail__summary {
-    display: grid;
+@media (max-width: 380px) {
+  .furniture-detail {
+    --detail-padding: 12px;
+  }
+
+  .furniture-detail__properties div {
+    gap: 5px;
   }
 }
 </style>

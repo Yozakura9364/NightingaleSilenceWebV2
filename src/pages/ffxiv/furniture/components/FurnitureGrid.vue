@@ -27,7 +27,7 @@
           @error="emit('shotError', entry.item.itemId)"
         />
         <span v-else class="furniture-card__fallback">
-          <FurnitureItemIcon :icon-id="entry.item.iconId" size="detail" />
+          <FurnitureItemIcon :icon-id="entry.item.iconId" size="card" />
         </span>
       </span>
       <strong class="furniture-card__name">{{ entry.displayName }}</strong>
@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import {
   buildFurnitureCardFacts,
   type FurnitureCardFact,
@@ -140,16 +140,18 @@ watch(
 )
 
 // 提示用 fixed 定位：结果区滚动或视口变化后卡片会位移，需要收起提示。
-// 只监听页面传入的结果滚动容器，不要监听 document：
+// 宽屏在结果容器内滚动，窄屏用页面滚动。不捕获其他元素的滚动：
 // 键盘 Tab 聚焦筛选面板里的控件时，浏览器会把该控件滚进可视区并派发 scroll，
 // 那种与用户滚动无关的程序性滚动会把刚显示的提示立刻误关。
 function attachDismissListeners(container: HTMLElement | null | undefined) {
   container?.addEventListener('scroll', hideFacts, { passive: true })
+  window.addEventListener('scroll', hideFacts, { passive: true })
   window.addEventListener('resize', hideFacts)
 }
 
 function detachDismissListeners(container: HTMLElement | null | undefined) {
   container?.removeEventListener('scroll', hideFacts)
+  window.removeEventListener('scroll', hideFacts)
   window.removeEventListener('resize', hideFacts)
 }
 
@@ -162,6 +164,8 @@ watch(
   { flush: 'post' }
 )
 
+onDeactivated(hideFacts)
+
 onBeforeUnmount(() => {
   detachDismissListeners(props.scrollContainer)
 })
@@ -170,55 +174,46 @@ onBeforeUnmount(() => {
 <style scoped>
 .furniture-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 154px), 1fr));
+  gap: 12px;
 }
 
 .furniture-card {
   display: grid;
   min-width: 0;
-  grid-template-rows: auto auto;
-  gap: 10px;
-  padding: 16px 16px 14px;
-  border: 1px solid var(--ns-color-border);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+  border: var(--ns-line-width) solid var(--housing-line);
   border-radius: var(--ns-radius-md);
-  background: var(--ns-color-surface-solid);
-  color: var(--ns-color-text);
-  font: inherit;
-  text-align: center;
-  box-shadow: var(--ns-control-inset-shadow);
+  background: var(--housing-card-bg);
+  color: var(--housing-ink);
+  box-shadow: var(--ns-shadow-panel);
   cursor: pointer;
   transition:
     border-color var(--ns-transition-fast),
-    box-shadow var(--ns-transition-fast),
-    transform var(--ns-transition-fast);
+    color var(--ns-transition-fast),
+    box-shadow var(--ns-transition-fast);
 }
 
-.furniture-card:hover {
+.furniture-card:is(:hover, :focus-visible, .furniture-card--selected) {
   border-color: var(--ns-color-accent);
-  box-shadow: var(--ns-focus-ring);
-  transform: translateY(-1px);
+  color: var(--housing-accent);
+  box-shadow: var(--ns-shadow-soft);
 }
 
 .furniture-card:focus-visible {
-  outline: 0;
-  border-color: var(--ns-color-accent);
-  box-shadow: var(--ns-focus-ring);
-}
-
-.furniture-card--selected {
-  border-color: var(--ns-color-accent);
+  outline: 2px solid var(--housing-accent);
+  outline-offset: -2px;
 }
 
 .furniture-card__media {
   display: grid;
   width: 100%;
   aspect-ratio: 1;
-  place-items: center;
   overflow: hidden;
-  border: 1px solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface-tint);
+  background: var(--ns-color-bg-soft);
 }
 
 .furniture-card__shot {
@@ -231,32 +226,45 @@ onBeforeUnmount(() => {
 .furniture-card__fallback {
   display: grid;
   place-items: center;
+  background:
+    radial-gradient(ellipse at top, var(--housing-card-bg), transparent),
+    linear-gradient(
+      130deg,
+      var(--ns-color-cyan-soft),
+      var(--ns-color-bg-soft) 60%,
+      var(--ns-color-accent-soft)
+    );
 }
 
 .furniture-card__name {
   display: -webkit-box;
+  margin: 9px 8px;
   overflow: hidden;
-  font-family: var(--ns-font-ui);
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.45;
+  font: 700 14px/1.5 var(--ns-font-ui);
+  text-align: center;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .furniture-card__media > * {
+    transition: transform 180ms ease-out;
+  }
+
+  .furniture-card:hover .furniture-card__media > * {
+    transform: scale(1.04);
+  }
+}
+
 @media (max-width: 600px) {
   .furniture-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .furniture-card {
-    gap: 8px;
-    padding: 10px 10px 9px;
+    gap: 10px;
   }
 
   .furniture-card__name {
+    margin-block: 9px;
     font-size: 13px;
   }
 }

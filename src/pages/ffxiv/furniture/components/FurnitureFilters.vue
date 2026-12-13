@@ -1,7 +1,7 @@
 <template>
   <aside class="furniture-filters" :aria-label="t(textKeys.filters)">
     <div class="furniture-filters__heading">
-      <strong>{{ t(textKeys.filters) }}</strong>
+      <strong><HousingIcon name="filters" />{{ t(textKeys.filters) }}</strong>
       <span class="furniture-filters__heading-end">
         <slot name="heading-end" />
         <AppButton
@@ -13,12 +13,13 @@
           :title="t(textKeys.closeFilters)"
           @click="emit('close')"
         >
-          <span aria-hidden="true">×</span>
+          <HousingIcon name="close" />
         </AppButton>
       </span>
     </div>
 
     <AppField :label="t(textKeys.searchLabel)" for-id="furniture-search" density="compact">
+      <HousingIcon name="search" class="furniture-filters__search" />
       <input
         id="furniture-search"
         type="search"
@@ -133,6 +134,7 @@
 import { computed } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppField from '@/components/AppField.vue'
+import HousingIcon from '../../housing/components/HousingIcon.vue'
 import {
   getFurnitureDisplayPatch,
   resolveFurnitureName,
@@ -231,77 +233,109 @@ function updateNumeric(key: 'uiCategoryId', event: Event) {
 <style scoped>
 .furniture-filters {
   display: grid;
-  align-content: start;
-  gap: 15px;
   min-width: 0;
+  align-content: start;
+  gap: 12px;
 }
 
-.furniture-filters__heading {
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-/* 标题行右侧：由页面通过 heading-end 插槽放入内容（如结果数），后面可跟关闭按钮。 */
+.furniture-filters__heading,
+.furniture-filters__heading strong,
 .furniture-filters__heading-end {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
-.furniture-filters__heading strong,
-.furniture-filters__label {
-  font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 950;
+.furniture-filters__heading {
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.furniture-filters__heading strong {
+  font: 700 15px/1.4 var(--ns-font-ui);
+}
+
+.furniture-filters__heading strong .housing-icon {
+  color: var(--housing-accent);
+}
+
+.furniture-filters__label,
+.furniture-filters :deep(.app-field__label) {
+  color: var(--housing-muted);
+  font: 600 12px/1.3 var(--ns-font-ui);
+}
+
+.furniture-filters :deep(.app-field__control) {
+  position: relative;
+}
+
+.furniture-filters__search {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  color: var(--housing-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+#furniture-search {
+  min-height: 38px;
+  padding-left: 32px;
 }
 
 .furniture-filters__group {
   display: grid;
-  gap: 6px;
-}
-
-.furniture-filters__categories {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
 }
 
-.furniture-filters__categories button {
-  min-width: 0;
-  min-height: 34px;
-  padding: 6px 8px;
-  border: 1px solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
-  background: var(--ns-color-surface-solid);
-  color: var(--ns-color-text);
-  font: 800 12px/1.3 var(--ns-font-ui);
-  cursor: pointer;
-}
-
-.furniture-filters__categories button[aria-pressed='true'] {
-  border-color: var(--ns-color-accent);
-  background: var(--ns-color-accent-soft, var(--ns-color-surface-tint));
-  color: var(--ns-color-accent);
-}
-
-.furniture-filters__categories button:focus-visible {
-  outline: 0;
-  box-shadow: var(--ns-focus-ring);
-}
-
+.furniture-filters__categories,
 .furniture-filters__pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-@media (max-width: 380px) {
-  .furniture-filters__pair {
-    grid-template-columns: 1fr;
+.furniture-filters__categories {
+  gap: 5px;
+}
+
+.furniture-filters__categories button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 4px;
+  border: var(--ns-line-width) solid var(--housing-line);
+  border-radius: var(--ns-radius-sm);
+  background: var(--housing-card-bg);
+  color: var(--housing-ink);
+  font: 600 13px/1.35 var(--ns-font-ui);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.furniture-filters__categories button:first-child {
+  grid-column: 1 / -1;
+}
+
+.furniture-filters__categories button:hover {
+  border-color: var(--ns-color-accent);
+  color: var(--housing-accent);
+}
+
+.furniture-filters__categories button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--ns-color-accent) 45%, var(--housing-line));
+  background: var(--ns-color-accent-soft);
+  color: var(--housing-accent);
+}
+
+.furniture-filters__categories button:focus-visible {
+  outline: 2px solid var(--housing-accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 860px) {
+  .furniture-filters__categories button {
+    min-height: 38px;
   }
 }
 </style>

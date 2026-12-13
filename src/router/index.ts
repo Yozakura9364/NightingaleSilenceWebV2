@@ -18,7 +18,6 @@ const ffxivCategory = getCategory('ffxiv')
 const silenceCategory = getCategory('silence')
 const itemCardTool = getFfxivTool('itemCard')
 const housingTool = getFfxivTool('housing')
-const furnitureTool = getFfxivTool('furniture')
 const islandTool = getFfxivTool('island')
 const legacyIslandPath = '/ffxiv/island-sanctuary'
 const gearCofferTool = getFfxivTool('gearCoffer')
@@ -173,16 +172,23 @@ const router = createRouter({
       component: () => import('@/pages/item-card/ItemCardPage.vue')
     },
     {
-      path: siteRoutes.housing,
+      path: `${siteRoutes.housing}/:tab(districts|furniture)?`,
       name: 'ffxiv-housing',
       meta: { titleKey: housingTool?.titleKey ?? 'housing.title' },
-      component: loadLocalizedPage(['housing', 'ffxiv'], () => import('@/pages/ffxiv/housing/HousingPage.vue'))
+      component: loadLocalizedPage(
+        ['housing', 'ffxiv', 'furniture'],
+        () => import('@/pages/ffxiv/housing/HousingPage.vue')
+      )
     },
     {
       path: siteRoutes.furniture,
       name: 'ffxiv-furniture',
-      meta: { titleKey: furnitureTool?.titleKey ?? 'furniture.title' },
-      component: loadLocalizedPage(['furniture'], () => import('@/pages/ffxiv/furniture/FurniturePage.vue'))
+      redirect: ({ query, hash }) => ({
+        name: 'ffxiv-housing',
+        params: { tab: 'furniture' },
+        query,
+        hash
+      })
     },
     {
       // 旧书签与新地址共用同一条懒加载记录，切换地址时保留子页、开拓等级和锚点。

@@ -8,8 +8,8 @@
           class="housing-tabs"
           :items="housingTabItems"
           :model-value="housingTab"
-          :aria-label="t(housingTextKeys.tabDistrictGuide)"
-          @update:model-value="housingTab = $event as HousingTab"
+          :aria-label="t(housingTextKeys.title)"
+          @update:model-value="selectHousingTab"
         />
         <div v-if="housingTab === 'plots'" class="housing-world-bar">
           <div class="housing-world">
@@ -45,7 +45,10 @@
         :now="now"
       />
       <HousingDistrictGuide v-else-if="housingTab === 'districts'" />
-      <div v-else class="housing-workspace">
+      <KeepAlive>
+        <FurniturePage v-if="housingTab === 'furniture'" />
+      </KeepAlive>
+      <div v-if="showPlots" class="housing-workspace">
         <dialog
           id="housing-filter-drawer"
           ref="filterDrawer"
@@ -194,8 +197,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch
+} from 'vue'
+import { onBeforeRouteUpdate, useRoute, useRouter, type LocationQuery } from 'vue-router'
 import { parseObservationSelection } from '@/lib/housing/observations'
 import HousingObservations from './components/HousingObservations.vue'
 import { housingTextKeys } from '@/locales/keys/housing'
@@ -237,6 +248,9 @@ import AppButton from '@/components/AppButton.vue'
 import AppTabs from '@/components/AppTabs.vue'
 import HousingMapModal from './components/HousingMapModal.vue'
 import type { HousingPlot } from '@/lib/housing/types'
+
+const FurniturePage = defineAsyncComponent(() => import('../furniture/FurniturePage.vue'))
+type HousingTab = 'plots' | 'districts' | 'furniture'
 
 interface HousingFilters {
   group: HousingGroupFilter
@@ -320,7 +334,14 @@ const error = ref(false)
 const now = ref(Date.now())
 const route = useRoute()
 const router = useRouter()
-const isObservations = computed(() => route.query.source === 'observations')
+const housingTab = computed<HousingTab>(() => {
+  const tab = route.params.tab
+  return tab === 'districts' || tab === 'furniture' ? tab : 'plots'
+})
+const isObservations = computed(
+  () => housingTab.value === 'plots' && route.query.source === 'observations'
+)
+const showPlots = computed(() => housingTab.value === 'plots' && !isObservations.value)
 const observationSelection = computed(() => parseObservationSelection(route.query, region.value))
 const activeRegion = computed(() =>
   isObservations.value ? observationSelection.value.region : region.value
@@ -338,12 +359,29 @@ const activeWorld = computed(() => {
   return { name: world?.name ?? loadedName ?? serverId, datacenter: world?.datacenterName }
 })
 
-type HousingTab = 'plots' | 'districts'
-const housingTab = ref<HousingTab>('plots')
 const housingTabItems = computed(() => [
-  { value: 'plots' as const, label: t(housingTextKeys.tabPlots) },
-  { value: 'districts' as const, label: t(housingTextKeys.tabDistrictGuide) }
+  { value: 'plots', label: t(housingTextKeys.tabPlots) },
+  { value: 'districts', label: t(housingTextKeys.tabDistrictGuide) },
+  { value: 'furniture', label: t(housingTextKeys.tabFurniture) }
 ])
+
+// 只在离开家具页签时记录列表状态。浏览器前进、后退仍以目标地址为准。
+let furnitureQuery: LocationQuery = {}
+onBeforeRouteUpdate((to, from) => {
+  if (from.params.tab === 'furniture' && to.params.tab !== 'furniture') {
+    const { item: _item, ...filters } = from.query
+    furnitureQuery = filters
+  }
+})
+
+function selectHousingTab(tab: string) {
+  if (tab === housingTab.value) return
+  void router.push({
+    name: 'ffxiv-housing',
+    params: { tab: tab === 'plots' ? '' : tab },
+    query: tab === 'furniture' ? furnitureQuery : {}
+  })
+}
 
 function selectObservationWorld(region: HousingRegionKey, worldId: number): void {
   void router.push({ query: { ...route.query, source: 'observations', region, worldId } })
@@ -397,13 +435,13 @@ watch([activeRegion, activeServerId, () => filters.value.group], () => {
 
 let nowTimer: ReturnType<typeof setInterval> | undefined
 
-watch(housingTab, (tab) => {
-  if (tab !== 'plots') closeFilterDrawer()
-})
-
-watch(isObservations, (enabled) => {
-  if (enabled) closeFilterDrawer()
-  else if (!serverData.value && !loading.value) void initialize()
+watch(showPlots, (showing) => {
+  if (!showing) {
+    closeFilterDrawer()
+    mapModalOpen.value = false
+  } else if (!serverData.value && !loading.value) {
+    void initialize()
+  }
 })
 
 onMounted(() => {
@@ -411,7 +449,7 @@ onMounted(() => {
   nowTimer = setInterval(() => {
     now.value = Date.now()
   }, 30_000)
-  if (!isObservations.value) {
+  if (showPlots.value) {
     const navigation = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined
     void initialize(navigation?.type !== 'reload')
@@ -1053,7 +1091,7 @@ const plotGroups = computed<PlotGroup[]>(() =>
     overflow-y: auto;
   }
 
-  .housing-shell > :not(.housing-workspace) {
+  .housing-shell > :not(.housing-workspace, .furniture-browser) {
     flex-shrink: 0;
   }
 
@@ -1093,7 +1131,7 @@ const plotGroups = computed<PlotGroup[]>(() =>
   }
 
   .housing-tabs :deep(.app-tabs__tab) {
-    flex: 1;
+    flex: 1 1 auto;
     padding-inline: 8px;
   }
 
@@ -1139,6 +1177,11 @@ const plotGroups = computed<PlotGroup[]>(() =>
 }
 
 @media (max-width: 399px) {
+  .housing-tabs :deep(.app-tabs__tab) {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+
   .housing-district__chevron span {
     display: none;
   }
