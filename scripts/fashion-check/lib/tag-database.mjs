@@ -10,6 +10,7 @@ const SLOT_ORDER = Object.freeze([
   'wrists',
   'ring'
 ])
+export { SLOT_ORDER as TAG_SLOT_IDS }
 const EQUIP_SLOT_CATEGORY_BY_SLOT = Object.freeze({
   head: 3,
   body: 4,

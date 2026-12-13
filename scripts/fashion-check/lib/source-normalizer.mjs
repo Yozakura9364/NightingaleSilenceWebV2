@@ -88,7 +88,7 @@ function findAlias(aliases, sourceLabel, globalIssue, slotId) {
   return matches[0] ?? null;
 }
 
-function expectedThemeId(globalIssue) {
+export function expectedThemeId(globalIssue) {
   return globalIssue <= 19 ? globalIssue - 6 : globalIssue + 9;
 }
 

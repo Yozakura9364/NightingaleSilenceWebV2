@@ -2,6 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readSaintCoinachCsv } from './lib/csv.mjs'
+import { expectedThemeId } from './lib/source-normalizer.mjs'
+import { GLOBAL_ISSUE_MIN } from './lib/validation.mjs'
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url))
 const projectRoot = path.resolve(scriptDirectory, '../..')
@@ -135,32 +137,29 @@ async function main() {
         ])
       )
     ])
-  const [themeRowsEntries] = await Promise.all([
-    Promise.all(
-      Object.entries(themePaths).map(async ([locale, filePath]) => [
-        locale,
-        await readSaintCoinachCsv(filePath)
-      ])
-    )
-  ])
-  // 主题名表：key=期号（CSV 行 #），预载所有有效周次的四语官方名称。
-  const themeRows = new Map(themeRowsEntries)
-  const themeIds = new Set(
-    (themeRows.get('zh-CN') ?? [])
-      .map((row) => Number(row['#']))
-      .filter((issue) => Number.isInteger(issue) && issue > 0)
+  const themeRows = await Promise.all(
+    Object.entries(themePaths).map(async ([locale, filePath]) => {
+      const rows = await readSaintCoinachCsv(filePath)
+      return [locale, new Map(rows.map((row) => [Number(row['#']), String(row.Name ?? '').trim()]))]
+    })
   )
+  // 公开索引以国际服期号为键。CSV RowId 沿用历史构建器的分段映射。
+  const zhRows = new Map(themeRows).get('zh-CN')
+  const lastId = Math.max(...[...zhRows.keys()].filter(Number.isInteger))
   const themes = new Map()
-  for (const issue of themeIds) {
+  for (let issue = GLOBAL_ISSUE_MIN; expectedThemeId(issue) <= lastId; issue++) {
+    const id = expectedThemeId(issue)
     const names = {}
-    for (const [locale, rows] of themeRows.entries()) {
-      const row = rows.find((r) => Number(r['#']) === issue)
-      names[locale] = String(row?.Name ?? '').trim()
-    }
-    if (['zh-CN', 'en', 'ja', 'ko'].some((locale) => !names[locale])) {
-      throw new Error(`Missing localized theme name for issue ${issue}`)
+    for (const [locale, rows] of themeRows) {
+      const name = rows.get(id)
+      if (!name) throw new Error(`Missing ${locale} theme for issue ${issue} (row ${id})`)
+      names[locale] = name
     }
     themes.set(String(issue), names)
+  }
+  const currentTheme = themes.get(String(current.globalIssue))?.['zh-CN']
+  if (!currentTheme || currentTheme !== current.theme) {
+    throw new Error(`Theme mismatch for issue ${current.globalIssue}, check the official theme row`)
   }
   const itemIds = new Set()
   const dyeIds = new Set()

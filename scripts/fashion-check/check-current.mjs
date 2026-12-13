@@ -1,12 +1,13 @@
 // check-current.mjs — 时尚品鉴当前周公开数据完整性强校验。
 // 目的：让"手工编辑 JSON 代替数据获取流程"无法通过发布检查。
 // 校验 current.json 结构、ID 合法性，以及 current-locales.json 对全部
-// itemId / categoryId / dyeId 的名称覆盖。tag-database 只做一致性警告
-// （当周新答案允许尚未入库），不作为失败条件。
+// itemId / categoryId / dyeId 的名称覆盖。未入库的新答案会告警，
+// 已入库的物品与已知类别、槽位不一致时拒绝通过。
 
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { TAG_SLOT_IDS } from './lib/tag-database.mjs'
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url))
 const projectRoot = path.resolve(scriptDirectory, '../..')
@@ -14,7 +15,7 @@ const currentPath = process.env.FASHION_CHECK_CURRENT_PATH || path.join(projectR
 const localesPath = process.env.FASHION_CHECK_LOCALES_PATH || path.join(projectRoot, 'public/data/fashion-check/current-locales.json')
 const tagDatabasePath = process.env.FASHION_CHECK_TAG_DATABASE_PATH || path.join(projectRoot, 'public/data/fashion-check/tag-database.json')
 
-const KNOWN_SLOT_IDS = new Set(['weapon', 'head', 'body', 'hands', 'legs', 'feet'])
+const KNOWN_SLOT_IDS = new Set(['weapon', ...TAG_SLOT_IDS])
 const LOCALES = ['zh-CN', 'en', 'ja', 'ko']
 
 const errors = []
@@ -73,6 +74,10 @@ if (!isPositiveInt(current.globalIssue)) fail('globalIssue 必须是正整数')
 if (!isPositiveInt(current.cnIssue)) fail('cnIssue 必须是正整数')
 if (!isNonEmptyString(current.theme)) fail('theme 不能为空')
 checkLocaleNames(locales.themes, current.globalIssue, 'globalIssue')
+const themeName = locales.themes?.[current.globalIssue]?.['zh-CN']
+if (themeName && themeName !== current.theme) {
+  fail(`第 ${current.globalIssue} 期主题不一致，请核对官方主题行号与当周期号`)
+}
 for (const themeId of Object.keys(locales.themes ?? {})) {
   if (!isPositiveInt(Number(themeId))) fail(`themes 存在无效期号 ${JSON.stringify(themeId)}`)
   else checkLocaleNames(locales.themes, Number(themeId), 'theme')
@@ -187,7 +192,7 @@ if (tagDatabase?.categories && tagDatabase?.items) {
     for (const item of slot.gold?.items ?? []) {
       if (!tagDatabase.items[String(item.itemId)]) {
         warn(`itemId ${item.itemId}（${slot.slotId}）不在 tag-database items 索引（新答案可接受，需人工确认）`)
-      } else if (dbSlot && !(dbSlot.itemIds ?? []).includes(item.itemId)) {
+      } else if (!dbSlot?.itemIds?.includes(item.itemId)) {
         fail(`itemId ${item.itemId} 在 tag-database 中不属于 categoryId ${slot.categoryId}/${slot.slotId} 的金牌列表（wronggold 类错误，禁止发布）`)
       }
     }

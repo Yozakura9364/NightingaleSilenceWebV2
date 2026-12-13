@@ -223,5 +223,3067 @@
       "ja": "妖艶",
       "ko": "요염함"
     }
+  },
+  "themes": {
+    "16": {
+      "zh-CN": "社交界之花",
+      "en": "High Society",
+      "ja": "社交界の華",
+      "ko": "사교계의 꽃"
+    },
+    "17": {
+      "zh-CN": "新大陆探险家",
+      "en": "A Brave New World",
+      "ja": "新大陸の探検家",
+      "ko": "신대륙 탐험가"
+    },
+    "18": {
+      "zh-CN": "酷炫时尚",
+      "en": "Keeping It Cool",
+      "ja": "とことんクール",
+      "ko": "한없이 쿨하게"
+    },
+    "19": {
+      "zh-CN": "老练大厨",
+      "en": "Iron Chef",
+      "ja": "老練なる料理人",
+      "ko": "노련한 요리사"
+    },
+    "20": {
+      "zh-CN": "能干的劳动者",
+      "en": "I'm So Handy",
+      "ja": "頼れる労働者",
+      "ko": "듬직한 일꾼"
+    },
+    "21": {
+      "zh-CN": "地下社会",
+      "en": "In the Shadows",
+      "ja": "裏社会の住人",
+      "ko": "뒷세계의 주민"
+    },
+    "22": {
+      "zh-CN": "无声英雄",
+      "en": "The Silent Hero",
+      "ja": "静かなる冒険者",
+      "ko": "조용한 모험가"
+    },
+    "23": {
+      "zh-CN": "售货员",
+      "en": "A Hard Bargain",
+      "ja": "手堅い売り子",
+      "ko": "착실한 판매원"
+    },
+    "24": {
+      "zh-CN": "王族风范",
+      "en": "A Royal Pain",
+      "ja": "王者の風格",
+      "ko": "왕의 풍격"
+    },
+    "25": {
+      "zh-CN": "流浪武士",
+      "en": "The 48th Ronin",
+      "ja": "さすらいの浪人",
+      "ko": "떠돌이 무사"
+    },
+    "26": {
+      "zh-CN": "邮递员",
+      "en": "Always Knock Twice",
+      "ja": "精鋭ポストマン",
+      "ko": "정예 배달부"
+    },
+    "27": {
+      "zh-CN": "沙滩休闲",
+      "en": "Beachcomber",
+      "ja": "砂浜の行楽客",
+      "ko": "해변의 행락객"
+    },
+    "28": {
+      "zh-CN": "阿拉米格袍",
+      "en": "Revolution Gown",
+      "ja": "アラミガンガウンの使い手",
+      "ko": "알라미고 가운"
+    },
+    "29": {
+      "zh-CN": "雅致的管家",
+      "en": "Stylish Steward",
+      "ja": "シックな執事",
+      "ko": "세련된 집사"
+    },
+    "30": {
+      "zh-CN": "红莲节",
+      "en": "Moonfire Inferno",
+      "ja": "いなせな紅蓮祭",
+      "ko": "끝내주는 불꽃축제"
+    },
+    "31": {
+      "zh-CN": "空中暴徒",
+      "en": "Plague of the Skies",
+      "ja": "空の暴れん坊",
+      "ko": "하늘의 무법자"
+    },
+    "32": {
+      "zh-CN": "休闲居家",
+      "en": "Lounging About",
+      "ja": "部屋着で休息",
+      "ko": "편안한 실내복"
+    },
+    "33": {
+      "zh-CN": "庄园居民",
+      "en": "Manor Monster",
+      "ja": "御用邸の住人",
+      "ko": "별궁의 마물"
+    },
+    "34": {
+      "zh-CN": "海都市民",
+      "en": "Salt of the City-state",
+      "ja": "海都の都市民",
+      "ko": "해양도시의 시민"
+    },
+    "35": {
+      "zh-CN": "秋日风情",
+      "en": "Fall Lineup",
+      "ja": "秋の過ごし方",
+      "ko": "가을나기"
+    },
+    "36": {
+      "zh-CN": "山岳牧人",
+      "en": "The Good Shepherd",
+      "ja": "山岳民の牛飼い",
+      "ko": "산악 민족 목동"
+    },
+    "37": {
+      "zh-CN": "秋风瑟瑟",
+      "en": "Autumntime Sadness",
+      "ja": "秋を憂う秀才",
+      "ko": "가을 타는 수재"
+    },
+    "38": {
+      "zh-CN": "雅致的知识分子",
+      "en": "Intellichic",
+      "ja": "シックな知識人",
+      "ko": "세련된 지식인"
+    },
+    "39": {
+      "zh-CN": "学舍的优等生",
+      "en": "Straight As",
+      "ja": "学舎の優等生",
+      "ko": "학교의 우등생"
+    },
+    "40": {
+      "zh-CN": "古风的冒险者",
+      "en": "Adventurer of Yore",
+      "ja": "古風な冒険者",
+      "ko": "고풍스러운 모험가"
+    },
+    "41": {
+      "zh-CN": "东洲的武人",
+      "en": "Far Eastern Fury",
+      "ja": "東州の武人",
+      "ko": "동방 무인"
+    },
+    "42": {
+      "zh-CN": "拂晓的时尚潮人",
+      "en": "Dawn Dandy",
+      "ja": "暁の洒落者",
+      "ko": "새벽의 멋쟁이"
+    },
+    "43": {
+      "zh-CN": "加隆德风格",
+      "en": "Working the Ironworks",
+      "ja": "ガーロンドスタイル",
+      "ko": "갈론드"
+    },
+    "44": {
+      "zh-CN": "洋葱市民",
+      "en": "Onion in the Streets",
+      "ja": "たまねぎ市民",
+      "ko": "양파 시민"
+    },
+    "45": {
+      "zh-CN": "休假的骑士",
+      "en": "Weekend Knights",
+      "ja": "休日の騎士",
+      "ko": "휴일의 기사"
+    },
+    "46": {
+      "zh-CN": "熟练的斥候",
+      "en": "Surly Scout",
+      "ja": "熟練の斥候",
+      "ko": "노련한 척후병"
+    },
+    "47": {
+      "zh-CN": "初出茅庐的魔法导师",
+      "en": "The Sorcerer's Apprentice",
+      "ja": "駆け出しソーサラー",
+      "ko": "새싹 마법사"
+    },
+    "48": {
+      "zh-CN": "超越真源者",
+      "en": "Beyond the Coil",
+      "ja": "真成を超えし者",
+      "ko": "진성을 넘어온 자"
+    },
+    "49": {
+      "zh-CN": "革命战士",
+      "en": "Piece de Resistance",
+      "ja": "革命の闘士",
+      "ko": "혁명 투사"
+    },
+    "50": {
+      "zh-CN": "垂褶风格",
+      "en": "When the Curtains Fall",
+      "ja": "ドレープスタイル",
+      "ko": "멋지게 주름잡기"
+    },
+    "51": {
+      "zh-CN": "野性风格的潮人",
+      "en": "Wild, yet Sophisticated",
+      "ja": "野性的な洒落者",
+      "ko": "야성적인 멋쟁이"
+    },
+    "52": {
+      "zh-CN": "精致的豹纹帽子",
+      "en": "Panther on the Mind",
+      "ja": "こだわりパンサーハット",
+      "ko": "시선을 끄는 호피 모자"
+    },
+    "53": {
+      "zh-CN": "斯卡拉之狼",
+      "en": "Sunken Wolf",
+      "ja": "スカラの狼",
+      "ko": "스칼라의 늑대"
+    },
+    "54": {
+      "zh-CN": "新大陆之民",
+      "en": "Letters from the New World",
+      "ja": "新大陸の民",
+      "ko": "신대륙의 주민"
+    },
+    "55": {
+      "zh-CN": "民族学的研究者",
+      "en": "Anthropology Major",
+      "ja": "民族学の研究者",
+      "ko": "민족학 연구자"
+    },
+    "56": {
+      "zh-CN": "野外活动的高手",
+      "en": "Outdoorsman",
+      "ja": "野外活動の達人",
+      "ko": "야외 활동의 달인"
+    },
+    "57": {
+      "zh-CN": "雅致的冒险者",
+      "en": "Adventurer Debonair",
+      "ja": "シックな冒険者",
+      "ko": "세련된 모험가"
+    },
+    "58": {
+      "zh-CN": "老练的探险家",
+      "en": "Tattered Traveler",
+      "ja": "ベテラン探検家",
+      "ko": "노련한 탐험가"
+    },
+    "59": {
+      "zh-CN": "可怕的盗贼",
+      "en": "The Cunning Cutpurse",
+      "ja": "強面の盗賊",
+      "ko": "인상 험악한 도적"
+    },
+    "60": {
+      "zh-CN": "神秘的武人",
+      "en": "Monk of Intrigue",
+      "ja": "神秘的な武人",
+      "ko": "신비로운 무인"
+    },
+    "61": {
+      "zh-CN": "荒野法外之徒",
+      "en": "Outlands Outlaw",
+      "ja": "荒野のアウトロー",
+      "ko": "황야의 무법자"
+    },
+    "62": {
+      "zh-CN": "猛禽的骑士",
+      "en": "Chivalrous Raptor",
+      "ja": "猛禽の騎士",
+      "ko": "맹금류 기사"
+    },
+    "63": {
+      "zh-CN": "豹纹的斗士",
+      "en": "Leopard Punch",
+      "ja": "豹柄の闘士",
+      "ko": "표범 무늬 투사"
+    },
+    "64": {
+      "zh-CN": "强壮的游牧民族",
+      "en": "Tribal Warrior",
+      "ja": "力強き部族民",
+      "ko": "강력한 부족민"
+    },
+    "65": {
+      "zh-CN": "日常服装的市民",
+      "en": "Around the House",
+      "ja": "普段着の市民",
+      "ko": "평상복을 입은 시민"
+    },
+    "66": {
+      "zh-CN": "海边的冒险者",
+      "en": "Questing the Shore",
+      "ja": "海辺の冒険者",
+      "ko": "해변의 모험가"
+    },
+    "67": {
+      "zh-CN": "征服",
+      "en": "The Conqueror",
+      "ja": "覇王",
+      "ko": "패왕"
+    },
+    "68": {
+      "zh-CN": "新锐护法者",
+      "en": "To Serve and Protect",
+      "ja": "新鋭の守護者",
+      "ko": "새내기 수호자"
+    },
+    "69": {
+      "zh-CN": "海洋冒险家",
+      "en": "Seas of Adventure",
+      "ja": "海洋冒険家",
+      "ko": "해양 모험가"
+    },
+    "70": {
+      "zh-CN": "奇美拉猎人",
+      "en": "The Only Good Chimera",
+      "ja": "キマイラハンター",
+      "ko": "키마이라 사냥꾼"
+    },
+    "71": {
+      "zh-CN": "凉爽的假日",
+      "en": "Cool Breeze",
+      "ja": "涼やかな休日",
+      "ko": "시원한 휴일"
+    },
+    "72": {
+      "zh-CN": "海边的斗士",
+      "en": "Blood on the Beach",
+      "ja": "海辺の闘士",
+      "ko": "해변의 투사"
+    },
+    "73": {
+      "zh-CN": "金碟骑士",
+      "en": "Knights of the Square",
+      "ja": "ゴールドソーサーの騎士",
+      "ko": "골드 소서 기사"
+    },
+    "74": {
+      "zh-CN": "东方渔人",
+      "en": "The Far East Coast",
+      "ja": "東方の海人",
+      "ko": "동방의 바닷사람"
+    },
+    "75": {
+      "zh-CN": "规矩的守护者",
+      "en": "Breaking Rules",
+      "ja": "掟の番人",
+      "ko": "규율의 파수꾼"
+    },
+    "76": {
+      "zh-CN": "新入门的舞蹈家",
+      "en": "Learning to Dance",
+      "ja": "新米の舞踏家",
+      "ko": "신입 무용가"
+    },
+    "77": {
+      "zh-CN": "回到未来",
+      "en": "Back to the Future",
+      "ja": "未来の冒険者",
+      "ko": "미래의 모험가"
+    },
+    "78": {
+      "zh-CN": "蛮神的信奉者",
+      "en": "Tempered",
+      "ja": "蛮神の信奉者",
+      "ko": "야만신 신도"
+    },
+    "79": {
+      "zh-CN": "沙漠之都的午后时光",
+      "en": "Ul'dahn Nights",
+      "ja": "砂都の午後",
+      "ko": "사막도시의 오후"
+    },
+    "80": {
+      "zh-CN": "加隆德炼铁厂的员工",
+      "en": "Garlond Says",
+      "ja": "ガーロンド社の作業員",
+      "ko": "갈론드 사 요원"
+    },
+    "81": {
+      "zh-CN": "扮演国王",
+      "en": "The King Am I",
+      "ja": "なりきり王様",
+      "ko": "오늘은 내가 왕"
+    },
+    "82": {
+      "zh-CN": "东洲的潮人",
+      "en": "Far Eastern Fashionista",
+      "ja": "東州の伊達者",
+      "ko": "동주의 멋쟁이"
+    },
+    "83": {
+      "zh-CN": "旧大陆与新大陆",
+      "en": "Old World Meets New",
+      "ja": "旧大陸と新大陸",
+      "ko": "구대륙과 신대륙"
+    },
+    "84": {
+      "zh-CN": "戴眼罩的劳动者",
+      "en": "Keeping an Eye on Work",
+      "ja": "眼帯の労働者",
+      "ko": "안대 쓴 노동자"
+    },
+    "85": {
+      "zh-CN": "轻装的射手",
+      "en": "Aiming Light",
+      "ja": "軽装の射手",
+      "ko": "가벼운 차림의 사수"
+    },
+    "86": {
+      "zh-CN": "休假中的海洋之都市民",
+      "en": "Lominsan Respite",
+      "ja": "休日の海都市民",
+      "ko": "휴일의 바다 도시 시민"
+    },
+    "87": {
+      "zh-CN": "战斗精英的训练服",
+      "en": "To the Practice Grounds",
+      "ja": "ファイターの練習着",
+      "ko": "투사의 연습복"
+    },
+    "88": {
+      "zh-CN": "草原斗士",
+      "en": "Hero of the Steppe",
+      "ja": "アジムの闘士",
+      "ko": "아짐의 투사"
+    },
+    "89": {
+      "zh-CN": "自由骑士",
+      "en": "Free to Knight",
+      "ja": "麗しの自由騎士",
+      "ko": "유려한 자유기사"
+    },
+    "90": {
+      "zh-CN": "轻装斗士",
+      "en": "Fighting Light",
+      "ja": "軽装の闘士",
+      "ko": "가벼운 차림의 투사"
+    },
+    "91": {
+      "zh-CN": "孤高探险家",
+      "en": "Exalted Explorer",
+      "ja": "孤高の探検家",
+      "ko": "고고한 탐험가"
+    },
+    "92": {
+      "zh-CN": "决斗者的礼服",
+      "en": "Dashing Duelist",
+      "ja": "決闘士の一張羅",
+      "ko": "한껏 꾸민 결투사"
+    },
+    "93": {
+      "zh-CN": "假日枪手",
+      "en": "Holiday Handgunner",
+      "ja": "休日のガンナー",
+      "ko": "휴일의 총잡이"
+    },
+    "94": {
+      "zh-CN": "空贼快枪手",
+      "en": "Quickshot Corsair",
+      "ja": "早撃ちの空賊",
+      "ko": "하늘도적 속사수"
+    },
+    "95": {
+      "zh-CN": "假面审判者",
+      "en": "The Mask of Judgment",
+      "ja": "仮面の審判者",
+      "ko": "가면 쓴 심판자"
+    },
+    "96": {
+      "zh-CN": "豹纹骑士",
+      "en": "A Knight in Leopard's Mail",
+      "ja": "豹柄の騎士",
+      "ko": "표범 무늬 기사"
+    },
+    "97": {
+      "zh-CN": "游猎者",
+      "en": "Safari",
+      "ja": "サファリルック",
+      "ko": "사파리 룩"
+    },
+    "98": {
+      "zh-CN": "硬鳞战士",
+      "en": "The Scales of War",
+      "ja": "硬鱗の戦士",
+      "ko": "단단한 비늘 전사"
+    },
+    "99": {
+      "zh-CN": "礼帽旅行艺人",
+      "en": "Silk for the Road",
+      "ja": "シルクハットの旅芸人",
+      "ko": "실크햇을 쓴 방랑 예술가"
+    },
+    "100": {
+      "zh-CN": "俏皮魔法师",
+      "en": "Mischievous Mage",
+      "ja": "やんちゃな魔道士",
+      "ko": "장난꾸러기 마도사"
+    },
+    "101": {
+      "zh-CN": "假面舞会",
+      "en": "Masquerade",
+      "ja": "仮面舞踏会",
+      "ko": "가면무도회"
+    },
+    "102": {
+      "zh-CN": "野孩儿的战装",
+      "en": "(Not Quite) Ready for Battle",
+      "ja": "野生児の戦支度",
+      "ko": "야생아의 싸움 준비"
+    },
+    "103": {
+      "zh-CN": "隐秘的斥候",
+      "en": "Shadow Scout",
+      "ja": "隠密の斥候",
+      "ko": "은밀한 척후병"
+    },
+    "104": {
+      "zh-CN": "学士",
+      "en": "Academia",
+      "ja": "学究の徒",
+      "ko": "학문의 길"
+    },
+    "105": {
+      "zh-CN": "乡野外袍",
+      "en": "Bronco Bliaud",
+      "ja": "カントリー・ブリオー",
+      "ko": "서부풍 블리오"
+    },
+    "106": {
+      "zh-CN": "都市潮人",
+      "en": "Snappy Socialite",
+      "ja": "都市の洒落者",
+      "ko": "도시의 멋쟁이"
+    },
+    "107": {
+      "zh-CN": "义贼骑兵",
+      "en": "Chocoback Rider",
+      "ja": "義賊の騎乗兵",
+      "ko": "의적 기병"
+    },
+    "108": {
+      "zh-CN": "荒野革命战士",
+      "en": "Wasteland Liberator",
+      "ja": "荒野の革命闘士",
+      "ko": "황야의 혁명투사"
+    },
+    "109": {
+      "zh-CN": "野地休闲装",
+      "en": "Wild 'n Mild",
+      "ja": "ワイルドランド・カジュアル",
+      "ko": "황무지 캐주얼"
+    },
+    "110": {
+      "zh-CN": "富裕的毛皮商人",
+      "en": "Fur-de-lis",
+      "ja": "裕福な毛皮商人",
+      "ko": "부유한 모피 상인"
+    },
+    "111": {
+      "zh-CN": "山岳人民的庆典",
+      "en": "Tribal Dance",
+      "ja": "山岳民の祝祭",
+      "ko": "산악 민족의 축제"
+    },
+    "112": {
+      "zh-CN": "优雅的睡袍",
+      "en": "Going Gown",
+      "ja": "優雅なナイトガウン",
+      "ko": "우아한 나이트가운"
+    },
+    "113": {
+      "zh-CN": "新大陆的劳动者",
+      "en": "Go West, Young Man",
+      "ja": "新大陸の労働者",
+      "ko": "신대륙의 노동자"
+    },
+    "114": {
+      "zh-CN": "萨维奈的旅行商人",
+      "en": "Near Eastern",
+      "ja": "サベネアの旅商人",
+      "ko": "사베네어의 여행 상인"
+    },
+    "115": {
+      "zh-CN": "戴面具的斗士",
+      "en": "Macho Libre",
+      "ja": "仮面の闘士",
+      "ko": "가면을 쓴 투사"
+    },
+    "116": {
+      "zh-CN": "雅致的魔法师",
+      "en": "The Marvelous Mage",
+      "ja": "シックな魔道士",
+      "ko": "세련된 마도사"
+    },
+    "117": {
+      "zh-CN": "假日垂褶风格",
+      "en": "Draped to Chill",
+      "ja": "休日のドレープ",
+      "ko": "편안한 주름옷"
+    },
+    "118": {
+      "zh-CN": "斯卡拉的绅士",
+      "en": "Nobly Skallic",
+      "ja": "スカラの紳士",
+      "ko": "스칼라의 신사"
+    },
+    "119": {
+      "zh-CN": "蒙面逆贼",
+      "en": "Masked Marauder",
+      "ja": "覆面の逆賊",
+      "ko": "복면 쓴 역적"
+    },
+    "120": {
+      "zh-CN": "轻装冒险家",
+      "en": "Casual Quester",
+      "ja": "軽装の冒険家",
+      "ko": "가벼운 차림의 모험가"
+    },
+    "121": {
+      "zh-CN": "好战的农民",
+      "en": "Swords and Plowshares",
+      "ja": "好戦的なファーマー",
+      "ko": "호전적인 농부"
+    },
+    "122": {
+      "zh-CN": "花哨的手艺人",
+      "en": "Wild Style",
+      "ja": "派手好きな工芸士",
+      "ko": "화려한 공예가"
+    },
+    "123": {
+      "zh-CN": "东洲游牧民",
+      "en": "Nomad of the East",
+      "ja": "東州の遊牧民",
+      "ko": "동쪽 대륙 유목민"
+    },
+    "124": {
+      "zh-CN": "叛逆的信徒",
+      "en": "Rebel with a Cause",
+      "ja": "反乱の信徒",
+      "ko": "반란의 신도"
+    },
+    "125": {
+      "zh-CN": "神机妙算的军师",
+      "en": "Astute Advisor",
+      "ja": "明晰なる参謀",
+      "ko": "명석한 참모"
+    },
+    "126": {
+      "zh-CN": "时尚的间谍",
+      "en": "Snazzy Spy",
+      "ja": "おしゃれな密偵",
+      "ko": "멋쟁이 밀정"
+    },
+    "127": {
+      "zh-CN": "见习小丑",
+      "en": "Jester-in-training",
+      "ja": "見習い道化師",
+      "ko": "견습 광대"
+    },
+    "128": {
+      "zh-CN": "破天荒的荷官",
+      "en": "Dangerous Dealer",
+      "ja": "破天荒なディーラー",
+      "ko": "전대미문의 딜러"
+    },
+    "129": {
+      "zh-CN": "加隆德炼铁厂的调查员",
+      "en": "Garlond Go-getter",
+      "ja": "ガーロンド社の調査員",
+      "ko": "갈론드 아이언웍스 조사원"
+    },
+    "130": {
+      "zh-CN": "努力的工匠",
+      "en": "Dedicated to the Craft",
+      "ja": "努力家の職人",
+      "ko": "노력파 장인"
+    },
+    "131": {
+      "zh-CN": "优雅的大贵族",
+      "en": "Polished Patrician",
+      "ja": "上品な大貴族",
+      "ko": "기품 있는 대귀족"
+    },
+    "132": {
+      "zh-CN": "南洋冒险者",
+      "en": "South Sea Sojourner",
+      "ja": "南洋の冒険者",
+      "ko": "남쪽 바다의 모험가"
+    },
+    "133": {
+      "zh-CN": "崭新的瓦拉其族",
+      "en": "Marquee Whalaqee",
+      "ja": "斬新なワラキ族",
+      "ko": "참신한 왈라키족"
+    },
+    "134": {
+      "zh-CN": "雅致的雇员",
+      "en": "Dressed to Impress",
+      "ja": "シックなリテイナー",
+      "ko": "세련된 집사"
+    },
+    "135": {
+      "zh-CN": "风雅的工匠",
+      "en": "Cultured Craftsman",
+      "ja": "風雅な職人",
+      "ko": "풍류 장인"
+    },
+    "136": {
+      "zh-CN": "沙漠的魔法师",
+      "en": "Desert Mage",
+      "ja": "砂漠の魔道士",
+      "ko": "사막의 마도사"
+    },
+    "137": {
+      "zh-CN": "熟练的供应员",
+      "en": "Practiced Purveyor",
+      "ja": "熟練の調達人",
+      "ko": "노련한 조달자"
+    },
+    "138": {
+      "zh-CN": "知性山贼",
+      "en": "A Bandit and a Scholar",
+      "ja": "知的な野盗",
+      "ko": "지적인 도적"
+    },
+    "139": {
+      "zh-CN": "冬季便装",
+      "en": "Warm and Cozy",
+      "ja": "冬の普段着",
+      "ko": "겨울의 평상복"
+    },
+    "140": {
+      "zh-CN": "宽下摆的庶民装",
+      "en": "Folksy Flare",
+      "ja": "裾広の庶民",
+      "ko": "옷자락이 넓은 서민"
+    },
+    "141": {
+      "zh-CN": "沙都潮人",
+      "en": "Urbane Ul'dahn",
+      "ja": "砂都の洒落者",
+      "ko": "사막도시의 멋쟁이"
+    },
+    "142": {
+      "zh-CN": "怕冷的武将",
+      "en": "Winter Soldier",
+      "ja": "冬将軍",
+      "ko": "동장군"
+    },
+    "143": {
+      "zh-CN": "超强佣兵",
+      "en": "Masterful Mercenary",
+      "ja": "凄腕の傭兵",
+      "ko": "뛰어난 용병"
+    },
+    "144": {
+      "zh-CN": "月之信奉者",
+      "en": "Moonstruck Admirer",
+      "ja": "月の信奉者",
+      "ko": "달의 신봉자"
+    },
+    "145": {
+      "zh-CN": "多才多艺的小丑",
+      "en": "Jester of All Trades",
+      "ja": "多芸な道化師",
+      "ko": "다재다능한 광대"
+    },
+    "146": {
+      "zh-CN": "高贵的武人",
+      "en": "Wellborn Warrior",
+      "ja": "高貴な武人",
+      "ko": "고귀한 무인"
+    },
+    "147": {
+      "zh-CN": "斯卡拉潮人",
+      "en": "Drowned City Dandy",
+      "ja": "スカラの伊達者",
+      "ko": "스칼라의 멋쟁이"
+    },
+    "148": {
+      "zh-CN": "优雅的决斗士",
+      "en": "Dignified Duelist",
+      "ja": "優雅な決闘士",
+      "ko": "우아한 결투사"
+    },
+    "149": {
+      "zh-CN": "铁壁骑士",
+      "en": "Unyielding Knight",
+      "ja": "鉄壁の騎士",
+      "ko": "철벽의 기사"
+    },
+    "150": {
+      "zh-CN": "轻铠士兵",
+      "en": "Unfettered Fighter",
+      "ja": "軽鎧の兵士",
+      "ko": "경갑을 입은 병사"
+    },
+    "151": {
+      "zh-CN": "戴风信子的野孩儿",
+      "en": "Flower Child",
+      "ja": "風信子の野生児",
+      "ko": "히아신스 야생아"
+    },
+    "152": {
+      "zh-CN": "知性杂技演员",
+      "en": "Trenchant Trapeze Artist",
+      "ja": "知的な軽業師",
+      "ko": "지적인 곡예사"
+    },
+    "153": {
+      "zh-CN": "假面魔法师",
+      "en": "The Masked Magician",
+      "ja": "仮面の魔法使い",
+      "ko": "가면 쓴 마법사"
+    },
+    "154": {
+      "zh-CN": "自由与锁链",
+      "en": "Bound to Freedom",
+      "ja": "自由と鎖",
+      "ko": "자유와 사슬"
+    },
+    "155": {
+      "zh-CN": "黑骑士的夏日",
+      "en": "Cool Summer Knights",
+      "ja": "夏の黒騎士",
+      "ko": "여름의 흑기사"
+    },
+    "156": {
+      "zh-CN": "绅士的防寒对策",
+      "en": "Warm-hearted Gentleman",
+      "ja": "紳士の防寒対策",
+      "ko": "신사의 방한 대책"
+    },
+    "157": {
+      "zh-CN": "斗技场勇士",
+      "en": "Colosseum Contender",
+      "ja": "コロセウムの勇士",
+      "ko": "투기장의 용사"
+    },
+    "158": {
+      "zh-CN": "开朗的贤人",
+      "en": "Of Bright Mind and Spirit",
+      "ja": "陽気な賢人",
+      "ko": "쾌활한 현인"
+    },
+    "159": {
+      "zh-CN": "漆黑的战士",
+      "en": "Battle in the Shade",
+      "ja": "漆黒の戦士",
+      "ko": "칠흑의 전사"
+    },
+    "160": {
+      "zh-CN": "野营者的睡装",
+      "en": "Fighting Sleep",
+      "ja": "就寝時のキャンパー",
+      "ko": "잠자는 야영자"
+    },
+    "161": {
+      "zh-CN": "来自东方的开拓者",
+      "en": "Pioneer of the Far East",
+      "ja": "東方からの開拓者",
+      "ko": "동방에서 온 개척자"
+    },
+    "162": {
+      "zh-CN": "蛮风谋士",
+      "en": "Savage Sophistication",
+      "ja": "蛮風の知略家",
+      "ko": "야만족풍 지략가"
+    },
+    "163": {
+      "zh-CN": "阿拉米格猎人",
+      "en": "Ala Mhigan Huntsman",
+      "ja": "アラミゴの猟師",
+      "ko": "알라미고의 사냥꾼"
+    },
+    "164": {
+      "zh-CN": "叛逆战士",
+      "en": "Rebellious Spirit",
+      "ja": "反骨の闘士",
+      "ko": "기개 높은 투사"
+    },
+    "165": {
+      "zh-CN": "重建协助者",
+      "en": "Hired Help",
+      "ja": "復興事業の協力者",
+      "ko": "부흥 사업 협력자"
+    },
+    "166": {
+      "zh-CN": "达尔马斯卡自由民",
+      "en": "Friends, Dalmascans, Countrymen",
+      "ja": "ダルマスカの自由民",
+      "ko": "달마스카의 자유시민"
+    },
+    "167": {
+      "zh-CN": "寒冬的学徒",
+      "en": "Elementary Winterwear",
+      "ja": "冬の学徒",
+      "ko": "겨울철 학생"
+    },
+    "168": {
+      "zh-CN": "展示肌肉的斗士",
+      "en": "Washboard Belligerent",
+      "ja": "肉体美の闘士",
+      "ko": "투사의 육체미"
+    },
+    "169": {
+      "zh-CN": "硬鳞之狼",
+      "en": "Wolf in Scaled Clothing",
+      "ja": "硬鱗の狼",
+      "ko": "단단한 비늘 늑대"
+    },
+    "170": {
+      "zh-CN": "鸟头军事学者",
+      "en": "Birdbrained Scholar",
+      "ja": "鳥頭の軍学者",
+      "ko": "새 머리 군학자"
+    },
+    "171": {
+      "zh-CN": "天才魔法师",
+      "en": "Inventive Mage",
+      "ja": "天才肌の魔道士",
+      "ko": "천재적인 마도사"
+    },
+    "172": {
+      "zh-CN": "稻荷铠武士",
+      "en": "Vixen Genji",
+      "ja": "稲荷の鎧武者",
+      "ko": "갑옷 입은 여우 무사"
+    },
+    "173": {
+      "zh-CN": "过于稳健的午睡装",
+      "en": "Hardheaded Sleepwalker",
+      "ja": "心配性の寝間着",
+      "ko": "잠버릇 걱정"
+    },
+    "174": {
+      "zh-CN": "潇洒的船员",
+      "en": "Dandified Deckhand",
+      "ja": "洒落た船乗り",
+      "ko": "세련된 선원"
+    },
+    "175": {
+      "zh-CN": "才思敏捷的暴露法师",
+      "en": "Amon on Display",
+      "ja": "美肌自慢の異才",
+      "ko": "노출증 천재"
+    },
+    "176": {
+      "zh-CN": "雨天毅行",
+      "en": "Whatever the Weather",
+      "ja": "雨天決行",
+      "ko": "빗속에서"
+    },
+    "177": {
+      "zh-CN": "惹人怜爱的军师",
+      "en": "Advisor in Bloom",
+      "ja": "可憐なる参謀",
+      "ko": "꽃을 단 참모"
+    },
+    "178": {
+      "zh-CN": "海滩上的海都市民",
+      "en": "Wading Lominsan",
+      "ja": "波打ち際の海都民",
+      "ko": "파도 위의 해양도시 시민"
+    },
+    "179": {
+      "zh-CN": "轻装画家",
+      "en": "Painting Light",
+      "ja": "軽装の画家",
+      "ko": "가벼운 차림의 화가"
+    },
+    "180": {
+      "zh-CN": "戎装刺客",
+      "en": "Killer Jufuku",
+      "ja": "戎服の刺客",
+      "ko": "융복을 입은 자객"
+    },
+    "181": {
+      "zh-CN": "原始森林中的祭司",
+      "en": "Woodland Whimsy",
+      "ja": "古き森の司祭",
+      "ko": "고대 숲의 사제"
+    },
+    "182": {
+      "zh-CN": "杂技团团长",
+      "en": "Ringmaster",
+      "ja": "見世物一座の団長",
+      "ko": "기예단 단장"
+    },
+    "183": {
+      "zh-CN": "资深邮递员",
+      "en": "High-class Postmaster",
+      "ja": "上級の配達士",
+      "ko": "상급 배달부"
+    },
+    "184": {
+      "zh-CN": "炼铁厂风格",
+      "en": "Illuminated Ironworks",
+      "ja": "アイアンワークスタイル",
+      "ko": "아이언웍스"
+    },
+    "185": {
+      "zh-CN": "温暖地域的观光者",
+      "en": "Warm-weather Contraband",
+      "ja": "温暖地域の観光者",
+      "ko": "온난 지역 관광객"
+    },
+    "186": {
+      "zh-CN": "自然保护活动家",
+      "en": "Enlightened Conservationist",
+      "ja": "自然保護活動家",
+      "ko": "자연 보호 활동가"
+    },
+    "187": {
+      "zh-CN": "丁零当啷",
+      "en": "Bedecked and Bejeweled",
+      "ja": "ジャラジャラ",
+      "ko": "잘그락잘그락"
+    },
+    "188": {
+      "zh-CN": "原始部落的先知",
+      "en": "Impaired Visionary",
+      "ja": "太古のシャーマン",
+      "ko": "태고의 주술사"
+    },
+    "189": {
+      "zh-CN": "隐于衣下的装饰",
+      "en": "Hidden Trinkets",
+      "ja": "隠されたオシャレ",
+      "ko": "숨겨진 멋"
+    },
+    "190": {
+      "zh-CN": "弯月烹调师",
+      "en": "Lunar Culinarian",
+      "ja": "三日月之調理師",
+      "ko": "초승달 요리사"
+    },
+    "191": {
+      "zh-CN": "通讯珠会议服",
+      "en": "News Desk Formal",
+      "ja": "リンクパール会議服",
+      "ko": "링크펄 회의복"
+    },
+    "192": {
+      "zh-CN": "秀肌肉的虎面人",
+      "en": "Fangs Bared",
+      "ja": "筋肉自慢の虎仮面",
+      "ko": "근육질 호랑이 가면"
+    },
+    "193": {
+      "zh-CN": "穿着朴素的烹调师",
+      "en": "Simple Chef",
+      "ja": "地味な調理師",
+      "ko": "수수한 요리사"
+    },
+    "194": {
+      "zh-CN": "秀肌肉的特殊部队员",
+      "en": "Elite Force Exhibitionist",
+      "ja": "肉体派の特殊部隊員",
+      "ko": "육체파 특수부대원"
+    },
+    "195": {
+      "zh-CN": "假面舞会",
+      "en": "Anonymous Supporter",
+      "ja": "マスカレイド",
+      "ko": "가장무도회"
+    },
+    "196": {
+      "zh-CN": "华贵的教皇",
+      "en": "Magnificent Majesty",
+      "ja": "煌びやかな教皇",
+      "ko": "화려한 교황"
+    },
+    "197": {
+      "zh-CN": "空贼飞行员",
+      "en": "Cloudborne Cutthroat",
+      "ja": "空賊の飛空士",
+      "ko": "하늘도적 비공사"
+    },
+    "198": {
+      "zh-CN": "潇洒的牧场主",
+      "en": "Padded Pier-sitter",
+      "ja": "洒落た牧場主",
+      "ko": "멋 부린 목장 주인"
+    },
+    "199": {
+      "zh-CN": "野蛮人风格",
+      "en": "Hot Under the Collar",
+      "ja": "バーバリアンスタイル",
+      "ko": "원시적"
+    },
+    "200": {
+      "zh-CN": "皇都的贵妇人",
+      "en": "Fashion Gatekeeper",
+      "ja": "皇都の貴婦人",
+      "ko": "성도의 귀부인"
+    },
+    "201": {
+      "zh-CN": "铁腿贵人",
+      "en": "Iron of Leg, Steady of Heart",
+      "ja": "鉄脚の貴人",
+      "ko": "무쇠다리 귀족"
+    },
+    "202": {
+      "zh-CN": "东方水夫",
+      "en": "Sloppy Sailor",
+      "ja": "東方の水夫",
+      "ko": "동방의 수부"
+    },
+    "203": {
+      "zh-CN": "旷野旅人",
+      "en": "Spellbinding Drover",
+      "ja": "ワイルドな旅人",
+      "ko": "와일드한 여행자"
+    },
+    "204": {
+      "zh-CN": "高贵的魔法师",
+      "en": "Patrician Magician",
+      "ja": "高貴な魔法使い",
+      "ko": "고귀한 마법사"
+    },
+    "205": {
+      "zh-CN": "布偶头王子",
+      "en": "Miscreant Mascot",
+      "ja": "着ぐるみプリンス",
+      "ko": "인형탈 왕자"
+    },
+    "206": {
+      "zh-CN": "兽武士",
+      "en": "Animalistic Samurai",
+      "ja": "獣武者",
+      "ko": "짐승 무사"
+    },
+    "207": {
+      "zh-CN": "独自轰趴",
+      "en": "Party for One",
+      "ja": "孤独なホームパーティー",
+      "ko": "고독한 홈 파티"
+    },
+    "208": {
+      "zh-CN": "雨天的大小姐",
+      "en": "Rainy Day Maiden",
+      "ja": "雨の日のお嬢さん",
+      "ko": "빗속의 아가씨"
+    },
+    "209": {
+      "zh-CN": "一线烹调师",
+      "en": "Poor Man's Pugilist",
+      "ja": "一線級の調理師",
+      "ko": "일선의 요리사"
+    },
+    "210": {
+      "zh-CN": "拘谨的管家",
+      "en": "Stay-at-home Steward",
+      "ja": "控えめな家令",
+      "ko": "소탈한 집사"
+    },
+    "211": {
+      "zh-CN": "常驻东方的武官",
+      "en": "Officer Far East from Home",
+      "ja": "東方駐在武官",
+      "ko": "동방 주재 무관"
+    },
+    "212": {
+      "zh-CN": "金碟新人员工",
+      "en": "Well-groomed Bruiser",
+      "ja": "新人のゴールドソーサーキャスト",
+      "ko": "신입 골드 소서 도우미"
+    },
+    "213": {
+      "zh-CN": "斯卡拉卫士",
+      "en": "Sunken Sentry",
+      "ja": "スカラの衛士",
+      "ko": "스칼라 위병"
+    },
+    "214": {
+      "zh-CN": "潇洒的山贼",
+      "en": "Well-wrapped Bandit",
+      "ja": "洒落た山賊",
+      "ko": "멋쟁이 산적"
+    },
+    "215": {
+      "zh-CN": "山岳老兵",
+      "en": "Pouches-a-plenty",
+      "ja": "熟練の山岳兵",
+      "ko": "노련한 산악 병사"
+    },
+    "216": {
+      "zh-CN": "邪教祈祷师",
+      "en": "Shamanic Sentinel",
+      "ja": "邪教の祈祷師",
+      "ko": "사악한 기도사"
+    },
+    "217": {
+      "zh-CN": "异乡斗士",
+      "en": "Fighter from Afar",
+      "ja": "異郷の闘士",
+      "ko": "먼 나라의 투사"
+    },
+    "218": {
+      "zh-CN": "潇洒的山岳民",
+      "en": "Mountain Tribal",
+      "ja": "山岳民の洒落者",
+      "ko": "산악 민족 멋쟁이"
+    },
+    "219": {
+      "zh-CN": "无悔的新装皇帝",
+      "en": "Regal Exposure",
+      "ja": "悔い無き裸王",
+      "ko": "당당한 벌거숭이 임금님"
+    },
+    "220": {
+      "zh-CN": "舞蹈的胜负师",
+      "en": "Gold Saucer Saucy",
+      "ja": "踊りの勝負師",
+      "ko": "춤의 승부사"
+    },
+    "221": {
+      "zh-CN": "正统海盗",
+      "en": "Principled Pirate",
+      "ja": "正統派の海賊",
+      "ko": "정통파 해적"
+    },
+    "222": {
+      "zh-CN": "狼武者",
+      "en": "Wolf in the Woods",
+      "ja": "狼の武芸者",
+      "ko": "늑대 무예가"
+    },
+    "223": {
+      "zh-CN": "倾听大地轰鸣之人",
+      "en": "Hide from a Storm",
+      "ja": "大地の囁きを聞く者",
+      "ko": "대지의 속삭임을 듣는 자"
+    },
+    "224": {
+      "zh-CN": "兽军师",
+      "en": "Animalistic Advisor",
+      "ja": "獣の参謀",
+      "ko": "짐승 참모"
+    },
+    "225": {
+      "zh-CN": "列席红莲节",
+      "en": "Festival Frequenter",
+      "ja": "紅蓮祭の参列者",
+      "ko": "불꽃축제 참가자"
+    },
+    "226": {
+      "zh-CN": "未来战士",
+      "en": "Futuristic Past",
+      "ja": "近未来の兵士",
+      "ko": "근미래풍 병사"
+    },
+    "227": {
+      "zh-CN": "喜爱动物的读书家",
+      "en": "Animalistic Armchair-wear",
+      "ja": "獣好きの読書家",
+      "ko": "동물을 좋아하는 독서가"
+    },
+    "228": {
+      "zh-CN": "历史遗迹探险家",
+      "en": "Ruins Explorer",
+      "ja": "史跡の探検家",
+      "ko": "유적 탐험가"
+    },
+    "229": {
+      "zh-CN": "暗魔之臂",
+      "en": "Diabolically Precise",
+      "ja": "悪魔の手腕",
+      "ko": "악마의 수완"
+    },
+    "230": {
+      "zh-CN": "藏匿的性感",
+      "en": "Hidden Allure",
+      "ja": "隠された色香",
+      "ko": "가려진 색기"
+    },
+    "231": {
+      "zh-CN": "美须斗士",
+      "en": "Bewhiskered Combatant",
+      "ja": "美髭の闘士",
+      "ko": "멋진 수염을 가진 투사"
+    },
+    "232": {
+      "zh-CN": "蒙面杂技师",
+      "en": "Anonymous Acrobat",
+      "ja": "覆面の軽業師",
+      "ko": "복면 쓴 곡예사"
+    },
+    "233": {
+      "zh-CN": "山岳研究家",
+      "en": "Roaming Researcher",
+      "ja": "山岳研究家",
+      "ko": "산악 연구가"
+    },
+    "234": {
+      "zh-CN": "雨天对策",
+      "en": "Duck's Back Duds",
+      "ja": "雨天対策",
+      "ko": "우천 시 대책"
+    },
+    "235": {
+      "zh-CN": "玩偶头武人",
+      "en": "Dress-up Defender",
+      "ja": "着ぐるみ武芸者",
+      "ko": "인형탈 무예가"
+    },
+    "236": {
+      "zh-CN": "兽耳冬装",
+      "en": "Wild-eared Winterwear",
+      "ja": "獣耳と冬支度",
+      "ko": "동물귀와 겨울옷"
+    },
+    "237": {
+      "zh-CN": "归国的城市居民",
+      "en": "Home from Abroad",
+      "ja": "異国帰りの都市民",
+      "ko": "외국에 다녀온 시민"
+    },
+    "238": {
+      "zh-CN": "仲夏海盗",
+      "en": "Island Pirate",
+      "ja": "夏の海賊",
+      "ko": "여름 해적"
+    },
+    "239": {
+      "zh-CN": "兽耳胜负师",
+      "en": "Wild-eared Gambler",
+      "ja": "獣耳の勝負師",
+      "ko": "동물귀 승부사"
+    },
+    "240": {
+      "zh-CN": "深林魔法师",
+      "en": "Deepforest Magician",
+      "ja": "深森の魔法使い",
+      "ko": "깊은 숲속 마법사"
+    },
+    "241": {
+      "zh-CN": "随船厨师",
+      "en": "Galley Cook",
+      "ja": "船上の料理人",
+      "ko": "선상 요리사"
+    },
+    "242": {
+      "zh-CN": "蛮风霸者",
+      "en": "Barbarous Conqueror",
+      "ja": "蛮風の覇者",
+      "ko": "야만족 패왕"
+    },
+    "243": {
+      "zh-CN": "爱冒险的旅行艺人",
+      "en": "Adventurous Artiste",
+      "ja": "冒険好きの旅芸人",
+      "ko": "모험을 좋아하는 방랑 예술가"
+    },
+    "244": {
+      "zh-CN": "野兽武者",
+      "en": "Beastly Brawler",
+      "ja": "獣好きな武芸者",
+      "ko": "동물을 좋아하는 무예가"
+    },
+    "245": {
+      "zh-CN": "武斗派小丑",
+      "en": "Battle-ready Jester",
+      "ja": "武闘派の道化師",
+      "ko": "무력파 광대"
+    },
+    "246": {
+      "zh-CN": "魔术绅士",
+      "en": "Genteel Physician",
+      "ja": "紳士な奇術師",
+      "ko": "신사적인 마술사"
+    },
+    "247": {
+      "zh-CN": "海盗团的画家",
+      "en": "Piratical Painter",
+      "ja": "海賊の絵描き",
+      "ko": "해적 화가"
+    },
+    "248": {
+      "zh-CN": "野性的探索者",
+      "en": "Backwoods Wanderer",
+      "ja": "ワイルドな探索者",
+      "ko": "와일드한 탐색자"
+    },
+    "249": {
+      "zh-CN": "北洋船员",
+      "en": "Northern Seafarer",
+      "ja": "北海の船乗り",
+      "ko": "북해의 선원"
+    },
+    "250": {
+      "zh-CN": "潇洒的劳动者",
+      "en": "Overdressed Laborer",
+      "ja": "洒落た労働者",
+      "ko": "멋쟁이 노동자"
+    },
+    "251": {
+      "zh-CN": "重生之境的法师",
+      "en": "New-made Magician",
+      "ja": "新生の魔法使い",
+      "ko": "신생 마법사"
+    },
+    "252": {
+      "zh-CN": "新大陆船员",
+      "en": "New World Navigator",
+      "ja": "新大陸の船乗り",
+      "ko": "신대륙의 선원"
+    },
+    "253": {
+      "zh-CN": "达尔马斯卡空贼",
+      "en": "Dalmascan Skies",
+      "ja": "ダルマスカの空賊",
+      "ko": "달마스카의 하늘도적"
+    },
+    "254": {
+      "zh-CN": "玩偶装骑士",
+      "en": "Knights of a Feather",
+      "ja": "着ぐるみ騎士",
+      "ko": "인형탈 기사"
+    },
+    "255": {
+      "zh-CN": "邪教斗士",
+      "en": "Might Makes Rite",
+      "ja": "邪教の闘士",
+      "ko": "사교도 투사"
+    },
+    "256": {
+      "zh-CN": "轻装旅行者",
+      "en": "Traveling Light",
+      "ja": "軽装の旅行者",
+      "ko": "가벼운 차림의 여행자"
+    },
+    "257": {
+      "zh-CN": "优雅斗士",
+      "en": "Elegant Impact",
+      "ja": "優雅なる闘士",
+      "ko": "우아한 투사"
+    },
+    "258": {
+      "zh-CN": "秋之决斗者",
+      "en": "Rumbler's Rhapsody",
+      "ja": "秋空の決闘士",
+      "ko": "가을 하늘 결투사"
+    },
+    "259": {
+      "zh-CN": "喜爱动物的重建工匠",
+      "en": "Beast of a Builder",
+      "ja": "獣好きな復興作業員",
+      "ko": "동물을 좋아하는 부흥 작업원"
+    },
+    "260": {
+      "zh-CN": "上热下冷的超魔科学战士",
+      "en": "Hot Head, Cold Feet, All Mage",
+      "ja": "頭熱足寒の超魔科学戦士",
+      "ko": "두열족한 초마과학 전사"
+    },
+    "261": {
+      "zh-CN": "优美决斗士",
+      "en": "Graceful Duelist",
+      "ja": "麗美なる決闘士",
+      "ko": "미려한 결투사"
+    },
+    "262": {
+      "zh-CN": "帝都风格防寒装",
+      "en": "Garlean Winter",
+      "ja": "帝都風の防寒着",
+      "ko": "제국풍 방한복"
+    },
+    "263": {
+      "zh-CN": "轻装探险家",
+      "en": "Weekend Wayfarer",
+      "ja": "軽装の探検家",
+      "ko": "가벼운 차림의 탐험가"
+    },
+    "264": {
+      "zh-CN": "爱与甜",
+      "en": "Amantes Sunt Amentes",
+      "ja": "ラブ・アンド・キュート",
+      "ko": "사랑스럽고 귀여운"
+    },
+    "265": {
+      "zh-CN": "优雅居家服",
+      "en": "Lounging with Elegance",
+      "ja": "エレガントな部屋着",
+      "ko": "우아한 실내복"
+    },
+    "266": {
+      "zh-CN": "近东枪手",
+      "en": "Jungle Guerrilla",
+      "ja": "近東のガンナー",
+      "ko": "근동의 총잡이"
+    },
+    "267": {
+      "zh-CN": "斯卡拉假面战士",
+      "en": "The Mask of Skalla",
+      "ja": "スカラの仮面戦士",
+      "ko": "스칼라 가면 전사"
+    },
+    "268": {
+      "zh-CN": "冬日垂褶风格",
+      "en": "Winterdrape Walkybug",
+      "ja": "冬場のドレープ",
+      "ko": "겨울 주름옷"
+    },
+    "269": {
+      "zh-CN": "标新立异的山岳民族",
+      "en": "Mountaineering Maverick",
+      "ja": "奇抜な山岳民",
+      "ko": "특이한 산악 민족"
+    },
+    "270": {
+      "zh-CN": "路人骑士",
+      "en": "Everyknight",
+      "ja": "街歩きの騎士",
+      "ko": "길 가는 기사"
+    },
+    "271": {
+      "zh-CN": "兽首劳动者",
+      "en": "Feral Fencer",
+      "ja": "獣頭の労働者",
+      "ko": "동물 머리 노동자"
+    },
+    "272": {
+      "zh-CN": "无袖画家",
+      "en": "Armless Artist",
+      "ja": "袖なしの絵師",
+      "ko": "민소매 화가"
+    },
+    "273": {
+      "zh-CN": "加入抵抗组织的戏法师",
+      "en": "Rebellious Regalia",
+      "ja": "凄腕の反乱闘士",
+      "ko": "실력 좋은 반란 투사"
+    },
+    "274": {
+      "zh-CN": "实地考察的教授",
+      "en": "Fashionable Fieldwork",
+      "ja": "フィールドワークの教授",
+      "ko": "현장 연구 교수"
+    },
+    "275": {
+      "zh-CN": "新大陆风格野外工作者",
+      "en": "New World, New Workfolk",
+      "ja": "新大陸のフィールドワーカー",
+      "ko": "신대륙 현장 작업원"
+    },
+    "276": {
+      "zh-CN": "庙中漫步",
+      "en": "A Trip to the Temple",
+      "ja": "寺院にお散歩",
+      "ko": "사원 산책"
+    },
+    "277": {
+      "zh-CN": "兽首旅人",
+      "en": "Itinerant Beastface",
+      "ja": "獣頭の旅人",
+      "ko": "동물 머리 여행자"
+    },
+    "278": {
+      "zh-CN": "铁盔决斗者",
+      "en": "Duelist of the Helm",
+      "ja": "鉄兜の闘士",
+      "ko": "철 투구를 쓴 투사"
+    },
+    "279": {
+      "zh-CN": "养蜂人的工作装",
+      "en": "Beekeeper Fatigue",
+      "ja": "作業着の養蜂家",
+      "ko": "작업복을 입은 양봉업자"
+    },
+    "280": {
+      "zh-CN": "黑衣人偶",
+      "en": "Ebony Android",
+      "ja": "黒ノ人形",
+      "ko": "검은 인형"
+    },
+    "281": {
+      "zh-CN": "流亡的北方人",
+      "en": "Fled the North",
+      "ja": "亡命した北方人",
+      "ko": "망명한 북방 사람"
+    },
+    "282": {
+      "zh-CN": "花惹人怜",
+      "en": "Sweet Blossom",
+      "ja": "可憐なる花華",
+      "ko": "어여쁜 꽃송이"
+    },
+    "283": {
+      "zh-CN": "野性探险家",
+      "en": "Wild, Wild Wanderer",
+      "ja": "ワイルドな探検家",
+      "ko": "와일드한 탐험가"
+    },
+    "284": {
+      "zh-CN": "海边的空贼",
+      "en": "Sky Pirate on the Beach",
+      "ja": "海辺の空賊",
+      "ko": "해변의 하늘도적"
+    },
+    "285": {
+      "zh-CN": "追忆的争斗者",
+      "en": "Recollection of Fallen Foes",
+      "ja": "追憶の闘争者",
+      "ko": "추억의 투쟁자"
+    },
+    "286": {
+      "zh-CN": "摩登风尚",
+      "en": "Modern MASH",
+      "ja": "踊る橋梁封鎖者",
+      "ko": "춤추는 형사"
+    },
+    "287": {
+      "zh-CN": "野营的送货人",
+      "en": "Utility Camper",
+      "ja": "野営の便利屋",
+      "ko": "준비성 좋은 야영인"
+    },
+    "288": {
+      "zh-CN": "休息的劳动者",
+      "en": "Lounging Laborer",
+      "ja": "休息中の労働者",
+      "ko": "휴식 중인 노동자"
+    },
+    "289": {
+      "zh-CN": "重返初心",
+      "en": "Ten Years Ago Today",
+      "ja": "10周年を祝す者",
+      "ko": "10주년 축하"
+    },
+    "290": {
+      "zh-CN": "南国厨师",
+      "en": "Southern Culinarian",
+      "ja": "南国の料理人",
+      "ko": "남국의 요리사"
+    },
+    "291": {
+      "zh-CN": "勤勉的魔法大学生",
+      "en": "Sorcery Scholar",
+      "ja": "勤勉な魔法大学生",
+      "ko": "성실한 마법대학생"
+    },
+    "292": {
+      "zh-CN": "东西方混搭",
+      "en": "Adrift from East to West",
+      "ja": "東西の漂流者",
+      "ko": "동서를 표류하는 자"
+    },
+    "293": {
+      "zh-CN": "冬季假日",
+      "en": "Early Holiday",
+      "ja": "アーリーホリデー",
+      "ko": "조금 이른 연말"
+    },
+    "294": {
+      "zh-CN": "艺术家的秋天",
+      "en": "Erudite Autumn",
+      "ja": "秋の文化人",
+      "ko": "가을의 문화인"
+    },
+    "295": {
+      "zh-CN": "燃烧的斗魂",
+      "en": "Burning Brawn",
+      "ja": "燃える闘士",
+      "ko": "열정적인 투사"
+    },
+    "296": {
+      "zh-CN": "旧时代的青春",
+      "en": "Oldies But Goodies",
+      "ja": "在りし日の青春",
+      "ko": "지난날의 청춘"
+    },
+    "297": {
+      "zh-CN": "祭祀仪式的研究员",
+      "en": "Researcher Robes",
+      "ja": "式典の研究者",
+      "ko": "제식 연구자"
+    },
+    "298": {
+      "zh-CN": "想象与和平",
+      "en": "Imagining Peace",
+      "ja": "イマジン・アンド・ピース",
+      "ko": "평화를 꿈꾸는 자"
+    },
+    "299": {
+      "zh-CN": "肌肉戏法师",
+      "en": "Muscly Magician",
+      "ja": "肉体派の手品師",
+      "ko": "육체파 마술사"
+    },
+    "300": {
+      "zh-CN": "带刺的秋英",
+      "en": "Cosmos of Thorns",
+      "ja": "茨に咲くコスモス",
+      "ko": "가시밭에 핀 코스모스"
+    },
+    "301": {
+      "zh-CN": "人狼法师",
+      "en": "Werewitch",
+      "ja": "人狼の術師",
+      "ko": "늑대인간 주술사"
+    },
+    "302": {
+      "zh-CN": "近视的预言者",
+      "en": "Educated Oracle",
+      "ja": "インテリの予言者",
+      "ko": "지적인 예언자"
+    },
+    "303": {
+      "zh-CN": "豹纹近卫兵",
+      "en": "The Coeurl's Guard",
+      "ja": "豹の近衛兵",
+      "ko": "표범 근위병"
+    },
+    "304": {
+      "zh-CN": "皇都魔术师",
+      "en": "Ishgardian Illusionist",
+      "ja": "皇都ノ奇術師",
+      "ko": "성도의 마술사"
+    },
+    "305": {
+      "zh-CN": "擅长踢技的海都市民",
+      "en": "Sea's Boots Were Made for Kicking",
+      "ja": "蹴り技自慢の海都市民",
+      "ko": "발차기 잘하는 해양도시 시민"
+    },
+    "306": {
+      "zh-CN": "不灭钻石",
+      "en": "Diamonds Are Unbreakable",
+      "ja": "金剛石は砕けない",
+      "ko": "다이아몬드는 부서지지 않는다"
+    },
+    "307": {
+      "zh-CN": "星芒节之兽",
+      "en": "Beast by Starlight",
+      "ja": "星芒祭の獣",
+      "ko": "별빛축제의 짐승"
+    },
+    "308": {
+      "zh-CN": "星芒节的胡子绅士",
+      "en": "Bearded Saint",
+      "ja": "星芒祭の髭紳士",
+      "ko": "별빛축제의 수염 신사"
+    },
+    "309": {
+      "zh-CN": "戴花的斗技者",
+      "en": "Flowery Fighter",
+      "ja": "花飾りの闘技者",
+      "ko": "꽃을 단 투사"
+    },
+    "310": {
+      "zh-CN": "充满毅力的治安官",
+      "en": "Steadfast Sheriff",
+      "ja": "天下の険の保安官",
+      "ko": "건실한 보안관"
+    },
+    "311": {
+      "zh-CN": "真麻忍者",
+      "en": "A True Lineninja",
+      "ja": "真麻布の忍",
+      "ko": "진마포 닌자"
+    },
+    "312": {
+      "zh-CN": "豪商的舞会",
+      "en": "Moneymaker's Masquerade",
+      "ja": "豪商ノ舞踏会",
+      "ko": "거상 무도회"
+    },
+    "313": {
+      "zh-CN": "活泼的城里人",
+      "en": "Active Citizen",
+      "ja": "活発な都市民",
+      "ko": "활발한 시민"
+    },
+    "314": {
+      "zh-CN": "恶鬼装束",
+      "en": "Spotted Demon",
+      "ja": "悪鬼の装い",
+      "ko": "악귀 복장"
+    },
+    "315": {
+      "zh-CN": "新大陆的大地使者",
+      "en": "New World Harvester",
+      "ja": "新大陸のギャザラー",
+      "ko": "신대륙 채집가"
+    },
+    "316": {
+      "zh-CN": "锐利的枪手",
+      "en": "Sharp Shooter",
+      "ja": "鋭利なガンナー",
+      "ko": "예리한 총잡이"
+    },
+    "317": {
+      "zh-CN": "法外探险家",
+      "en": "Outlaw Explorer",
+      "ja": "アウトローな探検家",
+      "ko": "막무가내 탐험가"
+    },
+    "318": {
+      "zh-CN": "北地牛仔",
+      "en": "Tundra Cowboy",
+      "ja": "北方のカウボーイ",
+      "ko": "북방의 카우보이"
+    },
+    "319": {
+      "zh-CN": "猎人喜迎20周年",
+      "en": "Twenty-year Hunter",
+      "ja": "20周年のハンター",
+      "ko": "20주년 헌터"
+    },
+    "320": {
+      "zh-CN": "正装匪徒",
+      "en": "Formal Mobster",
+      "ja": "フォーマルなボス",
+      "ko": "품격 있는 보스"
+    },
+    "321": {
+      "zh-CN": "古今内外",
+      "en": "From East to West, Then till Now",
+      "ja": "古今東西",
+      "ko": "동서고금"
+    },
+    "322": {
+      "zh-CN": "迎接暗影",
+      "en": "Traveler in Black",
+      "ja": "漆黒を目指して",
+      "ko": "칠흑을 향하여"
+    },
+    "323": {
+      "zh-CN": "蛮风动物",
+      "en": "Prime Beast",
+      "ja": "ワイルドアニマル",
+      "ko": "야생 동물"
+    },
+    "324": {
+      "zh-CN": "尖尖帽仙子",
+      "en": "Pointed Pixie",
+      "ja": "とんがり帽子の妖精",
+      "ko": "뾰족 모자 요정"
+    },
+    "325": {
+      "zh-CN": "时尚决斗者",
+      "en": "Dueling Spectacle",
+      "ja": "洒落者の決闘士",
+      "ko": "멋쟁이 결투사"
+    },
+    "326": {
+      "zh-CN": "豹子头海盗",
+      "en": "Pantheran Pirate",
+      "ja": "パンサーパイレーツ",
+      "ko": "표범 해적"
+    },
+    "327": {
+      "zh-CN": "长靴读书人",
+      "en": "Booted Bookworm",
+      "ja": "ロングブーツの読書家",
+      "ko": "장화 신은 독서가"
+    },
+    "328": {
+      "zh-CN": "鲜花的季节",
+      "en": "In Full Flower",
+      "ja": "満開の花々",
+      "ko": "만개한 꽃"
+    },
+    "329": {
+      "zh-CN": "垂褶风红莲士兵",
+      "en": "Draped for the Storm",
+      "ja": "ドレープの紅蓮兵士",
+      "ko": "주름옷 입은 홍련 병사"
+    },
+    "330": {
+      "zh-CN": "家居休闲礼服",
+      "en": "Suited to Slacking",
+      "ja": "くつろぎのスーツスタイル",
+      "ko": "편안한 양복"
+    },
+    "331": {
+      "zh-CN": "休息日的护法者",
+      "en": "Weekend Warden",
+      "ja": "守護者の休日",
+      "ko": "수호자의 휴일"
+    },
+    "332": {
+      "zh-CN": "武斗派绅士",
+      "en": "Jousting Gentleman",
+      "ja": "武闘派の紳士",
+      "ko": "무력파 신사"
+    },
+    "333": {
+      "zh-CN": "可爱的近东士兵",
+      "en": "Near Eastern Cute Campaign",
+      "ja": "キュートな近東兵",
+      "ko": "근동의 귀여운 병사"
+    },
+    "334": {
+      "zh-CN": "穿工作服的小丑",
+      "en": "Jester on the Job",
+      "ja": "作業着の道化",
+      "ko": "작업복 광대"
+    },
+    "335": {
+      "zh-CN": "饿狼之拳",
+      "en": "Fist of Garo",
+      "ja": "餓狼の拳",
+      "ko": "가로의 주먹"
+    },
+    "336": {
+      "zh-CN": "帝都风格的厨师",
+      "en": "Imperial Chef",
+      "ja": "帝都かぶれの料理人",
+      "ko": "제국에 심취한 요리사"
+    },
+    "337": {
+      "zh-CN": "准备过冬食物的动物",
+      "en": "Hibernation Anticipation",
+      "ja": "獣の冬支度",
+      "ko": "동물의 겨울나기"
+    },
+    "338": {
+      "zh-CN": "真源之抵抗组织",
+      "en": "A Rebel's Coil",
+      "ja": "真成なる反乱軍",
+      "ko": "진성 반란군"
+    },
+    "339": {
+      "zh-CN": "暗魔贤人",
+      "en": "Iniquitous Archon",
+      "ja": "悪魔的な賢人",
+      "ko": "악마 현인"
+    },
+    "340": {
+      "zh-CN": "野性之王",
+      "en": "King of the Wild",
+      "ja": "ワイルドキング",
+      "ko": "야생의 왕"
+    },
+    "341": {
+      "zh-CN": "简单的大胆的",
+      "en": "Simply Unpolished",
+      "ja": "野性的シンプル",
+      "ko": "야성적인 소박함"
+    },
+    "342": {
+      "zh-CN": "斗技场舞会",
+      "en": "Soirée Fighter",
+      "ja": "闘技場の舞踏会",
+      "ko": "투기장 무도회"
+    },
+    "343": {
+      "zh-CN": "家居休闲的枪手",
+      "en": "Let Sleeping Guns Lie",
+      "ja": "リラックス中のガンナー",
+      "ko": "휴식 중인 총잡이"
+    },
+    "344": {
+      "zh-CN": "未来科技帝都人",
+      "en": "An Empire Advanced",
+      "ja": "未来派の帝都人",
+      "ko": "미래파 제국인"
+    },
+    "345": {
+      "zh-CN": "山岳民族的秋季装扮",
+      "en": "Autumnal Ensemble",
+      "ja": "秋山の装い",
+      "ko": "가을 산행 복장"
+    },
+    "346": {
+      "zh-CN": "土匪团军师",
+      "en": "Officer of the Outlaw",
+      "ja": "野盗の参謀",
+      "ko": "도적 참모"
+    },
+    "347": {
+      "zh-CN": "大胆的传统穿着",
+      "en": "More or Less Traditional",
+      "ja": "大胆ナル伝統",
+      "ko": "대담한 전통 의상"
+    },
+    "348": {
+      "zh-CN": "非常规伴郎",
+      "en": "Best Man Not Yes-man",
+      "ja": "型破りなベストマン",
+      "ko": "파격적인 들러리"
+    },
+    "349": {
+      "zh-CN": "刚柔并济",
+      "en": "Bend and Smash",
+      "ja": "柔と剛",
+      "ko": "부드러움과 강함"
+    },
+    "350": {
+      "zh-CN": "动物过冬",
+      "en": "Midwinter Mammal",
+      "ja": "獣たちの冬至",
+      "ko": "동물들의 겨울밤"
+    },
+    "351": {
+      "zh-CN": "兽骑士",
+      "en": "Ser Beast",
+      "ja": "ビーストナイト",
+      "ko": "야수 기사"
+    },
+    "352": {
+      "zh-CN": "助威的球赛观众",
+      "en": "Sport Support",
+      "ja": "応援スタイルの観客",
+      "ko": "응원하는 관객"
+    },
+    "353": {
+      "zh-CN": "白骨守护者",
+      "en": "Blanched Bone Bodyguard",
+      "ja": "白骨の守り手",
+      "ko": "백골 수호자"
+    },
+    "354": {
+      "zh-CN": "魔界戏法师",
+      "en": "Otherworldly Illusionist",
+      "ja": "魔界の奇術師",
+      "ko": "마계 마술사"
+    },
+    "355": {
+      "zh-CN": "法外联盟",
+      "en": "Outlaw Alliance",
+      "ja": "アウトロー連合",
+      "ko": "무법자 연합"
+    },
+    "356": {
+      "zh-CN": "狼之休憩",
+      "en": "Leisurely Lupin",
+      "ja": "まどろむ狼",
+      "ko": "선잠 자는 늑대"
+    },
+    "357": {
+      "zh-CN": "皇都武斗派",
+      "en": "Ishgardian Infantry",
+      "ja": "皇都の武闘派",
+      "ko": "성도의 무력파"
+    },
+    "358": {
+      "zh-CN": "时尚才俊",
+      "en": "Flair for Genius",
+      "ja": "洒落者の俊英",
+      "ko": "영민한 멋쟁이"
+    },
+    "359": {
+      "zh-CN": "霸王的开始",
+      "en": "Conqueror First Worn",
+      "ja": "覇王の第一歩",
+      "ko": "패왕의 첫걸음"
+    },
+    "360": {
+      "zh-CN": "防护头部",
+      "en": "Safety Helm",
+      "ja": "頭部注意",
+      "ko": "머리 주의"
+    },
+    "361": {
+      "zh-CN": "奇特的帝国人",
+      "en": "Unprecedented Imperial",
+      "ja": "破天荒な帝国人",
+      "ko": "과격한 제국인"
+    },
+    "362": {
+      "zh-CN": "谨慎的舞会",
+      "en": "Prepared Partygoer",
+      "ja": "油断なきパーティ",
+      "ko": "방심할 수 없는 파티"
+    },
+    "363": {
+      "zh-CN": "与传统相融合",
+      "en": "Traditional Futurist",
+      "ja": "伝統との融合",
+      "ko": "전통과의 융합"
+    },
+    "364": {
+      "zh-CN": "野路子联军成员",
+      "en": "Wild Company",
+      "ja": "ワイルドな隊員",
+      "ko": "와일드한 대원"
+    },
+    "365": {
+      "zh-CN": "轻快决斗者",
+      "en": "Unencumbered Duelist",
+      "ja": "軽やかな決闘士",
+      "ko": "경쾌한 결투사"
+    },
+    "366": {
+      "zh-CN": "四处旅行的山贼",
+      "en": "Well-traveled Bandit",
+      "ja": "旅多き山賊",
+      "ko": "여행이 잦은 산적"
+    },
+    "367": {
+      "zh-CN": "平民派寄叶队员",
+      "en": "Common Company",
+      "ja": "庶民派ノ部隊員",
+      "ko": "서민파 부대원"
+    },
+    "368": {
+      "zh-CN": "主持仪式的读书人",
+      "en": "Ritual Reader",
+      "ja": "魔的な読書家",
+      "ko": "악마 독서가"
+    },
+    "369": {
+      "zh-CN": "马戏团冒险者",
+      "en": "Circus Runaway",
+      "ja": "サーカスの冒険者",
+      "ko": "기예단 모험가"
+    },
+    "370": {
+      "zh-CN": "休假的武将",
+      "en": "General Holiday",
+      "ja": "休暇中の武将",
+      "ko": "휴식 중인 무장"
+    },
+    "371": {
+      "zh-CN": "时尚帝都人",
+      "en": "Well-dressed Imperialist",
+      "ja": "オシャレな帝都民",
+      "ko": "멋쟁이 제국 시민"
+    },
+    "372": {
+      "zh-CN": "爱花的重建工人",
+      "en": "Blooming Builder",
+      "ja": "花好きの作業員",
+      "ko": "꽃을 좋아하는 작업원"
+    },
+    "373": {
+      "zh-CN": "近东的冒险家",
+      "en": "Near Eastern Explorer",
+      "ja": "近東の冒険家",
+      "ko": "근동의 모험가"
+    },
+    "374": {
+      "zh-CN": "性感的和平爱好者",
+      "en": "Flirtatious Pacifist",
+      "ja": "セクシーな平和主義者",
+      "ko": "섹시한 평화주창자"
+    },
+    "375": {
+      "zh-CN": "欧米茄戏法师",
+      "en": "Omega-level Magician",
+      "ja": "オメガマジシャン",
+      "ko": "오메가 마술사"
+    },
+    "376": {
+      "zh-CN": "放松身心的强者",
+      "en": "Accomplished at Rest",
+      "ja": "くつろぐ実力者",
+      "ko": "느긋한 실력자"
+    },
+    "377": {
+      "zh-CN": "激进的工匠",
+      "en": "Crafting on the Edge",
+      "ja": "先鋭の匠",
+      "ko": "예리한 장인"
+    },
+    "378": {
+      "zh-CN": "耍戏法的怪物猎人",
+      "en": "Hunter Caster",
+      "ja": "狩人のマジシャン",
+      "ko": "마술사 사냥꾼"
+    },
+    "379": {
+      "zh-CN": "帅气野兽",
+      "en": "Cool Beast",
+      "ja": "クールビースト",
+      "ko": "멋진 야수"
+    },
+    "380": {
+      "zh-CN": "寝室派对",
+      "en": "Pajama Party",
+      "ja": "パジャマパーティー",
+      "ko": "잠옷 파티"
+    },
+    "381": {
+      "zh-CN": "抵抗组织的特殊部队",
+      "en": "Rebel Elite",
+      "ja": "反乱軍の特殊部隊",
+      "ko": "반란군 특수부대"
+    },
+    "382": {
+      "zh-CN": "皇都间谍",
+      "en": "Ishgardian Agent",
+      "ja": "皇都のエージェント",
+      "ko": "성도의 밀정"
+    },
+    "383": {
+      "zh-CN": "波洛伽劳动者",
+      "en": "Protector Work Clothes",
+      "ja": "守護者の労働着",
+      "ko": "수호자의 작업복"
+    },
+    "384": {
+      "zh-CN": "妖艳长裙",
+      "en": "Glamorous Lengths",
+      "ja": "艶やかなロング丈",
+      "ko": "요염한 긴 옷"
+    },
+    "385": {
+      "zh-CN": "家居和平爱好者",
+      "en": "Lover of Peace and Quiet",
+      "ja": "リラックスした平和主義者",
+      "ko": "휴식 중인 평화주창자"
+    },
+    "386": {
+      "zh-CN": "重建工作中的野兽",
+      "en": "Beast-at-Work",
+      "ja": "復興作業中のケモノ",
+      "ko": "부흥 작업 중인 동물"
+    },
+    "387": {
+      "zh-CN": "萨雷安吉祥物",
+      "en": "Archons' Mascot",
+      "ja": "賢人たちのマスコット",
+      "ko": "현인들의 마스코트"
+    },
+    "388": {
+      "zh-CN": "野性的达尔马斯卡人",
+      "en": "Dalmascan in the Wild",
+      "ja": "ワイルドダルマスカン",
+      "ko": "와일드한 달마스카인"
+    },
+    "389": {
+      "zh-CN": "爱百合的黑色匪徒",
+      "en": "Lily-topped Noir",
+      "ja": "ノワールリリー",
+      "ko": "암흑가의 백합"
+    },
+    "390": {
+      "zh-CN": "抵抗组织的寝室装",
+      "en": "Bedtime Rebelworks",
+      "ja": "反乱結社の寝間着",
+      "ko": "반란 결사의 잠옷"
+    },
+    "391": {
+      "zh-CN": "豹面读书人",
+      "en": "Coeurled Up with a Book",
+      "ja": "豹面の読書家",
+      "ko": "커얼 가면 독서가"
+    },
+    "392": {
+      "zh-CN": "大自然贵族",
+      "en": "Noble Pack Hunter",
+      "ja": "大自然の貴族",
+      "ko": "대자연 속의 귀족"
+    },
+    "393": {
+      "zh-CN": "马戏团的魔法师",
+      "en": "Jester Magician",
+      "ja": "サーカス団の魔道士",
+      "ko": "기예단의 마도사"
+    },
+    "394": {
+      "zh-CN": "未来科技探险家",
+      "en": "Advanced Explorer",
+      "ja": "未来を進む探検家",
+      "ko": "미래를 나아가는 탐험가"
+    },
+    "395": {
+      "zh-CN": "举行仪式的帝国市民",
+      "en": "Ritual Imperial",
+      "ja": "帝国市民の儀礼",
+      "ko": "제국 시민의 의례"
+    },
+    "396": {
+      "zh-CN": "苍穹之亚拉戈臣民",
+      "en": "Heavenly Subject of Allag",
+      "ja": "蒼天のアラグ臣民",
+      "ko": "창천의 알라그 국민"
+    },
+    "397": {
+      "zh-CN": "可爱的山岳斗士",
+      "en": "Dainty Mountain Combatant",
+      "ja": "キュートな山岳闘士",
+      "ko": "귀여운 산악 투사"
+    },
+    "398": {
+      "zh-CN": "山海的重建工作员",
+      "en": "Peak Piratical Restorer",
+      "ja": "山海の作業員",
+      "ko": "산과 바다의 작업자"
+    },
+    "399": {
+      "zh-CN": "东方风皇都民",
+      "en": "Far Eastern Foundation",
+      "ja": "東方風の皇都民",
+      "ko": "동방풍 성도 백성"
+    },
+    "400": {
+      "zh-CN": "有翼的寄叶队员",
+      "en": "Feathered Fighter",
+      "ja": "翼ノ部隊員",
+      "ko": "날개 달린 부대원"
+    },
+    "401": {
+      "zh-CN": "小市民赌徒",
+      "en": "Big City Gambler",
+      "ja": "都会風のギャンブラー",
+      "ko": "도시풍 도박사"
+    },
+    "402": {
+      "zh-CN": "欧米茄决斗者",
+      "en": "Omega Duelist",
+      "ja": "オメガデュエリスト",
+      "ko": "오메가 듀얼리스트"
+    },
+    "403": {
+      "zh-CN": "毛茸茸的寄叶队员",
+      "en": "Fluffy Fighter",
+      "ja": "もふもふノ部隊員",
+      "ko": "복슬복슬한 부대원"
+    },
+    "404": {
+      "zh-CN": "空贼劳动者",
+      "en": "Skybound Laborer",
+      "ja": "空行く労働者",
+      "ko": "하늘 위의 노동자"
+    },
+    "405": {
+      "zh-CN": "正装小丑",
+      "en": "Genteel Jester",
+      "ja": "正装らしき道化",
+      "ko": "정장을 입은 광대"
+    },
+    "406": {
+      "zh-CN": "邂逅传奇之人",
+      "en": "Legendary Meetings",
+      "ja": "伝説に出会いし者",
+      "ko": "전설과 만난 자"
+    },
+    "407": {
+      "zh-CN": "家居学者",
+      "en": "Academic at Ease",
+      "ja": "リラックスした学者",
+      "ko": "휴식 중인 학자"
+    },
+    "408": {
+      "zh-CN": "佩角的蛮神信徒",
+      "en": "Horned and Tempered",
+      "ja": "ツノ飾りのテンパード",
+      "ko": "뿔장식 신도"
+    },
+    "409": {
+      "zh-CN": "寄叶怪物猎人",
+      "en": "HuntinG UniT",
+      "ja": "狩リスル部隊員",
+      "ko": "사냥하는 부대원"
+    },
+    "410": {
+      "zh-CN": "日常休闲装扮",
+      "en": "Daily Casual",
+      "ja": "カジュアルな日々",
+      "ko": "캐주얼한 나날"
+    },
+    "411": {
+      "zh-CN": "未来科技抵抗组织",
+      "en": "Futuristic Resistance",
+      "ja": "未来の反乱軍",
+      "ko": "미래의 반란군"
+    },
+    "412": {
+      "zh-CN": "加隆德炼铁厂的异文明调查员",
+      "en": "Ironworks Cultural Investigator",
+      "ja": "ガーロンド社の異文明調査員",
+      "ko": "갈론드 사 문명 조사원"
+    },
+    "413": {
+      "zh-CN": "勤劳的波洛伽护法者",
+      "en": "Working Warden",
+      "ja": "働き者の守護者",
+      "ko": "부지런한 수호자"
+    },
+    "414": {
+      "zh-CN": "古代文明之花",
+      "en": "Bloom of Ancient Days",
+      "ja": "古代文明の花",
+      "ko": "고대 문명의 꽃"
+    },
+    "415": {
+      "zh-CN": "秋季的社交界",
+      "en": "FalL into SocietY",
+      "ja": "秋ノ社交界",
+      "ko": "가을 사교계"
+    },
+    "416": {
+      "zh-CN": "假面龙人",
+      "en": "Masked Dragon",
+      "ja": "覆面の竜人",
+      "ko": "복면 쓴 용인"
+    },
+    "417": {
+      "zh-CN": "前卫黑猫",
+      "en": "Black Cat Chic",
+      "ja": "アバンギャルドな黒猫",
+      "ko": "아방가르드한 검은 고양이"
+    },
+    "418": {
+      "zh-CN": "近东风格弄臣",
+      "en": "Jester-in-Near-East",
+      "ja": "近東の道化師",
+      "ko": "근동의 광대"
+    },
+    "419": {
+      "zh-CN": "未来科技船员",
+      "en": "Cybersailor",
+      "ja": "近未来の船乗り",
+      "ko": "근미래풍 선원"
+    },
+    "420": {
+      "zh-CN": "古代文明的骑士",
+      "en": "Knights of Eld",
+      "ja": "古代文明の騎士",
+      "ko": "고대 문명의 기사"
+    },
+    "421": {
+      "zh-CN": "知性军师",
+      "en": "Clever Commander",
+      "ja": "知的な軍師",
+      "ko": "지적인 전술가"
+    },
+    "422": {
+      "zh-CN": "隆冬海水浴",
+      "en": "Midwinter Sea Bathing",
+      "ja": "真冬の海水浴",
+      "ko": "한겨울 해수욕"
+    },
+    "423": {
+      "zh-CN": "反抗都市的上级兵",
+      "en": "Final Bastion's Elite",
+      "ja": "反抗都市の上級兵",
+      "ko": "반항 도시 상급 병사"
+    },
+    "424": {
+      "zh-CN": "新大陆风格村民",
+      "en": "Villager of the West",
+      "ja": "新大陸の村人",
+      "ko": "신대륙 마을 사람"
+    },
+    "425": {
+      "zh-CN": "邂逅的帝国",
+      "en": "Empire Awakened",
+      "ja": "邂逅の帝国",
+      "ko": "해후의 제국"
+    },
+    "426": {
+      "zh-CN": "梦见冒险的开始",
+      "en": "First Step of Big Dreams",
+      "ja": "第一歩を夢見て",
+      "ko": "첫걸음을 꿈꾸며"
+    },
+    "427": {
+      "zh-CN": "山贼魔法师",
+      "en": "Sorcerous Banditry",
+      "ja": "山賊の魔術師",
+      "ko": "산적 마술사"
+    },
+    "428": {
+      "zh-CN": "森林的征服者",
+      "en": "ConqueroR of ForestS",
+      "ja": "森ノ覇王",
+      "ko": "숲의 패왕"
+    },
+    "429": {
+      "zh-CN": "头冷脚热",
+      "en": "Cool-headed Hotfoot",
+      "ja": "頭寒足熱",
+      "ko": "머리는 차게 발은 따뜻하게"
+    },
+    "430": {
+      "zh-CN": "山贼的仪式",
+      "en": "Ritual of the Mountain",
+      "ja": "山の儀礼服",
+      "ko": "산의 의례복"
+    },
+    "431": {
+      "zh-CN": "天道民族",
+      "en": "People of Heavens and Earth",
+      "ja": "天道の民族",
+      "ko": "천도의 민족"
+    },
+    "432": {
+      "zh-CN": "休闲的寄叶队员",
+      "en": "CasuaL DresS",
+      "ja": "カジュアルノ装イ",
+      "ko": "캐주얼한 복장"
+    },
+    "433": {
+      "zh-CN": "野性山岳民族",
+      "en": "Mountains Gone Wild",
+      "ja": "ワイルドな山岳民族",
+      "ko": "와일드한 산악 민족"
+    },
+    "434": {
+      "zh-CN": "亚拉戈知识分子",
+      "en": "Allagan Intellectual",
+      "ja": "アラグのインテリ",
+      "ko": "알라그 지식인"
+    },
+    "435": {
+      "zh-CN": "欧米茄的盟友",
+      "en": "Omega's Ally",
+      "ja": "オメガの盟友",
+      "ko": "오메가의 맹우"
+    },
+    "436": {
+      "zh-CN": "秋天的抵抗组织",
+      "en": "Fight against Fall",
+      "ja": "秋の反乱軍",
+      "ko": "가을 반란군"
+    },
+    "437": {
+      "zh-CN": "蛮神探险队",
+      "en": "Primal Expedition",
+      "ja": "蛮神探検隊",
+      "ko": "야만신 탐험대"
+    },
+    "438": {
+      "zh-CN": "空鼠研究员",
+      "en": "Sky Pirate Investigator",
+      "ja": "空賊の研究者",
+      "ko": "하늘도적 연구자"
+    },
+    "439": {
+      "zh-CN": "秋英骑士",
+      "en": "Knight of the Blooming Cosmos",
+      "ja": "コスモスの騎士",
+      "ko": "코스모스 기사"
+    },
+    "440": {
+      "zh-CN": "新大陆骑手",
+      "en": "Western Rider",
+      "ja": "新大陸のライダー",
+      "ko": "신대륙 기수"
+    },
+    "441": {
+      "zh-CN": "知性蛮族工匠",
+      "en": "Mindful Master",
+      "ja": "知的な匠",
+      "ko": "지적인 장인"
+    },
+    "442": {
+      "zh-CN": "亚拉戈高位装扮",
+      "en": "Allagan on High",
+      "ja": "ハイアラガンの装い",
+      "ko": "상급 알라그 복장"
+    },
+    "443": {
+      "zh-CN": "真麻正式装",
+      "en": "True Linen Formal",
+      "ja": "トゥルーリネン・フォーマル",
+      "ko": "진마 정장"
+    },
+    "444": {
+      "zh-CN": "风信子冒险者",
+      "en": "Adventurous Hyacinth",
+      "ja": "ヒヤシンスの冒険者",
+      "ko": "히아신스 모험가"
+    },
+    "445": {
+      "zh-CN": "鳞铠小丑",
+      "en": "Jest Scale Mail",
+      "ja": "スケイルメイルの道化",
+      "ko": "미늘갑옷 광대"
+    },
+    "446": {
+      "zh-CN": "穿及膝裤的空贼",
+      "en": "Skirted Sky Pirate",
+      "ja": "キュロットの空賊",
+      "ko": "치마바지 하늘도적"
+    },
+    "447": {
+      "zh-CN": "阿拉米格旅行者",
+      "en": "Ala Mhigan Traveler",
+      "ja": "アラミゴの旅人",
+      "ko": "알라미고 여행자"
+    },
+    "448": {
+      "zh-CN": "盛夏探险家",
+      "en": "Midsummer Explorer",
+      "ja": "真夏の探検家",
+      "ko": "한여름 탐험가"
+    },
+    "449": {
+      "zh-CN": "远东猎人",
+      "en": "Hunter from the Far East",
+      "ja": "東方の狩人",
+      "ko": "동방의 사냥꾼"
+    },
+    "450": {
+      "zh-CN": "帅气的魔法师",
+      "en": "Suave Sorcery",
+      "ja": "クールな魔術師",
+      "ko": "쿨한 마술사"
+    },
+    "451": {
+      "zh-CN": "冬天的海贼",
+      "en": "Shiver Me Timbers",
+      "ja": "冬の海賊",
+      "ko": "겨울 해적"
+    },
+    "452": {
+      "zh-CN": "古代文明的骑手",
+      "en": "Riders from the Distant Past",
+      "ja": "古代文明のライダー",
+      "ko": "고대 문명 기수"
+    },
+    "453": {
+      "zh-CN": "寝室的抵抗组织",
+      "en": "Overslept the Revolution",
+      "ja": "寝起きの反乱軍",
+      "ko": "자다 깬 반란군"
+    },
+    "454": {
+      "zh-CN": "前卫的骑手",
+      "en": "Avant-garde Rider",
+      "ja": "アバンギャルドライダー",
+      "ko": "아방가르드한 기수"
+    },
+    "455": {
+      "zh-CN": "欧米茄小丑",
+      "en": "Omega's Jest",
+      "ja": "オメガな道化",
+      "ko": "오메가 광대"
+    },
+    "456": {
+      "zh-CN": "古代文明的妖艳之神",
+      "en": "Enchanting Gods of Eld",
+      "ja": "古代文明の妖艶なる神",
+      "ko": "고대 문명의 요염한 신"
+    },
+    "457": {
+      "zh-CN": "大胆的猎人",
+      "en": "Bold Hunter",
+      "ja": "大胆な狩人",
+      "ko": "대담한 사냥꾼"
+    },
+    "458": {
+      "zh-CN": "传奇球赛观众",
+      "en": "LegendarY SpectatoR",
+      "ja": "伝説ノ観客",
+      "ko": "전설적인 관객"
+    },
+    "459": {
+      "zh-CN": "百合山贼",
+      "en": "Lily of the Bandit",
+      "ja": "百合の山賊",
+      "ko": "백합 산적"
+    },
+    "460": {
+      "zh-CN": "摩登胡子空鼠",
+      "en": "Dread Sky Pirate Mod-beard",
+      "ja": "モッズな髭空賊",
+      "ko": "수염 난 모즈족 하늘도적"
+    },
+    "461": {
+      "zh-CN": "帅气的洋葱剑士",
+      "en": "That's One Cool Onion",
+      "ja": "クールなオニオンナイト",
+      "ko": "쿨한 양파 기사"
+    },
+    "462": {
+      "zh-CN": "寒冷地带的仪式服",
+      "en": "Freezing Rituals",
+      "ja": "寒冷地の儀礼",
+      "ko": "한랭지의 의례"
+    },
+    "463": {
+      "zh-CN": "古代文明的游客",
+      "en": "Sightseer of Erstwhile Civilizations",
+      "ja": "古代文明の遊び人",
+      "ko": "고대 문명의 한량"
+    },
+    "464": {
+      "zh-CN": "小丑王",
+      "en": "Majestic Jester",
+      "ja": "道化の王者",
+      "ko": "광대 임금님"
+    },
+    "465": {
+      "zh-CN": "花纹源氏",
+      "en": "Genji of the Flowered Crest",
+      "ja": "花紋の源氏",
+      "ko": "꽃무늬 겐지"
+    },
+    "466": {
+      "zh-CN": "破损的启动",
+      "en": "The Fashions of the Father",
+      "ja": "劣化起動",
+      "ko": "오래된 기동"
+    },
+    "467": {
+      "zh-CN": "阿拉米格冬天的花",
+      "en": "Winter Blooms in Ala Mhigo",
+      "ja": "アラミゴの冬花",
+      "ko": "알라미고의 겨울꽃"
+    },
+    "468": {
+      "zh-CN": "狼毛皮枪手",
+      "en": "Hunter in Wolf's Clothing",
+      "ja": "狼毛皮の猟師",
+      "ko": "늑대 털가죽 사냥꾼"
+    },
+    "469": {
+      "zh-CN": "抵抗组织的牧人",
+      "en": "Rebel Shepherd",
+      "ja": "反乱軍の羊飼い",
+      "ko": "반란군 양치기"
+    },
+    "470": {
+      "zh-CN": "亚拉戈怪物猎人",
+      "en": "The Hunter of Allag",
+      "ja": "アラガンハンター",
+      "ko": "알라그 사냥꾼"
+    },
+    "471": {
+      "zh-CN": "隆卡读书人",
+      "en": "Ronkan Bookworm",
+      "ja": "ロンカの読書家",
+      "ko": "롱카 독서가"
+    },
+    "472": {
+      "zh-CN": "萨雷安的律动",
+      "en": "The Scholar of the Son",
+      "ja": "学都の律動",
+      "ko": "율동하는 학술도시"
+    },
+    "473": {
+      "zh-CN": "冬天的寄叶队员",
+      "en": "WinteR at WaR",
+      "ja": "冬ノ部隊員",
+      "ko": "겨울나는 부대원"
+    },
+    "474": {
+      "zh-CN": "近东风格真源装",
+      "en": "The Final Painter of Thavnair",
+      "ja": "真成なる近東風",
+      "ko": "진성 근동풍"
+    },
+    "475": {
+      "zh-CN": "知性血盟旅行者",
+      "en": "The Learned Traveler",
+      "ja": "知的なトラベラー",
+      "ko": "지적인 여행자"
+    },
+    "476": {
+      "zh-CN": "未来科技山贼",
+      "en": "Bandit of the Future",
+      "ja": "近未来山賊",
+      "ko": "근미래풍 산적"
+    },
+    "477": {
+      "zh-CN": "亚拉戈失传民族特色装",
+      "en": "Avant-garde Allagan",
+      "ja": "エスニックアラガン",
+      "ko": "에스닉 알라그"
+    },
+    "478": {
+      "zh-CN": "天动欧米茄",
+      "en": "α is for Alexander",
+      "ja": "天動のオメガ",
+      "ko": "천동 오메가"
+    },
+    "479": {
+      "zh-CN": "帅气羽翼装饰",
+      "en": "The Coolest Bird in Town",
+      "ja": "クールな猛禽",
+      "ko": "쿨한 맹금류"
+    },
+    "480": {
+      "zh-CN": "皇都最前沿的阿拉米格货",
+      "en": "Gown to Neo-Ishgard",
+      "ja": "最先端のガウン",
+      "ko": "최첨단 가운"
+    },
+    "481": {
+      "zh-CN": "沙龙服务员",
+      "en": "Service with a Style",
+      "ja": "サロンサーバー",
+      "ko": "살롱 종업원"
+    },
+    "482": {
+      "zh-CN": "萨雷安战斗之爪",
+      "en": "Clawing through Academia",
+      "ja": "爪持つ学士",
+      "ko": "손톱 지닌 학사"
+    },
+    "483": {
+      "zh-CN": "亚拉戈仪式的律动",
+      "en": "Empire of the Son",
+      "ja": "帝国の律動",
+      "ko": "율동하는 제국"
+    },
+    "484": {
+      "zh-CN": "伊瓦利斯探险家",
+      "en": "Chaser of Legends",
+      "ja": "伝説追う探検家",
+      "ko": "전설을 쫓는 탐험가"
+    },
+    "485": {
+      "zh-CN": "天启律动",
+      "en": "Alexander Assembled",
+      "ja": "天起律動",
+      "ko": "기동 율동 천동"
+    },
+    "486": {
+      "zh-CN": "紫州船员",
+      "en": "Shishu Seafarer",
+      "ja": "紫洲の船乗り",
+      "ko": "시슈의 선원"
+    },
+    "487": {
+      "zh-CN": "寝室之战",
+      "en": "Warrior of Night",
+      "ja": "パジャマの戦士",
+      "ko": "잠옷 입은 전사"
+    },
+    "488": {
+      "zh-CN": "探险厨师",
+      "en": "Itinerant Chef",
+      "ja": "探検料理人",
+      "ko": "탐험하는 요리사"
+    },
+    "489": {
+      "zh-CN": "西格玛的荒天之狱",
+      "en": "Sigmascape Ascendant",
+      "ja": "シグマな天獄",
+      "ko": "시그마 천옥"
+    },
+    "490": {
+      "zh-CN": "性感贵人",
+      "en": "The Unnoble Noble",
+      "ja": "セクシーな貴人",
+      "ko": "섹시한 귀족"
+    },
+    "491": {
+      "zh-CN": "武装的球赛观众",
+      "en": "Warring and Touring",
+      "ja": "武装した観客",
+      "ko": "무장한 관객"
+    },
+    "492": {
+      "zh-CN": "隆卡猫耳小员",
+      "en": "The Great Kitty of Ronka",
+      "ja": "ロンカのねこみみ？",
+      "ko": "롱카의 고양이 귀?"
+    },
+    "493": {
+      "zh-CN": "律动的炼净之狱",
+      "en": "Son of Abyssos",
+      "ja": "律動する煉獄",
+      "ko": "율동하는 연옥"
+    },
+    "494": {
+      "zh-CN": "前卫的盟友",
+      "en": "Avant-garde Associate",
+      "ja": "アバンギャルドな盟友",
+      "ko": "아방가르드한 맹우"
+    },
+    "495": {
+      "zh-CN": "自然派斗士",
+      "en": "Fighting Farmhand",
+      "ja": "自然派の闘士",
+      "ko": "자연파 투사"
+    },
+    "496": {
+      "zh-CN": "硬派匠人",
+      "en": "Armored Artisan",
+      "ja": "強面の職人",
+      "ko": "험상궂은 장인"
+    },
+    "497": {
+      "zh-CN": "远东采集家",
+      "en": "Hingan Harvester",
+      "ja": "ひんがしの採集家",
+      "ko": "동방 채집가"
+    },
+    "498": {
+      "zh-CN": "边境之狱的匪徒",
+      "en": "Asphodelos Agent",
+      "ja": "辺獄の暗闇",
+      "ko": "변옥의 암흑"
+    },
+    "499": {
+      "zh-CN": "愉快的波洛伽护法",
+      "en": "Comfy Guardian",
+      "ja": "愉快な守護者",
+      "ko": "유쾌한 수호자"
+    },
+    "500": {
+      "zh-CN": "重唤初心",
+      "en": "Fourteen Years Ago Today",
+      "ja": "14周年を祝す者",
+      "ko": "14주년 축하"
+    },
+    "501": {
+      "zh-CN": "牧羊的斥候",
+      "en": "Scout and About",
+      "ja": "羊飼いの斥候",
+      "ko": "양치기 척후병"
+    },
+    "502": {
+      "zh-CN": "帝都的和平爱好者",
+      "en": "Garlean Pacifist",
+      "ja": "帝都の平和主義者",
+      "ko": "제국 평화주창자"
+    },
+    "503": {
+      "zh-CN": "御前的休憩",
+      "en": "Eastern Casual",
+      "ja": "くつろぎ御前",
+      "ko": "편안한 귀부인"
+    },
+    "504": {
+      "zh-CN": "真麻亚拉戈",
+      "en": "Truly Allagan",
+      "ja": "アラガントゥルーリネン",
+      "ko": "알라그 진마"
+    },
+    "505": {
+      "zh-CN": "家住万魔殿",
+      "en": "Positively Pandæmonium",
+      "ja": "万魔殿に住まいし者",
+      "ko": "마의 전당에 사는 자"
+    },
+    "506": {
+      "zh-CN": "天道知识分子",
+      "en": "Cultured Creator",
+      "ja": "天道のインテリ",
+      "ko": "천도의 지식인"
+    },
+    "507": {
+      "zh-CN": "豹纹贵族",
+      "en": "Lordly Leopard",
+      "ja": "豹柄貴族",
+      "ko": "표범 무늬 귀족"
+    },
+    "508": {
+      "zh-CN": "标新立异的夜鹤",
+      "en": "Yakaku Maverick",
+      "ja": "奇抜な夜鶴",
+      "ko": "특이한 밤두루미"
+    },
+    "509": {
+      "zh-CN": "山岳的猎鸟人",
+      "en": "Peaky Birder",
+      "ja": "山岳のバードハンター",
+      "ko": "산악 새 사냥꾼"
+    },
+    "510": {
+      "zh-CN": "塔利亚装扮",
+      "en": "Thoroughly Thaleia",
+      "ja": "タレイアの装い",
+      "ko": "탈레이아 복장"
+    },
+    "511": {
+      "zh-CN": "律动贤人",
+      "en": "Mindful Midan",
+      "ja": "律動する賢人",
+      "ko": "율동하는 현인"
+    },
+    "512": {
+      "zh-CN": "空贼贵人",
+      "en": "Savvy in the Skies",
+      "ja": "空賊の貴人",
+      "ko": "하늘도적 귀족"
+    },
+    "513": {
+      "zh-CN": "海盗胜负师",
+      "en": "High-sea High Roller",
+      "ja": "海賊勝負師",
+      "ko": "해적 승부사"
+    },
+    "514": {
+      "zh-CN": "暗魔猎人",
+      "en": "Demon Hunter",
+      "ja": "悪魔ハンター",
+      "ko": "악마 사냥꾼"
+    },
+    "515": {
+      "zh-CN": "阿格莱亚装扮",
+      "en": "Aglaia Authority",
+      "ja": "アグライアの装い",
+      "ko": "아글라이아 복장"
+    },
+    "516": {
+      "zh-CN": "流浪的阿拉米格人",
+      "en": "Ala Mhigan Meanderer",
+      "ja": "アラミゴの浪人",
+      "ko": "알라미고 떠돌이"
+    },
+    "517": {
+      "zh-CN": "无人岛牧羊人",
+      "en": "Head of the Herd",
+      "ja": "無人島の羊飼い",
+      "ko": "무인도의 양치기"
+    },
+    "518": {
+      "zh-CN": "亚拉戈失传贤人",
+      "en": "Lost Allagan in Thought",
+      "ja": "失われしアラグの賢人",
+      "ko": "잃어버린 알라그의 현인"
+    },
+    "519": {
+      "zh-CN": "启动海岛休假",
+      "en": "On a Gordian Getaway",
+      "ja": "レクリエーション起動",
+      "ko": "휴가 기동"
+    },
+    "520": {
+      "zh-CN": "欧芙洛绪涅装扮",
+      "en": "Euphrosyne Ensemble",
+      "ja": "エウプロシュネの装い",
+      "ko": "에우프로시네 복장"
+    },
+    "521": {
+      "zh-CN": "夜晚的隆卡",
+      "en": "Ronkan Nightclothes",
+      "ja": "夜のロンカ",
+      "ko": "롱카의 밤"
+    },
+    "522": {
+      "zh-CN": "帅气的海岛休假",
+      "en": "Relaxed Recreationist",
+      "ja": "クールなレクリエーション",
+      "ko": "쿨한 휴가"
+    },
+    "523": {
+      "zh-CN": "带刺的欧米茄",
+      "en": "Looking Sharp, Omega",
+      "ja": "尖ったオメガ",
+      "ko": "뾰족한 오메가"
+    },
+    "524": {
+      "zh-CN": "洋葱决斗士",
+      "en": "Onion Duelist",
+      "ja": "たまねぎ決闘士",
+      "ko": "양파 결투사"
+    },
+    "525": {
+      "zh-CN": "艾欧泽亚神话",
+      "en": "Master of Myths",
+      "ja": "ミソロジーオブエオルゼア",
+      "ko": "에오르제아의 신화"
+    }
   }
 }
