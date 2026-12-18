@@ -47,6 +47,7 @@ export const osShellPrimaryPresentations: OsShellToolPresentation[] = [
 ]
 
 const toolIcons: Record<string, string> = {
+  fittingRoom: ffxivWorkshopIcon,
   itemCard: itemCardIcon,
   glamour: glamourIcon,
   plate: platePortraitIcon,
@@ -55,10 +56,10 @@ const toolIcons: Record<string, string> = {
   housing: housingIcon
 }
 
-// 桌面顺序：原有四个工具在前，其余按无人岛 → 装备箱 → 房屋追加。
+// 桌面顺序：原有五个工具在前，其余按无人岛 → 装备箱 → 房屋追加。
 // island 暂无正式桌面图标，图标用 undefined 占位。
 // 家具一览已合并到房屋页，桌面只保留房屋入口。
-const desktopToolOrder = ['plate', 'glamour', 'fashionCheck', 'itemCard', 'island', 'gearCoffer', 'housing'] as const
+const desktopToolOrder = ['plate', 'glamour', 'fashionCheck', 'fittingRoom', 'itemCard', 'island', 'gearCoffer', 'housing'] as const
 
 export const osShellToolPresentations: OsShellToolPresentation[] = desktopToolOrder.map((id) => {
   const tool = getRequiredFfxivTool(id)

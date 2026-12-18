@@ -105,7 +105,7 @@ const TEXT_DIST_EXTENSIONS = new Set([
 
 const FORBIDDEN_DIST_TEXT_PATTERNS = [
   {
-    pattern: /(?:\/ffxiv\/fitting-room|ffxiv\.(?:tool\.)?fittingRoom\.)/i,
+    pattern: /ffxiv\.(?:tool\.)?fittingRoom\./i,
     label: 'internal fitting room route or locale',
     severity: 'fail'
   },
@@ -289,6 +289,10 @@ async function checkNoInternalChunks() {
   }
 
   const entries = await readdir(DIST_ASSET_DIR, { withFileTypes: true })
+
+  if (!entries.some(entry => entry.isFile() && /^PublicRoomPage-.*[.]js$/.test(entry.name))) {
+    fail('Missing public fitting room page in dist/assets.')
+  }
 
   for (const entry of entries) {
     if (!entry.isFile()) {

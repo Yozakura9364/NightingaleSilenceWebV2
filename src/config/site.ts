@@ -295,7 +295,14 @@ export const ffxivTools: ToolEntry[] = [
           statusLabelKey: textKeys.statusWip
         } satisfies ToolEntry
       ]
-    : []),
+    : [{
+        id: 'fittingRoom',
+        titleKey: textKeys.publicRoomTitle,
+        projectName: 'Fitting Room',
+        route: '/ffxiv/fitting-room',
+        summaryKey: textKeys.publicRoomTitle,
+        statusLabelKey: textKeys.placeholder
+      } satisfies ToolEntry]),
   {
     id: 'itemCard',
     titleKey: textKeys.itemCardTitle,

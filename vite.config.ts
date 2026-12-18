@@ -25,7 +25,7 @@ function readBooleanEnv(value: string | undefined, fallback: boolean): boolean {
   return value === 'true'
 }
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const enableDevelopmentRoutesByDefault = command === 'serve'
   const enableSilence = readBooleanEnv(env.VITE_ENABLE_SILENCE, false)
@@ -33,7 +33,7 @@ export default defineConfig(({ command, mode }) => {
     env.VITE_ENABLE_INTERNAL_ROUTES,
     enableDevelopmentRoutesByDefault
   )
-  const fittingRoom = command === 'serve' && enableInternalRoutes && hasFittingRoomPreview()
+  const fittingRoom = !isPreview && command === 'serve' && enableInternalRoutes && hasFittingRoomPreview()
 
   return {
     define: {
@@ -73,6 +73,25 @@ export default defineConfig(({ command, mode }) => {
       port: 5175,
       strictPort: true,
       proxy: {
+        // Match the production same-origin mount without bundling local preview assets.
+        ...(isPreview ? {
+          '^/(api/)?fitting-room/': {
+            target: 'https://nightingalesilence.com',
+            changeOrigin: true,
+            configure(proxy) {
+              proxy.on('proxyReq', (outgoing, request) => {
+                outgoing.removeHeader('cookie')
+                outgoing.removeHeader('authorization')
+                const origin = request.headers.origin
+                if (origin && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) &&
+                    origin === 'http://' + request.headers.host) {
+                  outgoing.setHeader('origin', 'https://nightingalesilence.com')
+                  outgoing.setHeader('referer', 'https://nightingalesilence.com/fitting-room/')
+                }
+              })
+            }
+          }
+        } : {}),
         // 开发代理的后端端口与目标（进程级变量，不注入前端包）：
         // NSGLAMOUR_PROXY_PORT / NSGLAMOUR_SNAPSHOT_PROXY_TARGET / CONTENT_STUDIO_PORT /
         // ICON_COMPOSER_API_TOKEN / NSPLATE_EXPORT_API_TOKEN 的默认值与说明见 .env.example。

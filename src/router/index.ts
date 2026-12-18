@@ -315,7 +315,12 @@ const router = createRouter({
             )
           } satisfies RouteRecordRaw
         ]
-      : []),
+      : [{
+          path: '/ffxiv/fitting-room',
+          name: 'ffxiv-fitting-room',
+          meta: { titleKey: textKeys.publicRoomTitle },
+          component: () => import('@/pages/PublicRoomPage.vue')
+        } satisfies RouteRecordRaw]),
     ...armoireRoutes,
     ...silenceRoutes,
     {
