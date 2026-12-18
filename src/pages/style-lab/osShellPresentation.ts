@@ -56,10 +56,11 @@ const toolIcons: Record<string, string> = {
   housing: housingIcon
 }
 
-// 桌面顺序：原有五个工具在前，其余按无人岛 → 装备箱 → 房屋追加。
-// island 暂无正式桌面图标，图标用 undefined 占位。
+// 桌面顺序：原有五个工具在前，其余按 房屋 → 装备箱 → 无人岛 追加；
+// 试衣间与物品卡片按用户要求互换（2026-12-18）。
+// island 桌面图标待正式素材；当前 dev 预览经 local-assets 临时接入。
 // 家具一览已合并到房屋页，桌面只保留房屋入口。
-const desktopToolOrder = ['plate', 'glamour', 'fashionCheck', 'fittingRoom', 'itemCard', 'island', 'gearCoffer', 'housing'] as const
+const desktopToolOrder = ['plate', 'glamour', 'fashionCheck', 'itemCard', 'fittingRoom', 'housing', 'gearCoffer', 'island'] as const
 
 export const osShellToolPresentations: OsShellToolPresentation[] = desktopToolOrder.map((id) => {
   const tool = getRequiredFfxivTool(id)
