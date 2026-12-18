@@ -2,7 +2,9 @@ import aboutIcon from '@/assets/icons/site/about-64.png'
 import blogIcon from '@/assets/icons/site/blog-64.svg'
 import fashionCheckIcon from '@/assets/icons/site/fashion-check-64.png'
 import ffxivWorkshopIcon from '@/assets/icons/site/ffxiv-workshop-64.png'
+import gearCofferIcon from '@/assets/icons/site/gear-coffer-64.png'
 import glamourIcon from '@/assets/icons/site/glamour-64.png'
+import housingIcon from '@/assets/icons/site/housing-64.png'
 import itemCardIcon from '@/assets/icons/site/item-card-64.png'
 import platePortraitIcon from '@/assets/icons/plate/portrait-64.webp'
 import homeIcon from '@/assets/icons/pixelarticons/home.svg'
@@ -48,11 +50,13 @@ const toolIcons: Record<string, string> = {
   itemCard: itemCardIcon,
   glamour: glamourIcon,
   plate: platePortraitIcon,
-  fashionCheck: fashionCheckIcon
+  fashionCheck: fashionCheckIcon,
+  gearCoffer: gearCofferIcon,
+  housing: housingIcon
 }
 
 // 桌面顺序：原有四个工具在前，其余按无人岛 → 装备箱 → 房屋追加。
-// housing / gearCoffer / island 暂无正式桌面图标，图标用 undefined 占位。
+// island 暂无正式桌面图标，图标用 undefined 占位。
 // 家具一览已合并到房屋页，桌面只保留房屋入口。
 const desktopToolOrder = ['plate', 'glamour', 'fashionCheck', 'itemCard', 'island', 'gearCoffer', 'housing'] as const
 

@@ -32,7 +32,9 @@ import aboutMonoIcon from '@/assets/icons/site/about-mono.png'
 import armoireMonoIcon from '@/assets/icons/site/armoire-mono.png'
 import fashionCheckMonoIcon from '@/assets/icons/site/fashion-check-mono.png'
 import ffxivWorkshopMonoIcon from '@/assets/icons/site/ffxiv-workshop-mono.png'
+import gearCofferMonoIcon from '@/assets/icons/site/gear-coffer-mono.png'
 import glamourMonoIcon from '@/assets/icons/site/glamour-mono.png'
+import housingMonoIcon from '@/assets/icons/site/housing-mono.png'
 import itemCardMonoIcon from '@/assets/icons/site/item-card-mono.png'
 import silenceAngelMonoIcon from '@/assets/icons/site/silence-angel-mono.png'
 import silenceGlitchMonoIcon from '@/assets/icons/site/silence-glitch-mono.png'
@@ -53,6 +55,8 @@ const routeMonoIcons: { prefix: string; icon: string }[] = [
   { prefix: '/ffxiv/fashioncheck', icon: fashionCheckMonoIcon },
   { prefix: '/ffxiv/fashion-check', icon: fashionCheckMonoIcon },
   { prefix: '/ffxiv/item-card', icon: itemCardMonoIcon },
+  { prefix: '/ffxiv/gear-coffer', icon: gearCofferMonoIcon },
+  { prefix: '/ffxiv/housing', icon: housingMonoIcon },
   { prefix: '/ffxiv', icon: ffxivWorkshopMonoIcon },
   { prefix: '/silence/angel', icon: silenceAngelMonoIcon },
   { prefix: '/silence/glitch', icon: silenceGlitchMonoIcon },
