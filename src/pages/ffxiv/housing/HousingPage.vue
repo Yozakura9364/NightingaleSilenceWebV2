@@ -94,6 +94,26 @@
                 v-model:audience="filters.audience"
                 v-model:group="filters.group"
               />
+              <div class="housing-plot-search" role="search" :aria-label="t(housingTextKeys.columnPlot)">
+                <select v-model="searchDistrict" :aria-label="t(housingTextKeys.prefDistrictLabel)">
+                  <option value="">{{ t(housingTextKeys.filterAll) }}</option>
+                  <option v-for="district in districtOptions" :key="district.slug" :value="district.nameKey">
+                    {{ t(district.nameKey) }}
+                  </option>
+                </select>
+                <label>
+                  <HousingIcon name="search" />
+                  <input
+                    v-model.trim="searchPlot"
+                    type="search"
+                    inputmode="numeric"
+                    @keydown.enter.prevent="closeFilterDrawer()"
+                    @keydown.esc="closeFilterDrawer() && $event.preventDefault()"
+                    :placeholder="t(housingTextKeys.columnPlot)"
+                    :aria-label="t(housingTextKeys.columnPlot)"
+                  />
+                </label>
+              </div>
               <HousingPreferences v-model:preferences="preferences" />
             </div>
           </Teleport>
@@ -228,6 +248,7 @@ import {
   cnServers,
   defaultServerIdByRegion,
   districtNameKeyBySlug,
+  districtOptions,
   getCnServerOrDefault
 } from '@/lib/housing/regions'
 import type { HousingRegionKey, HousingServerData, HousingWorld } from '@/lib/housing/types'
@@ -395,6 +416,8 @@ const filters = ref<HousingFilters>({
 })
 // 心仪地块偏好：命中当前服务器在售地块时自动置顶
 const preferences = ref<PlotPreference[]>(loadPreferences())
+const searchDistrict = ref('')
+const searchPlot = ref('')
 watch(preferences, (value) => savePreferences(value), { deep: true })
 // 大区分组默认折叠（>100 条），用户手动切换覆盖默认值
 const groupCollapseOverrides = ref<Record<string, boolean>>({})
@@ -425,7 +448,7 @@ async function toggleGroup(groupKey: string, event: MouseEvent): Promise<void> {
   if (offset < 0) panel.scrollTop += offset
 }
 
-watch([activeRegion, activeServerId, () => filters.value.group], () => {
+watch([activeRegion, activeServerId, () => filters.value.group, searchDistrict, searchPlot], () => {
   const panel = results.value
   if (!panel) return
   panel.scrollTop = 0
@@ -614,12 +637,17 @@ interface PlotGroup {
 
 const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
   const plots = serverData.value?.plots ?? []
+  const digits = searchPlot.value.normalize('NFKC').replace(/号$/, '')
+  if (searchPlot.value && !/^\d{1,2}$/.test(digits)) return []
+  const plotNumber = digits ? Number(digits) : null
   return plots.filter((plot) => {
     const { size, audience } = filters.value
     const matchesAudience =
       plot.audience === 'both' ? audience.length > 0 : audience.includes(plot.audience)
     return (
       size.includes(plot.size) &&
+      (!searchDistrict.value || plot.districtNameKey === searchDistrict.value) &&
+      (plotNumber === null || plot.plot === plotNumber) &&
       matchesAudience &&
       (plot.phase === 'entry' || plot.phase === 'results' || plot.phase === 'upcoming')
     )
@@ -861,6 +889,49 @@ const plotGroups = computed<PlotGroup[]>(() =>
 .housing-controls {
   --housing-control-height: 38px;
   gap: 12px;
+}
+
+.housing-plot-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px;
+  gap: 6px;
+}
+.housing-plot-search select,
+.housing-plot-search label {
+  min-width: 0;
+  min-height: var(--housing-control-height);
+  padding-inline: 8px;
+  border: 1px solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background-color: var(--housing-card-bg);
+  color: var(--ns-color-text);
+  font: 13px var(--ns-font-ui);
+}
+.housing-plot-search select {
+  padding-right: var(--ns-select-padding-end);
+}
+.housing-plot-search label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--housing-muted);
+}
+.housing-plot-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ns-color-text);
+  font: inherit;
+}
+.housing-plot-search label:focus-within,
+.housing-plot-search select:focus-visible {
+  outline: 2px solid var(--housing-accent);
+}
+.housing-plot-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .housing-controls :deep(.ns-segmented-control) {
