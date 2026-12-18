@@ -56,7 +56,7 @@ interface PreviewPreset {
 }
 
 // Vite 仅在本地开发时将预览 URL 映射到忽略目录，不经过 public。
-const ASSET_BASE = `${import.meta.env.BASE_URL}fitting-room/`
+const ASSET_BASE = `${import.meta.env.BASE_URL}__fitting-room-preview/`
 
 const presets: PreviewPreset[] = [
   { key: 'item-3224', labelKey: textKeys.fittingRoomPresetShirt },

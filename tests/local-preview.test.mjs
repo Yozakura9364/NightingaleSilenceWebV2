@@ -12,7 +12,8 @@ function mount(fittingRoom) {
   const plugin = localAssetsPlugin({ fittingRoom })
   assert.equal(plugin.apply, 'serve')
   plugin.configureServer({ middlewares: { use: (key, handler) => handlers.set(key, handler) } })
-  return handlers.get('/fitting-room')
+  assert.equal(handlers.has('/fitting-room'), false)
+  return handlers.get('/__fitting-room-preview')
 }
 
 async function request(handler, url, method = 'GET', remoteAddress = '127.0.0.1') {

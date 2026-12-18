@@ -303,11 +303,17 @@ const router = createRouter({
         }
       ]
     },
-    ...(isFittingRoomEnabled && fittingRoomTool
+    {
+      path: '/ffxiv/fitting-room',
+      name: 'ffxiv-fitting-room',
+      meta: { titleKey: textKeys.publicRoomTitle },
+      component: () => import('@/pages/PublicRoomPage.vue')
+    },
+    ...(import.meta.env.DEV && isFittingRoomEnabled && fittingRoomTool
       ? [
           {
-            path: fittingRoomTool.route,
-            name: 'ffxiv-fitting-room',
+            path: '/ffxiv/fitting-room/preview',
+            name: 'ffxiv-fitting-room-preview',
             meta: { titleKey: fittingRoomTool.titleKey },
             component: loadLocalizedPage(
               ['fittingRoom'],
@@ -315,12 +321,7 @@ const router = createRouter({
             )
           } satisfies RouteRecordRaw
         ]
-      : [{
-          path: '/ffxiv/fitting-room',
-          name: 'ffxiv-fitting-room',
-          meta: { titleKey: textKeys.publicRoomTitle },
-          component: () => import('@/pages/PublicRoomPage.vue')
-        } satisfies RouteRecordRaw]),
+      : []),
     ...armoireRoutes,
     ...silenceRoutes,
     {

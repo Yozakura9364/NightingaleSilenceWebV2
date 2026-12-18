@@ -74,7 +74,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
       strictPort: true,
       proxy: {
         // Match the production same-origin mount without bundling local preview assets.
-        ...(isPreview ? {
+        ...(command === 'serve' ? {
           '^/(api/)?fitting-room/': {
             target: 'https://nightingalesilence.com',
             changeOrigin: true,

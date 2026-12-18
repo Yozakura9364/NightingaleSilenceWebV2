@@ -62,7 +62,7 @@ export default function localAssetsPlugin({ fittingRoom = false } = {}) {
     name: 'ns-serve-local-assets',
     apply: 'serve',
     configureServer(server) {
-      if (fittingRoom) server.middlewares.use('/fitting-room', serveFittingRoom)
+      if (fittingRoom) server.middlewares.use('/__fitting-room-preview', serveFittingRoom)
       server.middlewares.use('/local-assets', (req, res, next) => {
         const rawUrl = decodeURIComponent((req.url || '').split('?')[0])
         const safePath = normalize(rawUrl)
