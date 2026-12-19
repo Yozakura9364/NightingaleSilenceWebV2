@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-16T00:00:00+08:00",
+  "updatedAt": "2026-12-18T23:25:27+08:00",
   "events": [
     {
       "id": "fanfestival-2026-store-sale",
@@ -111,6 +111,24 @@
       "region": "cn"
     },
     {
+      "id": "wiki-b76007ca7358",
+      "title": "8.0版本抢先体验典藏包限时折扣",
+      "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/394997",
+      "startsAt": "2026-11-04T17:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn",
+      "endsAt": "2027-01-01T00:00:00+08:00"
+    },
+    {
+      "id": "wiki-f9dbb52d299f",
+      "title": "《金曦冒险录·银冬将至》限时销售（结束时间版本 8.0维护开始前）",
+      "url": "https://actff1.web.sdo.com/project/20261110evercoldcampaign/o3valaygjemh/index.html",
+      "startsAt": "2026-11-16T16:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn",
+      "endsAt": "2027-04-30T00:00:00+08:00"
+    },
+    {
       "id": "ff16-crossover-2026",
       "title": "《FF14》x《FF16》联动复刻「纵使前路狱火焰毒」",
       "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/395456",
@@ -118,6 +136,33 @@
       "endsAt": "2026-12-09T22:59:00+08:00",
       "timezone": "Asia/Shanghai",
       "region": "common"
+    },
+    {
+      "id": "wiki-a5e11b3ff5a7",
+      "title": "莫古莫古★大收集 ~天文的行路 第2阶段~",
+      "url": "https://actff1.web.sdo.com/project/20261118mogmog/59xh7egc29ya/index.html",
+      "startsAt": "2026-12-01T16:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn",
+      "endsAt": "2027-01-12T16:00:00+08:00"
+    },
+    {
+      "id": "wiki-beddeaca6457",
+      "title": "“维度漫游者套装”等联动道具限时上架",
+      "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/396284",
+      "startsAt": "2026-12-04T16:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn",
+      "endsAt": "2027-04-04T15:00:00+08:00"
+    },
+    {
+      "id": "starlight-celebration-2026",
+      "title": "【季节活动】星芒节与承载友情的雪橇",
+      "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/396533",
+      "startsAt": "2026-12-17T16:00:00+08:00",
+      "endsAt": "2026-12-31T22:59:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn"
     }
   ]
 }

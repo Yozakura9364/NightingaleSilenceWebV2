@@ -113,23 +113,12 @@ function onLoad() {
 }
 
 onMounted(() => {
-  document.documentElement.setAttribute('data-room-entry', '')
   start()
 })
 onBeforeUnmount(() => {
   stop()
-  document.documentElement.removeAttribute('data-room-entry')
 })
 </script>
-
-<style>
-/* The top bar is rendered before the asynchronous route mounts. Keep its
-   font local for this route, including the first paint and retry state. */
-html[data-room-entry] {
-  --ns-font-pixel: var(--ns-font-sans) !important;
-  --ns-font-decorative: var(--ns-font-sans) !important;
-}
-</style>
 
 <style scoped>
 .fitting-room {

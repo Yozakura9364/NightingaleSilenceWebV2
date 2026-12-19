@@ -110,8 +110,6 @@ export interface FashionCheckReferenceShowcase {
 }
 
 export interface FashionCheckWeek {
-  globalIssue: number
-  cnIssue: number
   theme: string
   challengeWindow?: { startsAt: string; endsAt: string }
   referenceShowcase?: FashionCheckReferenceShowcase

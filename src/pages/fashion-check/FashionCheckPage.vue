@@ -3,41 +3,34 @@
     <div
       class="ns-page-shell fashion-check-page__shell ns-animate ns-animate--fade-in-up ns-animate-visible"
     >
-      <header class="fashion-check-page__header">
-        <h1>
-          <img :src="fashionCheckIcon" width="42" height="42" alt="" />
-          {{ t(keys.title) }}
-        </h1>
-        <AppTabs
-          id-prefix="fashion-check-tab"
-          :items="tabItems"
-          :model-value="activeTab"
-          :aria-label="t(keys.views)"
-          stretch
-          @update:model-value="selectView"
-        />
+      <header ref="headerRef" class="fashion-check-page__header">
+        <h1 class="ns-heading-bloom">{{ t(keys.title) }}</h1>
+        <div v-if="week" class="fashion-check-page__week">
+          <strong>{{ localizedTheme }}</strong>
+          <time v-if="challengePeriod">{{ challengePeriod }}</time>
+        </div>
       </header>
       <Transition name="fade" mode="out-in">
-        <div v-if="activeTab === 'solutions' && loading" key="loading" hidden></div>
-        <div v-else-if="activeTab === 'solutions' && !week" key="unavailable">
+        <div v-if="loading" key="loading" hidden></div>
+        <div v-else-if="!week" key="unavailable">
           <AppStatus tone="warning" :message="t(keys.unavailable)" />
         </div>
-        <div v-else key="content" class="fashion-check-page__content">
-          <div v-if="activeTab === 'solutions' && week" class="fashion-check-page__week">
-            <strong>
-              <span v-if="issueNumber">#{{ issueNumber }}</span>
-              {{ localizedTheme }}
-            </strong>
-            <time v-if="challengePeriod">{{ challengePeriod }}</time>
-          </div>
+        <div v-else key="content">
+          <AppTabs
+            :items="tabItems"
+            :model-value="activeTab"
+            :aria-label="t(keys.views)"
+            stretch
+            @update:model-value="selectView"
+          />
           <RouterView v-slot="{ Component }">
             <FashionCheckSolutionsView
-              v-if="activeTab === 'solutions' && week"
+              v-if="activeTab === 'solutions'"
               :week="week"
               :showcase="week.referenceShowcase"
               :locale-catalog="localeCatalog"
             />
-            <component :is="Component" v-else />
+            <component :is="Component" v-else :week="week" />
           </RouterView>
         </div>
       </Transition>
@@ -45,15 +38,9 @@
   </main>
 </template>
 
-<script lang="ts">
-// App 按路由名重建页面，键盘切页的焦点由新实例接续。
-let pendingTabFocus: string | undefined
-</script>
-
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import fashionCheckIcon from '@/assets/icons/site/fashion-check-64.png'
 import AppStatus from '@/components/AppStatus.vue'
 import AppTabs from '@/components/AppTabs.vue'
 import { loadFashionCheckWeekBundle, readFashionCheckWeekCache } from '@/services/fashionCheck/fashionCheckApi'
@@ -69,6 +56,7 @@ const router = useRouter()
 const week = ref<FashionCheckWeek | null>(null)
 const localeCatalog = ref<FashionCheckLocaleCatalog>({ items: {}, dyes: {} })
 const loading = ref(true)
+const headerRef = ref<HTMLElement | null>(null)
 const tabRoutes = {
   solutions: siteRoutes.fashionCheck,
   tags: siteRoutes.fashionCheckTags,
@@ -80,15 +68,7 @@ const tabItems = computed(() => [
   { value: 'sources', label: t(keys.tabSources) }
 ])
 const activeTab = computed(
-  () =>
-    Object.entries(tabRoutes).find(([, path]) => router.resolve(path).name === route.name)?.[0] ??
-    'solutions'
-)
-const internationalIssue = computed(
-  () => week.value?.globalIssue ?? week.value?.referenceShowcase?.globalIssue
-)
-const issueNumber = computed(() =>
-  current.value === 'zh-CN' ? week.value?.cnIssue : internationalIssue.value
+  () => Object.entries(tabRoutes).find(([, path]) => path === route.path)?.[0] ?? 'solutions'
 )
 const challengePeriod = computed(() => {
   const challengeWindow = week.value?.challengeWindow
@@ -100,19 +80,16 @@ const challengePeriod = computed(() => {
 // 主题名本地化：localeCatalog.themes[globalIssue] → 当前语言名；法德暂回退英文。
 const localizedTheme = computed(() => {
   const fallback = week.value?.theme ?? ''
-  const issue = String(internationalIssue.value ?? '')
+  const issue = String(week.value?.referenceShowcase?.globalIssue ?? '')
   const themeNames = localeCatalog.value?.themes?.[issue]
   if (!themeNames) return fallback
   const themeLocale = current.value === 'fr' || current.value === 'de' ? 'en' : current.value
   return themeNames[themeLocale] || themeNames.en || themeNames['zh-CN'] || fallback
 })
 
-async function selectView(value: string) {
+function selectView(value: string) {
   const path = tabRoutes[value as keyof typeof tabRoutes]
-  if (!path) return
-
-  pendingTabFocus = document.activeElement?.matches('[role="tab"]:focus-visible') ? value : undefined
-  if (await router.push(path)) pendingTabFocus = undefined
+  if (path) void router.push(path)
 }
 
 function formatChallengeDate(value: string) {
@@ -131,11 +108,6 @@ function formatChallengeDate(value: string) {
 }
 
 onMounted(async () => {
-  if (pendingTabFocus === activeTab.value) {
-    document.getElementById(`fashion-check-tab-${activeTab.value}`)?.focus({ preventScroll: true })
-  }
-  pendingTabFocus = undefined
-
   let hasCachedData = false
   const cached = readFashionCheckWeekCache()
 
@@ -161,119 +133,44 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.fashion-check-page {
-  --fashion-slot-width: 192px;
-  --fashion-sticky-top: calc(var(--ns-app-chrome-height, 0px) + 15px);
-  --fashion-ink: color-mix(in srgb, var(--ns-color-cyan) 82%, var(--ns-color-text));
-  --fashion-muted: color-mix(in srgb, var(--ns-color-text-muted) 75%, var(--ns-color-text));
-  --fashion-line: 1px solid color-mix(in srgb, var(--ns-color-border) 65%, transparent);
-  --fashion-tint: color-mix(in srgb, var(--ns-color-cyan-soft) 54%, transparent);
-  min-height: calc(100vh - var(--ns-app-chrome-height, 0px));
-  font-family: var(--ns-font-ui);
-}
-.fashion-check-page__shell,
-.fashion-check-page__content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
 .fashion-check-page__shell {
-  padding-block: 22px 48px;
-  gap: 22px;
+  display: grid;
+  width: min(var(--ns-content-width), calc(100vw - 32px));
+  gap: 20px;
+  padding-block: 16px 48px;
+}
+.fashion-check-page {
+  font-family: var(--ns-font-ui);
 }
 .fashion-check-page__header {
   display: grid;
-  grid-template-columns: auto minmax(0, 550px);
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
+  gap: 5px;
 }
 .fashion-check-page__header h1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin: 0;
-  font: 700 23px/1.25 var(--ns-font-ui);
-}
-.fashion-check-page__header .app-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  box-shadow: none;
-}
-.fashion-check-page__header :deep(.app-tabs__tab) {
-  padding: 7px 4px;
-  border: none;
-  border-radius: var(--ns-radius-sm);
-  color: var(--fashion-muted);
-  font: 600 14px var(--ns-font-ui);
-}
-.fashion-check-page__header :deep(.app-tabs__tab--active) {
-  color: var(--ns-color-accent-strong);
-  background: var(--ns-color-accent-soft);
-  box-shadow: none;
-}
-.fashion-check-page__header :deep(.app-tabs__tab span) {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.fashion-check-page__header :deep(.app-tabs__tab:focus-visible) {
-  outline: 2px solid var(--ns-color-cyan);
+  font-family: var(--ns-font-ui);
+  font-size: 28px;
 }
 .fashion-check-page__week {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 14px;
+  gap: 20px;
 }
 .fashion-check-page__week strong {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font: 700 21px/1.4 var(--ns-font-ui);
-  color: var(--ns-color-text);
+  min-width: 0;
+  font-size: 18px;
   overflow-wrap: anywhere;
 }
-.fashion-check-page__week strong span {
-  color: var(--fashion-ink);
-  font: 700 17px var(--ns-font-data);
-  white-space: nowrap;
-}
 .fashion-check-page__week time {
-  color: var(--fashion-muted);
-  font: 600 15px var(--ns-font-data);
+  color: var(--ns-color-accent-strong);
+  font-size: 18px;
   white-space: nowrap;
 }
 @media (max-width: 760px) {
   .fashion-check-page__shell {
+    width: min(100%, calc(100vw - 24px));
     padding-block: 14px 32px;
-    gap: 16px;
-  }
-  .fashion-check-page__header {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .fashion-check-page__content {
-    gap: 12px;
-  }
-  .fashion-check-page__header h1 {
-    font-size: 20px;
-  }
-  .fashion-check-page__header img {
-    width: 36px;
-    height: 36px;
-  }
-  .fashion-check-page__week {
-    column-gap: 10px;
-  }
-  .fashion-check-page__week strong {
-    gap: 8px;
-    font-size: clamp(16px, 4.7vw, 18px);
-  }
-  .fashion-check-page__week strong span,
-  .fashion-check-page__week time {
-    font-size: clamp(13px, 3.7vw, 14px);
   }
 }
 

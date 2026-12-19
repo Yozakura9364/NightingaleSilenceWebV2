@@ -3,7 +3,7 @@
     <div class="ns-page-shell fitting-room__shell">
       <section class="ns-workbench-panel ns-workbench-panel--solid fitting-room__panel">
         <header class="ns-workbench-panel__header fitting-room__header">
-          <h1 class="ns-title ns-heading-bloom">{{ t(textKeys.fittingRoomTitle) }}</h1>
+          <h1 class="ns-title ns-heading-bloom">{{ t(coreTextKeys.publicRoomTitle) }}</h1>
           <p class="fitting-room__lead">{{ t(textKeys.fittingRoomSummary) }}</p>
           <div class="fitting-room__tabs" role="tablist" :aria-label="t(textKeys.fittingRoomPresets)">
             <button
@@ -48,6 +48,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { fittingRoomTextKeys as textKeys } from '@/locales/keys/fittingRoom'
+import { coreTextKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
 
 interface PreviewPreset {

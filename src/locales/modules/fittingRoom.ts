@@ -2,12 +2,6 @@ import { msg } from '@/locales/messageHelpers'
 import type { UiMessageMap } from '@/locales/types'
 
 export const fittingRoomUiMessages: UiMessageMap = {
-  'ffxiv.tool.fittingRoom.title': msg({
-    zh: '试衣间',
-    en: 'Fitting Room',
-    ja: '試着室',
-    ko: '피팅룸'
-  }),
   'ffxiv.tool.fittingRoom.summary': msg({
     zh: '3D 试穿装备',
     en: '3D gear preview',

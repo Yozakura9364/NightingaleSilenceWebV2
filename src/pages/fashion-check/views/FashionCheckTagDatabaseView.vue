@@ -1,82 +1,85 @@
 <template>
   <section class="fashion-check-tag-database" :aria-label="t(keys.tabGoldSearch)">
-    <div class="fashion-check-tag-database__browser ns-workbench-panel">
-      <div class="fashion-check-tag-database__controls">
-        <label>
-          <span class="ns-sr-only">{{ t(keys.tagDatabaseSearch) }}</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.75" />
-            <path d="m16 16 5 5" />
-          </svg>
-          <input v-model.trim="searchQuery" type="search" :placeholder="t(keys.tagDatabaseSearch)" />
-        </label>
-        <label>
-          <span class="ns-sr-only">{{ t(keys.tagDatabaseSlotFilter) }}</span>
-          <select v-model="selectedSlotId">
-            <option value="all">{{ t(keys.tagDatabaseAllSlots) }}</option>
-            <option v-for="slotId in availableSlotIds" :key="slotId" :value="slotId">
-              {{ slotLabel(slotId) }}
-            </option>
-          </select>
-        </label>
-      </div>
-      <nav
-        v-if="filteredCategories.length"
-        ref="tagList"
-        class="fashion-check-tag-database__tag-list ns-scroll-area ns-scroll-area--compact"
-        :aria-label="t(keys.tagDatabaseSelectTag)"
-      >
+    <div class="fashion-check-tag-database__controls">
+      <label>
+        <span class="ns-sr-only">{{ t(keys.tagDatabaseSearch) }}</span>
+        <input v-model.trim="searchQuery" type="search" :placeholder="t(keys.tagDatabaseSearch)" />
+      </label>
+      <label>
+        <span class="ns-sr-only">{{ t(keys.tagDatabaseSlotFilter) }}</span>
+        <select
+          v-model="selectedSlotId"
+          :class="{
+            'fashion-check-tag-database__select--placeholder': selectedSlotId === 'all'
+          }"
+        >
+          <option value="all">{{ t(keys.tagDatabaseAllSlots) }}</option>
+          <option v-for="slotId in availableSlotIds" :key="slotId" :value="slotId">
+            {{ slotLabel(slotId) }}
+          </option>
+        </select>
+      </label>
+    </div>
+
+    <AppStatus v-if="!loading && !database" tone="warning" :message="t(keys.tagDatabaseUnavailable)" />
+    <AppStatus
+      v-else-if="filteredCategories.length === 0"
+      tone="info"
+      :message="t(keys.tagDatabaseNoResults)"
+    />
+
+    <div v-else class="fashion-check-tag-database__layout">
+      <nav class="fashion-check-tag-database__tag-list" :aria-label="t(keys.tagDatabaseSelectTag)">
         <button
           v-for="category in filteredCategories"
           :key="category.categoryId"
           type="button"
           :aria-pressed="selectedCategory?.categoryId === category.categoryId"
+          :class="{
+            'fashion-check-tag-database__tag--active':
+              selectedCategory?.categoryId === category.categoryId
+          }"
           @click="selectedCategoryId = category.categoryId"
         >
           <span>{{ categoryName(category) }}</span>
           <small v-if="duplicateCategoryNames.has(categoryName(category))">
             {{ category.names.en }}
           </small>
-          <small v-if="selectedSlotId === 'all'">
-            {{ category.slots.map((slot) => slotLabel(slot.slotId)).join(' / ') }}
-          </small>
+          <small>{{ category.slots.map((slot) => slotLabel(slot.slotId)).join(' / ') }}</small>
         </button>
       </nav>
-    </div>
 
-    <AppStatus v-if="!loading && !database" tone="warning" :message="t(keys.tagDatabaseUnavailable)" />
-    <AppStatus
-      v-else-if="!loading && !filteredCategories.length"
-      tone="info"
-      :message="t(keys.tagDatabaseNoResults)"
-    />
-    <section
-      v-else-if="selectedCategory"
-      ref="detail"
-      class="fashion-check-tag-database__detail ns-workbench-panel"
-    >
-      <h2>{{ categoryName(selectedCategory) }}</h2>
-      <FashionCheckGoldGroup
-        v-for="slot in visibleCategorySlots"
-        :key="slot.slotId"
-        class="fashion-check-tag-database__slot"
-        :slot-label="slotLabel(slot.slotId)"
-        :points="slot.goldPoints"
-      >
-        <FashionCheckItemLine
-          v-for="itemId in slot.itemIds"
-          :key="itemId"
-          class="fashion-check-tag-database__item"
-          :item="fashionCheckItem(itemId)"
-          :display-name="itemName(itemId)"
-        />
-      </FashionCheckGoldGroup>
-    </section>
+      <section v-if="selectedCategory" class="fashion-check-tag-database__detail">
+        <h2 class="ns-heading-bloom">{{ categoryName(selectedCategory) }}</h2>
+        <section
+          v-for="slot in visibleCategorySlots"
+          :key="slot.slotId"
+          class="fashion-check-tag-database__slot ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact"
+        >
+          <header class="ns-workbench-panel__header">
+            <h3 class="ns-workbench-panel__title">{{ slotLabel(slot.slotId) }}</h3>
+            <strong>{{ t(keys.gold) }} +{{ slot.goldPoints }}</strong>
+          </header>
+          <div class="fashion-check-tag-database__items">
+            <div
+              v-for="itemId in slot.itemIds"
+              :key="itemId"
+              class="fashion-check-tag-database__item"
+            >
+              <FashionCheckItemLine
+                :item="fashionCheckItem(itemId)"
+                :display-name="itemName(itemId)"
+              />
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import { resolveFashionCheckName } from '@/lib/fashion-check/localization'
 import { loadFashionCheckTagDatabase } from '@/services/fashionCheck/fashionCheckApi'
@@ -86,7 +89,6 @@ import type {
   FashionCheckTagDatabaseCategory
 } from '@/lib/fashion-check/types'
 import { fashionCheckTextKeys as keys } from '@/locales/keys/fashionCheck'
-import FashionCheckGoldGroup from '@/pages/fashion-check/components/FashionCheckGoldGroup.vue'
 import FashionCheckItemLine from '@/pages/fashion-check/components/FashionCheckItemLine.vue'
 import { useLocale } from '@/stores/locale'
 
@@ -109,8 +111,6 @@ const loading = ref(true)
 const searchQuery = ref('')
 const selectedSlotId = ref('all')
 const selectedCategoryId = ref<number | null>(null)
-const tagList = ref<HTMLElement | null>(null)
-const detail = ref<HTMLElement | null>(null)
 
 const availableSlotIds = computed(() => {
   const values = new Set(
@@ -156,26 +156,6 @@ const visibleCategorySlots = computed(() =>
   )
 )
 
-watch(
-  [searchQuery, selectedSlotId],
-  () => {
-    const list = tagList.value
-    const active = list?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (list && active) list.scrollTop = active.offsetTop
-  },
-  { flush: 'post' }
-)
-
-watch(
-  [selectedCategory, selectedSlotId],
-  () => {
-    if (detail.value && detail.value.getBoundingClientRect().top < 0) {
-      detail.value.scrollIntoView({ block: 'start' })
-    }
-  },
-  { flush: 'post' }
-)
-
 function categoryName(category: FashionCheckTagDatabaseCategory) {
   return resolveFashionCheckName(category.names, current.value, String(category.categoryId))
 }
@@ -202,8 +182,6 @@ function fashionCheckItem(itemId: number): FashionCheckItem {
 onMounted(async () => {
   try {
     database.value = await loadFashionCheckTagDatabase()
-  } catch {
-    database.value = null
   } finally {
     loading.value = false
   }
@@ -213,132 +191,161 @@ onMounted(async () => {
 <style scoped>
 .fashion-check-tag-database {
   display: grid;
-  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
-  align-items: start;
   gap: 16px;
+  margin-top: 16px;
 }
-.fashion-check-tag-database__browser,
-.fashion-check-tag-database__detail {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  overflow: clip;
-}
-.fashion-check-tag-database__browser {
-  position: sticky;
-  top: var(--fashion-sticky-top);
-}
+
 .fashion-check-tag-database__controls {
   display: grid;
-  gap: 8px;
-  padding: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  gap: 12px;
 }
+
 .fashion-check-tag-database__controls label {
-  position: relative;
-  min-width: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
 }
-.fashion-check-tag-database__controls svg {
-  position: absolute;
-  top: 50%;
-  left: 10px;
-  width: 17px;
-  transform: translateY(-50%);
-  fill: none;
-  stroke: var(--fashion-muted);
-  stroke-width: 2;
-  stroke-linecap: round;
-  pointer-events: none;
-}
+
 .fashion-check-tag-database__controls input,
 .fashion-check-tag-database__controls select {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   border: var(--ns-line-width) solid var(--ns-color-border);
-  border-radius: var(--ns-radius-sm);
+  border-radius: var(--ns-radius-md);
   background-color: var(--ns-color-surface-solid);
   color: var(--ns-color-text);
-  font: 14px var(--ns-font-ui);
+  font: inherit;
 }
+
 .fashion-check-tag-database__controls input {
-  padding: 6px 10px 6px 34px;
+  padding: 8px 10px;
 }
 .fashion-check-tag-database__controls input::placeholder {
-  color: var(--fashion-muted);
+  color: var(--ns-color-text-muted);
+  opacity: 1;
 }
+
 .fashion-check-tag-database__controls select {
-  padding: 6px var(--ns-select-padding-end) 6px 10px;
+  padding-block: 8px;
+  padding-inline-start: 8px;
+  padding-inline-end: var(--ns-select-padding-end);
 }
-.fashion-check-tag-database__controls :is(input, select):focus-visible {
-  outline: 2px solid var(--ns-color-cyan);
-  outline-offset: 1px;
+.fashion-check-tag-database__controls select.fashion-check-tag-database__select--placeholder,
+.fashion-check-tag-database__controls select option[value='all'] {
+  color: var(--ns-color-text-muted);
 }
+.fashion-check-tag-database__controls select option:not([value='all']) {
+  color: var(--ns-color-text);
+}
+
+.fashion-check-tag-database__layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
 .fashion-check-tag-database__tag-list {
-  position: relative;
-  max-height: clamp(180px, calc(100dvh - 254px), 690px);
-  border-top: var(--fashion-line);
+  display: grid;
+  max-height: min(680px, calc(100vh - 260px));
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-md);
+  background: var(--ns-color-surface-solid);
+  overflow-y: auto;
 }
+
 .fashion-check-tag-database__tag-list button {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
-  align-content: center;
-  text-align: start;
+  min-height: 0;
+  padding: 5px 10px;
   border: 0;
-  border-left: 3px solid transparent;
-  background: transparent;
+  border-bottom: var(--ns-line-width) solid var(--ns-color-border);
+  border-left: 4px solid transparent;
+  background: var(--ns-color-surface-solid);
   color: var(--ns-color-text);
-  font: 600 14px/1.4 var(--ns-font-ui);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  overflow-wrap: anywhere;
 }
-.fashion-check-tag-database__tag-list button:hover {
-  background: var(--ns-color-bg-soft);
+
+.fashion-check-tag-database__tag-list button > span {
+  font-size: 15px;
+  line-height: 1.2;
 }
-.fashion-check-tag-database__tag-list button[aria-pressed='true'] {
+
+.fashion-check-tag-database__tag-list button:last-child {
+  border-bottom: 0;
+}
+
+.fashion-check-tag-database__tag-list button:hover,
+.fashion-check-tag-database__tag-list button:focus-visible {
+  background: color-mix(
+    in srgb,
+    var(--ns-color-text) 4%,
+    var(--ns-color-surface-solid)
+  );
+}
+
+.fashion-check-tag-database__tag-list .fashion-check-tag-database__tag--active {
   border-left-color: var(--ns-color-accent-strong);
   background: var(--ns-color-accent-soft);
-  color: var(--ns-color-accent-strong);
 }
-.fashion-check-tag-database__tag-list button:focus-visible {
-  outline: 2px solid var(--ns-color-cyan);
-  outline-offset: -2px;
-}
+
 .fashion-check-tag-database__tag-list small {
-  color: var(--fashion-muted);
+  color: var(--ns-color-text-muted);
   font-size: 12px;
-  font-weight: 400;
+  line-height: 1.25;
 }
+
 .fashion-check-tag-database__detail {
-  --fashion-slot-width: 126px;
-  scroll-margin-top: var(--fashion-sticky-top);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
 }
-.fashion-check-tag-database__detail h2 {
+
+.fashion-check-tag-database__detail > h2 {
   margin: 0;
-  padding: 14px 16px;
-  border-bottom: var(--fashion-line);
-  font: 700 18px/1.4 var(--ns-font-ui);
-  overflow-wrap: anywhere;
+  font-family: var(--ns-font-ui);
+  font-size: 22px;
 }
+
+.fashion-check-tag-database__slot header {
+  align-items: baseline;
+}
+
+.fashion-check-tag-database__slot header strong {
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.fashion-check-tag-database__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fashion-check-tag-database__item {
+  min-width: 0;
+  padding: 8px;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-surface);
+}
+
 @media (max-width: 760px) {
-  .fashion-check-tag-database {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+  .fashion-check-tag-database__controls,
+  .fashion-check-tag-database__layout,
+  .fashion-check-tag-database__items {
+    grid-template-columns: 1fr;
   }
-  .fashion-check-tag-database__browser {
-    position: static;
-  }
-  .fashion-check-tag-database__controls {
-    grid-template-columns: minmax(0, 3fr) minmax(102px, 2fr);
-    padding: 10px;
-  }
+
   .fashion-check-tag-database__tag-list {
-    max-height: clamp(128px, 21dvh, 196px);
-  }
-  .fashion-check-tag-database__detail h2 {
-    padding: 12px 14px;
-    font-size: 17px;
+    max-height: 190px;
   }
 }
 </style>

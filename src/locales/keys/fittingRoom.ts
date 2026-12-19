@@ -1,5 +1,4 @@
 export const fittingRoomTextKeys = {
-  fittingRoomTitle: 'ffxiv.tool.fittingRoom.title',
   fittingRoomSummary: 'ffxiv.tool.fittingRoom.summary',
   fittingRoomPresets: 'ffxiv.fittingRoom.presets',
   fittingRoomPresetShirt: 'ffxiv.fittingRoom.preset.shirt',

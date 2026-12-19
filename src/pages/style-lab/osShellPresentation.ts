@@ -56,6 +56,18 @@ const toolIcons: Record<string, string> = {
   housing: housingIcon
 }
 
+// 本地图标预览（仅 dev 生效，生产构建经 DCE 后不含该路径字符串）：
+// 用户 2026-12-18 交付的无人岛/试衣间正式图标，以及装备箱/房屋 64px 更新版。
+// local-assets/ 已被 .gitignore 忽略；确认效果并获用户明确授权后再迁入 src/assets/icons/site/。
+const devPreviewToolIcons: Partial<Record<string, string>> = import.meta.env.DEV
+  ? {
+      island: '/local-assets/icons-preview/island-64.png?v=3',
+      fittingRoom: '/local-assets/icons-preview/fitting-room-64.png?v=3',
+      gearCoffer: '/local-assets/icons-preview/gear-coffer-64.png?v=3',
+      housing: '/local-assets/icons-preview/housing-64.png?v=3'
+    }
+  : {}
+
 // 桌面顺序：原有五个工具在前，其余按 房屋 → 装备箱 → 无人岛 追加；
 // 试衣间与物品卡片按用户要求互换（2026-12-18）。
 // island 桌面图标待正式素材；当前 dev 预览经 local-assets 临时接入。
@@ -66,7 +78,7 @@ export const osShellToolPresentations: OsShellToolPresentation[] = desktopToolOr
   const tool = getRequiredFfxivTool(id)
   return {
     id: tool.id,
-    icon: toolIcons[tool.id],
+    icon: devPreviewToolIcons[tool.id] ?? toolIcons[tool.id],
     titleKey: tool.titleKey,
     route: tool.route
   }

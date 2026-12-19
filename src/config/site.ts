@@ -288,7 +288,7 @@ export const ffxivTools: ToolEntry[] = [
     ? [
         {
           id: 'fittingRoom',
-          titleKey: fittingRoomTextKeys.fittingRoomTitle,
+          titleKey: textKeys.publicRoomTitle,
           projectName: 'Fitting Room',
           route: '/ffxiv/fitting-room',
           summaryKey: fittingRoomTextKeys.fittingRoomSummary,

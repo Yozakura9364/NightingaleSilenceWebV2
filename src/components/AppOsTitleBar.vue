@@ -47,6 +47,16 @@ import { useReturnRoute } from '@/stores/returnRoute'
 const route = useRoute()
 const { messages, t } = useLocale()
 
+// 本地图标预览（仅 dev 生效，生产构建经 DCE 后不含该路径字符串）：
+// 用户 2026-12-18 交付的试衣间/无人岛单色标。local-assets/ 已被 .gitignore 忽略，
+// 确认效果并获用户明确授权后再迁入 src/assets/icons/site/。
+const devPreviewMonoIcons: Partial<Record<string, string>> = import.meta.env.DEV
+  ? {
+      '/ffxiv/fitting-room': '/local-assets/icons-preview/fitting-room-mono.png',
+      '/ffxiv/island': '/local-assets/icons-preview/island-mono.png'
+    }
+  : {}
+
 // 左上角图标：进入对应页面后显示该页面的单色小标（与主页桌面图标一一对应）
 const routeMonoIcons: { prefix: string; icon: string }[] = [
   { prefix: '/ffxiv/glamour', icon: glamourMonoIcon },
@@ -83,9 +93,13 @@ const pageTitle = computed(() => {
   return routeTitle in messages.value ? t(routeTitle) : routeTitle
 })
 const windowTitle = computed(() => formatWindowTitle(siteName.value, pageTitle.value))
-const activeRouteIcon = computed(
-  () => routeMonoIcons.find((rule) => route.path.startsWith(rule.prefix))?.icon ?? homeIcon
-)
+const activeRouteIcon = computed(() => {
+  const previewPrefix = Object.keys(devPreviewMonoIcons).find((prefix) =>
+    route.path.startsWith(prefix)
+  )
+  if (previewPrefix) return devPreviewMonoIcons[previewPrefix]
+  return routeMonoIcons.find((rule) => route.path.startsWith(rule.prefix))?.icon ?? homeIcon
+})
 const homeIconStyle = computed(
   () =>
     ({

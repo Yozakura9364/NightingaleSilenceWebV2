@@ -1,6 +1,6 @@
 <template>
   <section
-    v-if="showcase && (showcase.solutions.length || showcase.dyes.length)"
+    v-if="showcase"
     class="fashion-check-weekly__top fashion-check-showcase"
     :aria-label="t(keys.solutions)"
   >
@@ -56,7 +56,6 @@
         </div>
       </article>
       <section
-        v-if="showcase.dyes.length"
         class="fashion-check-showcase__dyes ns-workbench-panel ns-workbench-panel--solid"
         :aria-label="t(keys.dyeGuide)"
       >
@@ -103,6 +102,11 @@
         </article>
       </section>
     </div>
+    <FashionCheckGoldItemsView
+      class="fashion-check-showcase__gold"
+      :week="week"
+      :locale-catalog="localeCatalog"
+    />
   </section>
 
   <section
@@ -138,28 +142,48 @@
     </article>
   </section>
 
-  <AppStatus
-    v-else-if="!week.slots.some(slot => slot.gold.items.length)"
-    tone="info"
-    :message="t(keys.awaitingData)"
-  />
+  <section
+    v-else
+    class="fashion-check-weekly__top fashion-check-showcase__overview"
+    :aria-label="t(keys.solutions)"
+  >
+    <article
+      class="fashion-check-showcase__solution fashion-check-showcase__pending-card ns-workbench-panel ns-workbench-panel--solid"
+    >
+      <h2 class="ns-workbench-panel__title">{{ t(keys.solution80Title) }}</h2>
+      <p class="fashion-check-showcase__pending">{{ t(keys.awaitingData) }}</p>
+    </article>
+    <article
+      class="fashion-check-showcase__solution fashion-check-showcase__pending-card ns-workbench-panel ns-workbench-panel--solid"
+    >
+      <h2 class="ns-workbench-panel__title">{{ t(keys.solution100Title) }}</h2>
+      <p class="fashion-check-showcase__pending">{{ t(keys.awaitingData) }}</p>
+    </article>
+    <section
+      class="fashion-check-showcase__dyes fashion-check-showcase__pending-card ns-workbench-panel ns-workbench-panel--solid"
+      :aria-label="t(keys.dyeGuide)"
+    >
+      <h2 class="ns-workbench-panel__title">{{ t(keys.dyeGuide) }}</h2>
+      <p class="fashion-check-showcase__pending">{{ t(keys.awaitingData) }}</p>
+    </section>
+  </section>
 
   <FashionCheckGoldItemsView
-    v-if="week.slots.length"
+    v-if="!showcase"
     class="fashion-check-weekly__gold"
     :week="week"
     :locale-catalog="localeCatalog"
   />
 
   <section
-    class="fashion-check-showcase__faq ns-workbench-panel"
+    class="fashion-check-showcase__faq ns-workbench-panel ns-workbench-panel--soft ns-workbench-panel--compact"
     :aria-label="t(keys.faq)"
   >
     <h2 class="ns-workbench-panel__title">{{ t(keys.faq) }}</h2>
-    <div class="fashion-check-showcase__faq-list">
-      <details v-for="entry in faqEntries" :key="entry.question">
-        <summary>{{ t(entry.question) }}</summary>
-        <p v-if="entry.kind === 'mgp-reward'">
+    <dl class="fashion-check-showcase__faq-list">
+      <div v-for="entry in faqEntries" :key="entry.question">
+        <dt>{{ t(entry.question) }}</dt>
+        <dd v-if="entry.kind === 'mgp-reward'">
           <span>{{ t(keys.faqParticipationRewardBeforeFirstAmount) }}</span>
           {{ ' ' }}
           <span class="fashion-check-showcase__mgp-amount">
@@ -175,16 +199,15 @@
           </span>
           {{ ' ' }}
           <span>{{ t(keys.faqParticipationRewardAfterSecondAmount) }}</span>
-        </p>
-        <p v-else>{{ t(entry.answer) }}</p>
-      </details>
-    </div>
+        </dd>
+        <dd v-else>{{ t(entry.answer) }}</dd>
+      </div>
+    </dl>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import AppStatus from '@/components/AppStatus.vue'
 import FashionCheckItemLine from '@/pages/fashion-check/components/FashionCheckItemLine.vue'
 import FashionCheckGoldItemsView from '@/pages/fashion-check/views/FashionCheckGoldItemsView.vue'
 import { getFfxivItemIconUrl, getFfxivItemIconHr1Url } from '@/lib/ffxiv/itemIcon'
@@ -320,110 +343,138 @@ function familyName(familyId: FashionCheckDyeFamilyId | undefined, fallback: str
 </script>
 
 <style scoped>
-.fashion-check-showcase__overview,
-.fashion-check-solutions {
+.fashion-check-weekly__top {
+  margin-top: 16px;
+}
+.fashion-check-weekly__gold {
+  margin-top: 16px;
+}
+.fashion-check-showcase {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
   gap: 16px;
-  align-items: start;
 }
-.fashion-check-showcase__solution,
-.fashion-check-showcase__dyes {
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0;
-  gap: 0;
-  overflow: clip;
+.fashion-check-showcase__overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
 }
-.fashion-check-showcase__dyes {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+.fashion-check-showcase__gold {
+  margin-top: 0;
 }
-.fashion-check-showcase__dyes:only-child,
-.fashion-check-showcase__dyes h2 {
-  grid-column: 1 / -1;
+.fashion-check-showcase__solution {
+  align-content: start;
+  gap: 12px;
+}
+.fashion-check-showcase__solution p {
+  margin: 0;
 }
 .fashion-check-showcase__solution h2,
 .fashion-check-showcase__dyes h2 {
-  padding: 13px 16px;
-  background: var(--fashion-tint);
-  color: var(--fashion-ink);
-  font-size: 17px;
+  font-size: 16px;
 }
+.fashion-check-showcase__variants,
 .fashion-check-showcase__variant {
   display: grid;
-  min-width: 0;
-  gap: 6px;
-  padding: 12px 16px;
+  gap: 10px;
 }
-.fashion-check-showcase__variant + .fashion-check-showcase__variant,
-.fashion-check-showcase__entry + .fashion-check-showcase__entry,
-.fashion-check-showcase__dyes article {
-  border-top: var(--fashion-line);
+.fashion-check-showcase__variant + .fashion-check-showcase__variant {
+  padding-top: 10px;
+  border-top: var(--ns-line-width) solid var(--ns-color-border);
 }
 .fashion-check-showcase__variant h3,
-.fashion-check-showcase__variant p {
+.fashion-check-showcase__variant-description {
   margin: 0;
-  font-size: 14px;
-  overflow-wrap: anywhere;
+}
+.fashion-check-showcase__variant h3 {
+  font-size: 13px;
 }
 .fashion-check-showcase__variant-description {
-  color: var(--fashion-muted);
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
   line-height: 1.5;
 }
+.fashion-check-showcase__entries {
+  display: grid;
+  gap: 12px;
+}
 .fashion-check-showcase__entry {
-  padding-block: 4px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-surface);
 }
 .fashion-check-showcase__entry > p {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   gap: 6px;
 }
-.fashion-check-showcase__entry > small {
-  color: var(--fashion-muted);
+.fashion-check-showcase__entry > p b {
+  color: var(--ns-color-text);
+}
+.fashion-check-showcase__entry small {
+  padding-left: 42px;
+  color: var(--ns-color-text-muted);
+}
+.fashion-check-showcase__dyes {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-content: start;
 }
 .fashion-check-showcase__dyes article {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
+  gap: 5px;
   min-width: 0;
-  padding: 9px 16px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  padding: 8px;
+  border: var(--ns-line-width) solid var(--ns-color-border);
+  border-radius: var(--ns-radius-sm);
+  background: var(--ns-color-surface);
 }
 .fashion-check-showcase__dye-slot {
-  max-width: 70px;
-  color: var(--fashion-muted);
   font-size: 12px;
 }
 .fashion-check-showcase__dye-content {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
+  min-width: 0;
 }
 .fashion-check-showcase__dye-values {
   display: grid;
   gap: 5px;
+  min-width: 0;
 }
 .fashion-check-showcase__dye-row {
   display: grid;
-  grid-template-columns: 12px minmax(0, 1fr);
-  gap: 7px;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 8px;
   align-items: center;
+  min-width: 0;
+  padding-left: 3px;
 }
 .fashion-check-showcase__swatch {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
+  justify-self: center;
   border: var(--ns-line-width) solid var(--ns-color-border-strong);
+}
+.fashion-check-showcase__dyes small {
+  color: var(--ns-color-text-muted);
+  font-size: 11px;
 }
 .fashion-check-showcase__dye-item {
   display: grid;
   justify-items: end;
-  gap: 3px;
+  justify-self: end;
+  gap: 2px;
+  min-width: 0;
 }
 .fashion-check-showcase__dye-item small {
-  color: var(--fashion-muted);
-  font-size: 12px;
+  overflow-wrap: anywhere;
   text-align: right;
 }
 .fashion-check-showcase__dye-item-icon {
@@ -438,62 +489,44 @@ function familyName(familyId: FashionCheckDyeFamilyId | undefined, fallback: str
   height: 32px;
   object-fit: contain;
 }
-.fashion-check-showcase__faq {
-  grid-template-columns: var(--fashion-slot-width) minmax(0, 1fr);
-  overflow: clip;
-  padding: 0;
-  gap: 0;
+.fashion-check-showcase__dye-provider {
+  margin-top: -4px;
 }
 .fashion-check-showcase__faq h2 {
-  padding: 18px 16px;
-  border-right: var(--fashion-line);
-  background: var(--fashion-tint);
-  color: var(--fashion-ink);
+  font-size: 16px;
+}
+.fashion-check-showcase__faq {
+  margin-top: 0;
 }
 .fashion-check-showcase__faq-list {
-  padding-inline: 16px;
-}
-.fashion-check-showcase__faq-list details + details {
-  border-top: var(--fashion-line);
-}
-.fashion-check-showcase__faq-list summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 4px;
-  font-size: 14px;
-  cursor: pointer;
-  outline-offset: -2px;
-  overflow-wrap: anywhere;
-}
-.fashion-check-showcase__faq-list summary::-webkit-details-marker {
-  display: none;
-}
-.fashion-check-showcase__faq-list summary::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-right: 5px;
-  flex-shrink: 0;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translate(-1px, -1px);
-}
-.fashion-check-showcase__faq-list details[open] summary::after {
-  transform: rotate(225deg);
-}
-.fashion-check-showcase__faq-list summary:hover,
-.fashion-check-showcase__faq-list details[open] summary {
-  color: var(--fashion-ink);
-}
-.fashion-check-showcase__faq-list p {
+  display: grid;
   margin: 0;
-  padding: 0 20px 14px 4px;
-  color: var(--fashion-muted);
-  font-size: 14px;
-  line-height: 1.65;
+}
+.fashion-check-showcase__faq-list > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: var(--ns-line-width) solid var(--ns-color-border);
+}
+.fashion-check-showcase__faq-list > div:first-child {
+  padding-top: 0;
+}
+.fashion-check-showcase__faq-list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.fashion-check-showcase__faq-list dt,
+.fashion-check-showcase__faq-list dd {
+  margin: 0;
   overflow-wrap: anywhere;
+}
+.fashion-check-showcase__faq-list dt {
+  font-weight: 700;
+}
+.fashion-check-showcase__faq-list dd {
+  color: var(--ns-color-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 .fashion-check-showcase__mgp-amount {
   display: inline-flex;
@@ -508,6 +541,19 @@ function familyName(familyId: FashionCheckDyeFamilyId | undefined, fallback: str
   height: 18px;
   object-fit: contain;
 }
+.fashion-check-solutions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.fashion-check-showcase__pending-card {
+  align-content: start;
+}
+.fashion-check-showcase__pending {
+  margin: 0;
+  color: var(--ns-color-text-muted);
+  font-size: 13px;
+}
 .fashion-check-solution {
   display: flex;
   justify-content: space-between;
@@ -519,13 +565,15 @@ function familyName(familyId: FashionCheckDyeFamilyId | undefined, fallback: str
   gap: 7px;
   min-width: 0;
 }
+.fashion-check-solution p {
+  margin: 0;
+}
 .fashion-check-solution > strong {
   align-self: center;
   font-size: 40px;
   line-height: 1;
 }
 .fashion-check-solution p {
-  margin: 0;
   font-size: 12px;
   color: var(--ns-color-text-muted);
 }
@@ -546,27 +594,10 @@ function familyName(familyId: FashionCheckDyeFamilyId | undefined, fallback: str
 .fashion-check-solution__items p b {
   color: var(--ns-color-text);
 }
-@media (max-width: 978px) {
-  .fashion-check-showcase__dyes:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-}
 @media (max-width: 760px) {
   .fashion-check-showcase__overview,
-  .fashion-check-solutions,
-  .fashion-check-showcase__faq {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .fashion-check-showcase__faq {
-    gap: 0;
-  }
-  .fashion-check-showcase__faq h2 {
-    padding: 12px 14px;
-    border-right: none;
-  }
-  .fashion-check-showcase__faq-list {
-    padding-inline: 10px;
+  .fashion-check-solutions {
+    grid-template-columns: 1fr;
   }
 }
 </style>
