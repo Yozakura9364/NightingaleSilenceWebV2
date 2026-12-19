@@ -31,6 +31,7 @@
     "check:island-catalog": "node scripts/check-island-catalog.mjs",
     "build:gear-coffer-catalog": "node scripts/build-gear-coffer-catalog.mjs",
     "check:gear-coffer-catalog": "node scripts/check-gear-coffer-catalog.mjs",
+    "build:gear-coffer-static": "node scripts/build-gear-coffer-static.mjs",
     "build:furniture-catalog": "node scripts/build-furniture-catalog.mjs",
     "check:furniture-catalog": "node scripts/check-furniture-catalog.mjs",
     "build:furniture-images": "node scripts/build-furniture-images.mjs",

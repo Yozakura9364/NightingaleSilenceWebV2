@@ -40,7 +40,19 @@ export const gearCofferTextKeys = {
   tierLevelLabel: 'gearCoffer.tierLevelLabel',
   tierItemLevelLabel: 'gearCoffer.tierItemLevelLabel',
   tooltipItemLevel: 'gearCoffer.tooltipItemLevel',
-  tooltipEquipLevel: 'gearCoffer.tooltipEquipLevel'
+  tooltipEquipLevel: 'gearCoffer.tooltipEquipLevel',
+  searchPlaceholder: 'gearCoffer.searchPlaceholder',
+  searchLabel: 'gearCoffer.searchLabel',
+  filterStatusLabel: 'gearCoffer.filterStatusLabel',
+  filterSlotLabel: 'gearCoffer.filterSlotLabel',
+  filterAll: 'gearCoffer.filterAll',
+  filterClear: 'gearCoffer.filterClear',
+  searchResultCount: 'gearCoffer.searchResultCount',
+  searchEmpty: 'gearCoffer.searchEmpty',
+  loadMore: 'gearCoffer.loadMore',
+  jumpToCoffer: 'gearCoffer.jumpToCoffer',
+  loadingDetails: 'gearCoffer.loadingDetails',
+  loadingSearch: 'gearCoffer.loadingSearch'
 } as const
 
 export type GearCofferTextKey = (typeof gearCofferTextKeys)[keyof typeof gearCofferTextKeys]

@@ -46,6 +46,8 @@ Thumbs.db
 /style-experiments/
 # unreferenced generated icon list (kept local)
 /public/icon-hd-list.json
+# build-generated deduplicated gear-coffer icons (mirrored at build time)
+/public/gear-coffer/icons/
 
 # local AI / IDE settings
 .claude/settings.local.json

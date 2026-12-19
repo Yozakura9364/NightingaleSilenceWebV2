@@ -44,5 +44,17 @@ export const gearCofferUiMessages: UiMessageMap = {
   'gearCoffer.tierLevelLabel': msg({ zh: '{level}级', en: 'Lv. {level}', ja: 'レベル{level}', ko: '레벨 {level}' }),
   'gearCoffer.tierItemLevelLabel': msg({ zh: '品级 {ilvl}', en: 'IL {ilvl}', ja: 'アイテムレベル {ilvl}', ko: '아이템 레벨 {ilvl}' }),
   'gearCoffer.tooltipItemLevel': msg({ zh: '品级 {ilvl}', en: 'IL {ilvl}', ja: 'アイテムレベル {ilvl}', ko: '아이템 레벨 {ilvl}' }),
-  'gearCoffer.tooltipEquipLevel': msg({ zh: '装备等级 {level}', en: 'Equip Lv. {level}', ja: '装備レベル {level}', ko: '장비 레벨 {level}' })
+  'gearCoffer.tooltipEquipLevel': msg({ zh: '装备等级 {level}', en: 'Equip Lv. {level}', ja: '装備レベル {level}', ko: '장비 레벨 {level}' }),
+  'gearCoffer.searchPlaceholder': msg({ zh: '搜索装备名、箱名、职业、任务或理符…', en: 'Search gear, coffer, job, quest, or leve…', ja: '装備名・箱名・ジョブ・クエスト・リーヴを検索…', ko: '장비명, 상자명, 직업, 퀘스트, 리브 검색…' }),
+  'gearCoffer.searchLabel': msg({ zh: '搜索装备箱与开出装备', en: 'Search coffers and gear', ja: '装備箱と中身を検索', ko: '장비 상자 및 내용물 검색' }),
+  'gearCoffer.filterStatusLabel': msg({ zh: '用途筛选', en: 'Turn-in filter', ja: '用途フィルター', ko: '용도 필터' }),
+  'gearCoffer.filterSlotLabel': msg({ zh: '部位筛选', en: 'Slot filter', ja: '部位フィルター', ko: '부위 필터' }),
+  'gearCoffer.filterAll': msg({ zh: '全部', en: 'All', ja: 'すべて', ko: '전체' }),
+  'gearCoffer.filterClear': msg({ zh: '清空筛选', en: 'Clear filters', ja: '条件をクリア', ko: '필터 초기화' }),
+  'gearCoffer.searchResultCount': msg({ zh: '共匹配 {total} 件装备（已显示 {shown} 件）', en: '{total} matching items ({shown} shown)', ja: '{total}件一致（{shown}件表示中）', ko: '총 {total}개 일치 ({shown}개 표시 중)' }),
+  'gearCoffer.searchEmpty': msg({ zh: '没有符合条件的装备或箱子', en: 'No matching gear or coffers found', ja: '条件に一致する装備がありません', ko: '조건에 맞는 장비나 상자가 없습니다' }),
+  'gearCoffer.loadMore': msg({ zh: '加载更多（剩余 {remaining} 件）', en: 'Load more ({remaining} remaining)', ja: 'さらに表示（残り {remaining} 件）', ko: '더 보기 ({remaining}개 남음)' }),
+  'gearCoffer.jumpToCoffer': msg({ zh: '定位到箱子详情', en: 'Open coffer detail', ja: '装備箱詳細へ移動', ko: '상자 상세로 이동' }),
+  'gearCoffer.loadingDetails': msg({ zh: '正在载入开箱详情…', en: 'Loading coffer contents…', ja: '開封内容を読み込み中…', ko: '개봉 내용을 불러오는 중…' }),
+  'gearCoffer.loadingSearch': msg({ zh: '正在载入检索索引…', en: 'Loading search index…', ja: '検索インデックスを読み込み中…', ko: '검색 인덱스를 불러오는 중…' })
 }
