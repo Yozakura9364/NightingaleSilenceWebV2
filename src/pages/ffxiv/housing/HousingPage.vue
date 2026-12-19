@@ -200,14 +200,7 @@
             </section>
           </template>
 
-          <footer class="housing-source">
-            <span class="housing-source__label">{{ t(housingTextKeys.dataSourceLabel) }}</span>
-            <span>{{
-              region === 'global'
-                ? t(housingTextKeys.dataSourcePaissa)
-                : t(housingTextKeys.dataSourceSelken)
-            }}</span>
-          </footer>
+
         </div>
       </div>
 
@@ -239,7 +232,8 @@ import { housingTextKeys } from '@/locales/keys/housing'
 import { coreTextKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
 import { fetchPaissaWorldPlots, fetchPaissaWorlds } from '@/lib/housing/paissaAdapter'
-import { fetchSelkenServerPlots } from '@/lib/housing/selkenAdapter'
+import { keepFreshDetails } from '@/lib/housing/placardDetails'
+import { fetchSelkenDetails, fetchSelkenServerPlots } from '@/lib/housing/selkenAdapter'
 import { SELKEN_WARD_COUNT } from '@/lib/housing/selkenFeed'
 import {
   clearCachedPlots,
@@ -591,6 +585,13 @@ async function loadServerData(useCache: boolean): Promise<void> {
     }
     saveCachedPlots(data)
     if (request === serverRequest) serverData.value = data
+    if (data.selken) {
+      void fetchSelkenDetails(data).then((enriched) => {
+        if (request !== serverRequest || data === enriched) return
+        serverData.value = enriched
+        saveCachedPlots(enriched)
+      })
+    }
   } catch {
     if (request === serverRequest) error.value = true
   } finally {
@@ -652,7 +653,7 @@ interface PlotGroup {
 }
 
 const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
-  const plots = serverData.value?.plots ?? []
+  const plots = (serverData.value?.plots ?? []).map(plot => keepFreshDetails(plot, now.value))
   const digits = searchPlot.value.normalize('NFKC').replace(/号$/, '')
   if (searchPlot.value && !/^\d{1,2}$/.test(digits)) return []
   const plotNumber = digits ? Number(digits) : null

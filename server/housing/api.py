@@ -6,12 +6,16 @@ import os
 import re
 import socket
 import sqlite3
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from cn_servers import CN_SERVERS, SERVER_DATACENTERS, SERVER_NAMES
 from observations import ObservationStore, REGIONS, envelope, is_integer, validate_envelope
 
+from placard_details import query_details
+
+PLACARD_DETAILS_PATH = '/api/housing/placard-details'
 OBSERVATIONS_PATH = '/api/housing/observations'
 MAX_INGEST_BYTES = 4 * 1024 * 1024
 
@@ -101,11 +105,27 @@ def make_handler(db):
             if parsed.path == OBSERVATIONS_PATH:
                 self.get_observations(parse_qs(parsed.query, keep_blank_values=True))
                 return
+            if parsed.path == PLACARD_DETAILS_PATH:
+                self.get_placard_details(parse_qs(parsed.query, keep_blank_values=True))
+                return
             params = parse_qs(parsed.query)
             try:
                 self.route(parsed.path, params)
             except Exception as error:  # surface as JSON, never an HTML error page
                 self.send_json({'error': str(error)}, status=500)
+
+        def get_placard_details(self, params):
+            ids = params.get('worldId', [])
+            if len(ids) != 1 or not re.fullmatch(r'[0-9]{1,5}', ids[0]) or int(ids[0]) not in SERVER_NAMES:
+                self.send_json({'error': 'unknown worldId'}, status=400)
+                return
+            world_id = int(ids[0])
+            try:
+                details = query_details(db.path, observations.list_plots('cn', world_id), world_id, int(time.time()))
+            except sqlite3.Error:
+                self.send_json({'error': 'could not read placard details'}, status=503)
+                return
+            self.send_json({'version': 1, 'worldId': world_id, 'details': details})
 
         def get_observations(self, params):
             regions = params.get('region', [])

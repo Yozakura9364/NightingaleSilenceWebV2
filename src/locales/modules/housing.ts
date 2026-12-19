@@ -502,7 +502,7 @@ export const housingUiMessages: UiMessageMap = {
   }),
   'housing.dataSourceSelken': msg({ zh: 'SelkenBox 自采 · 国服', en: 'SelkenBox community scans · CN', ja: 'SelkenBox による収集 · 中国版', ko: 'SelkenBox 수집 · 중국 서버' }),
   'housing.selkenCoverage': msg({ zh: '24 小时内完整扫描小区', en: 'Wards fully scanned in the last 24 hours', ja: '過去24時間に全区画を確認した区', ko: '최근 24시간 내 스캔 완료 구역' }),
-  'housing.selkenNoCoverage': msg({ zh: '这个服务器还没有 SelkenBox 扫描数据', en: 'No SelkenBox scans for this world yet', ja: 'このワールドの SelkenBox スキャンはまだありません', ko: '이 서버의 SelkenBox 스캔이 아직 없습니다' }),
+  'housing.selkenNoCoverage': msg({ zh: '这个服务器还没有扫描数据', en: 'No scans for this world yet', ja: 'このワールドのスキャンはまだありません', ko: '이 서버의 스캔이 아직 없습니다' }),
   'housing.selkenNoFreshCoverage': msg({ zh: '没有可用的新鲜小区扫描', en: 'No recent full ward scans', ja: '新しい全区画スキャンがありません', ko: '최근에 완료된 구역 스캔이 없습니다' }),
   'housing.selkenPartialEmpty': msg({ zh: '已扫描的范围内未发现空地，其他小区未知', en: 'No vacancies found in the scanned area; the rest is unknown', ja: '確認済みの範囲に空き地はありません。未確認の区は不明です', ko: '스캔 범위에 빈 토지가 없으며 나머지는 알 수 없습니다' }),
   'housing.district.mist': msg({

@@ -32,6 +32,8 @@ export interface HousingPlot {
   /** 数据扫描时间（unix ms）；无数据为 null */
   lastUpdatedAt: number | null
   firstSeenAt: number | null
+  /** Supplemental details are removed when this observation expires. */
+  detailValidUntil?: number
 }
 
 /** 国际服世界（PaissaDB /worlds） */

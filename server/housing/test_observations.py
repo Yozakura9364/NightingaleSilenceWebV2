@@ -100,6 +100,24 @@ class ObservationApiTest(unittest.TestCase):
         self.assertEqual(self.post(batch(ward, detail, ward, detail))[0], 200)
         self.assertEqual(self.get(), (200, batch(detail)))
 
+    def test_placard_details_only_exposes_fresh_public_fields(self):
+        import time
+        now = int(time.time())
+        path = '/api/housing/placard-details?worldId=1192'
+        self.assertEqual(self.request('GET', path), (200, {'version': 1, 'worldId': 1192, 'details': []}))
+        self.assertEqual(self.request('GET', path + '&worldId=1192')[0], 400)
+        self.assertEqual(self.request('POST', path)[0], 404)
+        self.assertEqual(self.post(batch(plot(worldId=1192, observedAt=(now - 10)*1000,
+            phase='entry', entries=0, phaseEndsAt=(now + 60)*1000)))[0], 200)
+        code, result = self.request('GET', path)
+        self.assertEqual(code, 200)
+        self.assertEqual(result['worldId'], 1192)
+        self.assertEqual(result['details'][0]['entries'], 0)
+        self.assertEqual(set(result['details'][0]), {
+            'territoryId', 'ward', 'plot', 'phase', 'audience', 'entries',
+            'detailAt', 'endsAt', 'validUntil',
+        })
+
     def test_world_discovery_and_legacy_collector_routes(self):
         cn = plot(districtId=979, ward=30, plot=60, status='unknown')
         cn_second = plot(districtId=641, ward=30, plot=60, observedAt=NOW + 5)

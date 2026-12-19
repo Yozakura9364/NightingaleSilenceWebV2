@@ -125,7 +125,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
           target: `http://127.0.0.1:${process.env.CONTENT_STUDIO_PORT || '8770'}`,
           changeOrigin: true
         },
-        '^/api/housing/observations(?:\\?|$)': {
+        '^/api/housing/(?:observations|placard-details)(?:\\?|$)': {
           target: 'http://127.0.0.1:8790',
           changeOrigin: true,
           bypass: (request) => request.method === 'GET' ? undefined : false
