@@ -39,6 +39,7 @@
     "build:fashion-check-history": "node scripts/fashion-check/build-history.mjs",
     "check:fashion-check-history": "node scripts/fashion-check/check-history.mjs",
     "build:fashion-check-tags": "node scripts/fashion-check/build-tag-database.mjs",
+    "build:fashion-check-tag-shards": "node scripts/fashion-check/build-tag-shards.mjs",
     "check:fashion-check-tags": "node scripts/fashion-check/check-tag-database.mjs",
     "update:fashion-check-references": "node scripts/fashion-check/update-references.mjs",
     "sync:fashion-check-intake": "node scripts/fashion-check/sync-weekly-intake.mjs",

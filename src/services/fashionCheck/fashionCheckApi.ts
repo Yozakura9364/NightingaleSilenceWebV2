@@ -5,7 +5,13 @@ import { useFetch } from '@/composables/useFetch'
 import { safeSetSessionItem } from '@/services/browserStorage'
 import { resolvePublicDataPath } from '@/services/dataAccess'
 import { buildDyeColorMap, type FfxivDyeCatalog } from '@/lib/fashion-check/dyeCatalog'
-import type { FashionCheckLocaleCatalog, FashionCheckTagDatabase, FashionCheckWeek } from '@/lib/fashion-check/types'
+import type {
+  FashionCheckLocaleCatalog,
+  FashionCheckTagDatabase,
+  FashionCheckTagIndex,
+  FashionCheckTagShard,
+  FashionCheckWeek
+} from '@/lib/fashion-check/types'
 
 const WEEK_CACHE_KEY = 'ns_fashion_check_week'
 const CATALOG_CACHE_KEY = 'ns_fashion_check_catalog'
@@ -77,12 +83,75 @@ export async function loadFashionCheckDyeColorMap(): Promise<ReadonlyMap<number,
   }
 }
 
-/** 加载金牌查询标签库（no-store + 版本参数，与旧行为一致）。 */
+let tagIndexCache: FashionCheckTagIndex | null = null
+let tagIndexPromise: Promise<FashionCheckTagIndex> | null = null
+const tagShardCache = new Map<string, FashionCheckTagShard>()
+const tagShardPromises = new Map<string, Promise<FashionCheckTagShard>>()
+
+/** 加载金牌查询标签库（no-store + 版本参数，保留给旧调用方）。 */
 export async function loadFashionCheckTagDatabase(): Promise<FashionCheckTagDatabase> {
   return useFetch().api<FashionCheckTagDatabase>(resolvePublicDataPath('fashion-check/tag-database.json'), {
     cache: 'no-store',
     query: { v: Date.now() }
   })
+}
+
+/** 加载金牌查询轻量索引（会话内复用，允许 HTTP ETag 协商缓存）。 */
+export async function loadFashionCheckTagIndex(): Promise<FashionCheckTagIndex> {
+  if (tagIndexCache) {
+    return tagIndexCache
+  }
+  if (!tagIndexPromise) {
+    tagIndexPromise = useFetch()
+      .api<FashionCheckTagIndex>(resolvePublicDataPath('fashion-check/tags/index.json'), {
+        cache: 'no-cache'
+      })
+      .then((index) => {
+        tagIndexCache = index
+        return index
+      })
+      .finally(() => {
+        tagIndexPromise = null
+      })
+  }
+  return tagIndexPromise
+}
+
+/** 按标签 ID 读取单个金牌装备分片（带内容 hash，会话内缓存并去重并发请求）。 */
+export async function loadFashionCheckTagShard(
+  categoryId: number,
+  hash?: string
+): Promise<FashionCheckTagShard> {
+  const cacheKey = hash ? `${categoryId}:${hash}` : String(categoryId)
+  const cached = tagShardCache.get(cacheKey)
+  if (cached) {
+    return cached
+  }
+  let pending = tagShardPromises.get(cacheKey)
+  if (!pending) {
+    pending = useFetch()
+      .api<FashionCheckTagShard>(resolvePublicDataPath(`fashion-check/tags/${categoryId}.json`), {
+        query: hash ? { v: hash } : undefined
+      })
+      .then((shard) => {
+        tagShardCache.set(cacheKey, shard)
+        return shard
+      })
+      .finally(() => {
+        tagShardPromises.delete(cacheKey)
+      })
+    tagShardPromises.set(cacheKey, pending)
+  }
+  return pending
+}
+
+/** 同步读取当前会话已缓存的标签分片（无网络请求）。 */
+export function readCachedFashionCheckTagShard(
+  categoryId: number,
+  hash?: string
+): FashionCheckTagShard | null {
+  const cacheKey = hash ? `${categoryId}:${hash}` : String(categoryId)
+  return tagShardCache.get(cacheKey) ?? null
 }
 
 export interface FashionCheckSource {

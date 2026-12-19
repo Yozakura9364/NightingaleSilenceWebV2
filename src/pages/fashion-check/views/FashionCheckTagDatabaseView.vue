@@ -21,14 +21,14 @@
       </label>
     </div>
 
-    <AppStatus v-if="!loading && !database" tone="warning" :message="t(keys.tagDatabaseUnavailable)" />
+    <AppStatus v-if="!loading && !index" tone="warning" :message="t(keys.tagDatabaseUnavailable)" />
     <AppStatus
-      v-else-if="filteredCategories.length === 0"
+      v-else-if="!loading && filteredCategories.length === 0"
       tone="info"
       :message="t(keys.tagDatabaseNoResults)"
     />
 
-    <div v-else class="fashion-check-tag-database__layout">
+    <div v-else-if="index" class="fashion-check-tag-database__layout">
       <nav class="fashion-check-tag-database__tag-list" :aria-label="t(keys.tagDatabaseSelectTag)">
         <button
           v-for="category in filteredCategories"
@@ -51,8 +51,19 @@
 
       <section v-if="selectedCategory" class="fashion-check-tag-database__detail">
         <h2 class="ns-heading-bloom">{{ categoryName(selectedCategory) }}</h2>
+        <AppStatus
+          v-if="selectedShardError"
+          tone="warning"
+          :message="t(keys.tagDatabaseUnavailable)"
+        />
+        <AppStatus
+          v-else-if="selectedShardLoading"
+          tone="info"
+          :message="t(keys.tagDatabaseLoading)"
+        />
         <section
           v-for="slot in visibleCategorySlots"
+          v-else
           :key="slot.slotId"
           class="fashion-check-tag-database__slot ns-workbench-panel ns-workbench-panel--solid ns-workbench-panel--compact"
         >
@@ -79,14 +90,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import AppStatus from '@/components/AppStatus.vue'
 import { resolveFashionCheckName } from '@/lib/fashion-check/localization'
-import { loadFashionCheckTagDatabase } from '@/services/fashionCheck/fashionCheckApi'
+import {
+  loadFashionCheckTagIndex,
+  loadFashionCheckTagShard,
+  readCachedFashionCheckTagShard
+} from '@/services/fashionCheck/fashionCheckApi'
 import type {
   FashionCheckItem,
-  FashionCheckTagDatabase,
-  FashionCheckTagDatabaseCategory
+  FashionCheckTagIndex,
+  FashionCheckTagIndexCategory,
+  FashionCheckTagShard
 } from '@/lib/fashion-check/types'
 import { fashionCheckTextKeys as keys } from '@/locales/keys/fashionCheck'
 import FashionCheckItemLine from '@/pages/fashion-check/components/FashionCheckItemLine.vue'
@@ -106,23 +122,25 @@ const slotLabelKeys = {
 } as const
 
 const { current, t } = useLocale()
-const database = ref<FashionCheckTagDatabase | null>(null)
+const index = ref<FashionCheckTagIndex | null>(null)
 const loading = ref(true)
 const searchQuery = ref('')
 const selectedSlotId = ref('all')
 const selectedCategoryId = ref<number | null>(null)
+const loadedShards = reactive<Record<number, FashionCheckTagShard>>({})
+const failedCategoryIds = reactive<Record<number, boolean>>({})
+const loadingCategoryIds = reactive<Record<number, boolean>>({})
 
 const availableSlotIds = computed(() => {
   const values = new Set(
-    database.value?.categories.flatMap((category) => category.slots.map((slot) => slot.slotId)) ??
-      []
+    index.value?.categories.flatMap((category) => category.slots.map((slot) => slot.slotId)) ?? []
   )
   return slotOrder.filter((slotId) => values.has(slotId))
 })
 
 const duplicateCategoryNames = computed(() => {
   const counts = new Map<string, number>()
-  for (const category of database.value?.categories ?? []) {
+  for (const category of index.value?.categories ?? []) {
     const name = categoryName(category)
     counts.set(name, (counts.get(name) ?? 0) + 1)
   }
@@ -131,7 +149,7 @@ const duplicateCategoryNames = computed(() => {
 
 const filteredCategories = computed(() => {
   const query = searchQuery.value.toLocaleLowerCase()
-  return (database.value?.categories ?? [])
+  return (index.value?.categories ?? [])
     .filter((category) => {
       const matchesQuery =
         !query ||
@@ -150,13 +168,31 @@ const selectedCategory = computed(
     filteredCategories.value[0]
 )
 
+const selectedShard = computed(() => {
+  const category = selectedCategory.value
+  if (!category) return null
+  return loadedShards[category.categoryId] ?? readCachedFashionCheckTagShard(category.categoryId, category.hash)
+})
+
+const selectedShardLoading = computed(() => {
+  const category = selectedCategory.value
+  if (!category || selectedShard.value) return false
+  return Boolean(loadingCategoryIds[category.categoryId])
+})
+
+const selectedShardError = computed(() => {
+  const category = selectedCategory.value
+  if (!category || selectedShard.value) return false
+  return Boolean(failedCategoryIds[category.categoryId])
+})
+
 const visibleCategorySlots = computed(() =>
-  (selectedCategory.value?.slots ?? []).filter(
+  (selectedShard.value?.slots ?? []).filter(
     (slot) => selectedSlotId.value === 'all' || slot.slotId === selectedSlotId.value
   )
 )
 
-function categoryName(category: FashionCheckTagDatabaseCategory) {
+function categoryName(category: FashionCheckTagIndexCategory) {
   return resolveFashionCheckName(category.names, current.value, String(category.categoryId))
 }
 
@@ -165,12 +201,12 @@ function slotLabel(slotId: string) {
 }
 
 function itemName(itemId: number) {
-  const item = database.value?.items[String(itemId)]
+  const item = selectedShard.value?.items[String(itemId)]
   return resolveFashionCheckName(item?.names, current.value, item?.names['zh-CN'] ?? String(itemId))
 }
 
 function fashionCheckItem(itemId: number): FashionCheckItem {
-  const item = database.value?.items[String(itemId)]
+  const item = selectedShard.value?.items[String(itemId)]
   return {
     itemId,
     name: item?.names['zh-CN'] ?? String(itemId),
@@ -179,9 +215,39 @@ function fashionCheckItem(itemId: number): FashionCheckItem {
   }
 }
 
+async function ensureShardLoaded(category: FashionCheckTagIndexCategory | undefined) {
+  if (!category) return
+  const { categoryId, hash } = category
+  if (loadedShards[categoryId]) return
+
+  const cached = readCachedFashionCheckTagShard(categoryId, hash)
+  if (cached) {
+    loadedShards[categoryId] = cached
+    failedCategoryIds[categoryId] = false
+    return
+  }
+
+  loadingCategoryIds[categoryId] = true
+  failedCategoryIds[categoryId] = false
+  try {
+    loadedShards[categoryId] = await loadFashionCheckTagShard(categoryId, hash)
+  } catch {
+    failedCategoryIds[categoryId] = true
+  } finally {
+    loadingCategoryIds[categoryId] = false
+  }
+}
+
+watch(selectedCategory, (category) => {
+  void ensureShardLoaded(category)
+})
+
 onMounted(async () => {
   try {
-    database.value = await loadFashionCheckTagDatabase()
+    index.value = await loadFashionCheckTagIndex()
+    await ensureShardLoaded(selectedCategory.value)
+  } catch {
+    index.value = null
   } finally {
     loading.value = false
   }

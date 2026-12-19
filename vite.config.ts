@@ -4,6 +4,8 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 // @ts-expect-error 插件为纯 JS（项目不含 @types/node）
 import localAssetsPlugin, { hasFittingRoomPreview } from './scripts/vite-plugin-local-assets.mjs'
+// @ts-expect-error 插件为纯 JS（项目不含 @types/node）
+import fashionCheckTagShardsPlugin from './scripts/fashion-check/vite-plugin-tag-shards.mjs'
 
 declare const process: {
   env: Record<string, string | undefined>
@@ -48,7 +50,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
         command === 'serve' ? '/local-assets' : ''
       )
     },
-    plugins: [vue(), localAssetsPlugin({ fittingRoom })],
+    plugins: [vue(), localAssetsPlugin({ fittingRoom }), fashionCheckTagShardsPlugin()],
     publicDir: process.env.VITE_PUBLIC_DIR || 'public',
     build: {
       rollupOptions: {

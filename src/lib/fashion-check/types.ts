@@ -53,6 +53,38 @@ export interface FashionCheckTagDatabase {
   items: Record<string, FashionCheckTagDatabaseItem>
 }
 
+export interface FashionCheckTagIndexSlot {
+  slotId: string
+  goldPoints: number
+  itemCount: number
+}
+
+export interface FashionCheckTagIndexCategory {
+  categoryId: number
+  names: FashionCheckLocalizedNames
+  slots: FashionCheckTagIndexSlot[]
+  hash: string
+}
+
+export interface FashionCheckTagIndex {
+  schemaVersion: 'fashion-check.tag-index.v1'
+  generatedAt: string
+  version: string
+  summary: {
+    categories: number
+    categorySlotPairs: number
+    items: number
+  }
+  categories: FashionCheckTagIndexCategory[]
+}
+
+export interface FashionCheckTagShard {
+  schemaVersion: 'fashion-check.tag-shard.v1'
+  categoryId: number
+  slots: FashionCheckTagDatabaseSlot[]
+  items: Record<string, FashionCheckTagDatabaseItem>
+}
+
 export interface FashionCheckDyeStep {
   slotId: string
   points: number

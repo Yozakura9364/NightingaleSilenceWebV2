@@ -10,29 +10,27 @@
           <time v-if="challengePeriod">{{ challengePeriod }}</time>
         </div>
       </header>
+      <AppTabs
+        :items="tabItems"
+        :model-value="activeTab"
+        :aria-label="t(keys.views)"
+        stretch
+        @update:model-value="selectView"
+      />
       <Transition name="fade" mode="out-in">
-        <div v-if="loading" key="loading" hidden></div>
-        <div v-else-if="!week" key="unavailable">
-          <AppStatus tone="warning" :message="t(keys.unavailable)" />
-        </div>
-        <div v-else key="content">
-          <AppTabs
-            :items="tabItems"
-            :model-value="activeTab"
-            :aria-label="t(keys.views)"
-            stretch
-            @update:model-value="selectView"
+        <div v-if="activeTab === 'solutions'" key="solutions">
+          <div v-if="loading" hidden></div>
+          <AppStatus v-else-if="!week" tone="warning" :message="t(keys.unavailable)" />
+          <FashionCheckSolutionsView
+            v-else
+            :week="week"
+            :showcase="week.referenceShowcase"
+            :locale-catalog="localeCatalog"
           />
-          <RouterView v-slot="{ Component }">
-            <FashionCheckSolutionsView
-              v-if="activeTab === 'solutions'"
-              :week="week"
-              :showcase="week.referenceShowcase"
-              :locale-catalog="localeCatalog"
-            />
-            <component :is="Component" v-else :week="week" />
-          </RouterView>
         </div>
+        <RouterView v-else v-slot="{ Component }">
+          <component :is="Component" :key="activeTab" />
+        </RouterView>
       </Transition>
     </div>
   </main>
@@ -116,6 +114,13 @@ onMounted(async () => {
     localeCatalog.value = cached.localeCatalog
     hasCachedData = true
     loading.value = false
+  }
+
+  // 本周数据与金牌查询/数据来源解耦：仅在本周作业视图发起实时拉取，
+  // 避免本周接口慢或失败阻塞其他视图。
+  if (activeTab.value !== 'solutions') {
+    loading.value = false
+    return
   }
 
   try {
