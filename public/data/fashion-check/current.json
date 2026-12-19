@@ -1,63 +1,116 @@
 {
   "schemaVersion": "fashion-check.public-current.v5",
-  "globalIssue": 463,
-  "cnIssue": 448,
-  "theme": "古代文明的游客",
+  "globalIssue": 464,
+  "cnIssue": 449,
+  "theme": "小丑王",
   "challengeWindow": {
-    "startsAt": "2026-12-11T16:00:00+08:00",
-    "endsAt": "2026-12-15T16:00:00+08:00"
+    "startsAt": "2026-12-18T16:00:00+08:00",
+    "endsAt": "2026-12-22T16:00:00+08:00"
   },
   "solutions": [],
   "slots": [
     {
       "slotId": "head",
       "label": "头部防具",
-      "tag": "隆卡",
-      "categoryId": 253,
+      "tag": "王者",
+      "categoryId": 77,
       "gold": {
         "points": 8,
         "items": [
           {
-            "itemId": 25406,
-            "name": "隆卡御敌头盔",
-            "iconId": 40352,
+            "itemId": 2907,
+            "name": "残戮者之冠",
+            "iconId": 40612,
             "rarity": 3
           },
           {
-            "itemId": 25412,
-            "name": "隆卡制敌头盔",
-            "iconId": 40353,
+            "itemId": 2908,
+            "name": "记录者之冠",
+            "iconId": 40613,
             "rarity": 3
           },
           {
-            "itemId": 25418,
-            "name": "隆卡强袭头带",
-            "iconId": 40841,
+            "itemId": 2909,
+            "name": "探究者之冠",
+            "iconId": 40614,
             "rarity": 3
           },
           {
-            "itemId": 25424,
-            "name": "隆卡精准头带",
-            "iconId": 41784,
+            "itemId": 2910,
+            "name": "赌博者之冠",
+            "iconId": 40615,
             "rarity": 3
           },
           {
-            "itemId": 25430,
-            "name": "隆卡游击头巾",
-            "iconId": 40842,
-            "rarity": 3
+            "itemId": 6109,
+            "name": "军阀王冠",
+            "iconId": 40651,
+            "rarity": 2
           },
           {
-            "itemId": 25436,
-            "name": "隆卡治愈面罩",
-            "iconId": 40538,
-            "rarity": 3
+            "itemId": 6110,
+            "name": "游击王冠",
+            "iconId": 40652,
+            "rarity": 2
+          }
+        ]
+      }
+    },
+    {
+      "slotId": "body",
+      "label": "身体防具",
+      "tag": "外袍",
+      "categoryId": 93,
+      "gold": {
+        "points": 8,
+        "items": [
+          {
+            "itemId": 3032,
+            "name": "掠夺外袍",
+            "iconId": 42218,
+            "rarity": 2
           },
           {
-            "itemId": 25442,
-            "name": "隆卡咏咒面罩",
-            "iconId": 41469,
-            "rarity": 3
+            "itemId": 3111,
+            "name": "牙兵外袍",
+            "iconId": 42311,
+            "rarity": 2
+          },
+          {
+            "itemId": 3112,
+            "name": "漩兵外袍",
+            "iconId": 42234,
+            "rarity": 2
+          },
+          {
+            "itemId": 3117,
+            "name": "耀兵外袍",
+            "iconId": 42310,
+            "rarity": 2
+          },
+          {
+            "itemId": 3146,
+            "name": "亚麻外袍",
+            "iconId": 42339,
+            "rarity": 1
+          },
+          {
+            "itemId": 3154,
+            "name": "漩士外袍",
+            "iconId": 42235,
+            "rarity": 2
+          },
+          {
+            "itemId": 3211,
+            "name": "纤维外袍",
+            "iconId": 42230,
+            "rarity": 1
+          },
+          {
+            "itemId": 16613,
+            "name": "吸血鬼坎肩",
+            "iconId": 42532,
+            "rarity": 1
           }
         ]
       }
@@ -65,163 +118,164 @@
     {
       "slotId": "hands",
       "label": "手部防具",
-      "tag": "金碟游乐场",
-      "categoryId": 171,
+      "tag": "小丑",
+      "categoryId": 32,
       "gold": {
         "points": 8,
         "items": [
           {
-            "itemId": 10006,
-            "name": "胜负师袖套",
-            "iconId": 44303,
+            "itemId": 7342,
+            "name": "昏光手套",
+            "iconId": 44254,
+            "rarity": 3
+          },
+          {
+            "itemId": 7464,
+            "name": "狩猎者手套",
+            "iconId": 44248,
+            "rarity": 2
+          },
+          {
+            "itemId": 10046,
+            "name": "兽爪指甲",
+            "iconId": 44304,
             "rarity": 1
           },
           {
-            "itemId": 10011,
-            "name": "兔女郎腕带",
-            "iconId": 48259,
+            "itemId": 10813,
+            "name": "巨龙革精准手套",
+            "iconId": 44374,
             "rarity": 1
           },
           {
-            "itemId": 13253,
-            "name": "黑兔女郎腕带",
-            "iconId": 48266,
+            "itemId": 10897,
+            "name": "巨龙革治愈手套",
+            "iconId": 44375,
+            "rarity": 1
+          },
+          {
+            "itemId": 10939,
+            "name": "巨龙革咏咒手套",
+            "iconId": 44376,
+            "rarity": 1
+          },
+          {
+            "itemId": 15454,
+            "name": "瓦努衮杜手臂",
+            "iconId": 44455,
+            "rarity": 1
+          },
+          {
+            "itemId": 15459,
+            "name": "骨颌手臂",
+            "iconId": 44456,
+            "rarity": 1
+          },
+          {
+            "itemId": 17488,
+            "name": "瓦努尊杜手臂",
+            "iconId": 44512,
+            "rarity": 1
+          },
+          {
+            "itemId": 35865,
+            "name": "小丑短手套",
+            "iconId": 44928,
             "rarity": 1
           }
         ]
       }
     },
     {
-      "slotId": "feet",
-      "label": "脚部防具",
-      "tag": "西格玛",
-      "categoryId": 241,
+      "slotId": "legs",
+      "label": "腿部防具",
+      "tag": "源氏",
+      "categoryId": 161,
       "gold": {
         "points": 8,
         "items": [
           {
-            "itemId": 21513,
-            "name": "钻石御敌胫甲",
-            "iconId": 47141,
+            "itemId": 19378,
+            "name": "源氏之豪士筒袴",
+            "iconId": 45931,
             "rarity": 3
           },
           {
-            "itemId": 21519,
-            "name": "钻石制敌胫甲",
-            "iconId": 47142,
+            "itemId": 19384,
+            "name": "源氏之枪士筒袴",
+            "iconId": 45933,
             "rarity": 3
           },
           {
-            "itemId": 21525,
-            "name": "钻石强袭长靴",
-            "iconId": 49148,
+            "itemId": 19390,
+            "name": "源氏之拳士筒袴",
+            "iconId": 45934,
             "rarity": 3
           },
           {
-            "itemId": 21531,
-            "name": "钻石精准长靴",
-            "iconId": 49149,
+            "itemId": 19396,
+            "name": "源氏之弓士筒袴",
+            "iconId": 45935,
             "rarity": 3
           },
           {
-            "itemId": 21537,
-            "name": "钻石游击长靴",
-            "iconId": 49150,
+            "itemId": 19402,
+            "name": "源氏之间士筒袴",
+            "iconId": 45936,
             "rarity": 3
           },
           {
-            "itemId": 21543,
-            "name": "钻石治愈长靴",
-            "iconId": 49147,
+            "itemId": 19408,
+            "name": "源氏之学士筒袴",
+            "iconId": 45932,
             "rarity": 3
           },
           {
-            "itemId": 21549,
-            "name": "钻石咏咒长靴",
-            "iconId": 49146,
+            "itemId": 19414,
+            "name": "源氏之术士筒袴",
+            "iconId": 45930,
             "rarity": 3
           },
           {
-            "itemId": 21575,
-            "name": "碳硅晶御敌胫甲",
-            "iconId": 47141,
+            "itemId": 19440,
+            "name": "源太豪士筒袴",
+            "iconId": 45931,
             "rarity": 3
           },
           {
-            "itemId": 21581,
-            "name": "碳硅晶制敌胫甲",
-            "iconId": 47142,
+            "itemId": 19446,
+            "name": "源太枪士筒袴",
+            "iconId": 45933,
             "rarity": 3
           },
           {
-            "itemId": 21587,
-            "name": "碳硅晶强袭长靴",
-            "iconId": 49148,
+            "itemId": 19452,
+            "name": "源太拳士筒袴",
+            "iconId": 45934,
             "rarity": 3
           },
           {
-            "itemId": 21593,
-            "name": "碳硅晶精准长靴",
-            "iconId": 49149,
+            "itemId": 19458,
+            "name": "源太弓士筒袴",
+            "iconId": 45935,
             "rarity": 3
           },
           {
-            "itemId": 21599,
-            "name": "碳硅晶游击长靴",
-            "iconId": 49150,
+            "itemId": 19464,
+            "name": "源太间士筒袴",
+            "iconId": 45936,
             "rarity": 3
           },
           {
-            "itemId": 21605,
-            "name": "碳硅晶治愈长靴",
-            "iconId": 49147,
+            "itemId": 19470,
+            "name": "源太学士筒袴",
+            "iconId": 45932,
             "rarity": 3
           },
           {
-            "itemId": 21611,
-            "name": "碳硅晶咏咒长靴",
-            "iconId": 49146,
-            "rarity": 3
-          }
-        ]
-      }
-    },
-    {
-      "slotId": "ring",
-      "label": "戒指",
-      "tag": "入侵",
-      "categoryId": 140,
-      "gold": {
-        "points": 6,
-        "items": [
-          {
-            "itemId": 7171,
-            "name": "亚拉戈高位御敌指环",
-            "iconId": 54545,
-            "rarity": 3
-          },
-          {
-            "itemId": 7187,
-            "name": "亚拉戈高位强攻指环",
-            "iconId": 54545,
-            "rarity": 3
-          },
-          {
-            "itemId": 7197,
-            "name": "亚拉戈高位精准指环",
-            "iconId": 54546,
-            "rarity": 3
-          },
-          {
-            "itemId": 7207,
-            "name": "亚拉戈高位治愈指环",
-            "iconId": 54546,
-            "rarity": 3
-          },
-          {
-            "itemId": 7217,
-            "name": "亚拉戈高位咏咒指环",
-            "iconId": 54544,
+            "itemId": 19476,
+            "name": "源太术士筒袴",
+            "iconId": 45930,
             "rarity": 3
           }
         ]
@@ -229,9 +283,194 @@
     }
   ],
   "referenceShowcase": {
-    "globalIssue": 463,
-    "theme": "古代文明的游客",
-    "solutions": [],
-    "dyes": []
+    "globalIssue": 464,
+    "theme": "小丑王",
+    "dyeProvider": "AllGameStaff（自动翻译）",
+    "solutions": [
+      {
+        "id": "100",
+        "score": 100,
+        "entries": [
+          {
+            "slotId": "head",
+            "iconId": 41227,
+            "labelKey": "fashionCheck.anyDyeableHead",
+            "dye": {
+              "dyeId": 86,
+              "name": "宝石红"
+            }
+          },
+          {
+            "slotId": "body",
+            "item": {
+              "itemId": 3146,
+              "name": "亚麻外袍",
+              "iconId": 42339,
+              "rarity": 1
+            },
+            "dye": {
+              "dyeId": 7,
+              "name": "玫瑰粉"
+            }
+          },
+          {
+            "slotId": "hands",
+            "item": {
+              "itemId": 10813,
+              "name": "巨龙革精准手套",
+              "iconId": 44374,
+              "rarity": 1
+            },
+            "dye": {
+              "dyeId": 7,
+              "name": "玫瑰粉"
+            }
+          },
+          {
+            "slotId": "legs",
+            "item": {
+              "itemId": 19440,
+              "name": "源太豪士筒袴",
+              "iconId": 45931,
+              "rarity": 3
+            }
+          },
+          {
+            "slotId": "feet",
+            "iconId": 46446,
+            "labelKey": "fashionCheck.anyDyeableFeet",
+            "dye": {
+              "dyeId": 32,
+              "name": "鼹鼠棕"
+            }
+          }
+        ]
+      },
+      {
+        "id": "80",
+        "score": 80,
+        "entries": [
+          {
+            "slotId": "body",
+            "item": {
+              "itemId": 3146,
+              "name": "亚麻外袍",
+              "iconId": 42339,
+              "rarity": 1
+            }
+          },
+          {
+            "slotId": "legs",
+            "iconId": 45539,
+            "labelKey": "fashionCheck.anyDyeableLegs",
+            "dye": {
+              "dyeId": 32,
+              "name": "鼹鼠棕"
+            }
+          },
+          {
+            "slotId": "feet",
+            "iconId": 46446,
+            "labelKey": "fashionCheck.anyDyeableFeet",
+            "dye": {
+              "dyeId": 32,
+              "name": "鼹鼠棕"
+            }
+          }
+        ]
+      }
+    ],
+    "dyes": [
+      {
+        "slotId": "weapon",
+        "family": {
+          "id": "special",
+          "name": "特殊色系",
+          "color": "#F4DA46",
+          "points": 1
+        },
+        "exact": {
+          "dyeId": 116,
+          "name": "金属黄",
+          "color": "#F4DA46",
+          "points": 2
+        }
+      },
+      {
+        "slotId": "head",
+        "family": {
+          "id": "red",
+          "name": "红色系",
+          "color": "#E40011",
+          "points": 1
+        },
+        "exact": {
+          "dyeId": 86,
+          "name": "宝石红",
+          "color": "#E40011",
+          "points": 2
+        }
+      },
+      {
+        "slotId": "body",
+        "family": {
+          "id": "red",
+          "name": "红色系",
+          "color": "#E40011",
+          "points": 1
+        },
+        "exact": {
+          "dyeId": 86,
+          "name": "宝石红",
+          "color": "#E40011",
+          "points": 2
+        }
+      },
+      {
+        "slotId": "hands",
+        "family": {
+          "id": "red",
+          "name": "红色系",
+          "color": "#E40011",
+          "points": 1
+        },
+        "exact": {
+          "dyeId": 86,
+          "name": "宝石红",
+          "color": "#E40011",
+          "points": 2
+        }
+      },
+      {
+        "slotId": "legs",
+        "family": {
+          "id": "brown",
+          "name": "棕色系",
+          "color": "#615245",
+          "points": 1
+        },
+        "exact": {
+          "dyeId": 32,
+          "name": "鼹鼠棕",
+          "color": "#615245",
+          "points": 2
+        }
+      },
+      {
+        "slotId": "feet",
+        "family": {
+          "id": "brown",
+          "name": "棕色系",
+          "color": "#615245",
+          "points": 1
+        },
+        "exact": {
+          "dyeId": 32,
+          "name": "鼹鼠棕",
+          "color": "#615245",
+          "points": 2
+        }
+      }
+    ]
   }
 }
