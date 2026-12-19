@@ -27,6 +27,10 @@ function readBooleanEnv(value: string | undefined, fallback: boolean): boolean {
 
 export default defineConfig(({ command, mode, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  // Local QA may opt into a matched room frontend and renderer, never a remote override.
+  const candidate = env.VITE_LOCAL_FITTING_ROOM_ORIGIN ?? ''
+  const localRoomTarget = command === 'serve' && !isPreview &&
+    /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(candidate) ? candidate : ''
   const enableDevelopmentRoutesByDefault = command === 'serve'
   const enableSilence = readBooleanEnv(env.VITE_ENABLE_SILENCE, false)
   const enableInternalRoutes = readBooleanEnv(
@@ -76,14 +80,14 @@ export default defineConfig(({ command, mode, isPreview }) => {
         // Match the production same-origin mount without bundling local preview assets.
         ...(command === 'serve' ? {
           '^/(api/)?fitting-room/': {
-            target: 'https://nightingalesilence.com',
+            target: localRoomTarget || 'https://nightingalesilence.com',
             changeOrigin: true,
             configure(proxy) {
               proxy.on('proxyReq', (outgoing, request) => {
                 outgoing.removeHeader('cookie')
                 outgoing.removeHeader('authorization')
                 const origin = request.headers.origin
-                if (origin && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) &&
+                if (!localRoomTarget && origin && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) &&
                     origin === 'http://' + request.headers.host) {
                   outgoing.setHeader('origin', 'https://nightingalesilence.com')
                   outgoing.setHeader('referer', 'https://nightingalesilence.com/fitting-room/')
