@@ -1,13 +1,13 @@
 @font-face {
   font-family: 'NS Fusion Pixel Trial';
-  src: url('/vendor/fonts/fusion-pixel-font/fusion-pixel-12px-proportional-zh_hans.otf.woff2')
+  src: url('../assets/fonts/fusion-pixel-font/fusion-pixel-12px-proportional-zh_hans.otf.woff2')
     format('woff2');
   font-display: swap;
 }
 
 @font-face {
   font-family: 'NS Fusion Pixel Korean';
-  src: url('/vendor/fonts/fusion-pixel-font/fusion-pixel-12px-proportional-ko.otf.woff2')
+  src: url('../assets/fonts/fusion-pixel-font/fusion-pixel-12px-proportional-ko.otf.woff2')
     format('woff2');
   font-display: swap;
   unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF;

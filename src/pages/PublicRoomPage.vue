@@ -105,9 +105,13 @@ function checkFrame(loaded: boolean) {
     AAFittingRoom?: { snapshot: () => { state?: unknown; applied?: unknown; stats?: { models: number } } }
   }) | null
   const room = child?.AAFittingRoom?.snapshot()
+  const stageBusy =
+    doc.getElementById('stage')?.getAttribute('aria-busy') === 'true' ||
+    doc.getElementById('fr-loading')?.hidden === false
+  const interactive = Boolean(room?.state && stageBusy)
   const rendered = Boolean(room?.applied && (room.stats?.models ?? 0) > 0 && doc.querySelector('#stage canvas'))
   const recoverable = Boolean(room?.state && doc.getElementById('fr-loading')?.hidden && doc.querySelector('#status.is-error'))
-  if (rendered || recoverable) {
+  if (interactive || rendered || recoverable) {
     stop()
     phase.value = 'ready'
   } else if (!room && doc.querySelector('#status.is-error')) {
