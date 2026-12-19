@@ -21,8 +21,8 @@ export interface HousingPlot {
   /** 展示用房号，从 1 开始 */
   plot: number
   size: PlotSize
-  price: number
-  audience: PlotAudience
+  price: number | null
+  audience: PlotAudience | 'unknown'
   purchase: PurchaseMethod
   phase: PlotPhase
   /** 抽签报名数；null 表示无上报数据 */
@@ -49,4 +49,5 @@ export interface HousingServerData {
   plots: HousingPlot[]
   /** 服务端整体数据时间（unix ms）；国际服取地块最大扫描时间，国服取全量更新时间 */
   updatedAt: number | null
+  selken?: { freshWards: number; reportedWards: number }
 }

@@ -500,12 +500,11 @@ export const housingUiMessages: UiMessageMap = {
     ja: 'PaissaHouse プラグインによる報告（配信元: PaissaDB）· グローバル版',
     ko: 'PaissaHouse 플러그인 크라우드소싱(데이터 제공: PaissaDB) · 글로벌 서버'
   }),
-  'housing.dataSourceCyou': msg({
-    zh: 'HousingCheckXP 插件上报（数据出口：艾欧泽亚售楼中心）· 国服',
-    en: 'Reported via the HousingCheckXP plugin (served by Eorzea Housing Sales Center) · CN',
-    ja: 'HousingCheckXP プラグインによる報告（配信元: エオルゼア販売センター）· 中国版',
-    ko: 'HousingCheckXP 플러그인 제보(데이터 제공: 에오르제아 분양 센터) · 중국 서버'
-  }),
+  'housing.dataSourceSelken': msg({ zh: 'SelkenBox 自采 · 国服', en: 'SelkenBox community scans · CN', ja: 'SelkenBox による収集 · 中国版', ko: 'SelkenBox 수집 · 중국 서버' }),
+  'housing.selkenCoverage': msg({ zh: '24 小时内完整扫描小区', en: 'Wards fully scanned in the last 24 hours', ja: '過去24時間に全区画を確認した区', ko: '최근 24시간 내 스캔 완료 구역' }),
+  'housing.selkenNoCoverage': msg({ zh: '这个服务器还没有 SelkenBox 扫描数据', en: 'No SelkenBox scans for this world yet', ja: 'このワールドの SelkenBox スキャンはまだありません', ko: '이 서버의 SelkenBox 스캔이 아직 없습니다' }),
+  'housing.selkenNoFreshCoverage': msg({ zh: '没有可用的新鲜小区扫描', en: 'No recent full ward scans', ja: '新しい全区画スキャンがありません', ko: '최근에 완료된 구역 스캔이 없습니다' }),
+  'housing.selkenPartialEmpty': msg({ zh: '已扫描的范围内未发现空地，其他小区未知', en: 'No vacancies found in the scanned area; the rest is unknown', ja: '確認済みの範囲に空き地はありません。未確認の区は不明です', ko: '스캔 범위에 빈 토지가 없으며 나머지는 알 수 없습니다' }),
   'housing.district.mist': msg({
     zh: '海雾村',
     en: 'Mist',

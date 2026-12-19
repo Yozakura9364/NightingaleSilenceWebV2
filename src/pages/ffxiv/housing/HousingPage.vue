@@ -121,6 +121,12 @@
 
         <div ref="results" class="housing-results">
           <HousingLotteryClock :region="region" />
+          <p v-if="serverData?.selken" class="housing-source" aria-live="polite">
+            <span>{{ t(housingTextKeys.selkenCoverage) }}：{{ serverData.selken.freshWards }}/{{ SELKEN_WARD_COUNT }}</span>
+            <time v-if="serverData.updatedAt !== null" :datetime="new Date(serverData.updatedAt).toISOString()">
+              {{ t(housingTextKeys.columnScan) }}：{{ new Date(serverData.updatedAt).toLocaleString() }}
+            </time>
+          </p>
 
           <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
             <HousingPlotList :plots="pinnedPlots" :now="now" @show-map="onShowMap">
@@ -149,8 +155,8 @@
             v-else-if="!serverData || serverData.plots.length === 0"
             class="housing-state housing-state--empty"
           >
-            <p class="housing-state__title">{{ t(housingTextKeys.emptyTitle) }}</p>
-            <p class="housing-state__hint">{{ t(housingTextKeys.emptyHint) }}</p>
+            <p class="housing-state__title">{{ t(selkenEmptyTitle) }}</p>
+            <p v-if="!serverData?.selken" class="housing-state__hint">{{ t(housingTextKeys.emptyHint) }}</p>
           </div>
 
           <div
@@ -199,7 +205,7 @@
             <span>{{
               region === 'global'
                 ? t(housingTextKeys.dataSourcePaissa)
-                : t(housingTextKeys.dataSourceCyou)
+                : t(housingTextKeys.dataSourceSelken)
             }}</span>
           </footer>
         </div>
@@ -233,7 +239,8 @@ import { housingTextKeys } from '@/locales/keys/housing'
 import { coreTextKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
 import { fetchPaissaWorldPlots, fetchPaissaWorlds } from '@/lib/housing/paissaAdapter'
-import { fetchCnServerPlots } from '@/lib/housing/cyouAdapter'
+import { fetchSelkenServerPlots } from '@/lib/housing/selkenAdapter'
+import { SELKEN_WARD_COUNT } from '@/lib/housing/selkenFeed'
 import {
   clearCachedPlots,
   loadCachedPlots,
@@ -350,6 +357,12 @@ const region = ref<HousingRegionKey>(readStoredRegion())
 const worlds = ref<HousingWorld[]>([])
 const selectedServerId = ref<number>(readInitialServerId())
 const serverData = ref<HousingServerData | null>(null)
+const selkenEmptyTitle = computed(() => {
+  const coverage = serverData.value?.selken
+  if (!coverage || coverage.freshWards === SELKEN_WARD_COUNT) return housingTextKeys.emptyTitle
+  if (coverage.reportedWards === 0) return housingTextKeys.selkenNoCoverage
+  return coverage.freshWards === 0 ? housingTextKeys.selkenNoFreshCoverage : housingTextKeys.selkenPartialEmpty
+})
 const loading = ref(false)
 const error = ref(false)
 const now = ref(Date.now())
@@ -552,7 +565,9 @@ function alignServerIdToRegion(): void {
   }
 }
 
+let serverRequest = 0
 async function loadServerData(useCache: boolean): Promise<void> {
+  const request = ++serverRequest
   const regionKey = region.value
   const serverId = selectedServerId.value
   if (useCache) {
@@ -560,6 +575,7 @@ async function loadServerData(useCache: boolean): Promise<void> {
     if (cached) {
       serverData.value = cached
       error.value = false
+      loading.value = false
       return
     }
   }
@@ -571,14 +587,14 @@ async function loadServerData(useCache: boolean): Promise<void> {
       data = await fetchPaissaWorldPlots(serverId)
     } else {
       const server = getCnServerOrDefault(serverId)
-      data = await fetchCnServerPlots(server.id, server.name)
+      data = await fetchSelkenServerPlots(server.id, server.name)
     }
-    serverData.value = data
     saveCachedPlots(data)
+    if (request === serverRequest) serverData.value = data
   } catch {
-    error.value = true
+    if (request === serverRequest) error.value = true
   } finally {
-    loading.value = false
+    if (request === serverRequest) loading.value = false
   }
 }
 
@@ -643,13 +659,15 @@ const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
   return plots.filter((plot) => {
     const { size, audience } = filters.value
     const matchesAudience =
-      plot.audience === 'both' ? audience.length > 0 : audience.includes(plot.audience)
+      plot.audience === 'unknown'
+        ? audience.includes('individual') && audience.includes('freeCompany')
+        : plot.audience === 'both' ? audience.length > 0 : audience.includes(plot.audience)
     return (
       size.includes(plot.size) &&
       (!searchDistrict.value || plot.districtNameKey === searchDistrict.value) &&
       (plotNumber === null || plot.plot === plotNumber) &&
       matchesAudience &&
-      (plot.phase === 'entry' || plot.phase === 'results' || plot.phase === 'upcoming')
+      (serverData.value?.selken || plot.phase === 'entry' || plot.phase === 'results' || plot.phase === 'upcoming')
     )
   })
 })

@@ -134,7 +134,7 @@ const audienceLabel = computed(() => {
   if (props.plot.audience === 'freeCompany') {
     return t(housingTextKeys.audienceFreeCompany)
   }
-  return t(housingTextKeys.audienceBoth)
+  return props.plot.audience === 'unknown' ? '—' : t(housingTextKeys.audienceBoth)
 })
 
 const phaseLabel = computed(() => {
@@ -147,13 +147,13 @@ const phaseLabel = computed(() => {
   if (props.plot.phase === 'upcoming') {
     return t(housingTextKeys.phaseUpcoming)
   }
-  return null
+  return props.plot.purchase === 'firstCome' ? t(housingTextKeys.purchaseFirstCome) : '—'
 })
 
 const hasEntries = computed(() => props.plot.phase !== 'upcoming' && props.plot.entries !== null)
 const isWideOpen = computed(() => props.plot.entries === 0 && props.plot.phase === 'entry')
 
-const priceText = computed(() => formatPrice(props.plot.price))
+const priceText = computed(() => props.plot.price === null ? '—' : formatPrice(props.plot.price))
 
 const remainingText = computed(() =>
   props.plot.phaseEndsAt !== null &&

@@ -6,6 +6,12 @@
 - 仅 Python 标准库（`sqlite3` / `urllib` / `http.server`），无新增依赖。
 - 采集端 User-Agent 带产品名与站点地址，遵循对方 API 规范（标注来源、勿高频）；轮询间隔 120 秒，与对方 Cloudflare 边缘缓存（`cache-control: max-age=120`）对齐。
 
+## V2 国服空地页
+
+普通房屋入口只读 SelkenBox 的公开按服查询：GET https://ffxiv-housing.pages.dev/api/vacancies?worldId=<游戏世界 ID>。
+24 小时覆盖数仅计算已扫 60 块的小区；未扫全不等于无空地。接口的状态 0/2 表示先到先得／抽签，不推算报名阶段、人数或截止时间。
+下面的历史 worker 和旧数据库独立保留为备选，不被普通前台调用、不自动混入自采结果。此改动未启用新的采集调度。
+
 ## 运行
 
 ```bash

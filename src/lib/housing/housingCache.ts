@@ -8,6 +8,9 @@ import type { HousingRegionKey, HousingServerData } from './types'
 
 const PLOTS_TTL_MS = 60_000
 const PLOTS_KEY_PREFIX = 'ns-housing:plots:'
+function plotCacheKey(region: HousingRegionKey, serverId: number): string {
+  return PLOTS_KEY_PREFIX + (region === 'cn' ? 'cn:selken-v1:' : 'global:') + serverId
+}
 const SERVER_KEY_PREFIX = 'ns-housing:server:'
 
 interface CachedPlots {
@@ -17,7 +20,7 @@ interface CachedPlots {
 
 export function loadCachedPlots(region: HousingRegionKey, serverId: number): HousingServerData | null {
   try {
-    const raw = sessionStorage.getItem(`${PLOTS_KEY_PREFIX}${region}:${serverId}`)
+    const raw = sessionStorage.getItem(plotCacheKey(region, serverId))
     if (!raw) {
       return null
     }
@@ -26,7 +29,7 @@ export function loadCachedPlots(region: HousingRegionKey, serverId: number): Hou
       return null
     }
     if (Date.now() - cached.savedAt > PLOTS_TTL_MS) {
-      sessionStorage.removeItem(`${PLOTS_KEY_PREFIX}${region}:${serverId}`)
+      sessionStorage.removeItem(plotCacheKey(region, serverId))
       return null
     }
     return cached.data
@@ -38,7 +41,7 @@ export function loadCachedPlots(region: HousingRegionKey, serverId: number): Hou
 export function saveCachedPlots(data: HousingServerData): void {
   try {
     const payload: CachedPlots = { savedAt: Date.now(), data }
-    sessionStorage.setItem(`${PLOTS_KEY_PREFIX}${data.region}:${data.serverId}`, JSON.stringify(payload))
+    sessionStorage.setItem(plotCacheKey(data.region, data.serverId), JSON.stringify(payload))
   } catch {
     // 存储不可用（隐私模式等）时静默跳过，功能不受影响
   }
@@ -46,7 +49,7 @@ export function saveCachedPlots(data: HousingServerData): void {
 
 export function clearCachedPlots(region: HousingRegionKey, serverId: number): void {
   try {
-    sessionStorage.removeItem(`${PLOTS_KEY_PREFIX}${region}:${serverId}`)
+    sessionStorage.removeItem(plotCacheKey(region, serverId))
   } catch {
     // ignore
   }
