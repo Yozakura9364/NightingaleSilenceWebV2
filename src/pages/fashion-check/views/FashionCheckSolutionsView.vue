@@ -93,7 +93,9 @@
                   v-if="dyeItemIconUrl(dye.exact.dyeId)"
                   :src="dyeItemIconUrl(dye.exact.dyeId)"
                   alt=""
-                  loading="lazy"
+                  decoding="async"
+                  fetchpriority="high"
+                  @error="onDyeIconError($event, dye.exact.dyeId)"
                 />
               </span>
               <small>{{ dyeItemName(dye.exact.dyeId) }}</small>
@@ -187,14 +189,14 @@
           <span>{{ t(keys.faqParticipationRewardBeforeFirstAmount) }}</span>
           {{ ' ' }}
           <span class="fashion-check-showcase__mgp-amount">
-            <img :src="mgpIconUrl" alt="" aria-hidden="true" @error="onMgpIconError" />
+            <img :src="mgpIconUrl" alt="" aria-hidden="true" loading="lazy" decoding="async" @error="onMgpIconError" />
             <span>10,000</span>
           </span>
           {{ ' ' }}
           <span>{{ t(keys.faqParticipationRewardBetweenAmounts) }}</span>
           {{ ' ' }}
           <span class="fashion-check-showcase__mgp-amount">
-            <img :src="mgpIconUrl" alt="" aria-hidden="true" @error="onMgpIconError" />
+            <img :src="mgpIconUrl" alt="" aria-hidden="true" loading="lazy" decoding="async" @error="onMgpIconError" />
             <span>50,000</span>
           </span>
           {{ ' ' }}
@@ -211,6 +213,10 @@ import { computed, onMounted, ref } from 'vue'
 import FashionCheckItemLine from '@/pages/fashion-check/components/FashionCheckItemLine.vue'
 import FashionCheckGoldItemsView from '@/pages/fashion-check/views/FashionCheckGoldItemsView.vue'
 import { getFfxivItemIconUrl, getFfxivItemIconHr1Url } from '@/lib/ffxiv/itemIcon'
+import {
+  resolveNextFfxivItemIconFallbackUrl,
+  resolvePreferredFfxivItemIconUrl
+} from '@/lib/ffxiv/iconPreviewWebp'
 import { resolveFashionCheckName } from '@/lib/fashion-check/localization'
 import { resolveEntryDyeColor } from '@/lib/fashion-check/dyeCatalog'
 import { loadFashionCheckDyeColorMap } from '@/services/fashionCheck/fashionCheckApi'
@@ -299,7 +305,13 @@ function dyeItemName(dyeId: number | undefined) {
   return item ? resolveFashionCheckName(item.names, current.value, '') : ''
 }
 function dyeItemIconUrl(dyeId: number | undefined) {
-  return getFfxivItemIconUrl(dyeItem(dyeId)?.iconId)
+  return resolvePreferredFfxivItemIconUrl(dyeItem(dyeId)?.iconId)
+}
+function onDyeIconError(event: Event, dyeId: number | undefined) {
+  const img = event.target as HTMLImageElement | null
+  if (!img) return
+  const nextUrl = resolveNextFfxivItemIconFallbackUrl(img.currentSrc || img.src, dyeItem(dyeId)?.iconId)
+  if (nextUrl) img.src = nextUrl
 }
 function entryDyeColor(entry: FashionCheckReferenceEntry) {
   return resolveEntryDyeColor(props.showcase?.dyes, entry, dyeColors.value)

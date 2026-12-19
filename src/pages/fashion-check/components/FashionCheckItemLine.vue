@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="rootRef"
     class="fashion-check-item-line"
     :class="{
       'fashion-check-item-line--has-slot': slotLabel,
@@ -15,10 +16,11 @@
   >
     <div class="fashion-check-item-line__icon" aria-hidden="true">
       <img
-        v-if="iconUrl && !imageFailed"
+        v-if="shouldLoadIcon && iconUrl && !imageFailed"
         :src="iconUrl"
         alt=""
-        loading="lazy"
+        decoding="async"
+        :fetchpriority="isAboveFold ? 'high' : undefined"
         @error="onIconError"
       />
     </div>
@@ -51,7 +53,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import FfxivItemReferenceMenu from '@/components/FfxivItemReferenceMenu.vue'
-import { getFfxivItemIconUrl, getFfxivItemIconHr1Url } from '@/lib/ffxiv/itemIcon'
+import {
+  resolveNextFfxivItemIconFallbackUrl,
+  resolvePreferredFfxivItemIconUrl,
+  scheduleIconPreviewManifestLoad
+} from '@/lib/ffxiv/iconPreviewWebp'
 import type { FashionCheckItem, FashionCheckLocaleCatalog } from '@/lib/fashion-check/types'
 import { fashionCheckTextKeys as keys } from '@/locales/keys/fashionCheck'
 import { useLocale } from '@/stores/locale'
@@ -80,16 +86,33 @@ const props = defineProps<{
   localeCatalog?: FashionCheckLocaleCatalog
 }>()
 
+const rootRef = ref<HTMLElement | null>(null)
 const resolvedIconId = computed(() => props.item?.iconId ?? props.iconId)
-const iconUrl = ref(getFfxivItemIconUrl(resolvedIconId.value))
-const fallbackIconUrl = computed(() => getFfxivItemIconHr1Url(resolvedIconId.value))
+const shouldLoadIcon = ref(false)
+const isAboveFold = ref(false)
+const iconUrl = ref('')
 const imageFailed = ref(false)
-let usedFallback = false
+let visibilityObserver: IntersectionObserver | null = null
+
+function startIconLoad(aboveFold: boolean) {
+  if (shouldLoadIcon.value) return
+  isAboveFold.value = aboveFold
+  imageFailed.value = false
+  // 仅在真正启动加载时查一次已就绪的 WebP 清单；之后不再因清单晚到而重下已请求/已显示的 PNG。
+  iconUrl.value = resolvePreferredFfxivItemIconUrl(resolvedIconId.value)
+  shouldLoadIcon.value = true
+}
+
+function stopVisibilityObserver() {
+  if (!visibilityObserver) return
+  visibilityObserver.disconnect()
+  visibilityObserver = null
+}
 
 function onIconError() {
-  if (!usedFallback && fallbackIconUrl.value) {
-    usedFallback = true
-    iconUrl.value = fallbackIconUrl.value
+  const nextUrl = resolveNextFfxivItemIconFallbackUrl(iconUrl.value, resolvedIconId.value)
+  if (nextUrl) {
+    iconUrl.value = nextUrl
   } else {
     imageFailed.value = true
   }
@@ -110,8 +133,11 @@ const referenceLabels = computed(() => ({
 
 watch(resolvedIconId, () => {
   imageFailed.value = false
-  usedFallback = false
-  iconUrl.value = getFfxivItemIconUrl(resolvedIconId.value)
+  if (shouldLoadIcon.value) {
+    iconUrl.value = resolvePreferredFfxivItemIconUrl(resolvedIconId.value)
+  } else {
+    iconUrl.value = ''
+  }
 })
 
 function closeItemMenu() {
@@ -165,6 +191,29 @@ function closeItemMenuByKeyboard(event: KeyboardEvent) {
 }
 
 onMounted(() => {
+  scheduleIconPreviewManifestLoad()
+  const el = rootRef.value
+  if (!el || typeof IntersectionObserver === 'undefined') {
+    startIconLoad(true)
+  } else {
+    const rect = el.getBoundingClientRect()
+    const inInitialViewport =
+      rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight + 80 && rect.bottom > -80
+    if (inInitialViewport) {
+      startIconLoad(true)
+    } else {
+      visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            stopVisibilityObserver()
+            startIconLoad(false)
+          }
+        },
+        { rootMargin: '80px 0px' }
+      )
+      visibilityObserver.observe(el)
+    }
+  }
   window.addEventListener(ITEM_MENU_OPEN_EVENT, closeItemMenu)
   window.addEventListener('click', closeItemMenu)
   window.addEventListener('scroll', closeItemMenu, true)
@@ -172,6 +221,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  stopVisibilityObserver()
   cancelItemLongPress()
   window.removeEventListener(ITEM_MENU_OPEN_EVENT, closeItemMenu)
   window.removeEventListener('click', closeItemMenu)
