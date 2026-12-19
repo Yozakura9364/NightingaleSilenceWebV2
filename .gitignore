@@ -103,3 +103,6 @@ vite.config.ts.bak-*
 
 # local agent tooling
 /.openchamber/
+
+# Unapproved desktop/title icons are for local Vite preview only.
+/src/assets/icons/site/preview/
