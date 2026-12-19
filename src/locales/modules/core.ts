@@ -154,6 +154,14 @@ export const coreUiMessages: UiMessageMap = {
   'ffxiv.tool.badge': msg({ zh: '工具', en: 'Tool', ja: 'ツール', ko: '도구' }),
   'publicRoom.title': msg({ zh: '试衣间', en: 'Fitting Room', ja: '試着室', ko: '피팅룸', fr: 'Cabine d’essayage', de: 'Anprobe' }),
   'publicRoom.loading': msg({ zh: '正在加载试衣间', en: 'Loading fitting room', ja: '試着室を読み込み中', ko: '피팅룸 불러오는 중', fr: 'Chargement de la cabine', de: 'Anprobe wird geladen' }),
+  'publicRoom.unavailable': msg({
+    zh: '完整试衣间暂时无法加载，请稍后重试。',
+    en: 'The full fitting room could not load. Please try again later.',
+    ja: '試着室を読み込めませんでした。しばらくしてからお試しください。',
+    ko: '피팅룸을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.',
+    fr: 'La cabine d’essayage est indisponible. Veuillez réessayer plus tard.',
+    de: 'Die Anprobe konnte nicht geladen werden. Bitte versuche es später erneut.'
+  }),
   'ffxiv.tool.itemCard.title': msg({
     zh: '物品卡片',
     en: 'Item Card',

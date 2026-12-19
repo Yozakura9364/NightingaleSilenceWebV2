@@ -76,6 +76,7 @@ export const coreTextKeys = {
   ffxivToolBadge: 'ffxiv.tool.badge',
   publicRoomTitle: 'publicRoom.title',
   publicRoomLoading: 'publicRoom.loading',
+  publicRoomUnavailable: 'publicRoom.unavailable',
   itemCardTitle: 'ffxiv.tool.itemCard.title',
   glamourTitle: 'ffxiv.tool.glamour.title',
   plateTitle: 'ffxiv.tool.plate.title',
