@@ -12,6 +12,7 @@ export interface HousingCycleProfile {
 }
 
 export interface HousingCycleStatus {
+  cycleStartedAt: number
   phase: HousingCyclePhase
   canEnterNow: boolean
   entryClosesAt: number
@@ -50,6 +51,7 @@ export function getHousingCycleStatus(
   const canEnterNow = now < entryClosesAt
 
   return {
+    cycleStartedAt,
     phase: canEnterNow ? 'entry' : 'results',
     canEnterNow,
     entryClosesAt,

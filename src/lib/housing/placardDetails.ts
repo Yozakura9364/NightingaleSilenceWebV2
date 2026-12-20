@@ -2,8 +2,8 @@ import type { HousingPlot, HousingServerData, PlotAudience } from './types'
 
 type Detail = {
   territoryId: number; ward: number; plot: number
-  detailAt: number; validUntil: number; endsAt: number | null
-  phase: 'entry' | 'results' | 'upcoming'; entries: number | null; audience: PlotAudience | null
+  firstSeenAt?: number; detailAt: number; validUntil: number; endsAt: number | null
+  price: number | null; phase: 'entry' | 'results' | null; entries: number | null; audience: PlotAudience | null
 }
 
 function int(value: unknown, low: number, high: number): value is number {
@@ -17,20 +17,27 @@ function record(value: unknown): Record<string, unknown> | null {
 function parse(value: unknown, now: number): Detail | null {
   const row = record(value)
   if (!row) return null
-  const { territoryId, ward, plot, detailAt, validUntil, endsAt, phase, entries, audience } = row
+  const { territoryId, ward, plot, validUntil, endsAt, phase, entries, audience } = row
+  const detailAt = row.detailAt ?? row.scanAt
+  // Only a verified entry count can last until the five-day entry window closes.
+  const entryCount = phase === 'entry' && int(entries, 0, 65535) && endsAt === validUntil
+  const lifetime = (entryCount ? 5 : 1) * 86_400_000
+  if (row.scanAt !== undefined && (row.detailAt !== undefined || phase !== null || endsAt !== null)) return null
   if (!int(territoryId, 1, 65535) || !int(ward, 1, 30) || !int(plot, 1, 60) ||
-      !int(detailAt, now - 86_400_000, now + 120_000) ||
-      !int(validUntil, now + 1, detailAt + 86_400_000) ||
+      !int(detailAt, now - lifetime, now + 120_000) ||
+      !int(validUntil, now + 1, detailAt + lifetime) ||
       (endsAt !== null && !int(endsAt, Math.max(now, detailAt) + 1, now + 14 * 86_400_000)) ||
-      (phase !== 'entry' && phase !== 'results' && phase !== 'upcoming')) return null
+      (phase !== 'entry' && phase !== 'results' && phase !== null)) return null
   return { territoryId, ward, plot, detailAt, validUntil, phase, endsAt,
-    entries: phase !== 'upcoming' && int(entries, 0, 65535) ? entries : null,
+    firstSeenAt: int(row.firstSeenAt, 1, detailAt) ? row.firstSeenAt : undefined,
+    price: int(row.price, 1, Number.MAX_SAFE_INTEGER) ? row.price : null,
+    entries: phase !== null && endsAt !== null && int(entries, 0, 65535) ? entries : null,
     audience: audience === 'individual' || audience === 'freeCompany' || audience === 'both' ? audience : null }
 }
 
 export function enrichSelkenPlots(data: HousingServerData, input: unknown, now: number): HousingServerData {
   const reply = record(input)
-  if (!data.selken || !reply || reply.version !== 1 || reply.worldId !== data.serverId ||
+  if (data.region !== 'cn' || !data.selken || !reply || reply.version !== 1 || reply.worldId !== data.serverId ||
       !Array.isArray(reply.details) || reply.details.length > 9000) return data
 
   const details = new Map<string, Detail>()
@@ -48,8 +55,11 @@ export function enrichSelkenPlots(data: HousingServerData, input: unknown, now: 
     const detail = details.get(key)
     if (!detail || duplicates.has(key)) return plot
     return { ...plot,
-      phase: detail.phase, entries: detail.entries, phaseEndsAt: detail.endsAt,
+      phase: detail.phase ?? 'unknown', entries: detail.entries, phaseEndsAt: detail.endsAt,
+      detailFirstSeenAt: detail.firstSeenAt,
+      detailPrice: detail.price ?? undefined,
       audience: plot.audience === 'unknown' ? detail.audience ?? 'unknown' : plot.audience,
+      detailAt: detail.detailAt,
       detailValidUntil: Math.min(detail.validUntil, detail.endsAt ?? Infinity)
     }
   }) }

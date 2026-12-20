@@ -18,7 +18,7 @@
         {{ sizeLabel }}
       </span>
       <span>{{ audienceLabel }}</span>
-      <span class="housing-plot-bar__phase" :class="`housing-plot-bar__phase--${plot.phase}`">
+      <span v-if="!cn" class="housing-plot-bar__phase" :class="`housing-plot-bar__phase--${plot.phase}`">
         {{ phaseLabel }}
       </span>
       <span
@@ -50,7 +50,7 @@
       {{ priceText }}
     </span>
 
-    <span class="housing-plot-bar__scan">
+    <span v-if="!cn" class="housing-plot-bar__scan">
       <span class="ns-sr-only">{{ t(housingTextKeys.columnScan) }}</span>
       <template v-if="scanParts">{{ scanParts.value }}{{ t(scanParts.unitKey) }}</template>
       <template v-else>{{ t(housingTextKeys.timeJustNow) }}</template>
@@ -67,6 +67,7 @@ import { formatPrice, formatRelativeTime, formatRemainingTime } from '@/lib/hous
 import type { HousingPlot } from '@/lib/housing/types'
 
 const props = defineProps<{
+  cn?: boolean
   plot: HousingPlot
   now: number
 }>()

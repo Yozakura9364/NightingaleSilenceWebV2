@@ -103,7 +103,7 @@ export async function loadFashionCheckTagIndex(): Promise<FashionCheckTagIndex> 
   }
   if (!tagIndexPromise) {
     tagIndexPromise = useFetch()
-      .api<FashionCheckTagIndex>(resolvePublicDataPath('fashion-check/tags/index.json'), {
+      .api<FashionCheckTagIndex>(resolvePublicDataPath('ffxiv/fashion-tag-shards/index.json'), {
         cache: 'no-cache'
       })
       .then((index) => {
@@ -130,7 +130,7 @@ export async function loadFashionCheckTagShard(
   let pending = tagShardPromises.get(cacheKey)
   if (!pending) {
     pending = useFetch()
-      .api<FashionCheckTagShard>(resolvePublicDataPath(`fashion-check/tags/${categoryId}.json`), {
+      .api<FashionCheckTagShard>(resolvePublicDataPath(`ffxiv/fashion-tag-shards/${categoryId}.json`), {
         query: hash ? { v: hash } : undefined
       })
       .then((shard) => {

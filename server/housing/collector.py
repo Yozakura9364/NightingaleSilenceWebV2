@@ -7,8 +7,10 @@ etiquette: descriptive User-Agent, low request rate, data source attribution.
 
 import argparse
 import gzip
+from http.client import HTTPException
 import json
 import time
+import threading
 import urllib.request
 from pathlib import Path
 
@@ -20,7 +22,7 @@ USER_AGENT = 'NightingaleSilenceHousing/1.0 (+https://nightingalesilence.com)'
 POLL_INTERVAL = 120  # upstream Cloudflare edge cache is 120s; polling faster gains nothing
 
 
-def get_json(path):
+def get_json(path, *, timeout=25):
     last_error = None
     for base in API_BASES:
         request = urllib.request.Request(
@@ -32,7 +34,7 @@ def get_json(path):
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=25) as response:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
                 raw = response.read()
                 if response.headers.get('Content-Encoding') == 'gzip':
                     raw = gzip.decompress(raw)
@@ -40,6 +42,30 @@ def get_json(path):
         except Exception as error:  # fall through to the mirror host
             last_error = error
     raise last_error
+
+
+class LiveSales:
+    """On-demand sales only. Coalesce concurrent requests per world, including failures."""
+
+    def __init__(self):
+        self.locks = {world: threading.Lock() for world, _, _ in CN_SERVERS}
+        self.cache = {}
+
+    def get(self, world):
+        with self.locks[world]:
+            until, rows = self.cache.get(world, (0, None))
+            if time.monotonic() < until:
+                return rows
+            rows = None
+            try:
+                result = get_json(f'/api/sales?server={world}', timeout=5)
+                if (isinstance(result, list) and len(result) <= 9000 and
+                        all(isinstance(row, dict) and row.get('Server') == world for row in result)):
+                    rows = result
+            except (OSError, ValueError, EOFError, HTTPException):
+                pass  # The local API can still serve observations and valid cached data.
+            self.cache[world] = (time.monotonic() + POLL_INTERVAL, rows)
+            return rows
 
 
 def collect_once(db):

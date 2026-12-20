@@ -4,9 +4,9 @@ import { cwd } from 'node:process'
 
 import { buildTagDatabaseShards, checkTagDatabaseShards } from './lib/tag-database-shards.mjs'
 
-const URL_PREFIX = '/data/fashion-check/tags'
+const URL_PREFIX = '/data/ffxiv/fashion-tag-shards'
 const SOURCE_REL_PATH = 'public/data/fashion-check/tag-database.json'
-const EMIT_REL_DIR = 'data/fashion-check/tags'
+const EMIT_REL_DIR = 'data/ffxiv/fashion-tag-shards'
 
 /**
  * Generates static fashion-check tag search index + per-category shards from

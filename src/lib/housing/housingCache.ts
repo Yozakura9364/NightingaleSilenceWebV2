@@ -9,7 +9,7 @@ import type { HousingRegionKey, HousingServerData } from './types'
 const PLOTS_TTL_MS = 60_000
 const PLOTS_KEY_PREFIX = 'ns-housing:plots:'
 function plotCacheKey(region: HousingRegionKey, serverId: number): string {
-  return PLOTS_KEY_PREFIX + (region === 'cn' ? 'cn:selken-v1:' : 'global:') + serverId
+  return PLOTS_KEY_PREFIX + (region === 'cn' ? 'cn:selken-v3:' : 'global:') + serverId
 }
 const SERVER_KEY_PREFIX = 'ns-housing:server:'
 

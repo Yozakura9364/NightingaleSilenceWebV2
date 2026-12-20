@@ -4,6 +4,8 @@ import json
 import sqlite3
 from contextlib import closing
 
+from placard_details import entry_sample
+
 SCHEMA_NAME = 'housing.observations.v1'
 MAX_OBSERVATIONS = 9000  # Five districts with thirty wards of sixty plots each.
 MAX_INTEGER = 2**53 - 1  # Exact in both Python and JavaScript.
@@ -131,6 +133,34 @@ class ObservationStore:
                 latest_payload, known_payload = row or (None, '{}')
                 latest = json.loads(latest_payload) if latest_payload is not None else None
                 known = json.loads(known_payload)
+                # Keep one whole CN placard sample, never combine a count with
+                # another scan's deadline. Non-vacancy is a barrier for late retries.
+                if observation['region'] == 'cn':
+                    prior = known.get('_placard')
+                    peak = known.get('_entry_peak')
+                    barrier = known.get('_entry_barrier', -1)
+                    for item in (prior, latest, observation):
+                        if not item:
+                            continue
+                        if item['status'] != 'vacant' or item.get('purchase') == 'firstCome':
+                            barrier = max(barrier, item['observedAt'])
+                            if peak and peak['observedAt'] <= barrier:
+                                peak = None
+                        elif item['observedAt'] > barrier and entry_sample(item):
+                            if not peak or (item['phaseEndsAt'], item['entries'], item['observedAt']) > (
+                                    peak['phaseEndsAt'], peak['entries'], peak['observedAt']):
+                                peak = item
+                        if (item['coverage'] == 'plot' or item['status'] != 'vacant'
+                                     or item.get('purchase') == 'firstCome') and fresher(item, prior):
+                            prior = item
+                    if prior:
+                        known['_placard'] = prior
+                    if barrier >= 0:
+                        known['_entry_barrier'] = barrier
+                    if peak:
+                        known['_entry_peak'] = peak
+                    else:
+                        known.pop('_entry_peak', None)
                 if fresher(observation, latest):
                     latest = observation
                     latest_payload = json.dumps(observation, separators=(',', ':'))
@@ -160,7 +190,7 @@ class ObservationStore:
             for world_id, observed_at in rows
         ]
 
-    def list_plots(self, region, world_id):
+    def list_plots(self, region, world_id, *, placards=False):
         with closing(sqlite3.connect(self.path)) as conn:
             rows = conn.execute('''
                 SELECT latest_payload, known_details FROM housing_observations
@@ -169,6 +199,18 @@ class ObservationStore:
         observations = []
         for payload, known_payload in rows:
             observation = json.loads(payload)
+            if placards and region == 'cn':
+                if observation['status'] != 'vacant' or observation.get('purchase') == 'firstCome':
+                    continue
+                known = json.loads(known_payload)
+                prior = known.get('_placard', observation)
+                peak = known.get('_entry_peak')
+                if peak and peak['phaseEndsAt'] > prior['observedAt']:
+                    prior = peak
+                if (prior['coverage'] == 'plot' and prior['status'] == 'vacant'
+                        and known.get('_entry_barrier', -1) < prior['observedAt'] <= observation['observedAt']):
+                    observations.append(prior)
+                continue
             if (observation['status'] == 'vacant' and observation['coverage'] == 'ward'
                     and observation.get('size') is None):
                 known_size = json.loads(known_payload).get('size')

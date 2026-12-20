@@ -7,13 +7,14 @@ import re
 import socket
 import sqlite3
 import time
+from threading import Lock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from cn_servers import CN_SERVERS, SERVER_DATACENTERS, SERVER_NAMES
 from observations import ObservationStore, REGIONS, envelope, is_integer, validate_envelope
 
-from placard_details import query_details
+from placard_details import local_placards, query_details
 
 PLACARD_DETAILS_PATH = '/api/housing/placard-details'
 OBSERVATIONS_PATH = '/api/housing/observations'
@@ -26,8 +27,10 @@ class IngestRequestError(ValueError):
         self.status = status
 
 
-def make_handler(db):
+def make_handler(db, live_sales=None, selken_cache=None):
     observations = ObservationStore(db.path)
+    local_peaks = {}
+    cache_lock = Lock()
     ingest_token = os.environ.get('HOUSING_INGEST_TOKEN', '').encode('utf-8')
 
     class HousingApiHandler(BaseHTTPRequestHandler):
@@ -39,7 +42,8 @@ def make_handler(db):
             body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
             self.send_response(status)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            if selken_cache is None or urlparse(self.path).path != PLACARD_DETAILS_PATH:
+                self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Cache-Control', 'no-store')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
@@ -121,7 +125,17 @@ def make_handler(db):
                 return
             world_id = int(ids[0])
             try:
-                details = query_details(db.path, observations.list_plots('cn', world_id), world_id, int(time.time()))
+                sales = live_sales.get(world_id) if live_sales is not None else None
+                native = observations.list_plots('cn', world_id, placards=True)
+                now = int(time.time())
+                if (selken_cache is not None and self.client_address[0] == '127.0.0.1'
+                        and self.headers.get('Sec-Fetch-Site') in (None, 'same-origin', 'none')
+                        and self.headers.get('Host') in (f'127.0.0.1:{self.server.server_port}',
+                                                         f'localhost:{self.server.server_port}')):
+                    with cache_lock:
+                        native.extend(local_placards(selken_cache, world_id, now, local_peaks))
+                    native.sort(key=lambda row: row['observedAt'])
+                details = query_details(db.path, native, world_id, now, sales)
             except sqlite3.Error:
                 self.send_json({'error': 'could not read placard details'}, status=503)
                 return
@@ -225,7 +239,7 @@ def make_handler(db):
     return HousingApiHandler
 
 
-def serve(db, host='127.0.0.1', port=8790):
-    server = ThreadingHTTPServer((host, port), make_handler(db))
+def serve(db, host='127.0.0.1', port=8790, live_sales=None, selken_cache=None):
+    server = ThreadingHTTPServer((host, port), make_handler(db, live_sales, selken_cache))
     print(f'housing history API listening on http://{host}:{port}/api/housing/health', flush=True)
     server.serve_forever()

@@ -32,7 +32,14 @@ export interface HousingPlot {
   /** 数据扫描时间（unix ms）；无数据为 null */
   lastUpdatedAt: number | null
   firstSeenAt: number | null
+  /** 连续扫描的最早证据可能来自首次载入存量，不能据此判成下轮。 */
+  observedSince?: number
+  /** 仅供内部判断，不代表已确认可报名。 */
+  lotteryRound?: 'current' | 'next'
   /** Supplemental details are removed when this observation expires. */
+  detailFirstSeenAt?: number
+  detailPrice?: number
+  detailAt?: number
   detailValidUntil?: number
 }
 
@@ -51,5 +58,5 @@ export interface HousingServerData {
   plots: HousingPlot[]
   /** 服务端整体数据时间（unix ms）；国际服取地块最大扫描时间，国服取全量更新时间 */
   updatedAt: number | null
-  selken?: { freshWards: number; reportedWards: number }
+  selken?: { completeScans: number[]; reportedWards: number }
 }

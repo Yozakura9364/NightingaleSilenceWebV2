@@ -1,18 +1,18 @@
 <template>
-  <div class="housing-district__list">
+  <div class="housing-district__list" :class="{ 'housing-district__list--cn': cn }">
     <header class="housing-list-header">
       <slot />
       <div v-if="!collapsed" class="housing-table-head" aria-hidden="true">
         <span>{{ t(housingTextKeys.columnPlot) }}</span>
         <span>{{ t(housingTextKeys.filterSizeLabel) }}</span>
         <span>{{ t(housingTextKeys.filterAudienceLabel) }}</span>
-        <span>{{ t(housingTextKeys.filterCycleLabel) }}</span>
+        <span v-if="!cn">{{ t(housingTextKeys.filterCycleLabel) }}</span>
         <span class="housing-table-head__num">{{ t(housingTextKeys.columnEntries) }}</span>
         <span class="housing-table-head__num housing-table-head__time">
           {{ t(housingTextKeys.columnRemaining) }}
         </span>
         <span class="housing-table-head__num">{{ t(housingTextKeys.priceColumnLabel) }}</span>
-        <span class="housing-table-head__num housing-table-head__time">
+        <span v-if="!cn" class="housing-table-head__num housing-table-head__time">
           {{ t(housingTextKeys.columnScan) }}
         </span>
       </div>
@@ -21,6 +21,7 @@
       <HousingPlotBar
         v-for="plot in plots"
         :key="plot.key"
+        :cn="cn"
         :plot="plot"
         :now="now"
         @show-map="emit('showMap', $event)"
@@ -36,6 +37,7 @@ import { useLocale } from '@/stores/locale'
 import HousingPlotBar from './HousingPlotBar.vue'
 
 defineProps<{
+  cn?: boolean
   plots: HousingPlot[]
   now: number
   collapsed?: boolean
@@ -50,6 +52,11 @@ const { t } = useLocale()
   --housing-columns: minmax(0, var(--housing-address-width, 1.8fr)) 0.55fr 1.1fr 1.15fr
     minmax(62px, 0.8fr) 1fr minmax(86px, 1.2fr) 0.85fr;
   --housing-column-gap: clamp(8px, 1.2cqi, 24px);
+}
+
+.housing-district__list--cn {
+  --housing-columns: minmax(0, var(--housing-address-width, 1.8fr)) 0.55fr 1.1fr
+    minmax(62px, 0.8fr) 1fr minmax(86px, 1.2fr);
 }
 
 .housing-district__list:not(:lang(zh)) {
@@ -82,6 +89,11 @@ const { t } = useLocale()
 @container housing-results (max-width: 779px) {
   .housing-district__list {
     --housing-columns: minmax(0, var(--housing-address-width, 1.65fr)) 0.55fr 1.1fr 1.15fr
+      minmax(62px, 0.8fr) minmax(86px, 1.2fr);
+  }
+
+  .housing-district__list--cn {
+    --housing-columns: minmax(0, var(--housing-address-width, 1.65fr)) 0.55fr 1.1fr
       minmax(62px, 0.8fr) minmax(86px, 1.2fr);
   }
 

@@ -102,21 +102,112 @@ class ObservationApiTest(unittest.TestCase):
 
     def test_placard_details_only_exposes_fresh_public_fields(self):
         import time
+        from placard_details import phase_window
         now = int(time.time())
+        start, phase, end = phase_window(now)
         path = '/api/housing/placard-details?worldId=1192'
         self.assertEqual(self.request('GET', path), (200, {'version': 1, 'worldId': 1192, 'details': []}))
         self.assertEqual(self.request('GET', path + '&worldId=1192')[0], 400)
         self.assertEqual(self.request('POST', path)[0], 404)
-        self.assertEqual(self.post(batch(plot(worldId=1192, observedAt=(now - 10)*1000,
-            phase='entry', entries=0, phaseEndsAt=(now + 60)*1000)))[0], 200)
+        self.assertEqual(self.post(batch(plot(worldId=1192, observedAt=max(start, now - 10)*1000,
+            phase=phase, entries=0, phaseEndsAt=end*1000)))[0], 200)
         code, result = self.request('GET', path)
         self.assertEqual(code, 200)
         self.assertEqual(result['worldId'], 1192)
         self.assertEqual(result['details'][0]['entries'], 0)
         self.assertEqual(set(result['details'][0]), {
             'territoryId', 'ward', 'plot', 'phase', 'audience', 'entries',
-            'detailAt', 'endsAt', 'validUntil',
+            'detailAt', 'endsAt', 'validUntil', 'price',
         })
+
+    def test_placard_survives_ward_only_until_vacancy_ends(self):
+        from placard_details import phase_window
+        now = 1800000000
+        _, phase, end = phase_window(now)
+        detail = plot(worldId=1042, observedAt=(now-90)*1000, phase=phase, entries=7, phaseEndsAt=end*1000)
+        ward = plot(worldId=1042, observedAt=(now-60)*1000, coverage='ward')
+        path = '/api/housing/placard-details?worldId=1042'
+        with patch('api.time.time', return_value=now):
+            self.assertEqual(self.post(batch(detail, ward))[0], 200)
+            self.assertEqual(self.get('region=cn&worldId=1042'), (200, batch(ward)))
+            row, = self.request('GET', path)[1]['details']
+            self.assertEqual((row['entries'], row['detailAt']), (7, detail['observedAt']))
+            taken = {**ward, 'status': 'occupied', 'observedAt': (now-40)*1000}
+            reopened = {**ward, 'observedAt': (now-20)*1000}
+            self.assertEqual(self.post(batch(reopened, taken, detail))[0], 200)
+            self.assertEqual(self.request('GET', path)[1]['details'], [])
+
+    def test_cn_entry_peak_survives_reordered_reports_until_close(self):
+        from placard_details import phase_window, DAY
+        start, _, end = phase_window(1800000000)
+        path = '/api/housing/placard-details?worldId=1169'
+        def sign(offset, count):
+            return plot(worldId=1169, observedAt=start*1000+offset, phase='entry',
+                        phaseEndsAt=phase_window(start + offset // 1000)[2]*1000, entries=count, purchase='lottery')
+        def read(now):
+            with patch('api.time.time', return_value=now):
+                return self.request('GET', path)[1]['details']
+        high, low = sign(1000, 13), sign(3000, 2)
+        for sample in (low, high, sign(2000, 0), sign(4000, None), sign(5000, 65536)):
+            self.assertEqual(self.post(batch(sample))[0], 200)
+            row, = read(end-1)
+            expected = low if sample is low else high
+            self.assertEqual((row['entries'], row['detailAt'], row['validUntil']),
+                             (expected['entries'], expected['observedAt'], end*1000))
+        self.assertEqual(read(end), [])
+        reset = sign(9*DAY*1000 + 1000, 0)
+        self.assertEqual(self.post(batch(reset, high))[0], 200)
+        self.assertEqual(read(start+9*DAY+2)[0]['entries'], 0)
+        taken = {**reset, 'status': 'occupied', 'observedAt': reset['observedAt']+1000}
+        new = sign(9*DAY*1000 + 3000, 1)
+        self.assertEqual(self.post(batch(taken, new, {**reset, 'entries': 50}))[0], 200)
+        self.assertEqual(read(start+9*DAY+4)[0]['entries'], 1)
+
+    def test_private_import_only_accepts_current_cn_signs_and_verifies_reads(self):
+        from import_placards import transfer, validate_signs
+        from placard_details import phase_window
+        now = 1800000000
+        _, phase, end = phase_window(now)
+        row = plot(worldId=1169, phase=phase, phaseEndsAt=end*1000, entries=0,
+                   observedAt=(now-60)*1000, purchase='lottery')
+        def read(*rows):
+            return validate_signs(json.dumps(batch(*rows)).encode(), 1169, now*1000)
+        self.assertEqual(read(row), [row])
+        self.assertEqual(transfer(read(), None, self.address[1]), 0)
+        with self.assertRaises(ValueError):
+            read(row, row)
+        for override in ({'worldId': 1042}, {'region':'global'}, {'coverage':'ward'},
+                         {'entries': None}, {'entries': False}, {'entries': 65536},
+                         {'phaseEndsAt': end*1000-1}, {'observedAt': now*1000+1},
+                         {'observedAt': (now-9*86400)*1000}, {'price':3000000}, {'owner':'private'}):
+            with self.assertRaises(ValueError):
+                read({**row, **override})
+        with patch('api.time.time', return_value=now):
+            with self.assertRaisesRegex(RuntimeError, '401'):
+                transfer(read(row), 'wrong', self.address[1])
+            for count in (0, 0, 8, 2):
+                self.assertEqual(transfer(read({**row, 'entries':count}), TOKEN, self.address[1]), 1)
+            # The receiver echoes old accepted inputs after occupation. GET must disagree.
+            taken = {**row, 'status':'occupied', 'observedAt':(now-30)*1000}
+            self.assertEqual(self.post(batch(taken))[0],200)
+            self.assertEqual(transfer(read(row), TOKEN, self.address[1]), 0)
+
+    def test_placard_backup_replay(self):
+        # Archived whitelisted values, exercised in a temporary DB at the original scan time.
+        row = dict(Server=1043, Area=1, Slot=8, ID=58, Size=2, Price=47500000, PurchaseType=2,
+                   RegionType=2, State=1, Participate=30, FirstSeen=1794675643,
+                   LastSeen=1795445140, UpdateTime=1795409274, EndTime=1795705200)
+        self.db.store_server_snapshot(self.run_id, 1043, [row])
+        path = '/api/housing/placard-details?worldId=1043'
+        with patch('api.time.time', return_value=1795445200):
+            code, response = self.request('GET', path)
+            self.assertEqual(code, 200)
+            detail, = response['details']
+            self.assertEqual((detail['territoryId'], detail['ward'], detail['plot']), (340, 9, 58))
+            self.assertEqual((detail['audience'], detail['price'], detail['entries'], detail['endsAt']),
+                             ('individual', 47500000, 30, 1795705200000))
+        with patch('api.time.time', return_value=1795705200):
+            self.assertEqual(self.request('GET', path)[1]['details'], [])
 
     def test_world_discovery_and_legacy_collector_routes(self):
         cn = plot(districtId=979, ward=30, plot=60, status='unknown')

@@ -121,15 +121,9 @@
 
         <div ref="results" class="housing-results">
           <HousingLotteryClock :region="region" />
-          <p v-if="serverData?.selken" class="housing-source" aria-live="polite">
-            <span>{{ t(housingTextKeys.selkenCoverage) }}：{{ serverData.selken.freshWards }}/{{ SELKEN_WARD_COUNT }}</span>
-            <time v-if="serverData.updatedAt !== null" :datetime="new Date(serverData.updatedAt).toISOString()">
-              {{ t(housingTextKeys.columnScan) }}：{{ new Date(serverData.updatedAt).toLocaleString() }}
-            </time>
-          </p>
 
           <section v-if="pinnedPlots.length > 0" class="housing-district housing-district--pinned">
-            <HousingPlotList :plots="pinnedPlots" :now="now" @show-map="onShowMap">
+            <HousingPlotList :cn="region === 'cn'" :plots="pinnedPlots" :now="now" @show-map="onShowMap">
               <h2 class="housing-district__title">
                 <HousingIcon name="heart" class="housing-district__icon" />
                 <span>{{ t(housingTextKeys.prefPinnedTitle) }}</span>
@@ -152,7 +146,7 @@
           </div>
 
           <div
-            v-else-if="!serverData || serverData.plots.length === 0"
+            v-else-if="!serverData || currentPlots.length === 0"
             class="housing-state housing-state--empty"
           >
             <p class="housing-state__title">{{ t(selkenEmptyTitle) }}</p>
@@ -169,6 +163,7 @@
           <template v-else>
             <section v-for="group in plotGroups" :key="group.key" class="housing-district">
               <HousingPlotList
+                :cn="region === 'cn'"
                 :plots="group.plots"
                 :now="now"
                 :collapsed="isCollapsed(group.key)"
@@ -234,7 +229,8 @@ import { useLocale } from '@/stores/locale'
 import { fetchPaissaWorldPlots, fetchPaissaWorlds } from '@/lib/housing/paissaAdapter'
 import { keepFreshDetails } from '@/lib/housing/placardDetails'
 import { fetchSelkenDetails, fetchSelkenServerPlots } from '@/lib/housing/selkenAdapter'
-import { SELKEN_WARD_COUNT } from '@/lib/housing/selkenFeed'
+import { getHousingCycleStatus, housingCycleProfiles } from '@/lib/ffxiv/time/housingCycle'
+import { selectSelkenRound, SELKEN_WARD_COUNT } from '@/lib/housing/selkenFeed'
 import {
   clearCachedPlots,
   loadCachedPlots,
@@ -340,7 +336,7 @@ const mapModalHighlight = ref<HousingPlot | null>(null)
 
 function onShowMap(plot: HousingPlot): void {
   mapModalDistrictKey.value = plot.districtNameKey
-  mapModalPlots.value = (serverData.value?.plots ?? []).filter(
+  mapModalPlots.value = currentPlots.value.filter(
     (p) => p.districtNameKey === plot.districtNameKey
   )
   mapModalHighlight.value = plot
@@ -351,15 +347,27 @@ const region = ref<HousingRegionKey>(readStoredRegion())
 const worlds = ref<HousingWorld[]>([])
 const selectedServerId = ref<number>(readInitialServerId())
 const serverData = ref<HousingServerData | null>(null)
+const now = ref(Date.now())
+const cnRound = computed(() => {
+  const data = serverData.value
+  if (!data?.selken) return null
+  return selectSelkenRound(data, now.value, getHousingCycleStatus(now.value, housingCycleProfiles.cn))
+})
+const currentPlots = computed(() => cnRound.value?.current ?? serverData.value?.plots ?? [])
+watch(() => cnRound.value?.nextChange, (at, _, cleanup) => {
+  if (!at) return
+  // 即使页面停在同一份缓存，也在阶段、轮次和时效边界更新。
+  const timer = window.setTimeout(() => { now.value = Date.now() }, Math.max(0, at - Date.now()))
+  cleanup(() => window.clearTimeout(timer))
+})
 const selkenEmptyTitle = computed(() => {
-  const coverage = serverData.value?.selken
+  const coverage = cnRound.value
   if (!coverage || coverage.freshWards === SELKEN_WARD_COUNT) return housingTextKeys.emptyTitle
-  if (coverage.reportedWards === 0) return housingTextKeys.selkenNoCoverage
+  if (!serverData.value?.selken?.reportedWards) return housingTextKeys.selkenNoCoverage
   return coverage.freshWards === 0 ? housingTextKeys.selkenNoFreshCoverage : housingTextKeys.selkenPartialEmpty
 })
 const loading = ref(false)
 const error = ref(false)
-const now = ref(Date.now())
 const route = useRoute()
 const router = useRouter()
 const housingTab = computed<HousingTab>(() => {
@@ -653,7 +661,7 @@ interface PlotGroup {
 }
 
 const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
-  const plots = (serverData.value?.plots ?? []).map(plot => keepFreshDetails(plot, now.value))
+  const plots = cnRound.value?.current ?? currentPlots.value.map(plot => keepFreshDetails(plot, now.value))
   const digits = searchPlot.value.normalize('NFKC').replace(/号$/, '')
   if (searchPlot.value && !/^\d{1,2}$/.test(digits)) return []
   const plotNumber = digits ? Number(digits) : null

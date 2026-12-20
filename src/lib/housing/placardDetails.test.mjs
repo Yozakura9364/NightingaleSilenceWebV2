@@ -4,7 +4,7 @@ import { enrichSelkenPlots, keepFreshDetails } from './placardDetails.ts'
 
 const now = 1800000000000
 const plot = { districtId: 339, ward: 1, plot: 8, purchase: 'lottery', audience: 'unknown', phase: 'unknown', entries: null, phaseEndsAt: null }
-const data = { serverId: 1192, selken: { freshWards: 1 }, plots: [plot] }
+const data = { region: 'cn', serverId: 1192, selken: { freshWards: 1 }, plots: [plot] }
 const detail = { territoryId: 339, ward: 1, plot: 8, detailAt: now - 1000,
   validUntil: now + 2000, endsAt: now + 3000, audience: 'individual', phase: 'entry', entries: 0 }
 const merge = (details, override={}) => enrichSelkenPlots(data, {version:1,worldId:1192,details,...override}, now)
@@ -21,5 +21,5 @@ test('rejects expired, mismatched, or duplicate details; never guesses', () => {
   assert.deepEqual(merge([{...detail,validUntil:now-1}]),data)
   assert.deepEqual(merge([detail,detail]),data)
   assert.deepEqual(merge([{...detail,ward:2}]),data)
-  assert.equal(merge([{...detail,phase:'upcoming'}]).plots[0].entries,null)
+  assert.deepEqual(merge([{...detail,phase:'upcoming'}]), data)
 })

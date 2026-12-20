@@ -13,7 +13,9 @@ export async function fetchSelkenServerPlots(serverId: number, serverName: strin
     redirect: 'error',
     timeoutMs: 8_000
   })
-  return parseSelkenFeed(data, serverId, serverName, Date.now())
+  let store: Storage | undefined
+  try { store = window.localStorage } catch { /* 禁用本地存储时仍可加载 */ }
+  return parseSelkenFeed(data, serverId, serverName, Date.now(), store)
 }
 
 export async function fetchSelkenDetails(data: HousingServerData): Promise<HousingServerData> {
@@ -22,7 +24,7 @@ export async function fetchSelkenDetails(data: HousingServerData): Promise<Housi
   try {
     const details = await api<unknown>('/api/housing/placard-details', {
       query: { worldId: data.serverId },
-      timeoutMs: 2_500,
+      timeoutMs: 12_000,
       credentials: 'omit',
       redirect: 'error'
     })

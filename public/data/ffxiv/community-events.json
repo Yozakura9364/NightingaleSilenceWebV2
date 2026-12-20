@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T23:25:27+08:00",
+  "updatedAt": "2026-12-20T10:01:04+08:00",
   "events": [
     {
       "id": "fanfestival-2026-store-sale",
@@ -163,6 +163,15 @@
       "endsAt": "2026-12-31T22:59:00+08:00",
       "timezone": "Asia/Shanghai",
       "region": "cn"
+    },
+    {
+      "id": "wiki-d9a6d60feb6e",
+      "title": "《银海之天舟》性能测试软件截图活动",
+      "url": "https://ff.web.sdo.com/web8/index.html#/newstab/newscont/396749",
+      "startsAt": "2026-12-18T16:57:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "region": "cn",
+      "endsAt": "2027-01-11T22:59:00+08:00"
     }
   ]
 }

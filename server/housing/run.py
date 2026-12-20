@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 
 from api import serve
-from collector import collect_once
+from collector import LiveSales, collect_once
 from housing_db import HousingDB
 
 
@@ -22,7 +22,15 @@ def main():
     parser.add_argument('--port', type=int, default=8790)
     parser.add_argument('--once', action='store_true')
     parser.add_argument('--api-only', action='store_true')
+    parser.add_argument('--live-details', action='store_true',
+                        help='fetch sales for the requested world only, on the loopback API')
+    parser.add_argument('--selken-cache', type=Path, help='read local CN SelkenBox housing cache v2')
     args = parser.parse_args()
+    if args.selken_cache and (not args.api_only or args.once or args.host != '127.0.0.1'
+                              or args.selken_cache.name != 'housing-scan-cache.json'):
+        parser.error('--selken-cache requires a local housing-scan-cache.json and loopback --api-only')
+    if args.live_details and (not args.api_only or args.once or args.host != '127.0.0.1'):
+        parser.error('--live-details requires --api-only on 127.0.0.1, without --once')
 
     db = HousingDB(args.db)
     if args.once:
@@ -41,7 +49,8 @@ def main():
                 time.sleep(max(5, POLL_INTERVAL - (time.time() - started)))
 
         threading.Thread(target=loop, daemon=True).start()
-    serve(db, host=args.host, port=args.port)
+    serve(db, host=args.host, port=args.port, live_sales=LiveSales() if args.live_details else None,
+          selken_cache=args.selken_cache)
 
 
 if __name__ == '__main__':
