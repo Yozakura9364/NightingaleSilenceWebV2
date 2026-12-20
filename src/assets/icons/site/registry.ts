@@ -8,12 +8,16 @@ import fashionCheckDesktop from './fashion-check-64.svg'
 import fashionCheckMono from './fashion-check-mono.svg'
 import ffxivDesktop from './ffxiv-workshop-64.svg'
 import ffxivMono from './ffxiv-workshop-mono.svg'
+import fittingRoomDesktop from './fitting-room-64.svg'
+import fittingRoomMono from './fitting-room-mono.svg'
 import gearCofferDesktop from './gear-coffer-64.svg'
 import gearCofferMono from './gear-coffer-mono.svg'
 import glamourDesktop from './glamour-64.svg'
 import glamourMono from './glamour-mono.svg'
 import housingDesktop from './housing-64.svg'
 import housingMono from './housing-mono.svg'
+import islandDesktop from './island-64.svg'
+import islandMono from './island-mono.svg'
 import itemCardDesktop from './item-card-64.svg'
 import itemCardMono from './item-card-mono.svg'
 import plateDesktop from './plate-64.svg'
@@ -40,29 +44,15 @@ const siteIcons = {
   silenceGlitch: { mono: silenceGlitchMono },
   home: { desktop: homeDesktop, mono: homeDesktop },
   settings: { mono: settingsMono },
-  fittingRoom: { desktop: ffxivDesktop, mono: ffxivMono },
-  island: { mono: ffxivMono }
+  fittingRoom: { desktop: fittingRoomDesktop, mono: fittingRoomMono },
+  island: { desktop: islandDesktop, mono: islandMono }
 } satisfies Record<string, SiteIcon>
 
 type SiteIconId = keyof typeof siteIcons
-const previews: Partial<Record<SiteIconId, SiteIcon>> = import.meta.env.DEV
-  ? {
-      fittingRoom: {
-        desktop: '/src/assets/icons/site/preview/fitting-room-64.svg?v=3',
-        mono: '/src/assets/icons/site/preview/fitting-room-mono.svg'
-      },
-      island: {
-        desktop: '/src/assets/icons/site/preview/island-64.svg?v=3',
-        mono: '/src/assets/icons/site/preview/island-mono.svg'
-      },
-      gearCoffer: { desktop: '/src/assets/icons/site/preview/gear-coffer-64.svg?v=3' },
-      housing: { desktop: '/src/assets/icons/site/preview/housing-64.svg?v=3' }
-    }
-  : {}
 
 export function getSiteIcon(id: SiteIconId, variant: IconVariant): string | undefined {
-  const originals: SiteIcon = siteIcons[id]
-  return previews[id]?.[variant] ?? originals[variant]
+  const icon: SiteIcon = siteIcons[id]
+  return icon[variant]
 }
 
 const titleRoutes: ReadonlyArray<readonly [string, SiteIconId]> = [
