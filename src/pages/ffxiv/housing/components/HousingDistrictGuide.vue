@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isDev" class="housing-district-guide">
+  <div class="housing-district-guide">
     <a
       v-for="map in maps"
       :key="map.src"
@@ -12,49 +12,47 @@
       <span class="housing-district-guide__title" aria-hidden="true">{{ map.title }}</span>
     </a>
   </div>
-  <p v-else class="housing-district-guide__placeholder">{{ t(housingTextKeys.guidePlaceholder) }}</p>
 </template>
 
 <script setup lang="ts">
-// 本地住宅区地图仅在开发环境展示，不进入构建产物。
+// 住宅区示意图已转换为 WebP 并登记至 public/data/ffxiv/housing/district-maps/。
 import { computed } from 'vue'
-import { localAssetBase } from '@/config/env'
+import { resolvePublicDataPath } from '@/services/dataAccess'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { useLocale } from '@/stores/locale'
 
 const { t } = useLocale()
-const isDev = import.meta.env.DEV
 
 const districts = [
   {
     nameKey: housingTextKeys.districtMist,
-    main: '海雾村房屋等级及尺寸示意图.jpg',
-    expansion: '海雾村扩建区房屋等级及尺寸示意图.jpg'
+    main: 'mist-main.webp',
+    expansion: 'mist-expansion.webp'
   },
   {
     nameKey: housingTextKeys.districtLavenderBeds,
-    main: '薰衣草苗圃房屋等级及尺寸示意图.jpg',
-    expansion: '薰衣草苗圃扩建区房屋等级及尺寸示意图.jpg'
+    main: 'lavender-main.webp',
+    expansion: 'lavender-expansion.webp'
   },
   {
     nameKey: housingTextKeys.districtGoblet,
-    main: '高脚孤丘房屋等级及尺寸示意图.jpg',
-    expansion: '高脚孤丘扩建区房屋等级及尺寸示意图.jpg'
+    main: 'goblet-main.webp',
+    expansion: 'goblet-expansion.webp'
   },
   {
     nameKey: housingTextKeys.districtShirogane,
-    main: '白银乡房屋等级及尺寸示意图update.jpg',
-    expansion: '白银乡扩建区房屋等级及尺寸示意图.jpg'
+    main: 'shirogane-main.webp',
+    expansion: 'shirogane-expansion.webp'
   },
   {
     nameKey: housingTextKeys.districtEmpyreum,
-    main: '新穹顶皓天房屋等级及尺寸示意图.webp',
-    expansion: '穹顶皓天扩建区房屋等级及尺寸示意图.webp'
+    main: 'empyreum-main.webp',
+    expansion: 'empyreum-expansion.webp'
   }
 ]
 
 function buildImageUrl(fileName: string): string {
-  return `${localAssetBase}/${encodeURIComponent(fileName)}`
+  return resolvePublicDataPath(`ffxiv/housing/district-maps/${fileName}`)
 }
 
 const maps = computed(() => {
