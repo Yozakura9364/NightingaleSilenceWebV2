@@ -307,7 +307,7 @@ const router = createRouter({
       path: '/ffxiv/fitting-room',
       name: 'ffxiv-fitting-room',
       meta: { titleKey: textKeys.publicRoomTitle },
-      component: () => import('@/pages/PublicRoomPage.vue')
+      component: () => import('@/pages/fitting-room/PublicRoomPage.vue')
     },
     ...(import.meta.env.DEV && isFittingRoomEnabled && fittingRoomTool
       ? [
