@@ -13,8 +13,12 @@ MAX_COUNT = 65535
 ANCHOR = int(datetime.fromisoformat('2022-08-08T23:00:00+08:00').timestamp())
 
 
+def cycle_start(now):
+    return now - (now - ANCHOR) % (9 * DAY)
+
+
 def phase_window(now):
-    start = now - (now - ANCHOR) % (9 * DAY)
+    start = cycle_start(now)
     close = start + 5 * DAY
     return (start, 'entry', close) if now < close else (close, 'results', start + 9 * DAY)
 
@@ -25,6 +29,31 @@ def positive_price(value):
 
 def number(value, low, high):
     return type(value) is int and low <= value <= high
+
+
+def sale_vacancies(sales, world_id, now):
+    """Only a successful empty snapshot means no sales. Missing/stale data stays unknown."""
+    if not sales:
+        return sales
+    start = cycle_start(now)
+    indexed = {}
+    for row in sales:
+        area, slot, plot = row.get('Area'), row.get('Slot'), row.get('ID')
+        purchase, last, first = row.get('PurchaseType'), row.get('LastSeen'), row.get('FirstSeen')
+        if (not number(row.get('Server'), world_id, world_id) or not number(purchase, 1, 2)
+                or not number(area, 0, 4) or not number(slot, 0, 29) or not number(plot, 1, 60)
+                or not number(last, start, now)):
+            continue
+        key = area, slot, plot
+        if key in indexed and indexed[key]['lastSeenAt'] >= last * 1000:
+            continue
+        indexed[key] = {
+            'territoryId': DISTRICTS[area], 'ward': slot + 1, 'plot': plot,
+            'purchase': 'lottery' if purchase == 2 else 'firstCome',
+            'lastSeenAt': last * 1000,
+            **({'firstSeenAt': first * 1000} if number(first, 1, last) else {}),
+        }
+    return [indexed[key] for key in sorted(indexed)] or None
 
 
 def cached_detail(row, world_id, now):
@@ -187,6 +216,31 @@ def preferred_details(backup, native):
     return [indexed[key] for key in sorted(indexed)]
 
 
+def cached_sales(path, world_id, now):
+    """Read one snapshot for both projections. An empty table alone proves no coverage."""
+    with closing(sqlite3.connect(path)) as db:
+        db.execute('BEGIN')
+        rows = db.execute(
+            'SELECT area,slot,plot_id,payload FROM current_plots WHERE server_id=? '
+            'ORDER BY area,slot,plot_id LIMIT 9000', (world_id,),
+        ).fetchall()
+        if not rows:
+            latest = db.execute(
+                'SELECT s.plot_count,r.started_at FROM server_snapshots s JOIN poll_runs r ON r.id=s.run_id '
+                'WHERE s.server_id=? ORDER BY s.run_id DESC LIMIT 1', (world_id,),
+            ).fetchone()
+            return [] if latest and latest[0] == 0 and cycle_start(now) <= latest[1] < now + 1 else None
+    result = []
+    for area, slot, plot, payload in rows:
+        try:
+            raw = json.loads(payload)
+        except (TypeError, ValueError, RecursionError):
+            continue
+        if isinstance(raw, dict) and (raw.get('Area'), raw.get('Slot'), raw.get('ID')) == (area, slot, plot):
+            result.append(raw)
+    return result or None
+
+
 def query_details(path, native_rows, world_id, now, sales=None):
     # Local read-only cache and authenticated uploads may describe the same address.
     best = {}
@@ -201,28 +255,12 @@ def query_details(path, native_rows, world_id, now, sales=None):
                 continue
         best[key] = detail
     native = best.values()
-    if sales is not None:
-        # A successful snapshot supersedes the older sales cache, even when empty.
-        live = {}
-        for row in sales:
-            detail = cached_detail(row, world_id, now)
-            if detail is not None:
-                key = detail['territoryId'], detail['ward'], detail['plot']
-                live[key] = None if key in live else detail
-        return preferred_details(live.values(), native)
-
-    with closing(sqlite3.connect(path)) as db:
-        rows = db.execute(
-            'SELECT area,slot,plot_id,payload FROM current_plots WHERE server_id=? AND purchase_type=2 '
-            'AND (end_time>? OR (state=0 AND last_seen>?)) ORDER BY area,slot,plot_id LIMIT 9000',
-            (world_id, now, now - DAY),
-        ).fetchall()
-    backup = []
-    for area, slot, plot, payload in rows:
-        try:
-            raw = json.loads(payload)
-        except (TypeError, ValueError):
-            continue
-        if isinstance(raw, dict) and (raw.get('Area'), raw.get('Slot'), raw.get('ID')) == (area, slot, plot):
-            backup.append(cached_detail(raw, world_id, now))
-    return preferred_details(backup, native)
+    if sales is None:
+        sales = cached_sales(path, world_id, now)
+    backup = {}
+    for row in sales or ():
+        detail = cached_detail(row, world_id, now)
+        if detail is not None:
+            key = detail['territoryId'], detail['ward'], detail['plot']
+            backup[key] = None if key in backup else detail
+    return preferred_details(backup.values(), native)

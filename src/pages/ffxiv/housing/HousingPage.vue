@@ -228,7 +228,7 @@ import { coreTextKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
 import { fetchPaissaWorldPlots, fetchPaissaWorlds } from '@/lib/housing/paissaAdapter'
 import { keepFreshDetails } from '@/lib/housing/placardDetails'
-import { fetchSelkenDetails, fetchSelkenServerPlots } from '@/lib/housing/selkenAdapter'
+import { fetchCnVacancies } from '@/lib/housing/selkenAdapter'
 import { getHousingCycleStatus, housingCycleProfiles } from '@/lib/ffxiv/time/housingCycle'
 import { selectSelkenRound, SELKEN_WARD_COUNT } from '@/lib/housing/selkenFeed'
 import {
@@ -589,17 +589,17 @@ async function loadServerData(useCache: boolean): Promise<void> {
       data = await fetchPaissaWorldPlots(serverId)
     } else {
       const server = getCnServerOrDefault(serverId)
-      data = await fetchSelkenServerPlots(server.id, server.name)
-    }
-    saveCachedPlots(data)
-    if (request === serverRequest) serverData.value = data
-    if (data.selken) {
-      void fetchSelkenDetails(data).then((enriched) => {
-        if (request !== serverRequest || data === enriched) return
-        serverData.value = enriched
-        saveCachedPlots(enriched)
+      data = await fetchCnVacancies(server.id, server.name, (native) => {
+        if (request !== serverRequest) return
+        now.value = Date.now()
+        serverData.value = native
+        loading.value = false
       })
     }
+    if (request !== serverRequest) return
+    if (regionKey === 'cn') now.value = Date.now()
+    saveCachedPlots(data)
+    serverData.value = data
   } catch {
     if (request === serverRequest) error.value = true
   } finally {

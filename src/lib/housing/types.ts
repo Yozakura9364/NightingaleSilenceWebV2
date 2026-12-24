@@ -34,6 +34,8 @@ export interface HousingPlot {
   firstSeenAt: number | null
   /** 连续扫描的最早证据可能来自首次载入存量，不能据此判成下轮。 */
   observedSince?: number
+  /** 上次确认非空的时刻，旧门牌和首次发现不能跨过此边界。 */
+  lastClosedAt?: number
   /** 仅供内部判断，不代表已确认可报名。 */
   lotteryRound?: 'current' | 'next'
   /** Supplemental details are removed when this observation expires. */
@@ -58,5 +60,10 @@ export interface HousingServerData {
   plots: HousingPlot[]
   /** 服务端整体数据时间（unix ms）；国际服取地块最大扫描时间，国服取全量更新时间 */
   updatedAt: number | null
-  selken?: { completeScans: number[]; reportedWards: number }
+  /** 仅计自采覆盖。完整小区按住宅区和小区索引，部分扫描仅记录明确非空的地块。 */
+  selken?: {
+    completeScans: Record<string, number>
+    unavailablePlots: Record<string, number>
+    reportedWards: number
+  }
 }

@@ -53,10 +53,11 @@ export function enrichSelkenPlots(data: HousingServerData, input: unknown, now: 
     if (plot.purchase !== 'lottery') return plot
     const key = [plot.districtId, plot.ward, plot.plot].join(':')
     const detail = details.get(key)
-    if (!detail || duplicates.has(key)) return plot
+    const closedAt = plot.lastClosedAt ?? 0
+    if (!detail || duplicates.has(key) || detail.detailAt <= closedAt) return plot
     return { ...plot,
       phase: detail.phase ?? 'unknown', entries: detail.entries, phaseEndsAt: detail.endsAt,
-      detailFirstSeenAt: detail.firstSeenAt,
+      detailFirstSeenAt: (detail.firstSeenAt ?? 0) > closedAt ? detail.firstSeenAt : undefined,
       detailPrice: detail.price ?? undefined,
       audience: plot.audience === 'unknown' ? detail.audience ?? 'unknown' : plot.audience,
       detailAt: detail.detailAt,

@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from api import MAX_INGEST_BYTES, make_handler
+from collector import LiveSales
 from housing_db import HousingDB
 
 PATH = '/api/housing/observations'
@@ -42,9 +43,9 @@ class ObservationApiTest(unittest.TestCase):
         self.run_id = self.db.start_run()
         self.address = self.start_server(TOKEN)
 
-    def start_server(self, token):
+    def start_server(self, token, live_sales=None):
         with patch.dict(os.environ, {'HOUSING_INGEST_TOKEN': token}):
-            server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(self.db))
+            server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(self.db, live_sales))
         thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
         thread.start()
         self.addCleanup(thread.join)
@@ -119,6 +120,39 @@ class ObservationApiTest(unittest.TestCase):
             'territoryId', 'ward', 'plot', 'phase', 'audience', 'entries',
             'detailAt', 'endsAt', 'validUntil', 'price',
         })
+
+    def test_opt_in_sales_share_one_snapshot_and_fall_back_only_on_failure(self):
+        now = 1800000000
+        path = '/api/housing/placard-details?worldId=1042'
+        combined = path + '&includeSales=1'
+        row = dict(Server=1042, Area=1, Slot=8, ID=58, Size=2, Price=0, PurchaseType=2,
+                   RegionType=2, State=0, Participate=0, FirstSeen=0, LastSeen=now-1,
+                   UpdateTime=0, EndTime=0, Owner='private')
+        expected = dict(territoryId=340, ward=9, plot=58, purchase='lottery', lastSeenAt=(now-1)*1000)
+        with patch('api.time.time', return_value=now):
+            self.assertEqual(self.request('GET', combined),
+                             (200, {'version':1, 'worldId':1042, 'details':[], 'sales':None}))
+            self.db.store_server_snapshot(self.db.start_run(), 1042, [row])
+            self.assertEqual(self.request('GET', combined)[1]['sales'], [expected])
+            with patch('api.ObservationStore.list_plots', side_effect=sqlite3.OperationalError()):
+                self.assertEqual(self.request('GET', combined)[1]['sales'], [expected])
+                self.assertEqual(self.request('GET', path)[0], 503)
+            for upstream, result in (([{**row, 'ID':12}], [{**expected, 'plot':12}]),
+                                     ([], []), (TimeoutError(), [expected])):
+                address = self.start_server(TOKEN, LiveSales())
+                with patch('collector.get_json', side_effect=[upstream]) as fetch:
+                    self.assertEqual(self.request('GET', combined + '&worldId=1042', address=address)[0], 400)
+                    fetch.assert_not_called()
+                    code, reply = self.request('GET', combined, address=address)
+                    self.assertEqual(code, 200)
+                    self.assertEqual(reply['sales'], result)
+                    self.assertEqual([x['plot'] for x in reply['details']], [x['plot'] for x in result])
+                    self.assertNotIn('sales', self.request('GET', path, address=address)[1])
+                    fetch.assert_called_once()
+            self.db.store_server_snapshot(self.db.start_run(), 1042, [])
+            self.assertEqual(self.request('GET', combined)[1]['sales'], [])
+        with patch('api.time.time', return_value=now + 9 * 86400):
+            self.assertIsNone(self.request('GET', combined)[1]['sales'])
 
     def test_placard_survives_ward_only_until_vacancy_ends(self):
         from placard_details import phase_window

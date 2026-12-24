@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getHousingCycleStatus, housingCycleProfiles } from '../ffxiv/time/housingCycle.ts'
 import { enrichSelkenPlots } from './placardDetails.ts'
-import { selectSelkenRound, parseSelkenFeed } from './selkenFeed.ts'
+import { selectSelkenRound, parseSelkenFeed, mergeCnSales, emptyCnServer } from './selkenFeed.ts'
 
 const scan = 1797671266
 const now = (scan + 60) * 1000
@@ -13,7 +13,7 @@ const parse = (wards, worldId = 1186) =>
 
 test('reads dimensions and timestamps without inventing lottery or audience details', () => {
   const data = parse([ward])
-  assert.equal(data.selken.completeScans.length, 1)
+  assert.deepEqual(data.selken.completeScans, { '979:27': scan * 1000 })
   assert.equal(data.selken.reportedWards, 1)
   assert.equal(data.updatedAt, scan * 1000)
   assert.deepEqual(
@@ -23,12 +23,12 @@ test('reads dimensions and timestamps without inventing lottery or audience deta
 })
 
 test('distinguishes missing, empty, partial, and stale scans', () => {
-  assert.deepEqual(parse([]).selken, { completeScans: [], reportedWards: 0 })
-  assert.equal(parse([{ ...ward, plots: [] }]).selken.completeScans.length, 1)
+  assert.deepEqual(parse([]).selken, { completeScans: {}, unavailablePlots: {}, reportedWards: 0 })
+  assert.equal(Object.keys(parse([{ ...ward, plots: [] }]).selken.completeScans).length, 1)
   assert.equal(parse([{ ...ward, plots_seen: 5 }]).plots[0].lastUpdatedAt, (scan - 30) * 1000)
-  assert.equal(parse([{ ...ward, plots_seen: 5 }]).selken.completeScans.length, 0)
+  assert.deepEqual(parse([{ ...ward, plots_seen: 5 }]).selken.completeScans, {})
   const stale = parse([{ ...ward, last_scan: scan - 86401, plots: [{ ...plot, updated_at: scan - 86401 }] }])
-  assert.equal(stale.selken.completeScans.length, 1)
+  assert.equal(Object.keys(stale.selken.completeScans).length, 1)
   assert.equal(stale.selken.reportedWards, 1)
   assert.equal(stale.plots.length, 1)
 })
@@ -54,6 +54,110 @@ const start = Date.parse('2026-12-18T23:00:00+08:00')
 const results = start + 5 * day
 const end = start + 9 * day
 const view = (data, ms) => selectSelkenRound(data, ms, getHousingCycleStatus(ms, housingCycleProfiles.cn))
+const sale = { territoryId: 979, ward: 27, plot: 52, purchase: 'lottery', lastSeenAt: scan * 1000 }
+const combined = (data, sales, extra = {}, store) => mergeCnSales(data,
+  { version: 1, worldId: 1186, sales, ...extra }, now, start, store)
+
+test('sales alone provides both purchase methods without inventing coverage, price, or placards', () => {
+  for (const data of [parse([]), emptyCnServer(1186, '伊修加德')]) {
+    const out = combined(data, [{ ...sale, firstSeenAt: start, price: 1, entries: 98 },
+      { ...sale, ward: 21, plot: 22 }, { ...sale, ward: 17 }, { ...sale, plot: 53, purchase: 'firstCome' }])
+    const { current, completeWards, freshWards } = view(out, now)
+    assert.deepEqual([completeWards, freshWards, out.selken.reportedWards], [0, 0, 0])
+    assert.deepEqual(current.map(p => p.audience), ['individual', 'freeCompany', 'both', 'unknown'])
+    assert.deepEqual(current.map(p => p.lotteryRound), ['current', undefined, undefined, undefined])
+    assert.ok(current.every(p => p.entries === null && p.phaseEndsAt === null))
+    assert.deepEqual([current[0].key, current[0].price, current[0].size], ['cn:1186:979:27-52', 47500000, 'large'])
+    assert.equal(current[3].purchase, 'firstCome')
+    assert.equal(view(out, end).current.length, 0)
+  }
+})
+
+test('deduplicates both sources, preserves native fields and independently attaches valid details', () => {
+  const native = parse([{ ...ward, plots: [{ ...plot, price: 47123456, first_seen: scan - 500 }] }])
+  const other = { ...sale, ward: 28 }
+  const newer = { ...other, lastSeenAt: now, firstSeenAt: start }
+  const out = combined(native, [{ ...sale, lastSeenAt: now, firstSeenAt: start }, newer, other])
+  const detail = { ...other, detailAt: now, phase: 'entry', entries: 7, endsAt: results, validUntil: results }
+  const reply = { worldId: 1186, version: 1, details: [detail, { ...detail, ward: 29 }] }
+  const rows = view(enrichSelkenPlots(out, reply, now), now).current
+  assert.equal(rows.length, 2)
+  assert.deepEqual([rows[0].price, rows[0].firstSeenAt, rows[0].entries], [47123456, (scan-500)*1000, null])
+  assert.deepEqual([rows[1].lastUpdatedAt, rows[1].entries, rows[1].phaseEndsAt], [now, 7, results])
+  assert.equal(native.plots.length, 1)
+})
+
+test('only a newer or simultaneous complete scan or explicit non-vacancy can veto a sale', () => {
+  const missing = { ...ward, plots: [] }
+  const older = { ...sale, lastSeenAt: (scan-10)*1000 }
+  const newer = { ...sale, lastSeenAt: now }
+  assert.equal(combined(parse([missing]), [older, sale]).plots.length, 0)
+  assert.equal(combined(parse([missing]), [newer]).plots.length, 1)
+  assert.equal(combined(parse([{ ...missing, plots_seen: 59 }]), [older]).plots.length, 1)
+  for (const status of [1, 3]) {
+    const partial = parse([{ ...ward, plots_seen: 1, plots: [{ ...plot, status }] }])
+    assert.equal(combined(partial, [{ ...sale, lastSeenAt: (scan-31)*1000 }]).plots.length, 0)
+    assert.equal(combined(partial, [older]).plots.length, 1)
+  }
+})
+
+test('a new sale after a confirmed closure never inherits the old sign or first sighting', () => {
+  const native = parse([{ ...ward, plots: [] }])
+  const fresh = { ...sale, lastSeenAt: now, firstSeenAt: start }
+  const out = combined(native, [fresh])
+  const detail = { ...sale, detailAt: scan * 1000, phase: 'entry', endsAt: results, entries: 5, validUntil: results }
+  const row = entry => view(enrichSelkenPlots(out,
+    { version: 1, worldId: 1186, details: [entry] }, now), now).current[0]
+  assert.equal(row(detail).entries, null)
+  assert.equal(row({ ...detail, detailAt: now }).entries, 5)
+  const updated = row({ ...fresh, phase: null, endsAt: null, scanAt: now, validUntil: now + 10000 })
+  assert.equal(updated.firstSeenAt, null)
+  assert.equal(updated.detailFirstSeenAt, undefined)
+})
+
+test('newer purchase method wins, ties keep native, and an unlisted native vacancy survives', () => {
+  const native = parse([{ ...ward, plots: [plot, { ...plot, plot: 53 }] }])
+  const types = at => combined(native, [
+    { ...sale, purchase: 'firstCome', lastSeenAt: at }
+  ]).plots.map(p => p.purchase)
+  assert.deepEqual(types(scan * 1000), ['lottery', 'lottery'])
+  assert.deepEqual(types(now), ['firstCome', 'lottery'])
+})
+
+test('rejects a bad envelope, distinguishes unavailable from empty, and ignores invalid or old rows', () => {
+  const data = parse([])
+  for (const extra of [{ worldId: 1042 }, { version: 2 }, { sales: null }, { sales: Array(9001) }]) {
+    assert.equal(combined(data, [sale], extra), null)
+  }
+  assert.deepEqual(combined(data, []).plots, [])
+  const bad = [{ lastSeenAt: start-1 }, { lastSeenAt: now+1 }, { ward: 0 }, { plot: 61 },
+    { territoryId: 1 }, { purchase: 'unknown' }, { plot: 1.5 }]
+  assert.deepEqual(combined(data, [null, ...bad.map(change => ({ ...sale, ...change }))]).plots, [])
+  const stale = parse([{ ...ward, last_scan: start/1000-1, plots: [{ ...plot, updated_at: start/1000-1 }] }])
+  const [fresh] = view(combined(stale, [{ ...sale, firstSeenAt: now+1 }]), now).current
+  assert.equal(fresh.lastUpdatedAt, sale.lastSeenAt)
+  assert.equal(fresh.firstSeenAt, null)
+})
+
+test('last complete native scan prevents resurrection on outage without supplying any listings', () => {
+  const cache = new Map()
+  const store = {getItem: k => cache.get(k), setItem: (k,v) => cache.set(k,v)}
+  parseSelkenFeed({ok:true,version:1,worldId:1186,wards:[{...ward,plots:[{...plot,plot:53,status:0}]}]},
+    1186, '', now, store)
+  const before = [...cache]
+  const rows = combined(parse([]), [sale, {...sale,plot:53,purchase:'firstCome'}], {}, store).plots
+  assert.deepEqual(rows.map(p=>p.plot), [53])
+  assert.equal(combined(parse([]), [], {}, store).plots.length, 0)
+  const late = { ...ward, last_scan: scan - 1, plots: [plot] }
+  const old = parseSelkenFeed({ ok: true, version: 1, worldId: 1186, wards: [late] }, 1186, '', now, store)
+  assert.equal(old.plots.length, 0)
+  assert.equal(combined(old, [sale], {}, store).plots.length, 0)
+  assert.deepEqual([...cache], before)
+  const reopened = { ...ward, last_scan: scan + 2, plots: [{ ...plot, first_seen: scan - 10 }] }
+  const next = parseSelkenFeed({ ok: true, version: 1, worldId: 1186, wards: [reopened] }, 1186, '', now, store)
+  assert.equal(next.plots[0].firstSeenAt, (scan + 2) * 1000)
+  assert.equal(next.plots[0].lastClosedAt, scan * 1000)
+})
 function sample(at, changed = at, seen = 60) {
   return parseSelkenFeed({ ok: true, version: 1, worldId: 1042, wards: [
     { ...ward, last_scan: at / 1000, plots_seen: seen, plots: [{ ...plot, updated_at: changed / 1000 }] }

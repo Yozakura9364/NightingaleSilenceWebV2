@@ -4,7 +4,7 @@ from collector import LiveSales
 import json
 from io import BytesIO
 from unittest.mock import Mock
-from placard_details import local_placards, query_details
+from placard_details import DAY, local_placards, query_details, sale_vacancies
 from placard_details import phase_window, cached_detail, native_detail, preferred_details
 
 NOW = 1800000000
@@ -67,6 +67,32 @@ class DetailTests(unittest.TestCase):
             clock.return_value = 241
             self.assertEqual(source.get(1192), [])
             self.assertIsNone(source.get(1042))
+
+    def test_sales_follow_the_whole_cycle_independently_of_placards(self):
+        start = phase_window(NOW)[0]
+        now = start + 8 * DAY
+        sale = dict(Server=1192, Area=4, Slot=29, ID=60, PurchaseType=1, LastSeen=start)
+        rows = [sale, self.source(LastSeen=now, Price=0)]
+        self.assertEqual(sale_vacancies(rows, 1192, now), [
+            {**KEY, 'purchase':'lottery', 'lastSeenAt':now*1000, 'firstSeenAt':(NOW-100)*1000},
+            dict(territoryId=979, ward=30, plot=60, purchase='firstCome', lastSeenAt=start*1000),
+        ])
+        self.assertIsNone(sale_vacancies(rows, 1192, start + 9 * DAY))
+        self.assertIsNone(sale_vacancies(None, 1192, now))
+        self.assertEqual(sale_vacancies([], 1192, now), [])
+
+    def test_sales_reject_invalid_addresses_times_and_purchase_but_allow_unknown_first_seen(self):
+        row = self.source(LastSeen=NOW)
+        for overrides in ({'Server':1042}, {'Area':-1}, {'Area':5}, {'Slot':30}, {'Slot':False},
+                          {'ID':0}, {'ID':61}, {'PurchaseType':True}, {'PurchaseType':0},
+                          {'PurchaseType':3}, {'LastSeen':0}, {'LastSeen':NOW+1}, {'LastSeen':str(NOW)}):
+            self.assertIsNone(sale_vacancies([{**row, **overrides}], 1192, NOW))
+        for first in (None, 0, NOW+1, False):
+            self.assertEqual(sale_vacancies([{**row, 'FirstSeen':first}], 1192, NOW),
+                             [{**KEY, 'purchase':'lottery', 'lastSeenAt':NOW*1000}])
+        older = {**row, 'LastSeen':NOW-1, 'PurchaseType':1}
+        self.assertEqual(sale_vacancies([older, row, row, older], 1192, NOW),
+                         sale_vacancies([row], 1192, NOW))
 
     def test_live_snapshot_matches_one_address_only_and_preserves_native_zero(self):
         sale = self.source()

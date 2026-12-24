@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlparse
 from cn_servers import CN_SERVERS, SERVER_DATACENTERS, SERVER_NAMES
 from observations import ObservationStore, REGIONS, envelope, is_integer, validate_envelope
 
-from placard_details import local_placards, query_details
+from placard_details import cached_sales, local_placards, query_details, sale_vacancies
 
 PLACARD_DETAILS_PATH = '/api/housing/placard-details'
 OBSERVATIONS_PATH = '/api/housing/observations'
@@ -126,8 +126,19 @@ def make_handler(db, live_sales=None, selken_cache=None):
             world_id = int(ids[0])
             try:
                 sales = live_sales.get(world_id) if live_sales is not None else None
-                native = observations.list_plots('cn', world_id, placards=True)
                 now = int(time.time())
+                payload = {'version': 1, 'worldId': world_id}
+                if params.get('includeSales') == ['1']:
+                    if sales is None:
+                        sales = cached_sales(db.path, world_id, now)
+                    payload['sales'] = sale_vacancies(sales, world_id, now)
+                    sales = sales or []  # Cache already checked, even when coverage is unknown.
+                try:
+                    native = observations.list_plots('cn', world_id, placards=True)
+                except sqlite3.Error:
+                    if payload.get('sales') is None:
+                        raise
+                    native = []  # A placard outage must not discard an independently verified sales snapshot.
                 if (selken_cache is not None and self.client_address[0] == '127.0.0.1'
                         and self.headers.get('Sec-Fetch-Site') in (None, 'same-origin', 'none')
                         and self.headers.get('Host') in (f'127.0.0.1:{self.server.server_port}',
@@ -135,11 +146,11 @@ def make_handler(db, live_sales=None, selken_cache=None):
                     with cache_lock:
                         native.extend(local_placards(selken_cache, world_id, now, local_peaks))
                     native.sort(key=lambda row: row['observedAt'])
-                details = query_details(db.path, native, world_id, now, sales)
+                payload['details'] = query_details(db.path, native, world_id, now, sales)
             except sqlite3.Error:
                 self.send_json({'error': 'could not read placard details'}, status=503)
                 return
-            self.send_json({'version': 1, 'worldId': world_id, 'details': details})
+            self.send_json(payload)
 
         def get_observations(self, params):
             regions = params.get('region', [])
