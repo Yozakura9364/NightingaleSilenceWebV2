@@ -188,6 +188,47 @@ export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
   )
 }
 
+const REGION_CREST_MAP: Record<string, string> = {
+  'la-noscea': 'ui/crest-lanoscea.png',
+  'black-shroud': 'ui/crest-shroud.png',
+  thanalan: 'ui/crest-thanalan.png',
+  coerthas: 'ui/crest-coerthas.png',
+  'mor-dhona': 'ui/crest-mordhona.png',
+  abalathia: 'ui/crest-coerthas.png',
+  dravania: 'ui/crest-coerthas.png',
+  'gyr-abania': 'ui/crest-gyrabania.png',
+  othard: 'ui/crest-othard.png',
+  hingashi: 'ui/crest-othard.png',
+  dalmasca: 'ui/crest-othard.png',
+  'northern-empty': 'ui/crest-north.png',
+  ilsabard: 'ui/crest-ilsabard.png',
+  'zone-m5f2': 'ui/crest-garlemald.png',
+  tural: 'ui/crest-tural.png',
+  'yok-tural': 'ui/crest-tural.png',
+  'xak-tural': 'ui/crest-tural.png',
+  'first-world': 'ui/crest-first.png',
+  norvrandt: 'ui/crest-first.png'
+}
+
+export function getCrestUrlForNode(nodeId: string): string {
+  const chain = getAncestorChain(nodeId)
+  for (let i = chain.length - 1; i >= 0; i -= 1) {
+    const crest = REGION_CREST_MAP[chain[i]!.id]
+    if (crest) return getChronicleAssetUrl(crest)
+  }
+  return ''
+}
+
+export function resolveCustomNoteParagraphs(nodeId: string, locale: Locale): string[] {
+  const fields: (keyof GazetteerCustomNote)[] = ['geography', 'climate', 'customs']
+  const out: string[] = []
+  for (const f of fields) {
+    const val = resolveCustomNoteField(nodeId, f, locale, '').trim()
+    if (val) out.push(val)
+  }
+  return out
+}
+
 export function resolveCustomNoteField(
   nodeId: string,
   field: keyof GazetteerCustomNote,

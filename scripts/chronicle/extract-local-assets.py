@@ -191,6 +191,235 @@ def write_png_rgb(dest: Path, w: int, h: int, scanlines: bytes) -> None:
     dest.write_bytes(png)
 
 
+def write_png_rgba(dest: Path, w: int, h: int, scanlines: bytes) -> None:
+    def chunk(tag: bytes, payload: bytes) -> bytes:
+        crc = zlib.crc32(tag + payload) & 0xFFFFFFFF
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(scanlines, level=6))
+        + chunk(b"IEND", b"")
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(png)
+
+
+def decode_rgba_pixels(w: int, h: int, fmt: int, data: bytes) -> bytearray:
+    """将 0x1450 (BGRA8888) 或 0x3431 (DXT5) 解码为紧密 RGBA 字节缓冲 (w * h * 4)。"""
+    mv = memoryview(data)
+    if fmt == 0x1450:
+        buf = bytearray(mv[: w * h * 4])
+        buf[0::4], buf[2::4] = buf[2::4], buf[0::4]
+        return buf
+    if fmt == 0x3431:
+        bw, bh = w // 4, h // 4
+        buf = bytearray(w * h * 4)
+        pos = 0
+        for by in range(bh):
+            for bx in range(bw):
+                a0, a1 = mv[pos], mv[pos + 1]
+                abits = int.from_bytes(mv[pos + 2 : pos + 8], "little")
+                c0, c1, cbits = struct.unpack_from("<HHI", mv, pos + 8)
+                pos += 16
+                if a0 > a1:
+                    apal = (
+                        a0, a1,
+                        (6 * a0 + a1) // 7, (5 * a0 + 2 * a1) // 7,
+                        (4 * a0 + 3 * a1) // 7, (3 * a0 + 4 * a1) // 7,
+                        (2 * a0 + 5 * a1) // 7, (a0 + 6 * a1) // 7,
+                    )
+                else:
+                    apal = (
+                        a0, a1,
+                        (4 * a0 + a1) // 5, (3 * a0 + 2 * a1) // 5,
+                        (2 * a0 + 3 * a1) // 5, (a0 + 4 * a1) // 5,
+                        0, 255,
+                    )
+                r0 = ((c0 >> 11) & 31) * 255 // 31
+                g0 = ((c0 >> 5) & 63) * 255 // 63
+                b0 = (c0 & 31) * 255 // 31
+                r1 = ((c1 >> 11) & 31) * 255 // 31
+                g1 = ((c1 >> 5) & 63) * 255 // 63
+                b1 = (c1 & 31) * 255 // 31
+                cpal = (
+                    (r0, g0, b0),
+                    (r1, g1, b1),
+                    ((2 * r0 + r1) // 3, (2 * g0 + g1) // 3, (2 * b0 + b1) // 3),
+                    ((r0 + 2 * r1) // 3, (g0 + 2 * g1) // 3, (b0 + 2 * b1) // 3),
+                )
+                for ry in range(4):
+                    gy = by * 4 + ry
+                    for rx in range(4):
+                        gx = bx * 4 + rx
+                        pi = ry * 4 + rx
+                        a = apal[(abits >> (3 * pi)) & 7]
+                        r, g, b = cpal[(cbits >> (2 * pi)) & 3]
+                        off = (gy * w + gx) * 4
+                        buf[off : off + 4] = bytes((r, g, b, a))
+        return buf
+    raise ValueError(f"Unsupported RGBA texture format: 0x{fmt:x}")
+
+
+def crop_rgba_raw(
+    w: int, rgba: bytearray, rect: tuple[int, int, int, int] | None = None
+) -> tuple[int, int, bytearray]:
+    total_h = len(rgba) // (w * 4)
+    x0, y0, x1, y1 = rect if rect is not None else (0, 0, w, total_h)
+    cw, ch = x1 - x0, y1 - y0
+    out = bytearray(cw * ch * 4)
+    for ry in range(ch):
+        src_off = ((y0 + ry) * w + x0) * 4
+        dst_off = ry * cw * 4
+        out[dst_off : dst_off + cw * 4] = rgba[src_off : src_off + cw * 4]
+    return cw, ch, out
+
+
+def rgba_to_scanlines(cw: int, ch: int, buf: bytearray) -> bytes:
+    stride = 1 + cw * 4
+    out = bytearray(ch * stride)
+    for ry in range(ch):
+        out[ry * stride + 1 : (ry + 1) * stride] = buf[ry * cw * 4 : (ry + 1) * cw * 4]
+    return bytes(out)
+
+
+def isolate_corner_component(cw: int, ch: int, buf: bytearray, anchor: str) -> None:
+    """仅保留与外角框相连的 8-连通非透明像素，剔除 ULD 图集 L 型空腔内拼接的邻近切片碎片。"""
+    visited = bytearray(cw * ch)
+    queue: list[int] = []
+    for y in range(ch):
+        for x in range(cw):
+            on_seed = (x < 14 or y < 14) if anchor == "tl" else (x < 14 or y >= ch - 14)
+            if not on_seed:
+                continue
+            idx = y * cw + x
+            if buf[idx * 4 + 3] > 0 and not visited[idx]:
+                visited[idx] = 1
+                queue.append(idx)
+
+    head = 0
+    while head < len(queue):
+        cur = queue[head]
+        head += 1
+        cx, cy = cur % cw, cur // cw
+        for ny in range(max(0, cy - 1), min(ch, cy + 2)):
+            for nx in range(max(0, cx - 1), min(cw, cx + 2)):
+                nidx = ny * cw + nx
+                if not visited[nidx] and buf[nidx * 4 + 3] > 0:
+                    visited[nidx] = 1
+                    queue.append(nidx)
+
+    for idx in range(cw * ch):
+        if not visited[idx]:
+            buf[idx * 4 : idx * 4 + 4] = b"\x00\x00\x00\x00"
+
+
+def backfill_gold_button_plate(cw: int, ch: int, buf: bytearray) -> None:
+    """为透明内芯的 FF14 窗口关闭按钮补齐游戏内底层金属拉丝金底板，保留原生立体金框与外阴影。"""
+    pad = 3
+    rad = 8
+    for y in range(pad, ch - pad):
+        for x in range(pad, cw - pad):
+            dx = 0
+            if x < pad + rad:
+                dx = (pad + rad) - x
+            elif x > (cw - 1 - pad - rad):
+                dx = x - (cw - 1 - pad - rad)
+            dy = 0
+            if y < pad + rad:
+                dy = (pad + rad) - y
+            elif y > (ch - 1 - pad - rad):
+                dy = y - (ch - 1 - pad - rad)
+            if dx * dx + dy * dy > rad * rad:
+                continue
+
+            t = (x * 0.45 + y * 0.55) / max(1.0, float(cw + ch))
+            br = int(206 - 84 * t)
+            bg = int(166 - 72 * t)
+            bb = int(96 - 48 * t)
+
+            off = (y * cw + x) * 4
+            fr, fg, fb, fa = buf[off], buf[off + 1], buf[off + 2], buf[off + 3]
+            inv = 255 - fa
+            buf[off] = (fr * fa + br * inv) // 255
+            buf[off + 1] = (fg * fa + bg * inv) // 255
+            buf[off + 2] = (fb * fa + bb * inv) // 255
+            buf[off + 3] = 255
+
+
+def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False) -> int:
+    """从客户端 ui/uld 与 ui/icon 提取真实 FF14 地图窗口、无尽古籍、任务日志雪碧图切片与图标。"""
+    sheet_slices: dict[str, list[tuple[str, tuple[int, int, int, int] | None]]] = {
+        "ui/uld/areamap_hr1.tex": [
+            ("map-window-frame.png", (9, 9, 279, 282)),
+            ("btn-map-up.png", (295, 63, 337, 105)),
+            ("btn-map-reset.png", (295, 231, 337, 273)),
+            ("btn-map-text.png", (591, 175, 633, 217)),
+        ],
+        "ui/uld/navimap_hr1.tex": [
+            ("btn-zoom-out.png", (708, 358, 740, 390)),
+            ("btn-zoom-in.png", (764, 358, 796, 390)),
+        ],
+        "ui/uld/characternote_hr1.tex": [
+            ("codex-page.png", (20, 259, 1494, 1482)),
+            ("codex-flourish-head.png", (434, 4, 1003, 203)),
+            ("codex-flourish-divider.png", (1013, 210, 1290, 251)),
+            ("codex-corner-br.png", (1497, 1221, 1763, 1487)),
+            ("codex-tab-people.png", (1013, 5, 1073, 66)),
+            ("codex-tab-lore.png", (1085, 5, 1145, 66)),
+            ("codex-tassel.png", (1501, 11, 1691, 824)),
+        ],
+        "ui/uld/journal_frame_hr1.tex": [
+            ("journal-corner-tl.png", (13, 14, 322, 178)),
+            ("journal-corner-bl.png", (13, 190, 386, 366)),
+        ],
+        "ui/uld/journal_hr1.tex": [
+            ("btn-search.png", (4, 148, 69, 212)),
+        ],
+        "ui/uld/teleport_hr1.tex": [
+            ("btn-close.png", (3, 3, 69, 69)),
+            ("crest-lanoscea.png", (2, 82, 66, 146)),
+            ("crest-shroud.png", (70, 82, 134, 146)),
+            ("crest-thanalan.png", (138, 82, 202, 146)),
+            ("crest-coerthas.png", (342, 82, 406, 146)),
+            ("crest-tural.png", (478, 82, 542, 146)),
+            ("crest-gyrabania.png", (2, 150, 66, 214)),
+            ("crest-othard.png", (70, 150, 134, 214)),
+            ("crest-first.png", (138, 150, 202, 214)),
+            ("crest-ilsabard.png", (206, 150, 270, 214)),
+            ("crest-garlemald.png", (274, 150, 338, 214)),
+            ("crest-north.png", (342, 150, 406, 214)),
+            ("crest-mordhona.png", (478, 150, 542, 214)),
+        ],
+        "ui/icon/060000/060442_hr1.tex": [("icon-pin-link.png", None)],
+        "ui/icon/060000/060453_hr1.tex": [("icon-aetheryte.png", None)],
+        "ui/icon/060000/060454_hr1.tex": [("icon-settlement.png", None)],
+        "ui/icon/071000/071201_hr1.tex": [("icon-quest-msq.png", None)],
+        "ui/icon/071000/071341_hr1.tex": [("icon-quest-plus.png", None)],
+        "ui/icon/071000/071221_hr1.tex": [("icon-quest-side.png", None)],
+    }
+    written = 0
+    for vpath, targets in sheet_slices.items():
+        pending = [t for t in targets if force or not (ui_dir / t[0]).is_file()]
+        if not pending:
+            continue
+        w, h, fmt, raw = sq.read_tex_mip0(vpath)
+        rgba = decode_rgba_pixels(w, h, fmt, raw)
+        for fname, rect in pending:
+            cw, ch, crop_buf = crop_rgba_raw(w, rgba, rect)
+            if fname == "journal-corner-tl.png":
+                isolate_corner_component(cw, ch, crop_buf, "tl")
+            elif fname == "journal-corner-bl.png":
+                isolate_corner_component(cw, ch, crop_buf, "bl")
+            elif fname == "btn-close.png":
+                backfill_gold_button_plate(cw, ch, crop_buf)
+            write_png_rgba(ui_dir / fname, cw, ch, rgba_to_scanlines(cw, ch, crop_buf))
+            written += 1
+    return written
+
+
 def read_csv_rows(csv_path: Path) -> tuple[list[str], list[list[str]]]:
     with csv_path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.reader(f)
@@ -673,9 +902,11 @@ def main() -> None:
                 (d_id, "dalmasca", d_tex, d_mrow_id, d_pin, ZONE_PEOPLE_OVERRIDES[d_id])
             )
 
-    # 3. 解码全部地图纹理至 local-assets/chronicle/maps/
+    # 3. 解码全部地图纹理与原生 FF14 UI 雪碧图切片至 local-assets/chronicle/
     if not args.skip_images:
         sq = MinimalSqPack(sqpack_dir)
+        ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
+        print(f"[ui-sprites] newly extracted={ui_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
         decoded_cnt = 0
         for tex_id, _mrow_id, vpath, (y0, y1) in texture_registry.values():
             dest = local_out / "maps" / f"{tex_id}.png"
@@ -835,7 +1066,7 @@ def main() -> None:
     }
     special_qids = {qid for qlist in special_dalmasca_quests.values() for qid in qlist}
 
-    raw_quest_meta: dict[str, tuple[str, str, int, str | None, float | None, float | None]] = {}
+    raw_quest_meta: dict[str, tuple[str, str, str, int, str | None, float | None, float | None]] = {}
     for r in q_rows_raw:
         if len(r) <= q_idx["Issuer{Location}"]:
             continue
@@ -844,6 +1075,13 @@ def main() -> None:
         qcode = r[q_idx["Id"]]
         if not qname:
             continue
+        eit_val = r[-5] if len(r) >= 6 else "1"
+        if eit_val == "3":
+            qkind = "msq"
+        elif eit_val in ("8", "10"):
+            qkind = "plus"
+        else:
+            qkind = "side"
         qlvl = int(r[q_idx["ClassJobLevel[0]"]] or "1")
         loc_id = r[q_idx["Issuer{Location}"]]
         lv_row = level_by_id.get(loc_id)
@@ -864,11 +1102,12 @@ def main() -> None:
                 yp = round(max(2.0, min(98.0, ((1024.0 + (wz + oy) * sf) / 2048.0) * 100.0)), 2)
 
         if qid in special_qids or znode:
-            raw_quest_meta[qid] = (qname, qcode, qlvl, znode, xp, yp)
+            raw_quest_meta[qid] = (qname, qcode, qkind, qlvl, znode, xp, yp)
             if znode:
                 has_dlg = 1 if qname in quest_dialogues else 0
-                is_main_or_chron = 1 if re.match(r"^(Stm|Luc|Akt|Hea|Ex|Sea|Fst|Gyr)", qcode) else 0
-                priority = has_dlg * 100 + is_main_or_chron * 50 + qlvl
+                is_msq = 1 if qkind == "msq" else 0
+                is_plus = 1 if qkind == "plus" else 0
+                priority = has_dlg * 120 + is_msq * 80 + is_plus * 45 + qlvl
                 zone_quest_candidates.setdefault(znode, []).append((priority, qid, qname, qcode, qlvl, xp, yp))
 
     selected_quest_ids: set[str] = set(special_qids & set(raw_quest_meta.keys()))
@@ -910,10 +1149,11 @@ def main() -> None:
     quest_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Quest", "Name", selected_quest_ids)
     quests_dict: dict[str, dict] = {}
     for qid in sorted(selected_quest_ids, key=int):
-        qname_zh, qcode, qlvl, znode, xp, yp = raw_quest_meta[qid]
+        qname_zh, qcode, qkind, qlvl, znode, xp, yp = raw_quest_meta[qid]
         quests_dict[qid] = {
             "id": int(qid),
             "code": qcode,
+            "kind": qkind,
             "level": qlvl,
             "zoneId": znode,
             "xPct": xp,

@@ -18,6 +18,7 @@ export const chronicleTextKeys = {
   zoomIn: 'chronicle.zoomIn',
   zoomOut: 'chronicle.zoomOut',
   resetView: 'chronicle.resetView',
+  togglePins: 'chronicle.togglePins',
   levelPrefix: 'chronicle.levelPrefix',
   placeCountUnit: 'chronicle.placeCountUnit',
   noMatches: 'chronicle.noMatches',

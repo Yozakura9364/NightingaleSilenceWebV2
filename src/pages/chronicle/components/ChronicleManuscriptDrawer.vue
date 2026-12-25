@@ -1,180 +1,155 @@
 <template>
   <aside
-    class="atlas-panel ns-scroll-area--plain"
+    class="ff14-codex"
     :aria-label="pickLocalized(activeNode.names, locale)"
   >
-    <!-- 顶部羊皮卷眉批导航（无白底色块，纯墨迹书眉） -->
-    <nav class="atlas-crumbs" :aria-label="t(chronicleTextKeys.title)">
-      <template v-for="(crumb, idx) in ancestors" :key="crumb.id">
-        <span v-if="idx > 0" class="atlas-crumbs__sep" aria-hidden="true">❧</span>
-        <button
-          type="button"
-          class="atlas-crumbs__btn"
-          :class="{ 'atlas-crumbs__btn--current': crumb.id === activeNode.id }"
-          :aria-current="crumb.id === activeNode.id ? 'page' : undefined"
-          @click="emit('selectNode', crumb.id)"
-        >
-          {{ pickLocalized(crumb.names, locale) }}
-        </button>
-      </template>
-    </nav>
+    <!-- 《无尽古籍》右上角原生红丝流苏书签与右下角藤蔓角花 -->
+    <div class="ff14-codex__tassel" aria-hidden="true"></div>
+    <div class="ff14-codex__vine-corner" aria-hidden="true"></div>
 
-    <div class="atlas-sheet">
-      <!-- 羊皮卷四角鎏金藤蔓暗纹（230020_hr1） -->
-      <div class="atlas-sheet__filigree" aria-hidden="true"></div>
-
-      <!-- 卷首大题名与古典罗盘分隔花线 -->
-      <header class="atlas-head">
-        <div class="atlas-head__row">
-          <h1 class="atlas-head__title">{{ pickLocalized(activeNode.names, locale) }}</h1>
-          <button
-            v-if="activeNode.parentId"
-            type="button"
-            class="atlas-up-btn"
-            @click="emit('selectNode', activeNode.parentId)"
-          >
-            <span aria-hidden="true">←</span>
-            <span>{{ t(chronicleTextKeys.upLevel) }}</span>
-          </button>
+    <div class="ff14-codex__scroll ns-scroll-area--plain">
+      <!-- 1. 地域纹章 + 题名 + 《无尽古籍》原生藤蔓水晶卷首花纹 -->
+      <header class="ff14-codex__head">
+        <div class="ff14-codex__titleline">
+          <img
+            v-if="crestUrl"
+            class="ff14-codex__crest"
+            :src="crestUrl"
+            alt=""
+            draggable="false"
+          />
+          <h1 class="ff14-codex__title">{{ pickLocalized(activeNode.names, locale) }}</h1>
         </div>
 
-        <svg class="atlas-head__flourish" viewBox="0 0 320 14" aria-hidden="true">
-          <line x1="2" y1="7" x2="136" y2="7" stroke="currentColor" stroke-width="0.9" opacity="0.6" />
-          <line x1="26" y1="10" x2="132" y2="10" stroke="currentColor" stroke-width="0.5" opacity="0.38" />
-          <polygon points="160,1 166,7 160,13 154,7" fill="none" stroke="currentColor" stroke-width="1.1" />
-          <circle cx="160" cy="7" r="1.8" fill="currentColor" />
-          <circle cx="145" cy="7" r="1.2" fill="currentColor" opacity="0.65" />
-          <circle cx="175" cy="7" r="1.2" fill="currentColor" opacity="0.65" />
-          <line x1="184" y1="7" x2="318" y2="7" stroke="currentColor" stroke-width="0.9" opacity="0.6" />
-          <line x1="188" y1="10" x2="294" y2="10" stroke="currentColor" stroke-width="0.5" opacity="0.38" />
-        </svg>
+        <img
+          class="ff14-codex__flourish"
+          :src="uiUrl('ui/codex-flourish-head.png')"
+          alt=""
+          draggable="false"
+        />
       </header>
 
-      <!-- 1. 下辖地区目录（古籍章目引线排版，无现代白底按钮框） -->
-      <section v-if="childNodes.length > 0" class="atlas-section">
-        <h2 class="atlas-section__heading">
-          <span class="atlas-section__nib" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.sectionSubregions) }} ({{ childNodes.length }})</span>
-          <span class="atlas-section__rule" aria-hidden="true"></span>
-        </h2>
-        <ul class="atlas-ledger">
+      <!-- 2. 世居族群（原生人物剪影徽章引领，无冗余「人种」文字标题） -->
+      <section
+        v-if="peoples.length > 0"
+        class="ff14-codex__peoples"
+        :aria-label="t(chronicleTextKeys.sectionPeoples)"
+      >
+        <img
+          class="ff14-codex__people-badge"
+          :src="uiUrl('ui/codex-tab-people.png')"
+          alt=""
+          draggable="false"
+        />
+        <button
+          v-for="person in peoples"
+          :key="person.id"
+          type="button"
+          class="ff14-codex__people-chip"
+          @click="emit('inspectPeople', person.id)"
+        >
+          {{ pickLocalized(person.names, locale) }}
+        </button>
+      </section>
+
+      <!-- 3. 风物手稿正文（无「地理」「气候」说明书填表框；未撰写时仅留一行克制占位） -->
+      <section class="ff14-codex__lore">
+        <template v-if="authoredParagraphs.length > 0">
+          <p
+            v-for="(para, idx) in authoredParagraphs"
+            :key="`${activeNode.id}-p-${idx}`"
+            class="ff14-codex__prose"
+          >
+            {{ para }}
+          </p>
+        </template>
+        <p v-else class="ff14-codex__prose ff14-codex__prose--pending">
+          {{ placeholderText }}
+        </p>
+      </section>
+
+      <!-- 4. 下属地域 / 聚落名录（原生图钉与以太水晶图标直达，无「下辖地区 (N)」冗余标题） -->
+      <section v-if="childNodes.length > 0" class="ff14-codex__block">
+        <img
+          class="ff14-codex__divider"
+          :src="uiUrl('ui/codex-flourish-divider.png')"
+          alt=""
+          draggable="false"
+        />
+        <ul class="ff14-codex__places" :aria-label="t(chronicleTextKeys.sectionSubregions)">
           <li v-for="child in childNodes" :key="child.id">
             <button
               type="button"
-              class="atlas-ledger__item"
+              class="ff14-codex__place"
               @click="emit('selectNode', child.jumpNodeId || child.id)"
             >
-              <span class="atlas-ledger__mark" aria-hidden="true">
-                {{ child.isSettlement ? '✦' : '◆' }}
-              </span>
-              <span class="atlas-ledger__name">{{ pickLocalized(child.names, locale) }}</span>
-              <span class="atlas-ledger__dots" aria-hidden="true"></span>
-              <span class="atlas-ledger__arrow" aria-hidden="true">›</span>
+              <img
+                class="ff14-codex__place-icon"
+                :src="placeIconOf(child)"
+                alt=""
+                draggable="false"
+              />
+              <span class="ff14-codex__place-name">{{ pickLocalized(child.names, locale) }}</span>
+              <span class="ff14-codex__place-dots" aria-hidden="true"></span>
+              <span class="ff14-codex__place-arrow" aria-hidden="true">›</span>
             </button>
           </li>
         </ul>
       </section>
 
-      <!-- 2. 地理与气候（手稿墨栏正文，告别并排小白框） -->
-      <section class="atlas-section">
-        <h2 class="atlas-section__heading">
-          <span class="atlas-section__nib" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.sectionGeography) }}</span>
-          <span class="atlas-section__rule" aria-hidden="true"></span>
-        </h2>
-        <p
-          class="atlas-manuscript-prose"
-          :class="{ 'atlas-manuscript-prose--pending': isGeographyPending }"
-        >
-          {{ geographyText }}
-        </p>
-      </section>
-
-      <section class="atlas-section">
-        <h2 class="atlas-section__heading">
-          <span class="atlas-section__nib" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.sectionClimate) }}</span>
-          <span class="atlas-section__rule" aria-hidden="true"></span>
-        </h2>
-        <p
-          class="atlas-manuscript-prose"
-          :class="{ 'atlas-manuscript-prose--pending': isClimatePending }"
-        >
-          {{ climateText }}
-        </p>
-      </section>
-
-      <!-- 3. 世居人种与部族（古铜火漆戳印签） -->
-      <section v-if="peoples.length > 0" class="atlas-section">
-        <h2 class="atlas-section__heading">
-          <span class="atlas-section__nib" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.sectionPeoples) }}</span>
-          <span class="atlas-section__rule" aria-hidden="true"></span>
-        </h2>
-        <div class="atlas-peoples">
-          <button
-            v-for="person in peoples"
-            :key="person.id"
-            type="button"
-            class="atlas-people-seal"
-            @click="emit('inspectPeople', person.id)"
-          >
-            <span class="atlas-people-seal__dot" aria-hidden="true">◆</span>
-            <span>{{ pickLocalized(person.names, locale) }}</span>
-          </button>
-        </div>
-        <p v-if="customsText" class="atlas-manuscript-prose">{{ customsText }}</p>
-      </section>
-
-      <!-- 4. 相关任务（古籍纪事账目，点击某条任务才展开手稿台词） -->
-      <section v-if="quests.length > 0" class="atlas-section">
-        <h2 class="atlas-section__heading">
-          <span class="atlas-section__nib" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.sectionQuests) }} ({{ quests.length }})</span>
-          <span class="atlas-section__rule" aria-hidden="true"></span>
-        </h2>
-        <ul class="atlas-quests">
+      <!-- 5. 纪事任务列表（原生主线流星 / 蓝+ / 支线! 图标自述语义，无「相关任务」标题与内部调试代码） -->
+      <section v-if="quests.length > 0" class="ff14-codex__block">
+        <img
+          class="ff14-codex__divider"
+          :src="uiUrl('ui/codex-flourish-divider.png')"
+          alt=""
+          draggable="false"
+        />
+        <ul class="ff14-codex__quests" :aria-label="t(chronicleTextKeys.sectionQuests)">
           <li
             v-for="quest in quests"
             :key="quest.id"
-            class="atlas-quest"
-            :class="{ 'atlas-quest--open': expandedQuestId === quest.id }"
+            class="ff14-codex__quest"
+            :class="{ 'ff14-codex__quest--open': expandedQuestId === quest.id }"
           >
             <button
               type="button"
-              class="atlas-quest__head"
+              class="ff14-codex__quest-head"
               :aria-expanded="expandedQuestId === quest.id"
               @click="toggleQuest(quest)"
             >
-              <span class="atlas-quest__lv">{{ formatLevel(quest.level) }}</span>
-              <strong class="atlas-quest__title">{{ pickLocalized(quest.names, locale) }}</strong>
-              <span class="atlas-quest__caret" aria-hidden="true">
-                {{ expandedQuestId === quest.id ? '−' : '+' }}
-              </span>
+              <img
+                class="ff14-codex__quest-icon"
+                :src="questIconOf(quest)"
+                alt=""
+                draggable="false"
+              />
+              <span class="ff14-codex__quest-lv">{{ formatLevel(quest.level) }}</span>
+              <strong class="ff14-codex__quest-title">
+                {{ pickLocalized(quest.names, locale) }}
+              </strong>
             </button>
 
-            <div v-if="expandedQuestId === quest.id" class="atlas-quest__detail">
-              <div class="atlas-quest__meta">
-                <span class="atlas-quest__code">{{ quest.code }}</span>
-                <button
-                  v-if="quest.zoneId && quest.xPct !== null && quest.yPct !== null"
-                  type="button"
-                  class="atlas-quest__locate"
-                  @click="emit('locateQuest', quest)"
-                >
-                  <span aria-hidden="true">✦</span>
-                  <span>{{ zoneLabel(quest.zoneId) }} · {{ t(chronicleTextKeys.locateOnMap) }}</span>
-                </button>
-              </div>
+            <div v-if="expandedQuestId === quest.id" class="ff14-codex__quest-detail">
+              <button
+                v-if="quest.zoneId && quest.xPct !== null && quest.yPct !== null"
+                type="button"
+                class="ff14-codex__locate"
+                :title="t(chronicleTextKeys.locateOnMap)"
+                @click="emit('locateQuest', quest)"
+              >
+                <img :src="uiUrl('ui/icon-pin-link.png')" alt="" draggable="false" />
+                <span>{{ zoneLabel(quest.zoneId) }}</span>
+              </button>
 
-              <div v-if="quest.dialogues.length > 0" class="atlas-quest__quotes">
+              <div v-if="quest.dialogues.length > 0" class="ff14-codex__quotes">
                 <blockquote
                   v-for="(dlg, idx) in quest.dialogues"
                   :key="`${quest.id}-q-${idx}`"
-                  class="atlas-quote"
+                  class="ff14-codex__quote"
                 >
-                  <cite class="atlas-quote__speaker">{{ dlg.speaker }}</cite>
-                  <p class="atlas-quote__line">{{ pickLocalized(dlg.lines, locale) }}</p>
+                  <cite class="ff14-codex__speaker">{{ dlg.speaker }}</cite>
+                  <p class="ff14-codex__line">{{ pickLocalized(dlg.lines, locale) }}</p>
                 </blockquote>
               </div>
             </div>
@@ -190,13 +165,14 @@ import { computed, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
-  getAncestorChain,
   getChildNodes,
+  getChronicleAssetUrl,
+  getCrestUrlForNode,
   getNodeById,
   getPeoplesForNode,
   getQuestsForNode,
   pickLocalized,
-  resolveCustomNoteField
+  resolveCustomNoteParagraphs
 } from '@/lib/chronicle/catalog'
 import type { GazetteerPlaceNode, GazetteerQuestEntry } from '@/lib/chronicle/types'
 
@@ -213,6 +189,22 @@ const emit = defineEmits<{
 
 const { t, current: locale } = useLocale()
 const expandedQuestId = ref<number | null>(null)
+
+function uiUrl(relPath: string): string {
+  return getChronicleAssetUrl(relPath)
+}
+
+function placeIconOf(node: GazetteerPlaceNode): string {
+  if (node.isSettlement) return uiUrl('ui/icon-aetheryte.png')
+  if (node.tier === 'locality') return uiUrl('ui/icon-settlement.png')
+  return uiUrl('ui/icon-pin-link.png')
+}
+
+function questIconOf(quest: GazetteerQuestEntry): string {
+  if (quest.kind === 'msq') return uiUrl('ui/icon-quest-msq.png')
+  if (quest.kind === 'plus') return uiUrl('ui/icon-quest-plus.png')
+  return uiUrl('ui/icon-quest-side.png')
+}
 
 watch(
   () => props.activeNode.id,
@@ -231,28 +223,15 @@ watch(
   { immediate: true }
 )
 
-const ancestors = computed(() => getAncestorChain(props.activeNode.id))
+const crestUrl = computed(() => getCrestUrlForNode(props.activeNode.id))
 const childNodes = computed(() => getChildNodes(props.activeNode.id))
 const peoples = computed(() => getPeoplesForNode(props.activeNode))
 const quests = computed(() => getQuestsForNode(props.activeNode))
 
 const placeholderText = computed(() => t(chronicleTextKeys.pendingNote))
-
-const geographyText = computed(() =>
-  resolveCustomNoteField(props.activeNode.id, 'geography', locale.value, placeholderText.value)
+const authoredParagraphs = computed(() =>
+  resolveCustomNoteParagraphs(props.activeNode.id, locale.value)
 )
-
-const climateText = computed(() =>
-  resolveCustomNoteField(props.activeNode.id, 'climate', locale.value, placeholderText.value)
-)
-
-const isGeographyPending = computed(() => geographyText.value === placeholderText.value)
-const isClimatePending = computed(() => climateText.value === placeholderText.value)
-
-const customsText = computed(() => {
-  const val = resolveCustomNoteField(props.activeNode.id, 'customs', locale.value, '')
-  return val || ''
-})
 
 function formatLevel(level: number): string {
   return t(chronicleTextKeys.levelPrefix).replace('{level}', String(level))
@@ -269,233 +248,202 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 </script>
 
 <style scoped>
-/* 右侧真羊皮古籍书页（FF14 原生刮制小牛皮纹 190008_hr1 + 焦褐旧化书脊阴影） */
-.atlas-panel {
+/* 右侧：复原 FF14《无尽古籍》（characternote_hr1）实体装帧羊皮书册 */
+.ff14-codex {
   position: relative;
-  width: 400px;
-  flex: 0 0 400px;
+  width: 396px;
+  flex: 0 0 396px;
   height: 100%;
-  overflow-y: auto;
-  border-left: 3px solid #6f4c23;
-  background-color: #dec79e;
-  background-image:
-    radial-gradient(ellipse at 50% 45%, rgba(246, 234, 206, 0.25) 0%, rgba(126, 82, 32, 0.34) 100%),
-    url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
-  background-size: 100% 100%, 100% auto;
-  background-repeat: no-repeat, repeat-y;
-  color: #26160a;
+  border-radius: 6px;
+  background-color: #cab38d;
+  background-image: var(--ff14-codex-page);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: #28190c;
   font-family: var(--ns-font-ui);
-  box-shadow:
-    -18px 0 48px rgba(0, 0, 0, 0.78),
-    inset 18px 0 32px rgba(56, 31, 10, 0.28),
-    inset -14px 0 28px rgba(74, 43, 14, 0.24),
-    inset 4px 0 0 rgba(28, 16, 7, 0.55),
-    inset 6px 0 0 rgba(196, 150, 80, 0.36);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(124, 80, 32, 0.62) rgba(86, 52, 18, 0.12);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
   z-index: 16;
 }
 
-.atlas-panel::-webkit-scrollbar {
-  width: 7px;
-}
-
-.atlas-panel::-webkit-scrollbar-track {
-  background: rgba(86, 52, 18, 0.12);
-}
-
-.atlas-panel::-webkit-scrollbar-thumb {
-  background: rgba(124, 80, 32, 0.58);
-  border: 1px solid rgba(236, 212, 168, 0.35);
-}
-
-.atlas-panel::-webkit-scrollbar-thumb:hover {
-  background: rgba(126, 44, 24, 0.76);
-}
-
-/* 顶部羊皮书眉路径 */
-.atlas-crumbs {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-  padding: 11px 22px 10px 26px;
-  border-bottom: 1px solid rgba(108, 70, 28, 0.38);
-  background-color: #ddc59b;
-  background-image:
-    linear-gradient(180deg, rgba(160, 114, 54, 0.22) 0%, rgba(226, 203, 163, 0.14) 100%),
-    url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
-  background-size: 100% 100%, 100% auto;
-  box-shadow:
-    inset 18px 0 28px rgba(56, 31, 10, 0.22),
-    0 3px 10px rgba(58, 34, 12, 0.16);
+.ff14-codex__tassel {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  width: 58px;
+  height: 248px;
+  background-image: var(--ff14-codex-tassel);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top right;
+  opacity: 0.9;
+  pointer-events: none;
   z-index: 4;
 }
 
-.atlas-crumbs__sep {
-  color: #88592b;
-  font-size: 11px;
-  opacity: 0.8;
-}
-
-.atlas-crumbs__btn {
-  padding: 2px 4px;
-  border: 0;
-  background: transparent;
-  color: #5e3d1c;
-  font-family: var(--ns-font-ui);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-}
-
-.atlas-crumbs__btn:hover {
-  color: #7c2012;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.atlas-crumbs__btn--current {
-  color: #6e1d11;
-  font-weight: 700;
-}
-
-.atlas-sheet {
-  position: relative;
-  margin: 14px 16px 24px 20px;
-  padding: 20px 18px 26px;
-  border: 1px solid rgba(116, 78, 34, 0.42);
-  outline: 1px solid rgba(116, 78, 34, 0.22);
-  outline-offset: -5px;
-  background: rgba(244, 228, 196, 0.18);
-  box-shadow: inset 0 0 36px rgba(122, 78, 28, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* FF14 原生鎏金藤蔓花角框（230020_hr1）锁定原比例上下贴角，长卷滚动绝不纵向拉伸 */
-.atlas-sheet__filigree {
+.ff14-codex__vine-corner {
   position: absolute;
-  inset: 3px;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.atlas-sheet__filigree::before,
-.atlas-sheet__filigree::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 112px;
-  background-image: url('https://img.nightingalesilence.com/ui/icon/230000/230020_hr1.png');
-  background-size: 100% auto;
+  right: 22px;
+  bottom: 22px;
+  width: 96px;
+  height: 96px;
+  background-image: var(--ff14-codex-corner);
+  background-size: contain;
   background-repeat: no-repeat;
-  opacity: 0.44;
+  opacity: 0.42;
   mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.atlas-sheet__filigree::before {
-  top: 0;
-  background-position: top center;
-}
-
-.atlas-sheet__filigree::after {
-  bottom: 0;
-  background-position: bottom center;
-}
-
-.atlas-head {
+/* 书页内芯滚动区（严格收束于首张羊皮纸页芯之内，不越过底部叠页书口与右侧皮革书壳） */
+.ff14-codex__scroll {
   position: relative;
+  height: calc(100% - 56px);
+  margin: 14px 28px 42px 20px;
+  padding: 14px 16px 24px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(112, 74, 32, 0.56) transparent;
+  z-index: 3;
+}
+
+.ff14-codex__scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ff14-codex__scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ff14-codex__scroll::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(108, 72, 32, 0.48);
+}
+
+.ff14-codex__scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(116, 42, 22, 0.72);
+}
+
+/* 卷首地域纹章与原生藤蔓水晶分割图 */
+.ff14-codex__head {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.atlas-head__row {
-  display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  gap: 6px;
+  padding-right: 26px;
+}
+
+.ff14-codex__titleline {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-.atlas-head__title {
+.ff14-codex__crest {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(34, 18, 6, 0.45));
+}
+
+.ff14-codex__title {
   margin: 0;
-  color: #241307;
+  color: #241407;
   font-family: var(--ns-font-ui);
-  font-size: 25px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 700;
   line-height: 1.28;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.65);
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.45);
 }
 
-.atlas-head__flourish {
-  width: 100%;
-  height: 14px;
-  color: #7d5324;
+.ff14-codex__flourish {
+  width: 236px;
+  max-width: 100%;
+  height: auto;
+  margin-top: -4px;
+  opacity: 0.78;
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
-.atlas-up-btn {
-  display: inline-flex;
+/* 世居族群徽章行 */
+.ff14-codex__peoples {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border: 1px solid rgba(114, 74, 30, 0.58);
-  background: rgba(132, 86, 34, 0.14);
-  color: #442810;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ff14-codex__people-badge {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(28, 15, 5, 0.4));
+}
+
+.ff14-codex__people-chip {
+  padding: 2px 9px;
+  border: 1px solid rgba(98, 66, 30, 0.46);
+  border-radius: 3px;
+  background: rgba(88, 56, 22, 0.09);
+  color: #2e1b0b;
   font-family: var(--ns-font-ui);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  box-shadow: inset 0 0 8px rgba(116, 74, 28, 0.18);
   cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
-.atlas-up-btn:hover {
-  border-color: #7d2214;
-  background: rgba(130, 38, 22, 0.14);
-  color: #5f160b;
+.ff14-codex__people-chip:hover {
+  border-color: #7c2516;
+  background: rgba(124, 38, 22, 0.14);
+  color: #5b1409;
 }
 
-/* 章节朱砂题眉 */
-.atlas-section {
-  position: relative;
+/* 风物手稿段落 */
+.ff14-codex__lore {
+  margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.atlas-section__heading {
+.ff14-codex__prose {
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #6d2113;
-  font-family: var(--ns-font-ui);
+  color: #2c1b0d;
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  line-height: 1.78;
 }
 
-.atlas-section__nib {
-  color: #8c301c;
-  font-size: 10px;
+.ff14-codex__prose--pending {
+  color: rgba(86, 58, 28, 0.72);
+  font-size: 12.5px;
 }
 
-.atlas-section__rule {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(118, 76, 30, 0.56) 0%, rgba(118, 76, 30, 0.06) 100%);
+/* 原生藤蔓小节分割线 */
+.ff14-codex__block {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-/* 1. 古籍章目点线名录（彻底取代白色卡片框） */
-.atlas-ledger {
+.ff14-codex__divider {
+  width: 152px;
+  height: auto;
+  align-self: center;
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 下属地域名录 */
+.ff14-codex__places {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -503,263 +451,195 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   flex-direction: column;
 }
 
-.atlas-ledger__item {
+.ff14-codex__place {
   width: 100%;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 8px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 6px;
   border: 0;
-  border-left: 2px solid transparent;
-  border-bottom: 1px dashed rgba(108, 72, 30, 0.34);
+  border-bottom: 1px dashed rgba(96, 64, 28, 0.28);
+  border-radius: 3px;
   background: transparent;
-  color: #271508;
+  color: #261608;
   font-family: var(--ns-font-ui);
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 13.5px;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
-  transition: background 0.16s ease, border-left-color 0.16s ease, padding-left 0.16s ease;
+  transition: background 0.14s ease, padding-left 0.14s ease;
 }
 
-.atlas-ledger__item:hover {
-  padding-left: 12px;
-  border-left-color: #7d2214;
-  background: linear-gradient(90deg, rgba(136, 86, 30, 0.18) 0%, rgba(136, 86, 30, 0) 95%);
-  color: #5b150a;
+.ff14-codex__place:hover {
+  padding-left: 10px;
+  background: rgba(112, 72, 26, 0.14);
+  color: #5c160b;
 }
 
-.atlas-ledger__mark {
-  color: #85301c;
-  font-size: 10px;
+.ff14-codex__place-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
 }
 
-.atlas-ledger__name {
+.ff14-codex__place-name {
   white-space: nowrap;
 }
 
-.atlas-ledger__dots {
+.ff14-codex__place-dots {
   flex: 1;
-  min-width: 16px;
-  border-bottom: 1px dotted rgba(112, 76, 34, 0.46);
-  transform: translateY(-3px);
+  min-width: 12px;
+  border-bottom: 1px dotted rgba(102, 68, 30, 0.36);
 }
 
-.atlas-ledger__arrow {
-  color: #744d22;
+.ff14-codex__place-arrow {
+  color: #6f4a20;
   font-size: 15px;
 }
 
-/* 2. 手稿墨迹正文栏（告别白色表单框） */
-.atlas-manuscript-prose {
-  margin: 0;
-  padding: 8px 12px 8px 14px;
-  border-left: 2px solid rgba(118, 72, 26, 0.62);
-  background: linear-gradient(90deg, rgba(126, 80, 28, 0.12) 0%, rgba(126, 80, 28, 0.03) 100%);
-  color: #2c1a0c;
-  font-family: var(--ns-font-ui);
-  font-size: 13.5px;
-  line-height: 1.78;
-  letter-spacing: 0.02em;
-}
-
-.atlas-manuscript-prose--pending {
-  color: #6b4e2b;
-}
-
-/* 3. 人种与部族古铜戳印签 */
-.atlas-peoples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.atlas-people-seal {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px 4px 9px;
-  border: 1px solid rgba(108, 70, 26, 0.56);
-  background: rgba(132, 86, 32, 0.13);
-  color: #2b180a;
-  font-family: var(--ns-font-ui);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 240, 210, 0.32),
-    inset 0 0 10px rgba(118, 74, 24, 0.16);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.atlas-people-seal__dot {
-  color: #7f2516;
-  font-size: 8.5px;
-}
-
-.atlas-people-seal:hover {
-  border-color: #7e2214;
-  background: rgba(128, 36, 20, 0.15);
-  color: #5a1409;
-}
-
-/* 4. 相关任务手稿纪事录 */
-.atlas-quests {
+/* 纪事任务列表（原生流星 / 蓝+ / 支线! 图标） */
+.ff14-codex__quests {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
-.atlas-quest {
-  border: 1px solid rgba(112, 74, 30, 0.38);
-  background: rgba(134, 88, 34, 0.09);
-  box-shadow: inset 0 0 14px rgba(118, 76, 28, 0.1);
+.ff14-codex__quest {
+  border-radius: 4px;
+  transition: background 0.14s ease;
 }
 
-.atlas-quest--open {
-  border-color: rgba(124, 44, 24, 0.58);
-  background: rgba(134, 88, 34, 0.15);
+.ff14-codex__quest--open {
+  background: rgba(104, 68, 26, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(106, 70, 30, 0.32);
 }
 
-.atlas-quest__head {
+.ff14-codex__quest-head {
   width: 100%;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 22px auto 1fr;
   align-items: center;
-  gap: 9px;
-  padding: 8px 11px;
+  gap: 7px;
+  padding: 5px 7px;
   border: 0;
+  border-radius: 4px;
   background: transparent;
-  color: #271609;
+  color: #261608;
   font-family: var(--ns-font-ui);
   text-align: left;
   cursor: pointer;
 }
 
-.atlas-quest__head:hover {
-  background: rgba(132, 86, 32, 0.14);
+.ff14-codex__quest-head:hover {
+  background: rgba(112, 72, 26, 0.13);
 }
 
-.atlas-quest__lv {
-  padding: 1px 6px;
-  border: 1px solid rgba(110, 72, 28, 0.52);
-  background: rgba(116, 74, 26, 0.14);
-  color: #5a3918;
+.ff14-codex__quest-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(24, 12, 4, 0.38));
+}
+
+.ff14-codex__quest-lv {
+  color: #634421;
   font-family: var(--ns-font-data);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
-.atlas-quest__title {
-  font-family: var(--ns-font-ui);
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-}
-
-.atlas-quest__caret {
-  color: #792516;
-  font-size: 15px;
+.ff14-codex__quest-title {
+  font-size: 13px;
   font-weight: 700;
 }
 
-.atlas-quest__detail {
-  padding: 10px 12px 12px;
-  border-top: 1px dashed rgba(112, 74, 30, 0.42);
-  background: rgba(245, 231, 202, 0.28);
+.ff14-codex__quest-detail {
+  padding: 6px 10px 10px 34px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.atlas-quest__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  color: #664928;
-  font-size: 11.5px;
-}
-
-.atlas-quest__code {
-  font-family: var(--ns-font-data);
-  letter-spacing: 0.02em;
-}
-
-.atlas-quest__locate {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border: 1px solid rgba(116, 74, 30, 0.56);
-  background: rgba(134, 88, 34, 0.16);
-  color: #46270e;
-  font-family: var(--ns-font-ui);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.atlas-quest__locate:hover {
-  border-color: #7d2214;
-  color: #5f150a;
-}
-
-.atlas-quest__quotes {
-  display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
 }
 
-.atlas-quote {
-  margin: 0;
-  padding: 8px 11px;
-  border-left: 2px solid #7f2617;
-  background: rgba(128, 82, 30, 0.11);
-}
-
-.atlas-quote__speaker {
-  display: block;
-  margin-bottom: 4px;
-  color: #741f12;
+.ff14-codex__locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 5px;
+  border: 1px solid rgba(104, 68, 28, 0.48);
+  border-radius: 3px;
+  background: rgba(248, 236, 212, 0.38);
+  color: #3d230d;
   font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.atlas-quote__line {
+.ff14-codex__locate img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.ff14-codex__locate:hover {
+  border-color: #7d2315;
+  color: #5d1409;
+}
+
+.ff14-codex__quotes {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ff14-codex__quote {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 2px solid rgba(122, 40, 22, 0.72);
+  background: rgba(248, 238, 216, 0.32);
+}
+
+.ff14-codex__speaker {
+  display: block;
+  margin-bottom: 2px;
+  color: #722013;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ff14-codex__line {
   margin: 0;
   color: #251508;
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  line-height: 1.72;
+  font-size: 12.5px;
+  line-height: 1.7;
   white-space: pre-line;
 }
 
 @media (max-width: 860px) {
-  .atlas-panel {
+  .ff14-codex {
     width: 100%;
     flex: 0 0 46dvh;
     height: 46dvh;
-    border-left: 0;
-    border-top: 3px solid #6f4c23;
+    border-radius: 0;
+    border-top: 2px solid #8c6836;
   }
 
-  .atlas-crumbs {
-    padding: 9px 14px;
+  .ff14-codex__tassel {
+    width: 40px;
+    height: 168px;
   }
 
-  .atlas-sheet {
-    margin: 10px 12px 18px;
-    padding: 14px 14px 20px;
+  .ff14-codex__scroll {
+    height: calc(100% - 28px);
+    margin: 8px 18px 20px 12px;
+    padding: 10px 12px 18px;
   }
 }
 </style>

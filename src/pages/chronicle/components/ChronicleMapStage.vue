@@ -1,8 +1,8 @@
 <template>
   <div
     ref="stageRef"
-    class="atlas-stage"
-    :class="{ 'atlas-stage--dragging': dragging }"
+    class="ff14-stage"
+    :class="{ 'ff14-stage--dragging': dragging }"
     role="region"
     :aria-label="nodeTitle"
     @pointerdown="onPointerDown"
@@ -11,35 +11,18 @@
     @pointercancel="onPointerUp"
     @wheel.prevent="onWheel"
   >
-    <!-- 航海罗盘方位线暗纹底衬（纯视觉装饰） -->
-    <svg class="atlas-stage__astrolabe" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.42">
-        <circle cx="400" cy="400" r="340" stroke-dasharray="3 5" />
-        <circle cx="400" cy="400" r="260" />
-        <circle cx="400" cy="400" r="165" stroke-dasharray="2 6" />
-        <line x1="0" y1="400" x2="800" y2="400" />
-        <line x1="400" y1="0" x2="400" y2="800" />
-        <line x1="60" y1="60" x2="740" y2="740" />
-        <line x1="740" y1="60" x2="60" y2="740" />
-        <line x1="0" y1="240" x2="800" y2="560" stroke-width="0.45" />
-        <line x1="0" y1="560" x2="800" y2="240" stroke-width="0.45" />
-        <line x1="240" y1="0" x2="560" y2="800" stroke-width="0.45" />
-        <line x1="560" y1="0" x2="240" y2="800" stroke-width="0.45" />
-      </g>
-    </svg>
-
-    <div v-if="imageError" class="atlas-stage__fallback" role="status">
+    <div v-if="imageError" class="ff14-stage__fallback" role="status">
       <p>{{ t(chronicleTextKeys.mapLoadFailed) }}</p>
     </div>
 
     <div
       v-else
-      class="atlas-stage__plane"
-      :class="{ 'atlas-stage__plane--smooth': smoothTransition && !dragging }"
+      class="ff14-stage__plane"
+      :class="{ 'ff14-stage__plane--smooth': smoothTransition && !dragging }"
       :style="planeStyle"
     >
       <img
-        class="atlas-stage__img"
+        class="ff14-stage__img"
         :src="mapImageUrl"
         :alt="nodeTitle"
         draggable="false"
@@ -47,72 +30,92 @@
         @error="imageError = true"
       />
 
-      <!-- 羊皮卷焦边暗角与四角古铜包角（指针穿透） -->
-      <div class="atlas-stage__patina" aria-hidden="true"></div>
-
-      <!-- 多级可点击地区与聚落火漆羊皮铭牌 -->
-      <button
-        v-for="item in pins"
-        :key="item.node.id"
-        type="button"
-        class="atlas-pin"
-        :class="{
-          'atlas-pin--major': item.node.tier === 'continent' || item.node.tier === 'region' || item.node.tier === 'zone',
-          'atlas-pin--locality': item.node.tier === 'locality',
-          'atlas-pin--settlement': item.node.isSettlement,
-          'atlas-pin--muted': !item.isPrimary,
-          'atlas-pin--selected': item.isSelected
-        }"
-        :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
-        :title="pickLocalized(item.node.names, locale)"
-        :aria-label="pickLocalized(item.node.names, locale)"
-        :aria-pressed="item.isSelected"
-        @pointerdown.stop
-        @click.stop="emit('selectNode', item.node.jumpNodeId || item.node.id)"
-      >
-        <span class="atlas-pin__wax" aria-hidden="true">
-          <span>{{ item.node.isSettlement ? '✦' : '❖' }}</span>
-        </span>
-        <span class="atlas-pin__label">{{ pickLocalized(item.node.names, locale) }}</span>
-        <span
-          v-if="childCountOf(item.node.id) > 0 && item.isPrimary"
-          class="atlas-pin__count"
+      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（橙色图钉 / 以太水晶 / 聚落屋顶 + 描边浮字，无遮图大白框、无冗余数量尾巴） -->
+      <template v-if="showLabels">
+        <button
+          v-for="item in pins"
+          :key="item.node.id"
+          type="button"
+          class="ff14-marker"
+          :class="{
+            'ff14-marker--locality': item.node.tier === 'locality',
+            'ff14-marker--aetheryte': item.node.isSettlement,
+            'ff14-marker--muted': !item.isPrimary,
+            'ff14-marker--selected': item.isSelected
+          }"
+          :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
+          :title="pickLocalized(item.node.names, locale)"
+          :aria-label="pickLocalized(item.node.names, locale)"
+          :aria-pressed="item.isSelected"
+          @pointerdown.stop
+          @click.stop="emit('selectNode', item.node.jumpNodeId || item.node.id)"
         >
-          {{ childCountOf(item.node.id) }}
-        </span>
-      </button>
+          <img
+            class="ff14-marker__icon"
+            :src="markerIconOf(item.node)"
+            alt=""
+            draggable="false"
+          />
+          <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
+        </button>
+      </template>
     </div>
 
-    <!-- 左下角古铜星盘缩放尺 -->
-    <div class="atlas-stage__controls" @pointerdown.stop>
+    <!-- 左上角竖排：FF14 AreaMap 原生鎏金方形工具列（[↑]上层地图 / [+] / [−] / [□]复位 / [T]显隐地名，纯图标零多余文字） -->
+    <div class="ff14-maptools" @pointerdown.stop>
       <button
         type="button"
-        class="atlas-ctrl-btn"
-        :disabled="transform.scale <= CHRONICLE_MIN_SCALE"
-        :title="t(chronicleTextKeys.zoomOut)"
-        :aria-label="t(chronicleTextKeys.zoomOut)"
-        @click="stepZoom(1 / 1.35)"
+        class="ff14-toolbtn"
+        :disabled="!activeNode.parentId"
+        :title="t(chronicleTextKeys.upLevel)"
+        :aria-label="t(chronicleTextKeys.upLevel)"
+        @click="activeNode.parentId && emit('selectNode', activeNode.parentId)"
       >
-        <span aria-hidden="true">−</span>
+        <img :src="uiUrl('ui/btn-map-up.png')" alt="" draggable="false" />
       </button>
+
       <button
         type="button"
-        class="atlas-ctrl-btn atlas-ctrl-btn--readout"
-        :title="t(chronicleTextKeys.resetView)"
-        :aria-label="t(chronicleTextKeys.resetView)"
-        @click="applyNodeCamera(false)"
-      >
-        {{ Math.round(transform.scale * 100) }}%
-      </button>
-      <button
-        type="button"
-        class="atlas-ctrl-btn"
+        class="ff14-toolbtn ff14-toolbtn--zoom"
         :disabled="transform.scale >= CHRONICLE_MAX_SCALE"
         :title="t(chronicleTextKeys.zoomIn)"
         :aria-label="t(chronicleTextKeys.zoomIn)"
         @click="stepZoom(1.35)"
       >
-        <span aria-hidden="true">+</span>
+        <img :src="uiUrl('ui/btn-zoom-in.png')" alt="" draggable="false" />
+      </button>
+
+      <button
+        type="button"
+        class="ff14-toolbtn ff14-toolbtn--zoom"
+        :disabled="transform.scale <= CHRONICLE_MIN_SCALE"
+        :title="t(chronicleTextKeys.zoomOut)"
+        :aria-label="t(chronicleTextKeys.zoomOut)"
+        @click="stepZoom(1 / 1.35)"
+      >
+        <img :src="uiUrl('ui/btn-zoom-out.png')" alt="" draggable="false" />
+      </button>
+
+      <button
+        type="button"
+        class="ff14-toolbtn"
+        :title="t(chronicleTextKeys.resetView)"
+        :aria-label="t(chronicleTextKeys.resetView)"
+        @click="applyNodeCamera(false)"
+      >
+        <img :src="uiUrl('ui/btn-map-reset.png')" alt="" draggable="false" />
+      </button>
+
+      <button
+        type="button"
+        class="ff14-toolbtn"
+        :class="{ 'ff14-toolbtn--off': !showLabels }"
+        :aria-pressed="showLabels"
+        :title="t(chronicleTextKeys.togglePins)"
+        :aria-label="t(chronicleTextKeys.togglePins)"
+        @click="showLabels = !showLabels"
+      >
+        <img :src="uiUrl('ui/btn-map-text.png')" alt="" draggable="false" />
       </button>
     </div>
   </div>
@@ -123,7 +126,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
-  getChildNodes,
   getChronicleAssetUrl,
   pickLocalized,
   type MapPinRenderItem
@@ -157,11 +159,22 @@ const transform = ref<ViewportTransform>({ scale: 1, tx: 0, ty: 0 })
 const dragging = ref(false)
 const smoothTransition = ref(false)
 const imageError = ref(false)
+const showLabels = ref(true)
 const userAdjustedCamera = ref(false)
 
 let pointerStartX = 0
 let pointerStartY = 0
 let resizeObserver: ResizeObserver | null = null
+
+function uiUrl(relPath: string): string {
+  return getChronicleAssetUrl(relPath)
+}
+
+function markerIconOf(node: GazetteerPlaceNode): string {
+  if (node.isSettlement) return uiUrl('ui/icon-aetheryte.png')
+  if (node.tier === 'locality') return uiUrl('ui/icon-settlement.png')
+  return uiUrl('ui/icon-pin-link.png')
+}
 
 const nodeTitle = computed(() => pickLocalized(props.activeNode.names, locale.value))
 const mapImageUrl = computed(() => getChronicleAssetUrl(props.mapTexture.file))
@@ -172,7 +185,7 @@ const fittedPlane = computed(() =>
     props.mapTexture.height,
     stageSize.value.width,
     stageSize.value.height,
-    28
+    14
   )
 )
 
@@ -180,12 +193,8 @@ const planeStyle = computed(() => ({
   width: `${fittedPlane.value.width}px`,
   height: `${fittedPlane.value.height}px`,
   transform: `translate3d(${transform.value.tx}px, ${transform.value.ty}px, 0) scale(${transform.value.scale})`,
-  '--inv-scale': String(1 / Math.pow(transform.value.scale, 0.84))
+  '--inv-scale': String(1 / Math.pow(transform.value.scale, 0.85))
 }))
-
-function childCountOf(nodeId: string): number {
-  return getChildNodes(nodeId).length
-}
 
 function measureStage() {
   const el = stageRef.value
@@ -352,8 +361,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* 探险家博物手稿羊皮案台底衬（使用 FF14 原生博物手绘羊皮纸 193743_hr1 压暗做旧） */
-.atlas-stage {
+/* AreaMap 窗口内羊皮海图舞台 */
+.ff14-stage {
   position: absolute;
   inset: 0;
   display: grid;
@@ -362,278 +371,227 @@ onBeforeUnmount(() => {
   cursor: grab;
   user-select: none;
   touch-action: none;
-  background-color: #26190f;
-  background-image:
-    radial-gradient(ellipse at 50% 50%, rgba(56, 37, 20, 0.34) 0%, rgba(18, 11, 6, 0.88) 84%),
-    url('https://img.nightingalesilence.com/ui/icon/193000/193743_hr1.png');
-  background-size: 100% 100%, cover;
-  background-position: center, center;
-  box-shadow: inset 0 0 90px rgba(8, 4, 2, 0.88);
+  background:
+    radial-gradient(ellipse at 50% 50%, #33271a 0%, #1b140d 82%);
+  box-shadow: inset 0 0 64px rgba(6, 4, 2, 0.88);
 }
 
-.atlas-stage--dragging {
+.ff14-stage--dragging {
   cursor: grabbing;
 }
 
-.atlas-stage__astrolabe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: #c59b58;
-  opacity: 0.28;
-  pointer-events: none;
-}
-
-/* 裱装古海图画芯与双层古铜木框 */
-.atlas-stage__plane {
+.ff14-stage__plane {
   position: relative;
   transform-origin: center center;
   will-change: transform;
-  border: 2px solid #9d753b;
-  outline: 1px solid rgba(235, 196, 128, 0.32);
-  outline-offset: -6px;
+  border: 1px solid rgba(188, 148, 82, 0.55);
   box-shadow:
-    0 28px 76px rgba(5, 3, 1, 0.88),
-    0 0 0 6px #23160c,
-    0 0 0 8px #7b592c,
-    0 0 42px rgba(0, 0, 0, 0.72);
-  background: #2c1e12;
+    0 18px 56px rgba(0, 0, 0, 0.82),
+    inset 0 0 36px rgba(48, 28, 10, 0.42);
+  background: #cbb68e;
 }
 
-.atlas-stage__plane--smooth {
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+.ff14-stage__plane--smooth {
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.atlas-stage__img {
+.ff14-stage__img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: fill;
   pointer-events: none;
-  filter: sepia(0.12) contrast(1.03) saturate(0.96);
 }
 
-.atlas-stage__patina {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 48px rgba(48, 26, 9, 0.56),
-    inset 0 0 12px rgba(30, 16, 5, 0.65);
-  z-index: 2;
-}
-
-.atlas-stage__fallback {
-  max-width: 460px;
-  padding: 22px 26px;
-  border: 1px solid #9e753b;
-  background-color: #ead7b4;
-  background-image: url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
-  background-size: cover;
-  color: #2d1b0d;
-  font-size: 13.5px;
+.ff14-stage__fallback {
+  max-width: 440px;
+  padding: 20px 24px;
+  border: 1px solid rgba(188, 148, 82, 0.6);
+  border-radius: 6px;
+  background: rgba(30, 22, 15, 0.94);
+  color: #ebd9ba;
+  font-size: 13px;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
   z-index: 5;
 }
 
-/* 古典火漆羊皮卷铭牌（告别扁平白卡片与红圆气泡） */
-.atlas-pin {
+/* 1:1 复原 FF14 AreaMap 游戏内地图跳转锚点与聚落描边浮字（不遮挡手绘底图） */
+.ff14-marker {
   position: absolute;
   transform: translate(-50%, -50%) scale(var(--inv-scale, 1));
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 11px 4px 7px;
-  border: 1px solid #5a3b18;
-  background-color: #ead6b0;
-  background-image:
-    linear-gradient(180deg, rgba(248, 236, 208, 0.45) 0%, rgba(212, 182, 132, 0.58) 100%),
-    url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
-  background-size: 100% 100%, 220px auto;
-  color: #271609;
+  gap: 3px;
+  padding: 2px 7px 2px 3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff5d8;
   font-family: var(--ns-font-ui);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 244, 218, 0.55),
-    inset 0 0 10px rgba(124, 78, 26, 0.34),
-    0 4px 14px rgba(10, 5, 2, 0.76),
-    0 0 0 1px rgba(28, 16, 7, 0.65);
   cursor: pointer;
   transition:
-    transform 0.16s ease,
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    opacity 0.16s ease;
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    opacity 0.14s ease;
   z-index: 5;
 }
 
-.atlas-pin--major {
-  padding: 5px 12px 5px 8px;
-  font-size: 13.5px;
+.ff14-marker__icon {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.92));
+  transition: transform 0.14s ease;
 }
 
-.atlas-pin--locality {
-  padding: 3px 9px 3px 6px;
+/* FF14 地图经典多向深墨描边光晕字：任何浅云或深林底色上均清晰锐利 */
+.ff14-marker__text {
+  text-shadow:
+    -1px -1px 0 #1b1007,
+    1px -1px 0 #1b1007,
+    -1px 1px 0 #1b1007,
+    1px 1px 0 #1b1007,
+    0 -1.5px 0 #1b1007,
+    0 1.5px 0 #1b1007,
+    -1.5px 0 0 #1b1007,
+    1.5px 0 0 #1b1007,
+    0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.ff14-marker--locality {
   font-size: 12px;
+  color: #f3efe4;
 }
 
-.atlas-pin--muted {
-  opacity: 0.64;
+.ff14-marker--locality .ff14-marker__icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+
+.ff14-marker--aetheryte {
+  color: #e9fbff;
+}
+
+.ff14-marker--aetheryte .ff14-marker__icon {
+  width: 23px;
+  height: 23px;
+  flex-basis: 23px;
+}
+
+.ff14-marker--muted {
+  opacity: 0.62;
   z-index: 3;
 }
 
-.atlas-pin:hover {
+.ff14-marker:hover {
   opacity: 1;
-  border-color: #99301e;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 248, 230, 0.78),
-    inset 0 0 12px rgba(150, 96, 32, 0.36),
-    0 6px 18px rgba(0, 0, 0, 0.82),
-    0 0 0 2px rgba(214, 166, 84, 0.55);
-  z-index: 9;
-}
-
-/* 火漆印章纹章点 */
-.atlas-pin__wax {
-  width: 17px;
-  height: 17px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(244, 206, 138, 0.65);
-  background: radial-gradient(circle at 35% 32%, #9e3120 0%, #63180e 85%);
-  color: #f9e4bc;
-  font-size: 9px;
-  line-height: 1;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 226, 180, 0.4),
-    0 1px 3px rgba(26, 11, 5, 0.6);
-}
-
-.atlas-pin--settlement .atlas-pin__wax {
-  background: radial-gradient(circle at 35% 32%, #2c6d85 0%, #174052 85%);
-}
-
-.atlas-pin__label {
-  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.65);
-}
-
-/* 镌刻竖线计数（替代原先突兀的红色圆气泡） */
-.atlas-pin__count {
-  margin-left: 3px;
-  padding-left: 7px;
-  border-left: 1px solid rgba(114, 76, 30, 0.46);
-  color: #742214;
-  font-family: var(--ns-font-data);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* 当前选中态：伊修加德深绯火漆金箔铭牌 */
-.atlas-pin--selected {
-  opacity: 1;
-  border-color: #e6bc70;
-  background-image: linear-gradient(180deg, #782217 0%, #4d130b 100%);
-  color: #fbf0d8;
-  box-shadow:
-    inset 0 0 0 1px rgba(245, 206, 134, 0.45),
-    0 0 0 2px rgba(34, 15, 8, 0.85),
-    0 0 0 4px rgba(214, 166, 82, 0.48),
-    0 6px 20px rgba(0, 0, 0, 0.85);
+  border-color: rgba(226, 186, 110, 0.72);
+  background: rgba(24, 17, 11, 0.74);
+  color: #ffe294;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
   z-index: 10;
 }
 
-.atlas-pin--selected .atlas-pin__label {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+.ff14-marker:hover .ff14-marker__icon {
+  transform: scale(1.12);
 }
 
-.atlas-pin--selected .atlas-pin__wax {
-  background: radial-gradient(circle at 35% 32%, #dfb160 0%, #996c25 85%);
-  color: #361509;
-}
-
-.atlas-pin--selected .atlas-pin__count {
-  border-left-color: rgba(245, 208, 142, 0.4);
-  color: #f6d594;
-}
-
-/* 左下角古铜缩放尺 */
-.atlas-stage__controls {
-  position: absolute;
-  left: 18px;
-  bottom: 18px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #9d753b;
-  background: linear-gradient(180deg, rgba(39, 25, 15, 0.95) 0%, rgba(23, 14, 8, 0.96) 100%);
+.ff14-marker--selected {
+  opacity: 1;
+  border-color: #f0c56d;
+  background: rgba(48, 22, 12, 0.84);
+  color: #ffe69e;
   box-shadow:
-    inset 0 1px 0 rgba(238, 198, 130, 0.24),
-    0 6px 20px rgba(0, 0, 0, 0.72);
-  z-index: 12;
+    0 0 0 1px rgba(246, 208, 130, 0.36),
+    0 4px 14px rgba(0, 0, 0, 0.82);
+  z-index: 11;
 }
 
-.atlas-ctrl-btn {
-  height: 32px;
-  min-width: 32px;
-  padding: 0 9px;
+/* 左上角 FF14 AreaMap 原生竖排鎏金工具按钮列 */
+.ff14-maptools {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 16;
+}
+
+.ff14-toolbtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 0;
-  border-right: 1px solid rgba(176, 134, 72, 0.32);
   background: transparent;
-  color: #ebd7b3;
-  font-family: var(--ns-font-data);
-  font-size: 14px;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
   cursor: pointer;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.82));
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.14s ease;
 }
 
-.atlas-ctrl-btn:last-child {
-  border-right: 0;
+.ff14-toolbtn img {
+  width: 34px;
+  height: 34px;
+  display: block;
+  object-fit: contain;
 }
 
-.atlas-ctrl-btn--readout {
-  min-width: 58px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: #d8be92;
+/* navimap_hr1 [+] / [−] 为紧边切图，缩至 27px 与带原生外阴影边距的 34px areamap 金钮完全等宽对齐 */
+.ff14-toolbtn--zoom img {
+  width: 27px;
+  height: 27px;
 }
 
-.atlas-ctrl-btn:hover:not(:disabled) {
-  background: rgba(204, 158, 86, 0.18);
-  color: #fff5e0;
+.ff14-toolbtn:hover:not(:disabled) {
+  transform: scale(1.06);
+  filter: brightness(1.15) drop-shadow(0 3px 7px rgba(0, 0, 0, 0.9));
 }
 
-.atlas-ctrl-btn:disabled {
-  opacity: 0.36;
+.ff14-toolbtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.ff14-toolbtn:disabled {
+  opacity: 0.35;
+  filter: grayscale(0.45) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
   cursor: not-allowed;
 }
 
+.ff14-toolbtn--off {
+  opacity: 0.58;
+}
+
 @media (max-width: 860px) {
-  .atlas-pin {
+  .ff14-maptools {
+    top: 8px;
+    left: 8px;
     gap: 4px;
-    padding: 2.5px 7px 2.5px 5px;
-    font-size: 11px;
   }
 
-  .atlas-pin--major {
-    padding: 3px 8px 3px 5px;
+  .ff14-toolbtn,
+  .ff14-toolbtn img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ff14-marker {
     font-size: 11.5px;
+    padding: 1px 5px 1px 2px;
   }
 
-  .atlas-pin__wax {
-    width: 14px;
-    height: 14px;
-    font-size: 8px;
-  }
-
-  .atlas-pin__count {
-    padding-left: 5px;
-    font-size: 10px;
+  .ff14-marker__icon {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
   }
 }
 </style>

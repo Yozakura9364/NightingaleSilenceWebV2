@@ -1,118 +1,132 @@
 <template>
   <div
     v-if="open"
-    class="atlas-index-backdrop"
+    class="ff14-modal-mask"
     role="dialog"
     aria-modal="true"
     :aria-label="t(chronicleTextKeys.openIndex)"
     @click.self="emit('close')"
   >
-    <section class="atlas-index">
-      <div class="atlas-index__filigree" aria-hidden="true"></div>
+    <section class="ff14-modal">
+      <!-- 《无尽古籍》同系墨线藤蔓压角暗纹，不遮挡列表文字 -->
+      <img
+        class="ff14-modal__vine ff14-modal__vine--br"
+        :src="uiUrl('ui/codex-corner-br.png')"
+        alt=""
+        draggable="false"
+      />
 
-      <header class="atlas-index__head">
-        <strong class="atlas-index__title">
-          <span class="atlas-index__nib" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.openIndex) }}</span>
-        </strong>
+      <!-- 极简顶栏：左侧原生图标分类切页，右侧原生鎏金 [✕] 关闭按钮 -->
+      <header class="ff14-modal__bar">
+        <nav class="ff14-modal__tabs" role="tablist">
+          <button
+            v-for="tab in tabs"
+            :key="tab.id"
+            type="button"
+            role="tab"
+            class="ff14-modal__tab"
+            :class="{ 'ff14-modal__tab--active': activeTab === tab.id }"
+            :aria-selected="activeTab === tab.id"
+            @click="activeTab = tab.id"
+          >
+            <img :src="tab.icon" alt="" draggable="false" />
+            <span>{{ tab.label }}</span>
+          </button>
+        </nav>
+
         <button
           type="button"
-          class="atlas-index__close"
+          class="ff14-modal__close"
           :title="t(chronicleTextKeys.closePanel)"
           :aria-label="t(chronicleTextKeys.closePanel)"
           @click="emit('close')"
         >
-          {{ t(chronicleTextKeys.closePanel) }}
+          <img :src="uiUrl('ui/btn-close.png')" alt="" draggable="false" />
         </button>
       </header>
 
-      <div class="atlas-index__search">
+      <!-- 放大镜图标即语义，不再附加冗长文字引导 placeholder -->
+      <div class="ff14-modal__search">
+        <img
+          class="ff14-modal__search-icon"
+          :src="uiUrl('ui/btn-search.png')"
+          alt=""
+          draggable="false"
+        />
         <input
           v-model="query"
           type="search"
-          class="atlas-index__input"
-          :placeholder="t(chronicleTextKeys.searchPlaceholder)"
+          class="ff14-modal__input"
           :aria-label="t(chronicleTextKeys.searchPlaceholder)"
         />
       </div>
 
-      <nav class="atlas-index__tabs" role="tablist">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          type="button"
-          role="tab"
-          class="atlas-index__tab"
-          :class="{ 'atlas-index__tab--active': activeTab === tab.id }"
-          :aria-selected="activeTab === tab.id"
-          @click="activeTab = tab.id"
-        >
-          <span>{{ tab.label }}</span>
-          <small>{{ tab.count }}</small>
-        </button>
-      </nav>
-
-      <div class="atlas-index__body ns-scroll-area--plain">
-        <!-- 1. 地域索引 -->
+      <div class="ff14-modal__body ns-scroll-area--plain">
+        <!-- 1. 地域 -->
         <template v-if="activeTab === 'places'">
-          <p v-if="results.places.length === 0" class="atlas-index__empty">
+          <p v-if="results.places.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
-          <ul v-else class="atlas-index__list">
+          <ul v-else class="ff14-modal__list">
             <li v-for="place in results.places" :key="place.id">
               <button
                 type="button"
-                class="atlas-index__place-row"
+                class="ff14-modal__row"
                 @click="onPickPlace(place)"
               >
-                <span class="atlas-index__crest" aria-hidden="true">
-                  {{ place.isSettlement ? '✦' : '◆' }}
-                </span>
-                <strong class="atlas-index__main">
+                <img
+                  class="ff14-modal__row-icon"
+                  :src="placeIconOf(place)"
+                  alt=""
+                  draggable="false"
+                />
+                <strong class="ff14-modal__main">
                   {{ pickLocalized(place.names, locale) }}
                 </strong>
-                <small class="atlas-index__trail">{{ parentTrailOf(place) }}</small>
+                <small class="ff14-modal__trail">{{ parentTrailOf(place) }}</small>
               </button>
             </li>
           </ul>
         </template>
 
-        <!-- 2. 人种与部族栖息地索引 -->
+        <!-- 2. 人种与栖息地域 -->
         <template v-else-if="activeTab === 'peoples'">
-          <p v-if="results.peoples.length === 0" class="atlas-index__empty">
+          <p v-if="results.peoples.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
-          <ul v-else class="atlas-index__list">
+          <ul v-else class="ff14-modal__list">
             <li
               v-for="person in results.peoples"
               :key="person.id"
-              class="atlas-index__people-card"
+              class="ff14-modal__people"
             >
               <button
                 type="button"
-                class="atlas-index__people-head"
+                class="ff14-modal__people-head"
                 :aria-expanded="isPeopleExpanded(person.id)"
                 @click="togglePeople(person.id)"
               >
-                <span class="atlas-index__crest" aria-hidden="true">◆</span>
-                <strong class="atlas-index__main">
+                <img
+                  class="ff14-modal__row-icon"
+                  :src="uiUrl('ui/codex-tab-people.png')"
+                  alt=""
+                  draggable="false"
+                />
+                <strong class="ff14-modal__main">
                   {{ pickLocalized(person.names, locale) }}
                 </strong>
-                <small class="atlas-index__count">
-                  {{ formatPlaceCount(placesOfPeople(person.id).length) }}
+                <small class="ff14-modal__trail">
+                  {{ placesOfPeople(person.id).length }}
                 </small>
-                <span class="atlas-index__caret" aria-hidden="true">
-                  {{ isPeopleExpanded(person.id) ? '−' : '+' }}
-                </span>
               </button>
 
               <div
                 v-if="isPeopleExpanded(person.id)"
-                class="atlas-index__habitats"
+                class="ff14-modal__habitats"
               >
                 <p
                   v-if="placesOfPeople(person.id).length === 0"
-                  class="atlas-index__habitat-empty"
+                  class="ff14-modal__habitat-empty"
                 >
                   {{ t(chronicleTextKeys.noMatches) }}
                 </p>
@@ -120,10 +134,10 @@
                   v-for="habitat in placesOfPeople(person.id)"
                   :key="`${person.id}-${habitat.id}`"
                   type="button"
-                  class="atlas-index__habitat-chip"
+                  class="ff14-modal__habitat"
                   @click="onPickPlace(habitat)"
                 >
-                  <span aria-hidden="true">{{ habitat.isSettlement ? '✦' : '◆' }}</span>
+                  <img :src="placeIconOf(habitat)" alt="" draggable="false" />
                   <span>{{ pickLocalized(habitat.names, locale) }}</span>
                 </button>
               </div>
@@ -131,25 +145,31 @@
           </ul>
         </template>
 
-        <!-- 3. 相关任务索引 -->
+        <!-- 3. 任务 -->
         <template v-else>
-          <p v-if="results.quests.length === 0" class="atlas-index__empty">
+          <p v-if="results.quests.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
-          <ul v-else class="atlas-index__list">
+          <ul v-else class="ff14-modal__list">
             <li v-for="quest in results.quests" :key="quest.id">
               <button
                 type="button"
-                class="atlas-index__quest-row"
+                class="ff14-modal__quest-row"
                 :disabled="!quest.zoneId"
                 @click="onPickQuest(quest)"
               >
-                <span class="atlas-index__lv">{{ formatLevel(quest.level) }}</span>
-                <strong class="atlas-index__main">
+                <img
+                  class="ff14-modal__row-icon"
+                  :src="questIconOf(quest)"
+                  alt=""
+                  draggable="false"
+                />
+                <span class="ff14-modal__lv">{{ formatLevel(quest.level) }}</span>
+                <strong class="ff14-modal__main">
                   {{ pickLocalized(quest.names, locale) }}
                 </strong>
-                <small class="atlas-index__trail">
-                  {{ quest.zoneId ? zoneNameOf(quest.zoneId) : quest.code }}
+                <small class="ff14-modal__trail">
+                  {{ quest.zoneId ? zoneNameOf(quest.zoneId) : '' }}
                 </small>
               </button>
             </li>
@@ -166,6 +186,7 @@ import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
   getAncestorChain,
+  getChronicleAssetUrl,
   getNodeById,
   getPlacesForPeople,
   pickLocalized,
@@ -191,6 +212,22 @@ const query = ref('')
 const activeTab = ref<IndexTabId>('places')
 const expandedPeopleId = ref<string | null>(null)
 
+function uiUrl(relPath: string): string {
+  return getChronicleAssetUrl(relPath)
+}
+
+function placeIconOf(node: GazetteerPlaceNode): string {
+  if (node.isSettlement) return uiUrl('ui/icon-aetheryte.png')
+  if (node.tier === 'locality') return uiUrl('ui/icon-settlement.png')
+  return uiUrl('ui/icon-pin-link.png')
+}
+
+function questIconOf(quest: GazetteerQuestEntry): string {
+  if (quest.kind === 'msq') return uiUrl('ui/icon-quest-msq.png')
+  if (quest.kind === 'plus') return uiUrl('ui/icon-quest-plus.png')
+  return uiUrl('ui/icon-quest-side.png')
+}
+
 watch(
   () => [props.open, props.focusedPeopleId] as const,
   ([isOpen, peopleId]) => {
@@ -210,17 +247,17 @@ const tabs = computed(() => [
   {
     id: 'places' as const,
     label: t(chronicleTextKeys.tabPlaces),
-    count: results.value.places.length
+    icon: uiUrl('ui/icon-pin-link.png')
   },
   {
     id: 'peoples' as const,
     label: t(chronicleTextKeys.tabPeoples),
-    count: results.value.peoples.length
+    icon: uiUrl('ui/codex-tab-people.png')
   },
   {
     id: 'quests' as const,
     label: t(chronicleTextKeys.tabQuests),
-    count: results.value.quests.length
+    icon: uiUrl('ui/icon-quest-msq.png')
   }
 ])
 
@@ -230,7 +267,7 @@ function parentTrailOf(node: GazetteerPlaceNode): string {
   return chain
     .slice(0, -1)
     .map((item) => pickLocalized(item.names, locale.value))
-    .join(' ❧ ')
+    .join(' › ')
 }
 
 function placesOfPeople(peopleId: string): GazetteerPlaceNode[] {
@@ -254,10 +291,6 @@ function formatLevel(level: number): string {
   return t(chronicleTextKeys.levelPrefix).replace('{level}', String(level))
 }
 
-function formatPlaceCount(count: number): string {
-  return t(chronicleTextKeys.placeCountUnit).replace('{count}', String(count))
-}
-
 function onPickPlace(node: GazetteerPlaceNode) {
   emit('selectNode', node.jumpNodeId || node.id)
   emit('close')
@@ -270,358 +303,342 @@ function onPickQuest(quest: GazetteerQuestEntry) {
 </script>
 
 <style scoped>
-.atlas-index-backdrop {
+.ff14-modal-mask {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(10, 6, 3, 0.78);
+  background: rgba(8, 5, 3, 0.76);
   z-index: 40;
 }
 
-/* 羊皮典籍总目弹窗（190008_hr1 真羊皮肌理 + 230020_hr1 鎏金花角 + 古铜皮革镶框） */
-.atlas-index {
+/* 复原 FF14 任务日志（journal_frame_hr1）铜雕羊皮窗口 */
+.ff14-modal {
   position: relative;
-  width: min(700px, 100%);
-  max-height: min(650px, 84dvh);
+  width: min(660px, 100%);
+  max-height: min(620px, 84dvh);
   display: flex;
   flex-direction: column;
-  border: 2px solid #966e35;
-  outline: 1px solid rgba(112, 74, 30, 0.45);
-  outline-offset: -7px;
-  background-color: #dec79e;
+  border: 2px solid #a88347;
+  border-radius: 6px;
+  background-color: #d8c29b;
   background-image:
-    radial-gradient(ellipse at 50% 48%, rgba(247, 236, 210, 0.28) 0%, rgba(122, 78, 28, 0.34) 100%),
+    radial-gradient(ellipse at 50% 48%, rgba(247, 236, 210, 0.28) 0%, rgba(118, 76, 28, 0.34) 100%),
     url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
   background-size: 100% 100%, cover;
   color: #251508;
   font-family: var(--ns-font-ui);
   box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.88),
-    0 0 0 6px #23150b,
-    0 0 0 8px #745327,
-    inset 0 0 42px rgba(96, 58, 20, 0.32);
-}
-
-.atlas-index__filigree {
-  position: absolute;
-  inset: 8px;
-  pointer-events: none;
+    0 24px 72px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 32px rgba(88, 54, 18, 0.28);
   overflow: hidden;
 }
 
-.atlas-index__filigree::before,
-.atlas-index__filigree::after {
-  content: '';
+.ff14-modal__vine {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 150px;
-  background-image: url('https://img.nightingalesilence.com/ui/icon/230000/230020_hr1.png');
-  background-size: 100% auto;
-  background-repeat: no-repeat;
-  opacity: 0.45;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ff14-modal__vine--br {
+  right: 12px;
+  bottom: 10px;
+  width: 112px;
+  height: 112px;
+  transform: scaleX(-1);
+  opacity: 0.34;
   mix-blend-mode: multiply;
 }
 
-.atlas-index__filigree::before {
-  top: 0;
-  background-position: top center;
-}
-
-.atlas-index__filigree::after {
-  bottom: 0;
-  background-position: bottom center;
-}
-
-.atlas-index__head {
+/* FF14 烟熏黑金窗口顶栏 */
+.ff14-modal__bar {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 22px 12px;
-  border-bottom: 1px solid rgba(112, 74, 30, 0.38);
+  padding: 6px 10px 6px 14px;
+  background: linear-gradient(180deg, #3a3530 0%, #221f1c 62%, #191614 100%);
+  border-bottom: 1px solid #9d783f;
+  z-index: 4;
 }
 
-.atlas-index__title {
+.ff14-modal__tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ff14-modal__tab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--ns-font-ui);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: #241307;
-}
-
-.atlas-index__nib {
-  color: #7e2315;
-  font-size: 13px;
-}
-
-.atlas-index__close {
-  padding: 4px 12px;
-  border: 1px solid rgba(112, 74, 30, 0.58);
-  background: rgba(132, 86, 34, 0.16);
-  color: #42260f;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 8px;
+  border: 1px solid rgba(178, 142, 82, 0.38);
+  border-radius: 4px;
+  background: rgba(18, 15, 12, 0.6);
+  color: #c8bca6;
   font-family: var(--ns-font-ui);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ff14-modal__tab img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.ff14-modal__tab:hover {
+  color: #fff3d8;
+}
+
+.ff14-modal__tab--active {
+  border-color: rgba(232, 190, 114, 0.8);
+  background: linear-gradient(180deg, #6d532d 0%, #443219 100%);
+  color: #fff5dc;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 184, 0.35);
+}
+
+.ff14-modal__close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
-.atlas-index__close:hover {
-  border-color: #7e2214;
-  background: rgba(128, 36, 20, 0.16);
-  color: #5b1409;
+.ff14-modal__close img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
 }
 
-.atlas-index__search {
+.ff14-modal__close:hover {
+  filter: brightness(1.14);
+}
+
+/* 极简搜索框 */
+.ff14-modal__search {
   position: relative;
-  padding: 12px 22px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 18px 8px;
+  padding: 0 10px 0 8px;
+  height: 34px;
+  border: 1px solid rgba(108, 70, 28, 0.55);
+  border-radius: 4px;
+  background: rgba(250, 240, 218, 0.58);
+  box-shadow: inset 0 1px 4px rgba(72, 42, 14, 0.18);
+  z-index: 3;
 }
 
-.atlas-index__input {
-  width: 100%;
-  height: 36px;
-  padding: 0 13px;
-  border: 1px solid rgba(110, 72, 28, 0.58);
-  background: rgba(247, 235, 208, 0.52);
+.ff14-modal__search-icon {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  object-fit: contain;
+}
+
+.ff14-modal__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
   color: #231407;
   font-family: var(--ns-font-ui);
   font-size: 13.5px;
-  box-shadow: inset 0 1px 4px rgba(86, 52, 18, 0.18);
 }
 
-.atlas-index__input::placeholder {
-  color: #6f5230;
+.ff14-modal__input:focus {
+  outline: none;
 }
 
-.atlas-index__input:focus {
-  outline: 1px solid #852919;
-  border-color: #852919;
-  background: rgba(252, 243, 222, 0.75);
+.ff14-modal__search:focus-within {
+  border-color: #822818;
+  background: rgba(253, 246, 228, 0.8);
 }
 
-.atlas-index__tabs {
-  position: relative;
-  display: flex;
-  gap: 6px;
-  padding: 0 22px 11px;
-  border-bottom: 1px solid rgba(112, 74, 30, 0.34);
-}
-
-.atlas-index__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 14px;
-  border: 1px solid rgba(112, 74, 30, 0.48);
-  background: rgba(132, 86, 34, 0.12);
-  color: #4b3015;
-  font-family: var(--ns-font-ui);
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-}
-
-.atlas-index__tab small {
-  color: #77552d;
-  font-family: var(--ns-font-data);
-  font-size: 11.5px;
-}
-
-.atlas-index__tab--active {
-  border-color: #8c2c1b;
-  background: linear-gradient(180deg, #6e2015 0%, #48120a 100%);
-  color: #f9ebd0;
-  box-shadow: 0 2px 6px rgba(42, 16, 6, 0.45);
-}
-
-.atlas-index__tab--active small {
-  color: #ecc882;
-}
-
-.atlas-index__body {
+.ff14-modal__body {
   position: relative;
   flex: 1;
   overflow-y: auto;
-  padding: 14px 22px 20px;
+  padding: 6px 18px 18px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(124, 80, 32, 0.62) rgba(86, 52, 18, 0.12);
+  scrollbar-color: rgba(112, 74, 32, 0.56) transparent;
+  z-index: 3;
 }
 
-.atlas-index__body::-webkit-scrollbar {
-  width: 7px;
+.ff14-modal__body::-webkit-scrollbar {
+  width: 6px;
 }
 
-.atlas-index__body::-webkit-scrollbar-track {
-  background: rgba(86, 52, 18, 0.12);
+.ff14-modal__body::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(112, 74, 32, 0.52);
 }
 
-.atlas-index__body::-webkit-scrollbar-thumb {
-  background: rgba(124, 80, 32, 0.58);
-  border: 1px solid rgba(236, 212, 168, 0.35);
-}
-
-.atlas-index__empty {
-  margin: 26px 0;
+.ff14-modal__empty {
+  margin: 24px 0;
   color: #6a4e2c;
-  font-size: 13.5px;
+  font-size: 13px;
   text-align: center;
 }
 
-.atlas-index__list {
+.ff14-modal__list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
-.atlas-index__place-row,
-.atlas-index__quest-row {
+.ff14-modal__row,
+.ff14-modal__quest-row {
   width: 100%;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 20px 1fr auto;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 6px 10px;
   border: 0;
-  border-left: 2px solid transparent;
-  border-bottom: 1px dashed rgba(108, 72, 30, 0.34);
+  border-bottom: 1px dashed rgba(104, 68, 28, 0.26);
+  border-radius: 3px;
   background: transparent;
-  color: #261508;
+  color: #251508;
   font-family: var(--ns-font-ui);
   text-align: left;
   cursor: pointer;
 }
 
-.atlas-index__place-row:hover,
-.atlas-index__quest-row:hover:not(:disabled) {
-  border-left-color: #7d2214;
-  background: rgba(134, 86, 30, 0.16);
+.ff14-modal__quest-row {
+  grid-template-columns: 20px auto 1fr auto;
+}
+
+.ff14-modal__row:hover,
+.ff14-modal__quest-row:hover:not(:disabled) {
+  background: rgba(118, 76, 28, 0.14);
   color: #5a1409;
 }
 
-.atlas-index__quest-row:disabled {
-  opacity: 0.48;
+.ff14-modal__quest-row:disabled {
+  opacity: 0.45;
   cursor: default;
 }
 
-.atlas-index__crest {
-  color: #822919;
-  font-size: 10px;
+.ff14-modal__row-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
-.atlas-index__lv {
-  padding: 1px 6px;
-  border: 1px solid rgba(110, 72, 28, 0.5);
-  background: rgba(118, 76, 28, 0.14);
-  color: #583817;
+.ff14-modal__lv {
+  color: #5f401d;
   font-family: var(--ns-font-data);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
-.atlas-index__main {
-  font-family: var(--ns-font-ui);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+.ff14-modal__main {
+  font-size: 13.5px;
+  font-weight: 700;
 }
 
-.atlas-index__trail,
-.atlas-index__count {
+.ff14-modal__trail {
   color: #664927;
-  font-size: 12px;
+  font-family: var(--ns-font-data);
+  font-size: 11.5px;
 }
 
-/* 人种栖息地折叠账目 */
-.atlas-index__people-card {
-  border: 1px solid rgba(110, 72, 28, 0.38);
-  background: rgba(132, 86, 32, 0.1);
+.ff14-modal__people {
+  border-bottom: 1px dashed rgba(104, 68, 28, 0.26);
 }
 
-.atlas-index__people-head {
+.ff14-modal__people-head {
   width: 100%;
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: 20px 1fr auto;
   align-items: center;
-  gap: 9px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 7px 10px;
   border: 0;
+  border-radius: 3px;
   background: transparent;
-  color: #261508;
+  color: #251508;
   font-family: var(--ns-font-ui);
   text-align: left;
   cursor: pointer;
 }
 
-.atlas-index__people-head:hover {
-  background: rgba(132, 86, 32, 0.15);
+.ff14-modal__people-head:hover {
+  background: rgba(118, 76, 28, 0.14);
 }
 
-.atlas-index__caret {
-  color: #7d2315;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.atlas-index__habitats {
+.ff14-modal__habitats {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  padding: 9px 12px 12px;
-  border-top: 1px dashed rgba(110, 72, 28, 0.38);
-  background: rgba(244, 228, 196, 0.25);
+  gap: 6px;
+  padding: 6px 10px 10px 34px;
 }
 
-.atlas-index__habitat-empty {
+.ff14-modal__habitat-empty {
   margin: 0;
   color: #6d512f;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
-.atlas-index__habitat-chip {
+.ff14-modal__habitat {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid rgba(108, 70, 26, 0.54);
-  background: rgba(134, 88, 34, 0.15);
+  gap: 4px;
+  padding: 3px 9px 3px 5px;
+  border: 1px solid rgba(104, 68, 26, 0.48);
+  border-radius: 3px;
+  background: rgba(248, 238, 214, 0.42);
   color: #2b180a;
   font-family: var(--ns-font-ui);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.atlas-index__habitat-chip:hover {
+.ff14-modal__habitat img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.ff14-modal__habitat:hover {
   border-color: #7e2214;
-  background: rgba(128, 36, 20, 0.16);
   color: #5a1409;
 }
 
 @media (max-width: 600px) {
-  .atlas-index-backdrop {
+  .ff14-modal-mask {
     padding: 10px;
   }
 
-  .atlas-index__tabs {
-    flex-wrap: wrap;
+  .ff14-modal__row {
+    grid-template-columns: 20px 1fr;
   }
 
-  .atlas-index__place-row,
-  .atlas-index__quest-row {
-    grid-template-columns: auto 1fr;
+  .ff14-modal__quest-row {
+    grid-template-columns: 20px auto 1fr;
   }
 
-  .atlas-index__trail {
-    grid-column: 2;
+  .ff14-modal__row .ff14-modal__trail,
+  .ff14-modal__quest-row .ff14-modal__trail {
+    grid-column: 2 / -1;
   }
 }
 </style>

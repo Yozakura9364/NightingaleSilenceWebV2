@@ -1,68 +1,84 @@
 <template>
-  <main class="atlas-page" :aria-label="t(chronicleTextKeys.title)">
-    <!-- 顶部古铜皮革书脊：左归桌面与「幻想」金箔题名，右切羊皮卷签、索引与语言 -->
-    <header class="atlas-topbar">
-      <div class="atlas-topbar__left">
-        <RouterLink to="/" class="atlas-bookmark">
-          <span class="atlas-bookmark__arrow" aria-hidden="true">‹</span>
-          <span>{{ t(chronicleTextKeys.backDesktop) }}</span>
-        </RouterLink>
+  <main
+    class="ff14-atlas"
+    :style="uiSpriteVars"
+    :aria-label="t(chronicleTextKeys.title)"
+  >
+    <!-- 左侧：FF14 原生 AreaMap 金框地图窗口 -->
+    <section class="ff14-mapwin" :aria-label="pickLocalized(activeNode.names, locale)">
+      <!-- AreaMap 窗口顶栏：标题 + 层级路径 + 世界图卷切页 + 放大镜检索 + 语言 + 原生 [✕] 关闭回桌面 -->
+      <header class="ff14-mapwin__bar">
+        <div class="ff14-mapwin__titlegroup">
+          <strong class="ff14-mapwin__brand">{{ t(chronicleTextKeys.title) }}</strong>
 
-        <div class="atlas-titleplate">
-          <svg class="atlas-titleplate__wing" viewBox="0 0 36 12" aria-hidden="true">
-            <path d="M1 6h22M26 2l4 4-4 4M25 6h2" fill="none" stroke="currentColor" stroke-width="1.1" />
-          </svg>
-          <strong class="atlas-brand">{{ t(chronicleTextKeys.title) }}</strong>
-          <svg class="atlas-titleplate__wing atlas-titleplate__wing--flip" viewBox="0 0 36 12" aria-hidden="true">
-            <path d="M1 6h22M26 2l4 4-4 4M25 6h2" fill="none" stroke="currentColor" stroke-width="1.1" />
-          </svg>
+          <nav class="ff14-mapwin__crumbs" :aria-label="t(chronicleTextKeys.title)">
+            <template v-for="(crumb, idx) in ancestors" :key="crumb.id">
+              <span class="ff14-mapwin__sep" aria-hidden="true">{{ idx === 0 ? '·' : '›' }}</span>
+              <button
+                type="button"
+                class="ff14-mapwin__crumb"
+                :class="{ 'ff14-mapwin__crumb--current': crumb.id === activeNode.id }"
+                :aria-current="crumb.id === activeNode.id ? 'page' : undefined"
+                @click="selectNode(crumb.id)"
+              >
+                {{ pickLocalized(crumb.names, locale) }}
+              </button>
+            </template>
+          </nav>
         </div>
-      </div>
 
-      <div class="atlas-topbar__right">
-        <nav class="atlas-charts" :aria-label="t(chronicleTextKeys.title)">
+        <div class="ff14-mapwin__actions">
+          <nav class="ff14-worldtabs" :aria-label="t(chronicleTextKeys.title)">
+            <button
+              v-for="root in rootNodes"
+              :key="root.id"
+              type="button"
+              class="ff14-worldtab"
+              :class="{ 'ff14-worldtab--active': activeRoot.id === root.id }"
+              @click="selectNode(root.id)"
+            >
+              {{ pickLocalized(root.names, locale) }}
+            </button>
+          </nav>
+
           <button
-            v-for="root in rootNodes"
-            :key="root.id"
             type="button"
-            class="atlas-chart-tab"
-            :class="{ 'atlas-chart-tab--active': activeRoot.id === root.id }"
-            @click="selectNode(root.id)"
+            class="ff14-iconbtn"
+            :title="t(chronicleTextKeys.openIndex)"
+            :aria-label="t(chronicleTextKeys.openIndex)"
+            @click="openGeneralIndex"
           >
-            <span class="atlas-chart-tab__gem" aria-hidden="true">◆</span>
-            <span>{{ pickLocalized(root.names, locale) }}</span>
+            <img :src="uiUrl('ui/btn-search.png')" alt="" draggable="false" />
           </button>
-        </nav>
 
-        <button
-          type="button"
-          class="atlas-action-btn"
-          @click="openGeneralIndex"
-        >
-          <span class="atlas-action-btn__gem" aria-hidden="true">❖</span>
-          <span>{{ t(chronicleTextKeys.openIndex) }}</span>
-        </button>
-
-        <select
-          class="atlas-locale-select"
-          :value="locale"
-          :aria-label="t(chronicleTextKeys.localeMenuAria)"
-          @change="onLocaleChange"
-        >
-          <option
-            v-for="opt in siteLocaleOptions"
-            :key="opt.locale"
-            :value="opt.locale"
+          <select
+            class="ff14-lang"
+            :value="locale"
+            :aria-label="t(chronicleTextKeys.localeMenuAria)"
+            @change="onLocaleChange"
           >
-            {{ t(opt.labelKey) }}
-          </option>
-        </select>
-      </div>
-    </header>
+            <option
+              v-for="opt in siteLocaleOptions"
+              :key="opt.locale"
+              :value="opt.locale"
+            >
+              {{ t(opt.labelKey) }}
+            </option>
+          </select>
 
-    <!-- 左图右志：左侧探险家羊皮海图案台 + 右侧无尽古籍式羊皮卷册 -->
-    <div class="atlas-body">
-      <div class="atlas-stage-wrap">
+          <RouterLink
+            to="/"
+            class="ff14-iconbtn ff14-iconbtn--close"
+            :title="t(chronicleTextKeys.backDesktop)"
+            :aria-label="t(chronicleTextKeys.backDesktop)"
+          >
+            <img :src="uiUrl('ui/btn-close.png')" alt="" draggable="false" />
+          </RouterLink>
+        </div>
+      </header>
+
+      <!-- 海图画布主体 -->
+      <div class="ff14-mapwin__canvas">
         <ChronicleMapStage
           ref="mapStageRef"
           :map-texture="activeMapTexture"
@@ -72,16 +88,20 @@
         />
       </div>
 
-      <ChronicleManuscriptDrawer
-        :active-node="activeNode"
-        :focused-quest-id="focusedQuestId"
-        @select-node="selectNode"
-        @inspect-people="inspectPeople"
-        @locate-quest="locateQuest"
-      />
-    </div>
+      <!-- FF14 AreaMap 原生 9-slice 鎏金斜角窗口边框叠层 -->
+      <div class="ff14-mapwin__bezel" aria-hidden="true"></div>
+    </section>
 
-    <!-- 地域 / 人种 / 任务 三向羊皮卷索引 -->
+    <!-- 右侧：FF14 原生《无尽古籍》（characternote_hr1）实体羊皮书卷 -->
+    <ChronicleManuscriptDrawer
+      :active-node="activeNode"
+      :focused-quest-id="focusedQuestId"
+      @select-node="selectNode"
+      @inspect-people="inspectPeople"
+      @locate-quest="locateQuest"
+    />
+
+    <!-- 原生任务日志铜雕框检索窗口 -->
     <ChronicleIndexModal
       :open="indexModalOpen"
       :focused-people-id="focusedPeopleId"
@@ -101,6 +121,8 @@ import type { Locale } from '@/locales/types'
 import { useLocale } from '@/stores/locale'
 import {
   gazetteerDataset,
+  getAncestorChain,
+  getChronicleAssetUrl,
   getMapTextureById,
   getNodeById,
   getPinsForActiveNode,
@@ -127,10 +149,22 @@ const focusedPeopleId = ref<string | null>(null)
 
 const mapStageRef = ref<InstanceType<typeof ChronicleMapStage> | null>(null)
 
+function uiUrl(relPath: string): string {
+  return getChronicleAssetUrl(relPath)
+}
+
+const uiSpriteVars = computed(() => ({
+  '--ff14-map-frame': `url("${uiUrl('ui/map-window-frame.png')}")`,
+  '--ff14-codex-page': `url("${uiUrl('ui/codex-page.png')}")`,
+  '--ff14-codex-tassel': `url("${uiUrl('ui/codex-tassel.png')}")`,
+  '--ff14-codex-corner': `url("${uiUrl('ui/codex-corner-br.png')}")`
+}))
+
 const activeNode = computed(
   () => getNodeById(activeNodeId.value) ?? rootNodes[0]!
 )
 
+const ancestors = computed(() => getAncestorChain(activeNode.value.id))
 const activeRoot = computed(() => getRootOfNode(activeNode.value.id))
 
 const activeMapTexture = computed(
@@ -232,270 +266,244 @@ watch(activeNodeId, (nextId) => {
 </script>
 
 <style scoped>
-.atlas-page {
-  --atlas-vellum-url: url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
-  --atlas-sketch-url: url('https://img.nightingalesilence.com/ui/icon/193000/193743_hr1.png');
-  --atlas-filigree-url: url('https://img.nightingalesilence.com/ui/icon/230000/230020_hr1.png');
-
+.ff14-atlas {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  gap: 10px;
+  padding: 10px 12px;
   overflow: hidden;
-  background: #1b120b;
-  color: #ebdcc2;
+  background-color: #16100b;
+  background-image:
+    radial-gradient(ellipse at 45% 50%, rgba(44, 30, 18, 0.45) 0%, rgba(12, 8, 5, 0.94) 85%),
+    url('https://img.nightingalesilence.com/ui/icon/193000/193743_hr1.png');
+  background-size: 100% 100%, cover;
+  background-position: center;
+  color: #eee2ca;
   font-family: var(--ns-font-ui);
 }
 
-/* 顶部古籍烫金压纹皮革书眉 */
-.atlas-topbar {
+/* 左侧 FF14 原生 AreaMap 地图窗口 */
+.ff14-mapwin {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 7px;
+  background: #1b140e;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+/* AreaMap 9-slice 原生金边窗口框（areamap_hr1 切片，保留四角圆弧金边与底角双金扣） */
+.ff14-mapwin__bezel {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 44px 10px 18px 10px;
+  border-image-source: var(--ff14-map-frame);
+  border-image-slice: 44 10 18 10;
+  border-image-repeat: stretch;
+  pointer-events: none;
+  z-index: 22;
+}
+
+/* FF14 经典烟熏深灰渐变窗口标题栏 */
+.ff14-mapwin__bar {
   position: relative;
   flex: 0 0 auto;
-  min-height: 50px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 8px 18px;
-  border-bottom: 1px solid #9c743c;
-  background-color: #21150c;
-  background-image:
-    linear-gradient(180deg, rgba(44, 28, 17, 0.92) 0%, rgba(24, 15, 9, 0.96) 100%),
-    var(--atlas-sketch-url);
-  background-size: 100% 100%, 740px auto;
-  background-blend-mode: normal, soft-light;
-  box-shadow:
-    inset 0 1px 0 rgba(232, 192, 122, 0.25),
-    inset 0 -3px 0 #120b06,
-    inset 0 -4px 0 rgba(176, 132, 68, 0.35),
-    0 6px 24px rgba(0, 0, 0, 0.72);
+  gap: 6px 12px;
+  padding: 5px 12px 5px 16px;
+  background: linear-gradient(180deg, #3a3632 0%, #24211e 58%, #1a1715 100%);
+  border-bottom: 1px solid rgba(188, 152, 92, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 196, 0.14);
   z-index: 24;
 }
 
-.atlas-topbar__left,
-.atlas-topbar__right {
+.ff14-mapwin__titlegroup {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-}
-
-.atlas-bookmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid rgba(190, 146, 80, 0.58);
-  background: linear-gradient(180deg, #332114 0%, #21140b 100%);
-  color: #e6d1ab;
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 224, 166, 0.18),
-    0 2px 6px rgba(0, 0, 0, 0.5);
-  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
-}
-
-.atlas-bookmark:hover {
-  border-color: #e5ba6c;
-  background: linear-gradient(180deg, #432c1b 0%, #2b1a0e 100%);
-  color: #fff3da;
-}
-
-.atlas-bookmark__arrow {
-  color: #d6a75a;
-  font-size: 15px;
-}
-
-.atlas-titleplate {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-}
-
-.atlas-titleplate__wing {
-  width: 32px;
-  height: 11px;
-  color: rgba(206, 160, 86, 0.72);
-}
-
-.atlas-titleplate__wing--flip {
-  transform: scaleX(-1);
-}
-
-.atlas-brand {
-  color: #f6e4be;
-  font-family: var(--ns-font-ui);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-shadow:
-    0 1px 0 #140b05,
-    0 2px 10px rgba(218, 166, 82, 0.35);
-}
-
-/* 羊皮书签式总图切换 */
-.atlas-charts {
-  display: inline-flex;
   gap: 4px;
-  padding: 3px;
-  border: 1px solid rgba(178, 134, 70, 0.52);
-  background: rgba(16, 10, 6, 0.72);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
+  min-width: 0;
 }
 
-.atlas-chart-tab {
+.ff14-mapwin__brand {
+  color: #f3dfb7;
+  font-family: var(--ns-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.ff14-mapwin__crumbs {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid transparent;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.ff14-mapwin__sep {
+  margin: 0 2px;
+  color: rgba(212, 184, 134, 0.52);
+  font-size: 12px;
+}
+
+.ff14-mapwin__crumb {
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 3px;
   background: transparent;
-  color: #c7ae87;
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.atlas-chart-tab__gem {
-  font-size: 8px;
-  color: rgba(196, 150, 82, 0.55);
-}
-
-.atlas-chart-tab:hover {
-  color: #f5e5c7;
-  background: rgba(196, 152, 84, 0.12);
-}
-
-.atlas-chart-tab--active {
-  border-color: #9f7236;
-  background-color: #ead7b3;
-  background-image: var(--atlas-vellum-url);
-  background-size: 240px auto;
-  color: #44180c;
-  box-shadow:
-    inset 0 0 10px rgba(132, 84, 28, 0.28),
-    0 2px 6px rgba(0, 0, 0, 0.55);
-}
-
-.atlas-chart-tab--active .atlas-chart-tab__gem {
-  color: #872315;
-}
-
-.atlas-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 13px;
-  border: 1px solid rgba(192, 148, 82, 0.62);
-  background: linear-gradient(180deg, #3a2617 0%, #24160c 100%);
-  color: #f0dec0;
-  font-family: var(--ns-font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 226, 172, 0.2),
-    0 2px 6px rgba(0, 0, 0, 0.5);
-  cursor: pointer;
-}
-
-.atlas-action-btn__gem {
-  color: #daa858;
-  font-size: 11px;
-}
-
-.atlas-action-btn:hover {
-  border-color: #e6bb6d;
-  background: linear-gradient(180deg, #4b311e 0%, #2e1c10 100%);
-  color: #fff6e5;
-}
-
-.atlas-locale-select {
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid rgba(186, 144, 78, 0.56);
-  background: linear-gradient(180deg, #2e1e12 0%, #1d120a 100%);
-  color: #ead6b4;
+  color: #c8bca6;
   font-family: var(--ns-font-ui);
   font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.ff14-mapwin__crumb:hover {
+  background: rgba(218, 182, 114, 0.14);
+  color: #fff3d6;
+}
+
+.ff14-mapwin__crumb--current {
+  color: #ffe5a8;
+  font-weight: 700;
+}
+
+.ff14-mapwin__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* FF14 风格凹槽分段胶囊页签 */
+.ff14-worldtabs {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid rgba(178, 142, 82, 0.48);
+  border-radius: 4px;
+  background: rgba(14, 12, 10, 0.72);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.ff14-worldtab {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #bfb39d;
+  font-family: var(--ns-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ff14-worldtab:hover {
+  color: #f6ead2;
+}
+
+.ff14-worldtab--active {
+  border-color: rgba(226, 186, 112, 0.72);
+  background: linear-gradient(180deg, #6b532e 0%, #44331a 100%);
+  color: #fff4d8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 182, 0.36),
+    0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* 原生雪碧图纯图标按钮（无多余文字标签） */
+.ff14-iconbtn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.ff14-iconbtn img {
+  width: 27px;
+  height: 27px;
+  display: block;
+  object-fit: contain;
+}
+
+.ff14-iconbtn:hover {
+  transform: translateY(-0.5px);
+  filter: brightness(1.14) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.ff14-iconbtn:active {
+  transform: translateY(0.5px) scale(0.96);
+}
+
+.ff14-lang {
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid rgba(182, 146, 86, 0.52);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2d2824 0%, #1c1916 100%);
+  color: #e8dac0;
+  font-family: var(--ns-font-ui);
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.atlas-locale-select option {
-  background: #23160d;
-  color: #efe0c4;
+.ff14-lang option {
+  background: #201c18;
+  color: #efe2c9;
 }
 
-.atlas-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: row;
-  overflow: hidden;
-}
-
-.atlas-stage-wrap {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
+.ff14-mapwin__canvas {
   position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 @media (max-width: 860px) {
-  .atlas-topbar {
+  .ff14-atlas {
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+  }
+
+  .ff14-mapwin {
+    border-radius: 0;
+  }
+
+  .ff14-mapwin__bezel {
+    display: none;
+  }
+
+  .ff14-mapwin__bar {
     padding: 5px 8px;
     gap: 5px 6px;
   }
 
-  .atlas-topbar__left,
-  .atlas-topbar__right {
-    gap: 5px;
-  }
-
-  .atlas-bookmark,
-  .atlas-action-btn,
-  .atlas-locale-select {
-    height: 26px;
-    padding: 0 8px;
-    font-size: 11.5px;
-  }
-
-  .atlas-charts {
-    padding: 2px;
-    gap: 2px;
-  }
-
-  .atlas-chart-tab {
-    height: 24px;
+  .ff14-worldtab {
     padding: 0 7px;
     font-size: 11.5px;
-  }
-
-  .atlas-chart-tab__gem,
-  .atlas-titleplate__wing {
-    display: none;
-  }
-
-  .atlas-brand {
-    font-size: 15.5px;
-  }
-
-  .atlas-body {
-    flex-direction: column;
   }
 }
 </style>

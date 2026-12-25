@@ -116,6 +116,12 @@ export const chronicleUiMessages: UiMessageMap = {
     ja: 'リセット',
     ko: '초기화'
   }),
+  'chronicle.togglePins': msg({
+    zh: '显隐地名',
+    en: 'Toggle labels',
+    ja: '地名表示切替',
+    ko: '지명 표시 전환'
+  }),
   'chronicle.levelPrefix': msg({
     zh: 'Lv.{level}',
     en: 'Lv. {level}',

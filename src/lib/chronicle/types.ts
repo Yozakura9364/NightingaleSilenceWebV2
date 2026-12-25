@@ -48,9 +48,12 @@ export interface GazetteerQuestDialogue {
   lines: LocalizedText
 }
 
+export type GazetteerQuestKind = 'msq' | 'plus' | 'side'
+
 export interface GazetteerQuestEntry {
   id: number
   code: string
+  kind?: GazetteerQuestKind
   level: number
   zoneId: string | null
   xPct: number | null
