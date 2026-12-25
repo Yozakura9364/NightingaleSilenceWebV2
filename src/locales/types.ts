@@ -21,3 +21,4 @@ export type UiMessageModuleName =
   | 'gearCoffer'
   | 'contentStudio'
   | 'publicBlog'
+  | 'chronicle'

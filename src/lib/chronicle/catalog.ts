@@ -1,0 +1,232 @@
+import rawDataset from './data/gazetteer.json'
+import rawCustomNotes from './data/custom-notes.json'
+import type { Locale } from '@/locales/types'
+import type {
+  GazetteerCustomNote,
+  GazetteerCustomNotesFile,
+  GazetteerDataset,
+  GazetteerMapTexture,
+  GazetteerPeopleEntry,
+  GazetteerPlaceNode,
+  GazetteerQuestEntry,
+  LocalizedText
+} from './types'
+
+export const gazetteerDataset = rawDataset as unknown as GazetteerDataset
+const customNotes = rawCustomNotes as unknown as GazetteerCustomNotesFile
+
+const mapById = new Map<string, GazetteerMapTexture>(
+  gazetteerDataset.maps.map((m) => [m.id, m])
+)
+const nodeById = new Map<string, GazetteerPlaceNode>(
+  gazetteerDataset.nodes.map((n) => [n.id, n])
+)
+const peopleById = new Map<string, GazetteerPeopleEntry>(
+  gazetteerDataset.peoples.map((p) => [p.id, p])
+)
+const questById = new Map<number, GazetteerQuestEntry>(
+  gazetteerDataset.quests.map((q) => [q.id, q])
+)
+
+const childrenByParentId = new Map<string, GazetteerPlaceNode[]>()
+for (const node of gazetteerDataset.nodes) {
+  if (!node.parentId) continue
+  const list = childrenByParentId.get(node.parentId) ?? []
+  list.push(node)
+  childrenByParentId.set(node.parentId, list)
+}
+
+export function getChronicleAssetUrl(relativePath: string | null | undefined): string {
+  if (!relativePath) return ''
+  const base = (import.meta.env.VITE_LOCAL_ASSET_BASE as string | undefined) || '/local-assets'
+  return `${base.replace(/\/$/, '')}/chronicle/${relativePath.replace(/^\//, '')}`
+}
+
+export function pickLocalized(text: LocalizedText | undefined, locale: Locale): string {
+  if (!text) return ''
+  return text[locale] || text['zh-CN'] || text.en || text.ja || ''
+}
+
+export function getMapTextureById(id: string): GazetteerMapTexture | undefined {
+  return mapById.get(id)
+}
+
+export function getNodeById(id: string): GazetteerPlaceNode | undefined {
+  return nodeById.get(id)
+}
+
+export function getPeopleById(id: string): GazetteerPeopleEntry | undefined {
+  return peopleById.get(id)
+}
+
+export function getQuestById(id: number): GazetteerQuestEntry | undefined {
+  return questById.get(id)
+}
+
+export function getRootNodes(): GazetteerPlaceNode[] {
+  return gazetteerDataset.rootIds
+    .map((id) => nodeById.get(id))
+    .filter((n): n is GazetteerPlaceNode => Boolean(n))
+}
+
+export function getChildNodes(parentId: string): GazetteerPlaceNode[] {
+  return childrenByParentId.get(parentId) ?? []
+}
+
+export function getAncestorChain(nodeId: string): GazetteerPlaceNode[] {
+  const chain: GazetteerPlaceNode[] = []
+  let current = nodeById.get(nodeId)
+  const visited = new Set<string>()
+  while (current && !visited.has(current.id)) {
+    visited.add(current.id)
+    chain.push(current)
+    current = current.parentId ? nodeById.get(current.parentId) : undefined
+  }
+  return chain.reverse()
+}
+
+export function getRootOfNode(nodeId: string): GazetteerPlaceNode {
+  const chain = getAncestorChain(nodeId)
+  return chain[0] ?? getRootNodes()[0]!
+}
+
+/**
+ * 计算当前海图视口上应展示的可点击地区锚点：
+ * - 若当前节点拥有子地区（world / continent / region / zone），主显其直接子地区锚点；
+ *   若在同张父海图上推镜（如选了奥萨德或达尔马斯卡），同时将同图上级兄弟节点以次级弱化态保留，方便横向切区。
+ * - 若当前节点已是叶级聚落（locality），保留所属 zone 的全部同级聚落并高亮当前聚落。
+ */
+export interface MapPinRenderItem {
+  node: GazetteerPlaceNode
+  xPct: number
+  yPct: number
+  isPrimary: boolean
+  isSelected: boolean
+}
+
+export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRenderItem[] {
+  const directChildren = getChildNodes(activeNode.id)
+  const items: MapPinRenderItem[] = []
+  const includedIds = new Set<string>()
+
+  if (directChildren.length > 0) {
+    for (const child of directChildren) {
+      if (!child.pin) continue
+      includedIds.add(child.id)
+      items.push({
+        node: child,
+        xPct: child.pin.xPct,
+        yPct: child.pin.yPct,
+        isPrimary: true,
+        isSelected: false
+      })
+    }
+    if (activeNode.parentId) {
+      const parent = nodeById.get(activeNode.parentId)
+      if (parent && parent.mapId === activeNode.mapId) {
+        for (const sibling of getChildNodes(parent.id)) {
+          if (sibling.id === activeNode.id || includedIds.has(sibling.id) || !sibling.pin) continue
+          includedIds.add(sibling.id)
+          items.push({
+            node: sibling,
+            xPct: sibling.pin.xPct,
+            yPct: sibling.pin.yPct,
+            isPrimary: false,
+            isSelected: false
+          })
+        }
+      }
+    }
+    return items
+  }
+
+  // 叶级节点（例如聚落或暂无子节点的次大陆）：若位于 zone 内则显示同区全部聚落并高亮自身
+  if (activeNode.parentId) {
+    const parent = nodeById.get(activeNode.parentId)
+    if (parent && parent.mapId === activeNode.mapId) {
+      for (const sibling of getChildNodes(parent.id)) {
+        if (!sibling.pin) continue
+        items.push({
+          node: sibling,
+          xPct: sibling.pin.xPct,
+          yPct: sibling.pin.yPct,
+          isPrimary: true,
+          isSelected: sibling.id === activeNode.id
+        })
+      }
+      return items
+    }
+  }
+
+  if (activeNode.pin) {
+    items.push({
+      node: activeNode,
+      xPct: activeNode.pin.xPct,
+      yPct: activeNode.pin.yPct,
+      isPrimary: true,
+      isSelected: true
+    })
+  }
+  return items
+}
+
+export function getPeoplesForNode(node: GazetteerPlaceNode): GazetteerPeopleEntry[] {
+  return node.peoples
+    .map((pid) => peopleById.get(pid))
+    .filter((p): p is GazetteerPeopleEntry => Boolean(p))
+}
+
+export function getQuestsForNode(node: GazetteerPlaceNode): GazetteerQuestEntry[] {
+  return node.questIds
+    .map((qid) => questById.get(qid))
+    .filter((q): q is GazetteerQuestEntry => Boolean(q))
+}
+
+export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
+  return gazetteerDataset.nodes.filter(
+    (n) => n.tier !== 'world' && n.peoples.includes(peopleId)
+  )
+}
+
+export function resolveCustomNoteField(
+  nodeId: string,
+  field: keyof GazetteerCustomNote,
+  locale: Locale,
+  fallback: string
+): string {
+  const entry = customNotes.entries?.[nodeId]
+  const raw = entry?.[field]
+  if (!raw) return fallback
+  if (typeof raw === 'string') return raw.trim() || fallback
+  return raw[locale] || raw['zh-CN'] || raw.en || fallback
+}
+
+export interface GazetteerSearchResults {
+  places: GazetteerPlaceNode[]
+  peoples: GazetteerPeopleEntry[]
+  quests: GazetteerQuestEntry[]
+}
+
+export function searchGazetteer(rawQuery: string): GazetteerSearchResults {
+  const term = rawQuery.trim().toLowerCase()
+  if (!term) {
+    return {
+      places: gazetteerDataset.nodes.filter((n) => n.tier !== 'locality'),
+      peoples: gazetteerDataset.peoples,
+      quests: gazetteerDataset.quests
+    }
+  }
+
+  const places = gazetteerDataset.nodes.filter((n) =>
+    Object.values(n.names).some((v) => v.toLowerCase().includes(term))
+  )
+  const peoples = gazetteerDataset.peoples.filter((p) =>
+    Object.values(p.names).some((v) => v.toLowerCase().includes(term))
+  )
+  const quests = gazetteerDataset.quests.filter(
+    (q) =>
+      Object.values(q.names).some((v) => v.toLowerCase().includes(term)) ||
+      q.dialogues.some((d) => Object.values(d.lines).some((l) => l.toLowerCase().includes(term)))
+  )
+  return { places, peoples, quests }
+}

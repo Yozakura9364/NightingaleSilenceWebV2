@@ -5,10 +5,12 @@ import { createV2SnapshotHashRoute } from './legacySnapshotRoute'
 import { formatDocumentTitle, getCategory, getFfxivTool, siteMeta, siteRoutes } from '@/config/site'
 import {
   areInternalRoutesEnabled,
+  isChronicleEnabled,
   isContentStudioEnabled,
   isFittingRoomEnabled,
   isSilenceEnabled
 } from '@/config/features'
+import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
 import { ensureUiMessageModules } from '@/locales/loadUiMessages'
 import type { UiMessageModuleName } from '@/locales/types'
@@ -337,6 +339,28 @@ const router = createRouter({
       component: () => import('@/pages/settings/SettingsPage.vue')
     },
     ...internalRoutes,
+    ...(isChronicleEnabled
+      ? [
+          {
+            path: '/ffxiv/atlas',
+            name: 'ffxiv-atlas',
+            meta: { titleKey: chronicleTextKeys.title, hideTopNav: true },
+            component: loadLocalizedPage(
+              ['chronicle'],
+              () => import('@/pages/chronicle/ChroniclePage.vue')
+            )
+          } satisfies RouteRecordRaw,
+          {
+            path: '/ffxiv/chronicle',
+            name: 'ffxiv-chronicle-legacy',
+            redirect: ({ query, hash }) => ({
+              path: '/ffxiv/atlas',
+              query,
+              hash
+            })
+          } satisfies RouteRecordRaw
+        ]
+      : []),
     ...(isContentStudioEnabled
       ? [
           {

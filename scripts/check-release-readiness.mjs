@@ -89,6 +89,10 @@ const FORBIDDEN_PUBLIC_CHUNK_PATTERNS = [
   {
     pattern: /^FfxivTermReviewPage-/i,
     label: 'FFXIV term review'
+  },
+  {
+    pattern: /^(?:ChroniclePage|chronicle)-/i,
+    label: 'Chronicle'
   }
 ]
 

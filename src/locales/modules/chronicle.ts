@@ -1,0 +1,150 @@
+import type { UiMessageMap } from '@/locales/types'
+import { msg, same } from '@/locales/messageHelpers'
+
+export const chronicleUiMessages: UiMessageMap = {
+  'chronicle.title': msg({
+    zh: '幻想',
+    en: 'Fantasia',
+    ja: '幻想',
+    ko: '환상'
+  }),
+  'chronicle.backDesktop': msg({
+    zh: '桌面',
+    en: 'Desktop',
+    ja: 'デスクトップ',
+    ko: '바탕화면'
+  }),
+  'chronicle.upLevel': msg({
+    zh: '上级',
+    en: 'Up',
+    ja: '上位へ',
+    ko: '상위'
+  }),
+  'chronicle.openIndex': msg({
+    zh: '索引',
+    en: 'Index',
+    ja: '索引',
+    ko: '색인'
+  }),
+  'chronicle.closePanel': msg({
+    zh: '收起',
+    en: 'Close',
+    ja: '閉じる',
+    ko: '닫기'
+  }),
+  'chronicle.toggleMenu': msg({
+    zh: '展开详情',
+    en: 'Details',
+    ja: '詳細',
+    ko: '상세'
+  }),
+  'chronicle.sectionSubregions': msg({
+    zh: '下辖地区',
+    en: 'Subregions',
+    ja: '下位地域',
+    ko: '하위 지역'
+  }),
+  'chronicle.sectionGeography': msg({
+    zh: '地理',
+    en: 'Geography',
+    ja: '地理',
+    ko: '지리'
+  }),
+  'chronicle.sectionClimate': msg({
+    zh: '气候',
+    en: 'Climate',
+    ja: '気候',
+    ko: '기후'
+  }),
+  'chronicle.sectionPeoples': msg({
+    zh: '人种',
+    en: 'Peoples',
+    ja: '人種・部族',
+    ko: '인종 · 부족'
+  }),
+  'chronicle.sectionQuests': msg({
+    zh: '相关任务',
+    en: 'Related Quests',
+    ja: '関連クエスト',
+    ko: '관련 퀘스트'
+  }),
+  'chronicle.tabPlaces': msg({
+    zh: '地域',
+    en: 'Places',
+    ja: '地域',
+    ko: '지역'
+  }),
+  'chronicle.tabPeoples': msg({
+    zh: '人种',
+    en: 'Peoples',
+    ja: '人種',
+    ko: '인종'
+  }),
+  'chronicle.tabQuests': msg({
+    zh: '任务',
+    en: 'Quests',
+    ja: 'クエスト',
+    ko: '퀘스트'
+  }),
+  'chronicle.searchPlaceholder': msg({
+    zh: '检索地区、人种、任务…',
+    en: 'Search places, peoples, quests…',
+    ja: '地域・人種・クエストを検索…',
+    ko: '지역, 인종, 퀘스트 검색…'
+  }),
+  'chronicle.locateOnMap': msg({
+    zh: '定位',
+    en: 'Locate',
+    ja: '位置',
+    ko: '위치'
+  }),
+  'chronicle.zoomIn': msg({
+    zh: '放大',
+    en: 'Zoom in',
+    ja: '拡大',
+    ko: '확대'
+  }),
+  'chronicle.zoomOut': msg({
+    zh: '缩小',
+    en: 'Zoom out',
+    ja: '縮小',
+    ko: '축소'
+  }),
+  'chronicle.resetView': msg({
+    zh: '复位',
+    en: 'Reset',
+    ja: 'リセット',
+    ko: '초기화'
+  }),
+  'chronicle.levelPrefix': msg({
+    zh: 'Lv.{level}',
+    en: 'Lv. {level}',
+    ja: 'Lv.{level}',
+    ko: 'Lv.{level}'
+  }),
+  'chronicle.placeCountUnit': msg({
+    zh: '{count} 处',
+    en: '{count} places',
+    ja: '{count} 箇所',
+    ko: '{count}곳'
+  }),
+  'chronicle.noMatches': msg({
+    zh: '无匹配条目',
+    en: 'No matches',
+    ja: '該当なし',
+    ko: '일치 항목 없음'
+  }),
+  'chronicle.pendingNote': same('占位用，待编辑'),
+  'chronicle.mapLoadFailed': msg({
+    zh: '本地海图资源未生成（请运行 scripts/chronicle/extract-local-assets.py）',
+    en: 'Local map assets unavailable (run scripts/chronicle/extract-local-assets.py)',
+    ja: 'ローカル地図未生成（scripts/chronicle/extract-local-assets.py を実行）',
+    ko: '로컬 지도 미생성 (scripts/chronicle/extract-local-assets.py 실행)'
+  }),
+  'chronicle.localeMenuAria': msg({
+    zh: '切换语言',
+    en: 'Language',
+    ja: '言語',
+    ko: '언어'
+  })
+}

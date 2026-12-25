@@ -39,6 +39,10 @@ export default defineConfig(({ command, mode, isPreview }) => {
     env.VITE_ENABLE_INTERNAL_ROUTES,
     enableDevelopmentRoutesByDefault
   )
+  const enableChronicle = readBooleanEnv(
+    env.VITE_ENABLE_CHRONICLE,
+    enableDevelopmentRoutesByDefault
+  )
   const fittingRoom = !isPreview && command === 'serve' && enableInternalRoutes && hasFittingRoomPreview()
 
   return {
@@ -46,6 +50,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
       'import.meta.env.VITE_ENABLE_SILENCE': JSON.stringify(String(enableSilence)),
       'import.meta.env.VITE_ENABLE_INTERNAL_ROUTES': JSON.stringify(String(enableInternalRoutes)),
       'import.meta.env.VITE_ENABLE_FITTING_ROOM': JSON.stringify(String(fittingRoom)),
+      'import.meta.env.VITE_ENABLE_CHRONICLE': JSON.stringify(String(enableChronicle)),
       'import.meta.env.VITE_LOCAL_ASSET_BASE': JSON.stringify(
         command === 'serve' ? '/local-assets' : ''
       )

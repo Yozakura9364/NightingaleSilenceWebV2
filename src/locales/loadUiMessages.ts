@@ -2,6 +2,7 @@ import type { UiMessageMap, UiMessageModuleName } from '@/locales/types'
 import { loadMessages } from '@/stores/locale'
 import {
   areInternalRoutesEnabled,
+  isChronicleEnabled,
   isContentStudioEnabled,
   isFittingRoomEnabled,
   isSilenceEnabled
@@ -47,6 +48,12 @@ const messageLoaders: Partial<Record<UiMessageModuleName, UiMessageLoader>> = {
     ? {
         styleLab: () =>
           import('@/locales/modules/styleLab').then((module) => module.styleLabUiMessages)
+      }
+    : {}),
+  ...(isChronicleEnabled
+    ? {
+        chronicle: () =>
+          import('@/locales/modules/chronicle').then((module) => module.chronicleUiMessages)
       }
     : {})
 }
