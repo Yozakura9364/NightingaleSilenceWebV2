@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""只读提取「幻想」（#/ffxiv/atlas）多级地理人文图志所需的本机海图与官方六语词表数据。
+"""只读提取「幻想」（#/ffxiv/atlas）全大陆·全地域多级地理人文图志所需的本机海图与官方六语词表数据。
+
+多级下钻规则：
+1. 若目标层级在客户端拥有独立地图纹理（如 region00 拉诺西亚、region08 奥萨德、s1f1 中拉诺西亚等），直接切换为该 2048x2048 详细羊皮纸地图。
+2. 若目标层级无独立总图（如阿尔迪纳德次大陆、图拉尔大陆、达尔马斯卡、具体村落聚落），在所属父海图上平滑放大推镜聚焦，并浮现下一级地区锚点。
 
 安全与边界约束：
 1. 对游戏客户端 sqpack、FF14DataWorkbench 快照和 ff14android 文本库完全只读。
@@ -111,7 +115,9 @@ def decode_dxt1_scanlines(
     buf = bytearray(out_h * row_stride)
     mv = memoryview(data)
     unpack_block = struct.Struct("<HHI").unpack_from
+    pal_cache: dict[tuple[int, int], tuple[bytes, bytes, bytes, bytes, bytes]] = {}
     pos = 0
+
     for by in range(bh):
         py0 = by * 4
         if py0 + 4 <= crop_y0 or py0 >= y1:
@@ -120,38 +126,52 @@ def decode_dxt1_scanlines(
         for bx in range(bw):
             c0, c1, bits = unpack_block(mv, pos)
             pos += 8
-            r_0 = ((c0 >> 11) & 31) * 255 // 31
-            g_0 = ((c0 >> 5) & 63) * 255 // 63
-            b_0 = (c0 & 31) * 255 // 31
-            r_1 = ((c1 >> 11) & 31) * 255 // 31
-            g_1 = ((c1 >> 5) & 63) * 255 // 63
-            b_1 = (c1 & 31) * 255 // 31
-            if c0 > c1:
-                pal = (
-                    bytes((r_0, g_0, b_0)),
-                    bytes((r_1, g_1, b_1)),
-                    bytes(((2 * r_0 + r_1) // 3, (2 * g_0 + g_1) // 3, (2 * b_0 + b_1) // 3)),
-                    bytes(((r_0 + 2 * r_1) // 3, (g_0 + 2 * g_1) // 3, (b_0 + 2 * b_1) // 3)),
-                )
-            else:
-                pal = (
-                    bytes((r_0, g_0, b_0)),
-                    bytes((r_1, g_1, b_1)),
-                    bytes(((r_0 + r_1) // 2, (g_0 + g_1) // 2, (b_0 + b_1) // 2)),
-                    b"\x00\x00\x00",
-                )
+            key = (c0, c1)
+            pal = pal_cache.get(key)
+            if pal is None:
+                r_0 = ((c0 >> 11) & 31) * 255 // 31
+                g_0 = ((c0 >> 5) & 63) * 255 // 63
+                b_0 = (c0 & 31) * 255 // 31
+                r_1 = ((c1 >> 11) & 31) * 255 // 31
+                g_1 = ((c1 >> 5) & 63) * 255 // 63
+                b_1 = (c1 & 31) * 255 // 31
+                p0 = bytes((r_0, g_0, b_0))
+                p1 = bytes((r_1, g_1, b_1))
+                if c0 > c1:
+                    p2 = bytes(((2 * r_0 + r_1) // 3, (2 * g_0 + g_1) // 3, (2 * b_0 + b_1) // 3))
+                    p3 = bytes(((r_0 + 2 * r_1) // 3, (g_0 + 2 * g_1) // 3, (b_0 + 2 * b_1) // 3))
+                else:
+                    p2 = bytes(((r_0 + r_1) // 2, (g_0 + g_1) // 2, (b_0 + b_1) // 2))
+                    p3 = b"\x00\x00\x00"
+                pal = (p0, p1, p2, p3, p0 * 4)
+                if len(pal_cache) > 16384:
+                    pal_cache.clear()
+                pal_cache[key] = pal
+
             x_off = bx * 12
+            if bits == 0:
+                solid_row = pal[4]
+                for row_i in range(4):
+                    gy = py0 + row_i
+                    if crop_y0 <= gy < y1:
+                        r_base = (gy - crop_y0) * row_stride + 1 + x_off
+                        buf[r_base : r_base + 12] = solid_row
+                continue
+
             for row_i in range(4):
                 gy = py0 + row_i
                 if crop_y0 <= gy < y1:
                     r_base = (gy - crop_y0) * row_stride + 1 + x_off
-                    shift = row_i * 8
-                    buf[r_base : r_base + 12] = (
-                        pal[(bits >> shift) & 3]
-                        + pal[(bits >> (shift + 2)) & 3]
-                        + pal[(bits >> (shift + 4)) & 3]
-                        + pal[(bits >> (shift + 6)) & 3]
-                    )
+                    rb = (bits >> (row_i * 8)) & 0xFF
+                    if rb == 0:
+                        buf[r_base : r_base + 12] = pal[4]
+                    else:
+                        buf[r_base : r_base + 12] = (
+                            pal[rb & 3]
+                            + pal[(rb >> 2) & 3]
+                            + pal[(rb >> 4) & 3]
+                            + pal[(rb >> 6) & 3]
+                        )
     return w, out_h, bytes(buf)
 
 
@@ -164,7 +184,7 @@ def write_png_rgb(dest: Path, w: int, h: int, scanlines: bytes) -> None:
     png = (
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(scanlines, level=6))
+        + chunk(b"IDAT", zlib.compress(scanlines, level=5))
         + chunk(b"IEND", b"")
     )
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -254,9 +274,75 @@ def i18n_lit(zh: str, en: str, ja: str, ko: str, fr: str | None = None, de: str 
     }
 
 
+def map_code_to_vpath(map_code: str) -> str:
+    folder, sub = map_code.split("/")
+    return f"ui/map/{folder}/{sub}/{folder}{sub}_m.tex"
+
+
+def map_code_to_tex_id(map_code: str) -> str:
+    folder, sub = map_code.split("/")
+    if folder in ("world", "region"):
+        return f"{folder}{sub}"
+    if sub == "00":
+        return folder
+    return f"{folder}_{sub}"
+
+
+def nudge_overlapping_pins(items: list[dict], name_lookup: dict[str, str] | None = None) -> None:
+    """对同级地图上的地名签做二维矩形防重叠松弛（按标签字宽估算包围盒），确保任何海图上锚点绝不互相遮盖。"""
+    pinned = [it for it in items if it.get("pin")]
+    if len(pinned) <= 1:
+        return
+
+    def half_w(it: dict) -> float:
+        label = ""
+        if name_lookup:
+            key = str(it.get("id") or it.get("nodeId") or it.get("placeId") or "")
+            label = name_lookup.get(key, "")
+        n_chars = max(4, len(label))
+        return min(15.5, 4.2 + n_chars * 1.15)
+
+    HALF_H = 2.45
+    for _step in range(24):
+        moved = False
+        for i in range(len(pinned)):
+            pi = pinned[i]["pin"]
+            wi = half_w(pinned[i])
+            for j in range(i + 1, len(pinned)):
+                pj = pinned[j]["pin"]
+                wj = half_w(pinned[j])
+                min_dx = wi + wj
+                min_dy = HALF_H * 2.0
+                dx = pj["xPct"] - pi["xPct"]
+                dy = pj["yPct"] - pi["yPct"]
+                if abs(dx) >= min_dx or abs(dy) >= min_dy:
+                    continue
+                moved = True
+                overlap_y = min_dy - abs(dy)
+                overlap_x = min_dx - abs(dx)
+                # 优先沿所需位移更小的轴推开（标签扁宽，通常纵向推开最自然且不偏离原地理点）
+                if overlap_y * 1.35 <= overlap_x:
+                    sign_y = 1.0 if (dy > 0 or (dy == 0 and i < j)) else -1.0
+                    shift = overlap_y * 0.52 + 0.15
+                    pi["yPct"] = max(5.0, min(95.0, pi["yPct"] - sign_y * shift))
+                    pj["yPct"] = max(5.0, min(95.0, pj["yPct"] + sign_y * shift))
+                else:
+                    sign_x = 1.0 if (dx > 0 or (dx == 0 and i < j)) else -1.0
+                    shift = overlap_x * 0.52 + 0.2
+                    pi["xPct"] = max(8.0, min(92.0, pi["xPct"] - sign_x * shift))
+                    pj["xPct"] = max(8.0, min(92.0, pj["xPct"] + sign_x * shift))
+        if not moved:
+            break
+
+    for it in pinned:
+        it["pin"]["xPct"] = round(it["pin"]["xPct"], 2)
+        it["pin"]["yPct"] = round(it["pin"]["yPct"], 2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-images", action="store_true")
+    parser.add_argument("--force-images", action="store_true")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
@@ -264,72 +350,33 @@ def main() -> None:
     local_out = repo_root / "local-assets" / "chronicle"
     data_out = repo_root / "src" / "lib" / "chronicle" / "data" / "gazetteer.json"
 
-    # 1. 需要解码落盘的全部海图与区域羊皮纸底图
-    map_textures = [
-        ("world01", "384", "ui/map/world/01/world01_m.tex", (587, 1459)),
-        ("world04", "919", "ui/map/world/04/world04_m.tex", (463, 1585)),
-        ("world02", "535", "ui/map/world/02/world02_m.tex", (448, 1600)),
-        ("region08", "386", "ui/map/region/08/region08_m.tex", (0, 2048)),
-        ("region10", "543", "ui/map/region/10/region10_m.tex", (0, 2048)),
-        # 奥萨德与远东区域图
-        ("e3f1", "371", "ui/map/e3f1/00/e3f100_m.tex", (0, 2048)),
-        ("e3f2", "354", "ui/map/e3f2/00/e3f200_m.tex", (0, 2048)),
-        ("e3f3", "372", "ui/map/e3f3/00/e3f300_m.tex", (0, 2048)),
-        ("e3ea", "379", "ui/map/e3ea/00/e3ea00_m.tex", (0, 2048)),
-        ("e3t1", "370", "ui/map/e3t1/00/e3t100_m.tex", (0, 2048)),
-        # 达尔马斯卡与博兹雅毗邻区域图
-        ("z3r1", "422", "ui/map/z3r1/01/z3r101_m.tex", (0, 2048)),
-        ("z3r2", "499", "ui/map/z3r2/01/z3r201_m.tex", (0, 2048)),
-        ("z3r3", "512", "ui/map/z3r3/01/z3r301_m.tex", (0, 2048)),
-        ("n4b4", "606", "ui/map/n4b4/01/n4b401_m.tex", (0, 2048)),
-        ("n4b6", "665", "ui/map/n4b6/01/n4b601_m.tex", (0, 2048)),
-        # 第一世界诺弗兰特 8 大区域羊皮纸图
-        ("n4t1", "497", "ui/map/n4t1/00/n4t100_m.tex", (0, 2048)),
-        ("n4t2", "498", "ui/map/n4t2/01/n4t201_m.tex", (0, 2048)),
-        ("n4f1", "491", "ui/map/n4f1/00/n4f100_m.tex", (0, 2048)),
-        ("n4f2", "492", "ui/map/n4f2/00/n4f200_m.tex", (0, 2048)),
-        ("n4f3", "493", "ui/map/n4f3/00/n4f300_m.tex", (0, 2048)),
-        ("n4f4", "494", "ui/map/n4f4/00/n4f400_m.tex", (0, 2048)),
-        ("n4f5", "495", "ui/map/n4f5/00/n4f500_m.tex", (0, 2048)),
-        ("n4f6", "496", "ui/map/n4f6/00/n4f600_m.tex", (0, 2048)),
-    ]
-
     map_headers, map_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Map.csv")
     m_idx = {h: i for i, h in enumerate(map_headers) if h}
     map_by_row: dict[str, list[str]] = {r[0]: r for r in map_rows_raw if r}
-    # 核对 z3r2/01 实际 Map 行号
+    map_row_by_code: dict[str, str] = {}
     for r in map_rows_raw:
-        if r and r[m_idx["Id"]] == "z3r2/01":
-            map_textures = [
-                (mid, r[0] if mid == "z3r2" else mrow, vp, cy)
-                for (mid, mrow, vp, cy) in map_textures
-            ]
-            break
+        if r and len(r) > m_idx["Id"] and r[m_idx["Id"]] and r[m_idx["Id"]] not in map_row_by_code:
+            map_row_by_code[r[m_idx["Id"]]] = r[0]
 
-    if not args.skip_images:
-        sq = MinimalSqPack(sqpack_dir)
-        for mid, _mrow, vpath, (y0, y1) in map_textures:
-            dest = local_out / "maps" / f"{mid}.png"
-            if dest.is_file():
-                continue
-            w, h, fmt, raw = sq.read_tex_mip0(vpath)
-            if fmt != 0x3420:
-                raise ValueError(f"Unexpected texture format 0x{fmt:x} for {vpath}")
-            cw, ch, scan = decode_dxt1_scanlines(w, h, raw, y0, y1)
-            write_png_rgb(dest, cw, ch, scan)
-            print(f"[map] {mid:<8} <- {vpath} ({cw}x{ch})")
+    _ph, prows_chs = read_csv_rows(wb_csv_root / "chs" / "PlaceName.csv")
+    zh_to_place_id: dict[str, str] = {}
+    for r in prows_chs:
+        if r and len(r) > 1 and r[1] and r[1] not in zh_to_place_id:
+            zh_to_place_id[r[1]] = r[0]
 
-    maps_out = [
-        {
-            "id": mid,
-            "file": f"maps/{mid}.png",
-            "width": 2048,
-            "height": y1 - y0,
-        }
-        for (mid, _mrow, _vp, (y0, y1)) in map_textures
-    ]
+    mm_headers, mm_rows_raw = read_csv_rows(wb_csv_root / "chs" / "MapMarker.csv")
+    mm_idx = {h: i for i, h in enumerate(mm_headers) if h}
+    markers_by_range: dict[str, list[list[str]]] = {}
+    for mm in mm_rows_raw:
+        if mm and "." in mm[0]:
+            rng = mm[0].split(".", 1)[0]
+            markers_by_range.setdefault(rng, []).append(mm)
 
-    # 2. 提取官方八大种族 + 十六部族 + 友好部族六语词典
+    lv_headers, lv_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Level.csv")
+    lv_idx = {h: i for i, h in enumerate(lv_headers) if h}
+    level_by_id: dict[str, list[str]] = {r[0]: r for r in lv_rows_raw if r}
+
+    # 1. 提取官方八大种族 + 十六部族 + 二十友好部族六语词典
     race_ids = {str(i) for i in range(1, 9)}
     tribe_ids = {str(i) for i in range(1, 17)}
     bt_ids = {str(i) for i in range(1, 21)}
@@ -337,11 +384,9 @@ def main() -> None:
     races_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Race", "Masculine", race_ids)
     tribes_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Tribe", "Masculine", tribe_ids)
 
-    # BeastTribe 名称在不同源表表头位置不一，统一按简中第 12 列含种族名的前缀提取或查 Name 列
     bt_i18n: dict[str, dict[str, str]] = {bid: {} for bid in bt_ids}
     for loc, path in get_sheet_sources(wb_csv_root, dm_root, "BeastTribe"):
-        bh, brows = read_csv_rows(path)
-        # 找首个在 row=12 (仙子族/Pixie/ピクシー) 非纯数字/布尔的文本列
+        _bh, brows = read_csv_rows(path)
         sample_row = next((r for r in brows if r and r[0] == "12"), None)
         text_col = 12
         if sample_row:
@@ -373,16 +418,15 @@ def main() -> None:
     for rid, (t1, t2) in race_to_tribes.items():
         peoples_dict[f"race-{rid}"] = {"id": f"race-{rid}", "kind": "race", "names": races_i18n[rid]}
         for tid in (t1, t2):
-            combined = {}
-            for loc in LOCALES:
-                sep = " · "
-                combined[loc] = f"{races_i18n[rid][loc]}{sep}{tribes_i18n[tid][loc]}"
+            combined = {
+                loc: f"{races_i18n[rid][loc]} · {tribes_i18n[tid][loc]}"
+                for loc in LOCALES
+            }
             peoples_dict[f"tribe-{tid}"] = {"id": f"tribe-{tid}", "kind": "clan", "names": combined}
 
     for bid in sorted(bt_ids, key=int):
         peoples_dict[f"bt-{bid}"] = {"id": f"bt-{bid}", "kind": "kin", "names": bt_i18n[bid]}
 
-    # 补充第一世界等常见人文族群官方译名标签
     extra_peoples = {
         "kin-nights-blessed": i18n_lit("夜之民", "The Night's Blessed", "夜の民", "밤의 주민"),
         "kin-nu-mou": i18n_lit("恩莫族", "Nu Mou", "ン・モゥ族", "은모우족"),
@@ -394,21 +438,269 @@ def main() -> None:
     for pid, pnames in extra_peoples.items():
         peoples_dict[pid] = {"id": pid, "kind": "kin", "names": pnames}
 
-    # 3. 建立简中地名 -> PlaceName RowId 反查，以及读取 MapMarker / Level / Quest
-    _ph, prows_chs = read_csv_rows(wb_csv_root / "chs" / "PlaceName.csv")
-    zh_to_place_id: dict[str, str] = {}
-    for r in prows_chs:
-        if r and len(r) > 1 and r[1] and r[1] not in zh_to_place_id:
-            zh_to_place_id[r[1]] = r[0]
+    # 2. 定义 18 大官方 Region（每个 Region 拥有独立 2048x2048 羊皮纸区域总图 region00..region17）
+    # (nodeId, parentId, mapRowId, parentMapCrop(y0,y1), parentMarkerRange, peoples)
+    WORLD01_CROP = (587, 1459)   # height = 872
+    WORLD04_CROP = (463, 1585)   # height = 1122
+    WORLD02_CROP = (448, 1600)   # height = 1152
 
-    mm_headers, mm_rows_raw = read_csv_rows(wb_csv_root / "chs" / "MapMarker.csv")
-    mm_idx = {h: i for i, h in enumerate(mm_headers) if h}
+    region_specs = [
+        # === 阿尔迪纳德次大陆（艾欧泽亚）下辖 8 大地区 ===
+        ("la-noscea", "aldenard", "87", WORLD01_CROP, "137", ["tribe-9", "tribe-1", "tribe-5", "tribe-7", "bt-3", "bt-4"]),
+        ("black-shroud", "aldenard", "89", WORLD01_CROP, "137", ["tribe-3", "tribe-4", "tribe-1", "tribe-8", "bt-2", "bt-5"]),
+        ("thanalan", "aldenard", "88", WORLD01_CROP, "137", ["tribe-6", "tribe-2", "tribe-1", "tribe-10", "bt-1"]),
+        ("coerthas", "aldenard", "90", WORLD01_CROP, "137", ["tribe-3", "tribe-1", "bt-5"]),
+        ("mor-dhona", "aldenard", "91", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-6", "tribe-7"]),
+        ("abalathia", "aldenard", "258", WORLD01_CROP, "137", ["bt-6", "tribe-3"]),
+        ("dravania", "aldenard", "259", WORLD01_CROP, "137", ["bt-7", "bt-8", "tribe-1", "tribe-3"]),
+        ("gyr-abania", "aldenard", "385", WORLD01_CROP, "137", ["tribe-2", "tribe-7", "bt-10"]),
+        # === 三大洲其余直辖地域（各自拥有独立 region 羊皮纸详图） ===
+        ("northern-empty", "three-continents", "732", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-9"]),
+        ("ilsabard", "three-continents", "733", WORLD01_CROP, "137", ["tribe-1", "tribe-13", "tribe-14", "bt-15"]),
+        ("othard", "three-continents", "386", WORLD01_CROP, "137", ["tribe-12", "tribe-11", "tribe-1", "tribe-15", "bt-9", "bt-11"]),
+        ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["tribe-1", "tribe-11", "tribe-5"]),
+        ("sea-of-stars", "three-continents", "734", WORLD01_CROP, "137", ["bt-16", "bt-17", "kin-ancients"]),
+        # === 海德林（world04）-> 图拉尔大陆 & 无失世界 ===
+        ("yok-tural", "tural", "920", WORLD04_CROP, "605", ["race-1", "race-7", "race-3", "bt-18", "bt-19", "bt-20"]),
+        ("xak-tural", "tural", "921", WORLD04_CROP, "605", ["race-1", "race-8", "race-4", "race-7"]),
+        ("unlost-world", "hydaelyn", "922", WORLD04_CROP, "605", ["race-1", "race-3"]),
+        # === 第一世界（world02）-> 诺弗兰特 & 古代世界 ===
+        ("norvrandt", "first-world", "543", WORLD02_CROP, "382", ["race-1", "race-2", "race-4", "race-7", "race-8", "bt-12", "bt-13", "bt-14", "kin-nu-mou"]),
+        ("ancient-world", "first-world", "735", WORLD02_CROP, "382", ["kin-ancients"]),
+    ]
 
-    lv_headers, lv_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Level.csv")
-    lv_idx = {h: i for i, h in enumerate(lv_headers) if h}
-    level_by_id: dict[str, list[str]] = {r[0]: r for r in lv_rows_raw if r}
+    # 跳过主城内部小型指令室与住宅扩建区重复子图
+    SKIP_CHILD_MAP_CODES = {
+        "s1t1/02", "s1h1/02",
+        "f1h1/02",
+        "w1t1/02", "w1t2/02", "w1h1/02",
+        "r1h1/02",
+        "e1h1/02",
+        "n4t2/02", "n4t2/03",
+        "y6e2/00",
+    }
 
-    # 读取 ff14android 已校对六语过场剧本（按任务中文名聚合，仅作展开任务详情时的文字佐证）
+    # 保持稳定可读语义 ID 的已知区域映射
+    KNOWN_ZONE_NODE_IDS = {
+        "371": "ruby-sea",
+        "354": "yanxia",
+        "372": "azim-steppe",
+        "379": "doman-enclave",
+        "370": "kugane",
+        "422": "rabanastre",
+        "499": "ridorana",
+        "512": "golmore",
+        "606": "bozja",
+        "665": "zadnor",
+        "497": "crystarium",
+        "498": "eulmore",
+        "491": "lakeland",
+        "492": "kholusia",
+        "493": "amh-araeng",
+        "494": "il-mheg",
+        "495": "raktika",
+        "496": "tempest",
+        "15": "middle-la-noscea",
+        "16": "lower-la-noscea",
+        "17": "eastern-la-noscea",
+        "18": "western-la-noscea",
+        "19": "upper-la-noscea",
+        "30": "outer-la-noscea",
+        "11": "limsa-upper",
+        "12": "limsa-lower",
+    }
+
+    ZONE_PEOPLE_OVERRIDES = {
+        "azim-steppe": ["tribe-12"],
+        "yanxia": ["tribe-1", "tribe-11", "bt-11"],
+        "ruby-sea": ["tribe-1", "tribe-11", "bt-9"],
+        "doman-enclave": ["tribe-1", "tribe-11"],
+        "rabanastre": ["tribe-1", "tribe-15", "tribe-16"],
+        "golmore": ["tribe-15", "tribe-16"],
+        "ridorana": ["tribe-1"],
+        "bozja": ["tribe-13", "tribe-14", "tribe-1"],
+        "zadnor": ["tribe-13", "tribe-14", "tribe-1"],
+        "crystarium": ["race-1", "race-2", "race-4", "race-7", "race-8"],
+        "eulmore": ["race-1", "race-2", "race-4", "bt-14"],
+        "lakeland": ["race-2", "race-1"],
+        "kholusia": ["race-1", "bt-14"],
+        "amh-araeng": ["race-1", "race-4", "bt-13"],
+        "il-mheg": ["bt-12", "kin-nu-mou", "kin-fuath", "kin-amaro"],
+        "raktika": ["race-8", "kin-nights-blessed", "race-7"],
+        "tempest": ["kin-ondos", "kin-ancients"],
+    }
+
+    # 注册需要解码的全部地图纹理：(texId, mapRowId, vpath, (cropY0, cropY1))
+    texture_registry: dict[str, tuple[str, str, str, tuple[int, int]]] = {}
+
+    def register_texture(map_row_id: str, crop: tuple[int, int] = (0, 2048)) -> str:
+        mrow = map_by_row[map_row_id]
+        mcode = mrow[m_idx["Id"]]
+        tex_id = map_code_to_tex_id(mcode)
+        if tex_id not in texture_registry:
+            texture_registry[tex_id] = (tex_id, map_row_id, map_code_to_vpath(mcode), crop)
+        return tex_id
+
+    register_texture("384", WORLD01_CROP)  # world01
+    register_texture("919", WORLD04_CROP)  # world04
+    register_texture("535", WORLD02_CROP)  # world02
+
+    def find_marker_on_parent(mm_range: str, target_map_row: str, crop: tuple[int, int]) -> dict[str, float] | None:
+        y0, y1 = crop
+        h = float(y1 - y0)
+        for mr in markers_by_range.get(mm_range, []):
+            if mr[mm_idx["Data{Type}"]] == "1" and mr[mm_idx["Data{Key}"]] == target_map_row:
+                x = int(mr[mm_idx["X"]])
+                y = int(mr[mm_idx["Y"]])
+                if x == 0 and y == 0:
+                    continue
+                return {
+                    "xPct": round(max(3.0, min(97.0, (x / 2048.0) * 100.0)), 2),
+                    "yPct": round(max(3.0, min(97.0, ((y - y0) / h) * 100.0)), 2),
+                }
+        return None
+
+    region_nodes_built: list[dict] = []
+    # (nodeId, parentId, texId, mapRowId, pinDict, peoples)
+    zone_configs: list[tuple[str, str, str, str, dict[str, float], list[str]]] = []
+    seen_zone_map_rows: set[str] = set()
+
+    for r_node_id, r_parent_id, r_mrow_id, p_crop, p_mm_range, r_peoples in region_specs:
+        r_tex_id = register_texture(r_mrow_id, (0, 2048))
+        r_mrow = map_by_row[r_mrow_id]
+        r_pin = find_marker_on_parent(p_mm_range, r_mrow_id, p_crop)
+        if r_node_id == "ancient-world":
+            r_pin = {"xPct": 72.0, "yPct": 76.0}
+        region_nodes_built.append(
+            {
+                "id": r_node_id,
+                "parentId": r_parent_id,
+                "tier": "region",
+                "mapId": r_tex_id,
+                "mapRowId": r_mrow_id,
+                "pin": r_pin,
+                "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
+                "peoples": r_peoples,
+            }
+        )
+
+        # 自动从官方 MapMarker 表提取该 Region 羊皮纸地图下辖的全部详细区域/主城地图
+        r_mm_range = r_mrow[m_idx["MapMarkerRange"]]
+        region_child_zones: list[dict] = []
+        for mr in markers_by_range.get(r_mm_range, []):
+            if mr[mm_idx["Data{Type}"]] != "1":
+                continue
+            child_mrow_id = mr[mm_idx["Data{Key}"]]
+            if child_mrow_id not in map_by_row or child_mrow_id in seen_zone_map_rows:
+                continue
+            cmrow = map_by_row[child_mrow_id]
+            cmcode = cmrow[m_idx["Id"]]
+            if cmcode.startswith(("region/", "world/", "default/")) or cmcode in SKIP_CHILD_MAP_CODES:
+                continue
+            x = int(mr[mm_idx["X"]])
+            y = int(mr[mm_idx["Y"]])
+            if x == 0 and y == 0:
+                continue
+            seen_zone_map_rows.add(child_mrow_id)
+            z_tex_id = register_texture(child_mrow_id, (0, 2048))
+            z_node_id = KNOWN_ZONE_NODE_IDS.get(child_mrow_id, f"zone-{z_tex_id.replace('_', '-')}")
+            z_peoples = ZONE_PEOPLE_OVERRIDES.get(z_node_id, r_peoples[:4])
+            region_child_zones.append(
+                {
+                    "nodeId": z_node_id,
+                    "parentId": r_node_id,
+                    "texId": z_tex_id,
+                    "mapRowId": child_mrow_id,
+                    "pin": {
+                        "xPct": round(max(4.0, min(96.0, (x / 2048.0) * 100.0)), 2),
+                        "yPct": round(max(4.0, min(96.0, (y / 2048.0) * 100.0)), 2),
+                    },
+                    "peoples": z_peoples,
+                }
+            )
+
+        # 补充官方 MapMarker 未直挂在 region 图上、但地理从属明确的特别区域（多玛飞地、博兹雅、扎杜诺尔）
+        if r_node_id == "othard" and "379" not in seen_zone_map_rows:
+            seen_zone_map_rows.add("379")
+            dt_tex = register_texture("379", (0, 2048))
+            region_child_zones.append(
+                {
+                    "nodeId": "doman-enclave",
+                    "parentId": "othard",
+                    "texId": dt_tex,
+                    "mapRowId": "379",
+                    "pin": {"xPct": 34.5, "yPct": 72.0},
+                    "peoples": ZONE_PEOPLE_OVERRIDES["doman-enclave"],
+                }
+            )
+        elif r_node_id == "ilsabard":
+            for b_code, b_id, b_pin in (
+                ("n4b4/01", "bozja", {"xPct": 24.5, "yPct": 72.0}),
+                ("n4b6/01", "zadnor", {"xPct": 29.0, "yPct": 66.0}),
+            ):
+                b_mrow_id = map_row_by_code.get(b_code)
+                if b_mrow_id and b_mrow_id not in seen_zone_map_rows:
+                    seen_zone_map_rows.add(b_mrow_id)
+                    b_tex = register_texture(b_mrow_id, (0, 2048))
+                    region_child_zones.append(
+                        {
+                            "nodeId": b_id,
+                            "parentId": "ilsabard",
+                            "texId": b_tex,
+                            "mapRowId": b_mrow_id,
+                            "pin": b_pin,
+                            "peoples": ZONE_PEOPLE_OVERRIDES[b_id],
+                        }
+                    )
+
+        nudge_overlapping_pins(region_child_zones)
+        for zc in region_child_zones:
+            zone_configs.append(
+                (zc["nodeId"], zc["parentId"], zc["texId"], zc["mapRowId"], zc["pin"], zc["peoples"])
+            )
+
+    # 补充达尔马斯卡下辖三大详细区域（拉巴纳斯塔、瓯博讷/葛尔摩大密林、黎铎拉纳大灯塔）
+    for d_code, d_id, d_pin in (
+        ("z3r1/01", "rabanastre", {"xPct": 69.8, "yPct": 75.0}),
+        ("z3r3/01", "golmore", {"xPct": 65.8, "yPct": 72.0}),
+        ("z3r2/01", "ridorana", {"xPct": 73.6, "yPct": 80.2}),
+    ):
+        d_mrow_id = map_row_by_code.get(d_code)
+        if d_mrow_id and d_mrow_id not in seen_zone_map_rows:
+            seen_zone_map_rows.add(d_mrow_id)
+            d_tex = register_texture(d_mrow_id, (0, 2048))
+            zone_configs.append(
+                (d_id, "dalmasca", d_tex, d_mrow_id, d_pin, ZONE_PEOPLE_OVERRIDES[d_id])
+            )
+
+    # 3. 解码全部地图纹理至 local-assets/chronicle/maps/
+    if not args.skip_images:
+        sq = MinimalSqPack(sqpack_dir)
+        decoded_cnt = 0
+        for tex_id, _mrow_id, vpath, (y0, y1) in texture_registry.values():
+            dest = local_out / "maps" / f"{tex_id}.png"
+            if dest.is_file() and not args.force_images:
+                continue
+            w, h, fmt, raw = sq.read_tex_mip0(vpath)
+            if fmt != 0x3420:
+                raise ValueError(f"Unexpected texture format 0x{fmt:x} for {vpath}")
+            cw, ch, scan = decode_dxt1_scanlines(w, h, raw, y0, y1)
+            write_png_rgb(dest, cw, ch, scan)
+            decoded_cnt += 1
+            print(f"[map] {tex_id:<10} <- {vpath} ({cw}x{ch})")
+        print(f"[maps] total registered={len(texture_registry)}, newly decoded={decoded_cnt}")
+
+    maps_out = [
+        {
+            "id": tex_id,
+            "file": f"maps/{tex_id}.png",
+            "width": 2048,
+            "height": y1 - y0,
+        }
+        for (tex_id, _mrow_id, _vp, (y0, y1)) in texture_registry.values()
+    ]
+
+    # 4. 读取 ff14android 已校对六语过场剧本
     reader_path = voice_lib_root / "wiki-publication" / "reader.json"
     quest_dialogues: dict[str, list[dict]] = {}
     if reader_path.is_file():
@@ -445,36 +737,7 @@ def main() -> None:
                     }
                 )
 
-    # 4. 构建详细区域地图（zone）与其内部聚落（locality），以及按坐标就近归属的相关任务
-    zone_configs = [
-        # (nodeId, parentId, mapId, mapRow, pinOnParent(xPct,yPct), peoples[])
-        # 达尔马斯卡下属详细区域
-        ("rabanastre", "dalmasca", "z3r1", "422", (69.8, 76.2), ["tribe-1", "tribe-15", "tribe-16"]),
-        ("golmore", "dalmasca", "z3r3", "512", (66.4, 73.2), ["tribe-15", "tribe-16"]),
-        ("ridorana", "dalmasca", "z3r2", next(m[1] for m in map_textures if m[0] == "z3r2"), (73.4, 80.5), ["tribe-1"]),
-        # 奥萨德次大陆其他详细区域
-        ("azim-steppe", "othard", "e3f3", "372", (69.2, 34.5), ["tribe-11"]),
-        ("yanxia", "othard", "e3f2", "354", (76.2, 53.8), ["tribe-1", "tribe-12", "bt-11", "bt-9"]),
-        ("doman-enclave", "othard", "e3ea", "379", (78.4, 51.5), ["tribe-1", "tribe-12"]),
-        ("ruby-sea", "othard", "e3f1", "371", (83.2, 54.0), ["tribe-1", "tribe-12", "bt-9"]),
-        # 远东之国详细区域
-        ("kugane", "hingashi", "e3t1", "370", (86.4, 59.8), ["tribe-1", "tribe-12", "tribe-5"]),
-        # 伊尔萨巴德南境 / 博兹雅详细区域
-        ("bozja", "ilsabard", "n4b4", "606", (51.5, 62.5), ["tribe-13", "tribe-14", "tribe-1"]),
-        ("zadnor", "ilsabard", "n4b6", "665", (54.2, 59.2), ["tribe-13", "tribe-14", "tribe-1"]),
-        # 第一世界·诺弗兰特 8 大区域
-        ("crystarium", "first-world", "n4t1", "497", (52.8, 57.5), ["race-1", "race-2", "race-4", "race-7", "race-8"]),
-        ("eulmore", "first-world", "n4t2", "498", (24.5, 74.0), ["race-1", "race-2", "race-4", "bt-14"]),
-        ("lakeland", "first-world", "n4f1", "491", (45.8, 47.2), ["race-2", "race-1"]),
-        ("kholusia", "first-world", "n4f2", "492", (29.8, 57.2), ["race-1", "bt-14"]),
-        ("amh-araeng", "first-world", "n4f3", "493", (49.5, 72.5), ["race-1", "race-4", "bt-13"]),
-        ("il-mheg", "first-world", "n4f4", "494", (41.2, 29.5), ["bt-12", "kin-nu-mou", "kin-fuath", "kin-amaro"]),
-        ("raktika", "first-world", "n4f5", "495", (59.8, 34.5), ["race-8", "kin-nights-blessed", "race-7"]),
-        ("tempest", "first-world", "n4f6", "496", (50.0, 86.2), ["kin-ondos", "kin-ancients"]),
-    ]
-
     map_row_to_zone_node: dict[str, str] = {cfg[3]: cfg[0] for cfg in zone_configs}
-    # 补充多子层映射（如拉巴纳斯塔/瓯博讷/游末邦的多张子图归入同一区域节点）
     extra_map_rows = {
         "423": "rabanastre",
         "424": "rabanastre",
@@ -485,16 +748,31 @@ def main() -> None:
         "437": "doman-enclave",
         "463": "doman-enclave",
         "672": "zadnor",
+        "74": "limsa-upper",
+        "70": "zone-w1t1-01",
+        "73": "zone-w1t2-01",
     }
-    map_row_to_zone_node.update(extra_map_rows)
+    for k_row, v_node in extra_map_rows.items():
+        if any(cfg[0] == v_node for cfg in zone_configs):
+            map_row_to_zone_node[k_row] = v_node
 
     needed_place_ids: set[str] = set()
-    for zh_key in ("三大洲", "海德林", "第一世界", "诺弗兰特", "奥萨德", "达尔马斯卡", "伊尔萨巴德", "远东之国", "北洋地域", "艾欧泽亚", "图拉尔", "尤卡图拉尔", "萨卡图拉尔"):
+    for zh_key in (
+        "三大洲", "海德林", "第一世界", "诺弗兰特", "古代世界",
+        "艾欧泽亚", "奥萨德", "达尔马斯卡", "伊尔萨巴德", "远东之国",
+        "北洋地域", "星外天域", "图拉尔", "尤卡图拉尔", "萨卡图拉尔", "无失世界",
+    ):
         if zh_key in zh_to_place_id:
             needed_place_ids.add(zh_to_place_id[zh_key])
 
+    for rn in region_nodes_built:
+        rmrow = map_by_row[rn["mapRowId"]]
+        if rmrow[m_idx["PlaceName"]] != "0":
+            needed_place_ids.add(rmrow[m_idx["PlaceName"]])
+
+    # 5. 提取全部详细区域内部的聚落、部族驻地与地标（L5 locality）
     zone_localities: dict[str, list[dict]] = {}
-    for node_id, _parent_id, map_id, mrow_id, _pin, zone_peoples in zone_configs:
+    for node_id, _parent_id, tex_id, mrow_id, _pin, zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         if mrow[m_idx["PlaceName"]] != "0":
             needed_place_ids.add(mrow[m_idx["PlaceName"]])
@@ -502,9 +780,7 @@ def main() -> None:
         locs: list[dict] = []
         seen_pids: set[str] = set()
         if mr and mr != "0":
-            for mm in mm_rows_raw:
-                if not mm or not mm[0].startswith(mr + "."):
-                    continue
+            for mm in markers_by_range.get(mr, []):
                 x = int(mm[mm_idx["X"]])
                 y = int(mm[mm_idx["Y"]])
                 pid = mm[mm_idx["PlaceName{Subtext}"]]
@@ -512,7 +788,6 @@ def main() -> None:
                 icon = int(mm[mm_idx["Icon"]] or "0")
                 if (x == 0 and y == 0) or not pid or pid == "0" or pid in seen_pids:
                     continue
-                # 排除跨区出口箭头，只保留本区域内部聚落、部族驻地与地标
                 if dtype == "1":
                     continue
                 if icon not in (0, 60453):
@@ -527,7 +802,7 @@ def main() -> None:
                     {
                         "id": f"loc-{node_id}-{pid}",
                         "parentId": node_id,
-                        "mapId": map_id,
+                        "mapId": tex_id,
                         "placeId": pid,
                         "xPct": x_pct,
                         "yPct": y_pct,
@@ -535,7 +810,7 @@ def main() -> None:
                         "peoples": zone_peoples[:2],
                     }
                 )
-        zone_localities[node_id] = locs[:14]
+        zone_localities[node_id] = locs[:12]
 
     place_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "PlaceName", "Name", needed_place_ids)
 
@@ -545,7 +820,7 @@ def main() -> None:
             return place_names_i18n[pid]
         return fallback
 
-    # 5. 扫描 Quest.csv，将官方任务关联到对应详细区域（及最近的内部聚落）与专题邦国（如达尔马斯卡）
+    # 6. 扫描 Quest.csv，将代表性官方任务关联到各区域、上级 Region 及内部聚落
     q_headers, q_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Quest.csv")
     q_idx = {h: i for i, h in enumerate(q_headers) if h}
 
@@ -591,9 +866,8 @@ def main() -> None:
         if qid in special_qids or znode:
             raw_quest_meta[qid] = (qname, qcode, qlvl, znode, xp, yp)
             if znode:
-                # 优先排有过场剧本或主线/编年史编码的任务
                 has_dlg = 1 if qname in quest_dialogues else 0
-                is_main_or_chron = 1 if re.match(r"^(Stm|Luc| Akt|Hea|Ex)", qcode) else 0
+                is_main_or_chron = 1 if re.match(r"^(Stm|Luc|Akt|Hea|Ex|Sea|Fst|Gyr)", qcode) else 0
                 priority = has_dlg * 100 + is_main_or_chron * 50 + qlvl
                 zone_quest_candidates.setdefault(znode, []).append((priority, qid, qname, qcode, qlvl, xp, yp))
 
@@ -604,25 +878,34 @@ def main() -> None:
 
     for znode, cands in zone_quest_candidates.items():
         cands.sort(key=lambda x: (-x[0], int(x[1])))
-        picked = [item[1] for item in cands[:10]]
+        picked = [item[1] for item in cands[:6]]
         existing = node_quest_ids.setdefault(znode, [])
         for qid in picked:
             if qid not in existing:
                 existing.append(qid)
             selected_quest_ids.add(qid)
 
-        # 同时按距离把该区域的任务分配给最近的内部聚落（<= 18% 画幅半径）
         locs = zone_localities.get(znode, [])
-        for item in cands[:28]:
+        for item in cands[:20]:
             _prio, qid, _qn, _qc, _ql, qx, qy = item
             if qx is None or qy is None or not locs:
                 continue
             nearest = min(locs, key=lambda lc: math.hypot(lc["xPct"] - qx, lc["yPct"] - qy))
             if math.hypot(nearest["xPct"] - qx, nearest["yPct"] - qy) <= 18.0:
                 l_arr = node_quest_ids.setdefault(nearest["id"], [])
-                if len(l_arr) < 5 and qid not in l_arr:
+                if len(l_arr) < 4 and qid not in l_arr:
                     l_arr.append(qid)
                     selected_quest_ids.add(qid)
+
+    # 为每个 Region 汇总其下辖 Zone 的代表任务（最多 5 条）
+    zone_parent_map = {cfg[0]: cfg[1] for cfg in zone_configs}
+    for znode, qlist in list(node_quest_ids.items()):
+        p_id = zone_parent_map.get(znode)
+        if p_id:
+            p_arr = node_quest_ids.setdefault(p_id, [])
+            for qid in qlist[:2]:
+                if len(p_arr) < 5 and qid not in p_arr:
+                    p_arr.append(qid)
 
     quest_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Quest", "Name", selected_quest_ids)
     quests_dict: dict[str, dict] = {}
@@ -639,7 +922,7 @@ def main() -> None:
             "dialogues": quest_dialogues.get(qname_zh, []),
         }
 
-    # 6. 组装统一多级地理树（L1 世界图卷 -> L2 次大陆 -> L3 邦国/地区 -> L4 详细区域 -> L5 聚落）
+    # 7. 组装统一多级地理树（世界 -> 次大陆[无单独图则同图推镜] -> 地域[切换 regionXX 详图] -> 区域[切换区域详图] -> 聚落[同图推镜]）
     nodes_out: list[dict] = [
         # === 顶层三大图卷根 ===
         {
@@ -675,72 +958,31 @@ def main() -> None:
             "peoples": ["race-1", "race-2", "bt-14", "race-4", "race-7", "race-8", "bt-12", "kin-nu-mou"],
             "questIds": [],
         },
-        # === 三大洲下辖次大陆（L2） ===
+        # === 三大洲 -> 阿尔迪纳德次大陆（无独立次大陆总图，同图推镜放大艾欧泽亚全境并展开 8 大 Region 锚点） ===
         {
             "id": "aldenard",
             "parentId": "three-continents",
             "tier": "continent",
             "mapId": "world01",
             "pin": {"xPct": 22.0, "yPct": 68.5},
-            "focus": {"xPct": 22.0, "yPct": 66.0, "scale": 2.15},
+            "focus": {"xPct": 22.0, "yPct": 68.0, "scale": 2.55},
             "names": i18n_lit("阿尔迪纳德次大陆", "Aldenard", "アルデナード小大陸", "알데나드 소대륙"),
-            "peoples": ["tribe-1", "tribe-2", "tribe-3", "tribe-5", "tribe-6", "tribe-7", "tribe-8", "tribe-9", "tribe-10"],
+            "peoples": [
+                "tribe-1", "tribe-2", "tribe-3", "tribe-4", "tribe-5",
+                "tribe-6", "tribe-7", "tribe-8", "tribe-9", "tribe-10",
+            ],
             "questIds": [],
         },
-        {
-            "id": "northern-empty",
-            "parentId": "three-continents",
-            "tier": "continent",
-            "mapId": "world01",
-            "pin": {"xPct": 9.2, "yPct": 37.5},
-            "focus": {"xPct": 11.5, "yPct": 38.0, "scale": 2.6},
-            "names": place_i18n_or("北洋地域", i18n_lit("北洋地域", "The Northern Empty", "北洋地域", "북양 지역")),
-            "peoples": ["tribe-1", "tribe-3", "tribe-9"],
-            "questIds": [],
-        },
-        {
-            "id": "ilsabard",
-            "parentId": "three-continents",
-            "tier": "continent",
-            "mapId": "world01",
-            "pin": {"xPct": 47.0, "yPct": 44.5},
-            "focus": {"xPct": 49.0, "yPct": 54.0, "scale": 1.95},
-            "names": place_i18n_or("伊尔萨巴德", i18n_lit("伊尔萨巴德大陆", "Ilsabard", "イルサバード大陸", "일사바드 대륙")),
-            "peoples": ["tribe-1", "tribe-13", "tribe-14", "bt-10", "bt-15"],
-            "questIds": node_quest_ids.get("bozja", [])[:3],
-        },
-        {
-            "id": "othard",
-            "parentId": "three-continents",
-            "tier": "continent",
-            "mapId": "world01",
-            "pin": {"xPct": 72.8, "yPct": 51.5},
-            "focus": {"xPct": 72.5, "yPct": 56.0, "scale": 2.05},
-            "names": i18n_lit("奥萨德次大陆", "Othard", "オサード小大陸", "오사드 소대륙"),
-            "peoples": ["tribe-1", "tribe-11", "tribe-12", "tribe-15", "tribe-16", "bt-9", "bt-11"],
-            "questIds": ["68166", "68677", "68540", "68723"],
-        },
-        {
-            "id": "hingashi",
-            "parentId": "three-continents",
-            "tier": "continent",
-            "mapId": "world01",
-            "pin": {"xPct": 88.5, "yPct": 56.2},
-            "focus": {"xPct": 87.5, "yPct": 58.0, "scale": 2.65},
-            "names": place_i18n_or("远东之国", i18n_lit("远东之国", "Hingashi", "ひんがしの国", "동방 나라")),
-            "peoples": ["tribe-1", "tribe-12", "tribe-5"],
-            "questIds": node_quest_ids.get("kugane", [])[:4],
-        },
-        # === 全海德林图卷（world04）下辖大洲入口 ===
+        # === 海德林 -> 图拉尔大陆（同图推镜放大西大陆图拉尔，展开尤卡图拉尔与萨卡图拉尔详图入口） ===
         {
             "id": "tural",
             "parentId": "hydaelyn",
             "tier": "continent",
             "mapId": "world04",
             "pin": {"xPct": 17.5, "yPct": 49.5},
-            "focus": {"xPct": 18.5, "yPct": 50.0, "scale": 2.2},
+            "focus": {"xPct": 17.5, "yPct": 49.0, "scale": 2.35},
             "names": place_i18n_or("图拉尔", i18n_lit("图拉尔大陆", "Tural", "トラル大陸", "투랄 대륙")),
-            "peoples": ["race-1", "race-7", "race-4", "bt-18", "bt-19", "bt-20"],
+            "peoples": ["race-1", "race-7", "race-4", "race-8", "bt-18", "bt-19", "bt-20"],
             "questIds": [],
         },
         {
@@ -755,22 +997,46 @@ def main() -> None:
             "questIds": [],
             "jumpNodeId": "three-continents",
         },
-        # === 奥萨德次大陆下辖：达尔马斯卡（L3 邦国/地理区，同图进一步推镜聚焦南境） ===
+    ]
+
+    # 追加全部 18 个拥有独立 2048x2048 羊皮纸区域详图的 Region 节点
+    for rn in region_nodes_built:
+        rmrow = map_by_row[rn["mapRowId"]]
+        r_pid = rmrow[m_idx["PlaceName"]]
+        r_names = place_names_i18n.get(r_pid)
+        if rn["id"] == "othard":
+            r_names = i18n_lit("奥萨德次大陆", "Othard", "オサード小大陸", "오사드 소대륙")
+        nodes_out.append(
+            {
+                "id": rn["id"],
+                "parentId": rn["parentId"],
+                "tier": "region",
+                "mapId": rn["mapId"],
+                "pin": rn["pin"],
+                "focus": rn["focus"],
+                "names": r_names,
+                "peoples": rn["peoples"],
+                "questIds": node_quest_ids.get(rn["id"], []),
+            }
+        )
+
+    # 追加奥萨德次大陆下辖的达尔马斯卡（在 region08 西南境设入口锚点，点击后在三大洲海图达尔马斯卡城徽处放大展开三张详细区域图）
+    nodes_out.append(
         {
             "id": "dalmasca",
             "parentId": "othard",
             "tier": "region",
             "mapId": "world01",
-            "pin": {"xPct": 70.0, "yPct": 75.8},
+            "pin": {"xPct": 24.0, "yPct": 86.5},
             "focus": {"xPct": 70.2, "yPct": 75.5, "scale": 3.15},
             "names": place_i18n_or("达尔马斯卡", i18n_lit("达尔马斯卡", "Dalmasca", "ダルマスカ", "달마스카")),
             "peoples": ["tribe-1", "tribe-15", "tribe-16"],
             "questIds": node_quest_ids.get("dalmasca", []),
-        },
-    ]
+        }
+    )
 
-    # 追加全部 L3/L4 详细区域节点及其内部 L5 聚落节点
-    for node_id, parent_id, map_id, mrow_id, (px, py), zone_peoples in zone_configs:
+    # 追加全部详细区域地图节点（zone）与其内部聚落节点（locality）
+    for node_id, parent_id, tex_id, mrow_id, pin_dict, zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         pid = mrow[m_idx["PlaceName"]]
         z_qids = [qid for qid in node_quest_ids.get(node_id, []) if qid in quests_dict]
@@ -779,8 +1045,8 @@ def main() -> None:
                 "id": node_id,
                 "parentId": parent_id,
                 "tier": "zone",
-                "mapId": map_id,
-                "pin": {"xPct": px, "yPct": py},
+                "mapId": tex_id,
+                "pin": pin_dict,
                 "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
                 "names": place_names_i18n[pid],
                 "peoples": zone_peoples,
@@ -794,7 +1060,7 @@ def main() -> None:
                     "id": loc["id"],
                     "parentId": node_id,
                     "tier": "locality",
-                    "mapId": map_id,
+                    "mapId": tex_id,
                     "pin": {"xPct": loc["xPct"], "yPct": loc["yPct"]},
                     "focus": {"xPct": loc["xPct"], "yPct": loc["yPct"], "scale": 2.15},
                     "isSettlement": loc["isSettlement"],
@@ -804,9 +1070,17 @@ def main() -> None:
                 }
             )
 
-    # 过滤掉不存在于 quests_dict 的父级引用 ID
     for nd in nodes_out:
         nd["questIds"] = [int(q) for q in nd["questIds"] if str(q) in quests_dict]
+
+    # 对同一父节点、同一底图下的所有兄弟地名签统一做二维防重叠松弛
+    zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}
+    children_by_parent: dict[str, list[dict]] = {}
+    for nd in nodes_out:
+        if nd["parentId"] and nd.get("pin"):
+            children_by_parent.setdefault(nd["parentId"], []).append(nd)
+    for sibs in children_by_parent.values():
+        nudge_overlapping_pins(sibs, zh_label_by_id)
 
     payload = {
         "schemaVersion": 2,

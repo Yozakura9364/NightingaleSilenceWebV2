@@ -271,8 +271,6 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 <style scoped>
 /* 右侧真羊皮古籍书页（FF14 原生刮制小牛皮纹 190008_hr1 + 焦褐旧化书脊阴影） */
 .atlas-panel {
-  --folio-serif: 'Jupiter Pro', 'Source Han Serif KR Local', 'Noto Serif CJK SC', Georgia, serif;
-
   position: relative;
   width: 400px;
   flex: 0 0 400px;
@@ -286,7 +284,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   background-size: 100% 100%, 100% auto;
   background-repeat: no-repeat, repeat-y;
   color: #26160a;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   box-shadow:
     -18px 0 48px rgba(0, 0, 0, 0.78),
     inset 18px 0 32px rgba(56, 31, 10, 0.28),
@@ -347,7 +345,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border: 0;
   background: transparent;
   color: #5e3d1c;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -428,7 +426,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 .atlas-head__title {
   margin: 0;
   color: #241307;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 25px;
   font-weight: 600;
   line-height: 1.28;
@@ -450,7 +448,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(114, 74, 30, 0.58);
   background: rgba(132, 86, 34, 0.14);
   color: #442810;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -479,7 +477,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   align-items: center;
   gap: 7px;
   color: #6d2113;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -516,7 +514,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border-bottom: 1px dashed rgba(108, 72, 30, 0.34);
   background: transparent;
   color: #271508;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 14.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -560,7 +558,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border-left: 2px solid rgba(118, 72, 26, 0.62);
   background: linear-gradient(90deg, rgba(126, 80, 28, 0.12) 0%, rgba(126, 80, 28, 0.03) 100%);
   color: #2c1a0c;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13.5px;
   line-height: 1.78;
   letter-spacing: 0.02em;
@@ -568,7 +566,6 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .atlas-manuscript-prose--pending {
   color: #6b4e2b;
-  font-style: italic;
 }
 
 /* 3. 人种与部族古铜戳印签 */
@@ -586,7 +583,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(108, 70, 26, 0.56);
   background: rgba(132, 86, 32, 0.13);
   color: #2b180a;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -639,7 +636,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border: 0;
   background: transparent;
   color: #271609;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   text-align: left;
   cursor: pointer;
 }
@@ -653,13 +650,13 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(110, 72, 28, 0.52);
   background: rgba(116, 74, 26, 0.14);
   color: #5a3918;
-  font-family: 'Jupiter Pro', 'Source Han Serif KR Local', Georgia, serif;
+  font-family: var(--ns-font-data);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .atlas-quest__title {
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -691,8 +688,8 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 }
 
 .atlas-quest__code {
-  font-family: 'Jupiter Pro', Georgia, serif;
-  letter-spacing: 0.03em;
+  font-family: var(--ns-font-data);
+  letter-spacing: 0.02em;
 }
 
 .atlas-quest__locate {
@@ -703,7 +700,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(116, 74, 30, 0.56);
   background: rgba(134, 88, 34, 0.16);
   color: #46270e;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
@@ -731,7 +728,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   display: block;
   margin-bottom: 4px;
   color: #741f12;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12px;
   font-style: normal;
   font-weight: 600;
@@ -741,7 +738,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 .atlas-quote__line {
   margin: 0;
   color: #251508;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13px;
   line-height: 1.72;
   white-space: pre-line;

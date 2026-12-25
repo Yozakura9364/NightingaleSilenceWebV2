@@ -157,6 +157,7 @@ const transform = ref<ViewportTransform>({ scale: 1, tx: 0, ty: 0 })
 const dragging = ref(false)
 const smoothTransition = ref(false)
 const imageError = ref(false)
+const userAdjustedCamera = ref(false)
 
 let pointerStartX = 0
 let pointerStartY = 0
@@ -197,6 +198,7 @@ function measureStage() {
 
 function applyNodeCamera(instant = false) {
   const focus = props.activeNode.focus
+  userAdjustedCamera.value = false
   smoothTransition.value = !instant
   if (!focus || focus.scale <= 1.01) {
     transform.value = { scale: 1, tx: 0, ty: 0 }
@@ -215,6 +217,7 @@ function applyNodeCamera(instant = false) {
 }
 
 function focusCustomPoint(xPct: number, yPct: number, minScale = 2.0) {
+  userAdjustedCamera.value = true
   smoothTransition.value = true
   transform.value = focusPercentPoint(
     xPct,
@@ -229,6 +232,7 @@ function focusCustomPoint(xPct: number, yPct: number, minScale = 2.0) {
 }
 
 function stepZoom(factor: number) {
+  userAdjustedCamera.value = true
   smoothTransition.value = true
   transform.value = zoomAroundPoint(
     transform.value,
@@ -251,6 +255,7 @@ function onPointerDown(event: PointerEvent) {
 
 function onPointerMove(event: PointerEvent) {
   if (!dragging.value) return
+  userAdjustedCamera.value = true
   const dx = event.clientX - pointerStartX
   const dy = event.clientY - pointerStartY
   pointerStartX = event.clientX
@@ -276,6 +281,7 @@ function onPointerUp() {
 function onWheel(event: WheelEvent) {
   const el = stageRef.value
   if (!el) return
+  userAdjustedCamera.value = true
   smoothTransition.value = false
   const rect = el.getBoundingClientRect()
   const mx = event.clientX - rect.left - rect.width / 2
@@ -314,10 +320,18 @@ onMounted(() => {
   applyNodeCamera(true)
   if (typeof ResizeObserver !== 'undefined' && stageRef.value) {
     resizeObserver = new ResizeObserver(() => {
+      const prevPlaneW = fittedPlane.value.width
+      const prevPlaneH = fittedPlane.value.height
       measureStage()
+      if (!userAdjustedCamera.value) {
+        applyNodeCamera(true)
+        return
+      }
+      const scaleX = prevPlaneW > 0 ? fittedPlane.value.width / prevPlaneW : 1
+      const scaleY = prevPlaneH > 0 ? fittedPlane.value.height / prevPlaneH : 1
       const clamped = clampPan(
-        transform.value.tx,
-        transform.value.ty,
+        transform.value.tx * scaleX,
+        transform.value.ty * scaleY,
         transform.value.scale,
         stageSize.value.width,
         stageSize.value.height
@@ -439,10 +453,10 @@ onBeforeUnmount(() => {
     url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
   background-size: 100% 100%, 220px auto;
   color: #271609;
-  font-family: 'Jupiter Pro', 'Source Han Serif KR Local', Georgia, serif;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-family: var(--ns-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   box-shadow:
     inset 0 0 0 1px rgba(255, 244, 218, 0.55),
@@ -515,8 +529,8 @@ onBeforeUnmount(() => {
   padding-left: 7px;
   border-left: 1px solid rgba(114, 76, 30, 0.46);
   color: #742214;
-  font-family: 'Jupiter Pro', 'Source Han Serif KR Local', Georgia, serif;
-  font-size: 11.5px;
+  font-family: var(--ns-font-data);
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }
@@ -572,8 +586,8 @@ onBeforeUnmount(() => {
   border-right: 1px solid rgba(176, 134, 72, 0.32);
   background: transparent;
   color: #ebd7b3;
-  font-family: 'Jupiter Pro', 'Source Han Serif KR Local', Georgia, serif;
-  font-size: 15px;
+  font-family: var(--ns-font-data);
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }

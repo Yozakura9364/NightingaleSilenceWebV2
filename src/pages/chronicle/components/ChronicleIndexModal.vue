@@ -271,8 +271,6 @@ function onPickQuest(quest: GazetteerQuestEntry) {
 
 <style scoped>
 .atlas-index-backdrop {
-  --folio-serif: 'Jupiter Pro', 'Source Han Serif KR Local', 'Noto Serif CJK SC', Georgia, serif;
-
   position: fixed;
   inset: 0;
   display: grid;
@@ -298,7 +296,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
     url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
   background-size: 100% 100%, cover;
   color: #251508;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.88),
     0 0 0 6px #23150b,
@@ -350,7 +348,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -367,7 +365,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(112, 74, 30, 0.58);
   background: rgba(132, 86, 34, 0.16);
   color: #42260f;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -391,7 +389,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(110, 72, 28, 0.58);
   background: rgba(247, 235, 208, 0.52);
   color: #231407;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13.5px;
   box-shadow: inset 0 1px 4px rgba(86, 52, 18, 0.18);
 }
@@ -422,7 +420,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(112, 74, 30, 0.48);
   background: rgba(132, 86, 34, 0.12);
   color: #4b3015;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -431,7 +429,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
 
 .atlas-index__tab small {
   color: #77552d;
-  font-family: 'Jupiter Pro', Georgia, serif;
+  font-family: var(--ns-font-data);
   font-size: 11.5px;
 }
 
@@ -472,7 +470,6 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   margin: 26px 0;
   color: #6a4e2c;
   font-size: 13.5px;
-  font-style: italic;
   text-align: center;
 }
 
@@ -498,7 +495,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border-bottom: 1px dashed rgba(108, 72, 30, 0.34);
   background: transparent;
   color: #261508;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   text-align: left;
   cursor: pointer;
 }
@@ -525,12 +522,13 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(110, 72, 28, 0.5);
   background: rgba(118, 76, 28, 0.14);
   color: #583817;
-  font-family: 'Jupiter Pro', Georgia, serif;
+  font-family: var(--ns-font-data);
   font-size: 11px;
+  font-weight: 700;
 }
 
 .atlas-index__main {
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -558,7 +556,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border: 0;
   background: transparent;
   color: #261508;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   text-align: left;
   cursor: pointer;
 }
@@ -596,7 +594,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   border: 1px solid rgba(108, 70, 26, 0.54);
   background: rgba(134, 88, 34, 0.15);
   color: #2b180a;
-  font-family: var(--folio-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;

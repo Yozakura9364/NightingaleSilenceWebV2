@@ -93,7 +93,6 @@
 </template>
 
 <script setup lang="ts">
-import './atlas-fonts.css'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { siteLocaleOptions } from '@/config/site'
@@ -234,7 +233,6 @@ watch(activeNodeId, (nextId) => {
 
 <style scoped>
 .atlas-page {
-  --atlas-font-serif: 'Jupiter Pro', 'Source Han Serif KR Local', 'Noto Serif CJK SC', Georgia, serif;
   --atlas-vellum-url: url('https://img.nightingalesilence.com/ui/icon/190000/190008_hr1.png');
   --atlas-sketch-url: url('https://img.nightingalesilence.com/ui/icon/193000/193743_hr1.png');
   --atlas-filigree-url: url('https://img.nightingalesilence.com/ui/icon/230000/230020_hr1.png');
@@ -247,7 +245,7 @@ watch(activeNodeId, (nextId) => {
   overflow: hidden;
   background: #1b120b;
   color: #ebdcc2;
-  font-family: var(--atlas-font-serif);
+  font-family: var(--ns-font-ui);
 }
 
 /* 顶部古籍烫金压纹皮革书眉 */
@@ -293,7 +291,7 @@ watch(activeNodeId, (nextId) => {
   border: 1px solid rgba(190, 146, 80, 0.58);
   background: linear-gradient(180deg, #332114 0%, #21140b 100%);
   color: #e6d1ab;
-  font-family: var(--atlas-font-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -334,7 +332,7 @@ watch(activeNodeId, (nextId) => {
 
 .atlas-brand {
   color: #f6e4be;
-  font-family: var(--atlas-font-serif);
+  font-family: var(--ns-font-ui);
   font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -362,7 +360,7 @@ watch(activeNodeId, (nextId) => {
   border: 1px solid transparent;
   background: transparent;
   color: #c7ae87;
-  font-family: var(--atlas-font-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -404,7 +402,7 @@ watch(activeNodeId, (nextId) => {
   border: 1px solid rgba(192, 148, 82, 0.62);
   background: linear-gradient(180deg, #3a2617 0%, #24160c 100%);
   color: #f0dec0;
-  font-family: var(--atlas-font-serif);
+  font-family: var(--ns-font-ui);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -431,7 +429,7 @@ watch(activeNodeId, (nextId) => {
   border: 1px solid rgba(186, 144, 78, 0.56);
   background: linear-gradient(180deg, #2e1e12 0%, #1d120a 100%);
   color: #ead6b4;
-  font-family: var(--atlas-font-serif);
+  font-family: var(--ns-font-ui);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
