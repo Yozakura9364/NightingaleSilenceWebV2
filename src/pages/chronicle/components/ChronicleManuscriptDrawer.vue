@@ -357,28 +357,42 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .ff14-codex__vine-corner {
   position: absolute;
-  right: 22px;
-  bottom: 22px;
-  width: 96px;
-  height: 96px;
+  right: 10.8%;
+  bottom: 11.4%;
+  width: 88px;
+  height: 88px;
   background-image: var(--ff14-codex-corner);
   background-size: contain;
   background-repeat: no-repeat;
+  background-position: bottom right;
   opacity: 0.42;
   mix-blend-mode: multiply;
   pointer-events: none;
   z-index: 2;
 }
 
-/* 书页内芯滚动区（严格收束于首张羊皮纸页芯之内，不越过底部叠页书口与右侧皮革书壳） */
+/* 书页内芯滚动区：按底图真实页芯比例定位，在首张羊皮纸撕边与叠页书口内留出清晰页边 */
 .ff14-codex__scroll {
-  position: relative;
-  height: calc(100% - 56px);
-  margin: 14px 28px 42px 20px;
-  padding: 14px 16px 24px 16px;
+  position: absolute;
+  inset: 3.4% 10.8% 12.8% 5.6%;
+  padding: 8px 14px 18px 14px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(112, 74, 32, 0.56) transparent;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 10px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 10px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
   z-index: 3;
 }
 
@@ -749,10 +763,14 @@ function toggleQuest(quest: GazetteerQuestEntry) {
     height: 168px;
   }
 
+  .ff14-codex__vine-corner {
+    width: 64px;
+    height: 64px;
+  }
+
   .ff14-codex__scroll {
-    height: calc(100% - 28px);
-    margin: 8px 18px 20px 12px;
-    padding: 10px 12px 18px;
+    inset: 3.8% 10.8% 13.2% 5.6%;
+    padding: 6px 10px 14px 12px;
   }
 }
 </style>
