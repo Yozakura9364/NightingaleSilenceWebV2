@@ -13,7 +13,7 @@
 
           <nav class="ff14-mapwin__crumbs" :aria-label="t(chronicleTextKeys.title)">
             <template v-for="(crumb, idx) in ancestors" :key="crumb.id">
-              <span class="ff14-mapwin__sep" aria-hidden="true">{{ idx === 0 ? '·' : '›' }}</span>
+              <span v-if="idx > 0" class="ff14-mapwin__sep" aria-hidden="true">›</span>
               <button
                 type="button"
                 class="ff14-mapwin__crumb"
@@ -376,7 +376,7 @@ watch(activeNodeId, (nextId) => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
 }
 
