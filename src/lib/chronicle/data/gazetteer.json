@@ -91,6 +91,12 @@
       "height": 2048
     },
     {
+      "id": "h1m2_11",
+      "file": "maps/h1m2_11.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
       "id": "region01",
       "file": "maps/region01.png",
       "width": 2048,
@@ -199,6 +205,12 @@
       "height": 2048
     },
     {
+      "id": "w5d1",
+      "file": "maps/w5d1.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
       "id": "region03",
       "file": "maps/region03.png",
       "width": 2048,
@@ -235,6 +247,12 @@
       "height": 2048
     },
     {
+      "id": "r1hx_47",
+      "file": "maps/r1hx_47.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
       "id": "region04",
       "file": "maps/region04.png",
       "width": 2048,
@@ -261,6 +279,12 @@
     {
       "id": "a2f2",
       "file": "maps/a2f2.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "a2fx",
+      "file": "maps/a2fx.png",
       "width": 2048,
       "height": 2048
     },
@@ -343,6 +367,30 @@
       "height": 2048
     },
     {
+      "id": "z3fa",
+      "file": "maps/z3fa.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "z3fb",
+      "file": "maps/z3fb.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "z3fc",
+      "file": "maps/z3fc.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "z3fd_01",
+      "file": "maps/z3fd_01.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
       "id": "region12",
       "file": "maps/region12.png",
       "width": 2048,
@@ -375,6 +423,12 @@
     {
       "id": "n4b6_01",
       "file": "maps/n4b6_01.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "n4b5_01",
+      "file": "maps/n4b5_01.png",
       "width": 2048,
       "height": 2048
     },
@@ -427,6 +481,12 @@
       "height": 2048
     },
     {
+      "id": "e5d1_01",
+      "file": "maps/e5d1_01.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
       "id": "region13",
       "file": "maps/region13.png",
       "width": 2048,
@@ -441,6 +501,30 @@
     {
       "id": "u5f2",
       "file": "maps/u5f2.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "c1w1_21",
+      "file": "maps/c1w1_21.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "c1w2_22",
+      "file": "maps/c1w2_22.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "c1w3_23",
+      "file": "maps/c1w3_23.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "c1w4_22",
+      "file": "maps/c1w4_22.png",
       "width": 2048,
       "height": 2048
     },
@@ -471,6 +555,24 @@
     {
       "id": "y6f3",
       "file": "maps/y6f3.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "o6e1",
+      "file": "maps/o6e1.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "o6b1_01",
+      "file": "maps/o6b1_01.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "o6b2_01",
+      "file": "maps/o6b2_01.png",
       "width": 2048,
       "height": 2048
     },
@@ -507,6 +609,12 @@
     {
       "id": "x6f3",
       "file": "maps/x6f3.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "y6e2",
+      "file": "maps/y6e2.png",
       "width": 2048,
       "height": 2048
     },
@@ -591,6 +699,12 @@
     {
       "id": "z3r2_01",
       "file": "maps/z3r2_01.png",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": "o5d1_01",
+      "file": "maps/o5d1_01.png",
       "width": 2048,
       "height": 2048
     }
@@ -1885,9 +1999,10 @@
         "kin-ancients"
       ],
       "questIds": [
-        69780,
         70790,
-        70151
+        71019,
+        69780,
+        70985
       ]
     },
     {
@@ -4802,7 +4917,7 @@
       "mapId": "s1p1",
       "pin": {
         "xPct": 34.57,
-        "yPct": 88.87
+        "yPct": 90.08
       },
       "focus": {
         "xPct": 50.0,
@@ -4899,6 +5014,156 @@
       "peoples": [
         "tribe-9",
         "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "unnamed-island",
+      "parentId": "la-noscea",
+      "tier": "zone",
+      "mapId": "h1m2_11",
+      "pin": {
+        "xPct": 23.5,
+        "yPct": 84.79
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "无名岛",
+        "en": "Unnamed Island",
+        "ja": "名もなき島",
+        "fr": "Île sans nom",
+        "de": "Einsame Insel",
+        "ko": "이름 없는 섬"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-9",
+        "tribe-5"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-unnamed-island-4236",
+      "parentId": "unnamed-island",
+      "tier": "locality",
+      "mapId": "h1m2_11",
+      "pin": {
+        "xPct": 51.95,
+        "yPct": 53.22
+      },
+      "focus": {
+        "xPct": 51.95,
+        "yPct": 53.22,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "采集环境",
+        "en": "The Wilds",
+        "ja": "採集環境",
+        "fr": "Les Landes",
+        "de": "Wildnis",
+        "ko": "채집 환경"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-9"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-unnamed-island-4237",
+      "parentId": "unnamed-island",
+      "tier": "locality",
+      "mapId": "h1m2_11",
+      "pin": {
+        "xPct": 19.53,
+        "yPct": 73.88
+      },
+      "focus": {
+        "xPct": 19.53,
+        "yPct": 73.88,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "开拓据点",
+        "en": "Home Sweet Hideaway",
+        "ja": "開拓拠点",
+        "fr": "Base d'opérations",
+        "de": "Trautes Domizil",
+        "ko": "개척 거점"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-9"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-unnamed-island-4247",
+      "parentId": "unnamed-island",
+      "tier": "locality",
+      "mapId": "h1m2_11",
+      "pin": {
+        "xPct": 41.5,
+        "yPct": 47.36
+      },
+      "focus": {
+        "xPct": 41.5,
+        "yPct": 47.36,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "纵向小溪",
+        "en": "Northward Stream",
+        "ja": "縦の川",
+        "fr": "Rivière transversale",
+        "de": "Nordstrom",
+        "ko": "세로내"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-9"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-unnamed-island-4248",
+      "parentId": "unnamed-island",
+      "tier": "locality",
+      "mapId": "h1m2_11",
+      "pin": {
+        "xPct": 52.59,
+        "yPct": 59.57
+      },
+      "focus": {
+        "xPct": 52.59,
+        "yPct": 59.57,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "横向小溪",
+        "en": "Eastward Stream",
+        "ja": "横の川",
+        "fr": "Rivière longitudinale",
+        "de": "Oststrom",
+        "ko": "가로내"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-9"
       ],
       "questIds": []
     },
@@ -7253,7 +7518,7 @@
       "mapId": "w1f1",
       "pin": {
         "xPct": 28.45,
-        "yPct": 54.46
+        "yPct": 53.43
       },
       "focus": {
         "xPct": 50.0,
@@ -8863,7 +9128,7 @@
       "mapId": "w1t1_01",
       "pin": {
         "xPct": 45.17,
-        "yPct": 64.67
+        "yPct": 63.64
       },
       "focus": {
         "xPct": 50.0,
@@ -9132,7 +9397,7 @@
       "mapId": "w1t2_01",
       "pin": {
         "xPct": 46.55,
-        "yPct": 59.46
+        "yPct": 58.43
       },
       "focus": {
         "xPct": 50.0,
@@ -9472,7 +9737,7 @@
       "mapId": "w1h1_01",
       "pin": {
         "xPct": 46.39,
-        "yPct": 69.67
+        "yPct": 68.65
       },
       "focus": {
         "xPct": 50.0,
@@ -10338,6 +10603,336 @@
         "fr": "Square des merveilles",
         "de": "Platz der Wunder",
         "ko": "신비의 광장"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "sildihn-subterrane",
+      "parentId": "thanalan",
+      "tier": "zone",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 42.0,
+        "yPct": 73.6
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "希拉狄哈水道",
+        "en": "The Sil'dihn Subterrane",
+        "ja": "シラディハ水道",
+        "fr": "Canalisations sildiennes",
+        "de": "Unterstadt von Sil'dih",
+        "ko": "실디하 지하수도"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2",
+        "tribe-1"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4216",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 50.29,
+        "yPct": 74.23
+      },
+      "focus": {
+        "xPct": 50.29,
+        "yPct": 74.23,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "三门入口",
+        "en": "Thresholds Three",
+        "ja": "選扉の間",
+        "fr": "Salle des trois seuils",
+        "de": "Halle der Drei Türen",
+        "ko": "선택의 방"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4217",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 36.62,
+        "yPct": 69.23
+      },
+      "focus": {
+        "xPct": 36.62,
+        "yPct": 69.23,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "灌溉用水路",
+        "en": "Irrigation Ducts",
+        "ja": "灌漑用水路",
+        "fr": "Canaux d'irrigation",
+        "de": "Bewässerungskanäle",
+        "ko": "관개 용수로"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4218",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 19.53,
+        "yPct": 51.27
+      },
+      "focus": {
+        "xPct": 19.53,
+        "yPct": 51.27,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "翠意小径",
+        "en": "Spring's Passage",
+        "ja": "翠の散策路",
+        "fr": "Passage verdoyant",
+        "de": "Gang des Frühlings",
+        "ko": "비취빛 산책로"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4219",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 17.09,
+        "yPct": 30.52
+      },
+      "focus": {
+        "xPct": 17.09,
+        "yPct": 30.52,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "地下河取水堰",
+        "en": "Groundwater Intake",
+        "ja": "地下河川取水堰",
+        "fr": "Embouchure souterraine",
+        "de": "Grundwasser-Zulauf",
+        "ko": "지하 하천 취수둑"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4220",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 63.48,
+        "yPct": 79.43
+      },
+      "focus": {
+        "xPct": 63.48,
+        "yPct": 79.43,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "污水处理区",
+        "en": "Sanitation Sluices",
+        "ja": "汚水処理区画",
+        "fr": "Canaux d'assainissement",
+        "de": "Klärkanäle",
+        "ko": "오수 처리 구획"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4221",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 72.02,
+        "yPct": 54.93
+      },
+      "focus": {
+        "xPct": 72.02,
+        "yPct": 54.93,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "通往圣战的歧路",
+        "en": "Flames' Fork",
+        "ja": "聖戦への岐路",
+        "fr": "Fourche des Flammes",
+        "de": "Scheideweg der Flammen",
+        "ko": "성전으로 가는 갈림길"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4222",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 78.12,
+        "yPct": 44.68
+      },
+      "focus": {
+        "xPct": 78.12,
+        "yPct": 44.68,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "清剿作战前哨",
+        "en": "The Traders' Return",
+        "ja": "掃討作戦前哨地",
+        "fr": "Avant-poste de campagne",
+        "de": "Feldvorposten",
+        "ko": "소탕 작전 전초지"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4223",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 50.0,
+        "yPct": 61.04
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 61.04,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "上水道设施",
+        "en": "Cistern System",
+        "ja": "上水道施設",
+        "fr": "Couloir des citernes",
+        "de": "Zisternenanlage",
+        "ko": "상수도 시설"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4224",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 50.0,
+        "yPct": 38.57
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 38.57,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "希拉狄哈王政区",
+        "en": "The Quarter of Rule",
+        "ja": "シラディハ王政区画",
+        "fr": "Quartiers de la Loi sildienne",
+        "de": "Kammer der Herrschaft",
+        "ko": "실디하 왕정 구획"
+      },
+      "peoples": [
+        "tribe-6",
+        "tribe-2"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sildihn-subterrane-4225",
+      "parentId": "sildihn-subterrane",
+      "tier": "locality",
+      "mapId": "w5d1",
+      "pin": {
+        "xPct": 42.72,
+        "yPct": 31.74
+      },
+      "focus": {
+        "xPct": 42.72,
+        "yPct": 31.74,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "后宫",
+        "en": "Hidden Halls",
+        "ja": "後宮",
+        "fr": "Hall intérieur",
+        "de": "Verborgene Hallen",
+        "ko": "후궁"
       },
       "peoples": [
         "tribe-6",
@@ -12030,6 +12625,310 @@
       "questIds": []
     },
     {
+      "id": "firmament",
+      "parentId": "coerthas",
+      "tier": "zone",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 71.5,
+        "yPct": 37.5
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "天穹街",
+        "en": "The Firmament",
+        "ja": "蒼天街",
+        "fr": "Azurée",
+        "de": "Himmelsstadt",
+        "ko": "창천 거리"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": [
+        69497,
+        69498
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-firmament-3436",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 52.29,
+        "yPct": 62.16
+      },
+      "focus": {
+        "xPct": 52.29,
+        "yPct": 62.16,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "无名众人广场",
+        "en": "The Mendicant's Court",
+        "ja": "名も無き者たちの広場",
+        "fr": "Esplanade des démunis",
+        "de": "Platz der Habenichtse",
+        "ko": "이름 없는 자들의 광장"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3473",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 57.42,
+        "yPct": 51.85
+      },
+      "focus": {
+        "xPct": 57.42,
+        "yPct": 51.85,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "十字镐大街",
+        "en": "The Mattock",
+        "ja": "十字鍬通り",
+        "fr": "Le Hoyau",
+        "de": "Kreuzkarst-Spalier",
+        "ko": "곡괭이 거리"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3474",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 70.26,
+        "yPct": 46.59
+      },
+      "focus": {
+        "xPct": 70.26,
+        "yPct": 46.59,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "圣罗埃勒广场",
+        "en": "Saint Roelle's Dais",
+        "ja": "聖ロエル広場",
+        "fr": "Estrade de Sainte Roelle",
+        "de": "Estrade der Sankt Roelle",
+        "ko": "성 로엘 광장"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3646",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 39.73,
+        "yPct": 38.72
+      },
+      "focus": {
+        "xPct": 39.73,
+        "yPct": 38.72,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "西升歌文化区",
+        "en": "Western Risensong Quarter",
+        "ja": "リズンソング文化区西",
+        "fr": "Ouest du Nouveau Refrain",
+        "de": "Westliches Himmelsang",
+        "ko": "부흥시 문화구 서쪽"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3645",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 62.42,
+        "yPct": 39.5
+      },
+      "focus": {
+        "xPct": 62.42,
+        "yPct": 39.5,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "东升歌文化区",
+        "en": "Eastern Risensong Quarter",
+        "ja": "リズンソング文化区東",
+        "fr": "Est du Nouveau Refrain",
+        "de": "Östliches Himmelsang",
+        "ko": "부흥시 문화구 동쪽"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3475",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 63.48,
+        "yPct": 70.09
+      },
+      "focus": {
+        "xPct": 63.48,
+        "yPct": 70.09,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "新巢居住区",
+        "en": "The New Nest",
+        "ja": "ニューネスト居住区",
+        "fr": "Le Nichoir",
+        "de": "Das Genist",
+        "ko": "새보금자리 거주구"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3525",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 37.79,
+        "yPct": 67.55
+      },
+      "focus": {
+        "xPct": 37.79,
+        "yPct": 67.55,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "落羽商业区",
+        "en": "Featherfall",
+        "ja": "フェザーフォール商業区",
+        "fr": "Tombeplume",
+        "de": "Federfall-Quartier",
+        "ko": "깃털비 상업구"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-firmament-3528",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 31.74,
+        "yPct": 50.39
+      },
+      "focus": {
+        "xPct": 31.74,
+        "yPct": 50.39,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "白霜官舍",
+        "en": "Hoarfrost Hall",
+        "ja": "ホアフロスト官舎",
+        "fr": "Retraite de Givreglacé",
+        "de": "Raureif-Refugium",
+        "ko": "흰서리 관사"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": [
+        69498
+      ]
+    },
+    {
+      "id": "loc-firmament-3640",
+      "parentId": "firmament",
+      "tier": "locality",
+      "mapId": "r1hx_47",
+      "pin": {
+        "xPct": 43.95,
+        "yPct": 24.41
+      },
+      "focus": {
+        "xPct": 43.95,
+        "yPct": 24.41,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "升歌文化区",
+        "en": "The Risensong Quarter",
+        "ja": "リズンソング文化区",
+        "fr": "Le Nouveau Refrain",
+        "de": "Himmelsang",
+        "ko": "부흥시 문화구"
+      },
+      "peoples": [
+        "tribe-3",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
       "id": "zone-l1f1-01",
       "parentId": "mor-dhona",
       "tier": "zone",
@@ -12814,6 +13713,185 @@
       "peoples": [
         "bt-6",
         "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "diadem",
+      "parentId": "abalathia",
+      "tier": "zone",
+      "mapId": "a2fx",
+      "pin": {
+        "xPct": 46.0,
+        "yPct": 32.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "云冠群岛",
+        "en": "The Diadem",
+        "ja": "ディアデム諸島",
+        "fr": "Le Diadème",
+        "de": "Das Diadem",
+        "ko": "디아뎀 제도"
+      },
+      "peoples": [
+        "tribe-3",
+        "bt-6"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-diadem-2241",
+      "parentId": "diadem",
+      "tier": "locality",
+      "mapId": "a2fx",
+      "pin": {
+        "xPct": 17.19,
+        "yPct": 11.52
+      },
+      "focus": {
+        "xPct": 17.19,
+        "yPct": 11.52,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "西北空域",
+        "en": "Northwestern Pavilion",
+        "ja": "北西空域",
+        "fr": "Quadrant nord-ouest",
+        "de": "Nordwest-Quadrant",
+        "ko": "북서 해역"
+      },
+      "peoples": [
+        "tribe-3",
+        "bt-6"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-diadem-2242",
+      "parentId": "diadem",
+      "tier": "locality",
+      "mapId": "a2fx",
+      "pin": {
+        "xPct": 83.2,
+        "yPct": 16.21
+      },
+      "focus": {
+        "xPct": 83.2,
+        "yPct": 16.21,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "东北空域",
+        "en": "Northeastern Pavilion",
+        "ja": "北東空域",
+        "fr": "Quadrant nord-est",
+        "de": "Nordost-Quadrant",
+        "ko": "북동 해역"
+      },
+      "peoples": [
+        "tribe-3",
+        "bt-6"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-diadem-2243",
+      "parentId": "diadem",
+      "tier": "locality",
+      "mapId": "a2fx",
+      "pin": {
+        "xPct": 17.19,
+        "yPct": 89.84
+      },
+      "focus": {
+        "xPct": 17.19,
+        "yPct": 89.84,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "西南空域",
+        "en": "Southwestern Pavilion",
+        "ja": "南西空域",
+        "fr": "Quadrant sud-ouest",
+        "de": "Südwest-Quadrant",
+        "ko": "남서 해역"
+      },
+      "peoples": [
+        "tribe-3",
+        "bt-6"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-diadem-2244",
+      "parentId": "diadem",
+      "tier": "locality",
+      "mapId": "a2fx",
+      "pin": {
+        "xPct": 76.17,
+        "yPct": 88.28
+      },
+      "focus": {
+        "xPct": 76.17,
+        "yPct": 88.28,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "东南空域",
+        "en": "Southeastern Pavilion",
+        "ja": "南東空域",
+        "fr": "Quadrant sud-est",
+        "de": "Südost-Quadrant",
+        "ko": "남동 해역"
+      },
+      "peoples": [
+        "tribe-3",
+        "bt-6"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-diadem-2245",
+      "parentId": "diadem",
+      "tier": "locality",
+      "mapId": "a2fx",
+      "pin": {
+        "xPct": 47.95,
+        "yPct": 52.64
+      },
+      "focus": {
+        "xPct": 47.95,
+        "yPct": 52.64,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "云上王冠",
+        "en": "Crown Jewel",
+        "ja": "天の王冠",
+        "fr": "Joyau de la Couronne",
+        "de": "Kronjuwel",
+        "ko": "하늘의 왕관"
+      },
+      "peoples": [
+        "tribe-3",
+        "bt-6"
       ],
       "questIds": []
     },
@@ -15921,8 +16999,8 @@
       "tier": "zone",
       "mapId": "k5f1",
       "pin": {
-        "xPct": 40.04,
-        "yPct": 63.96
+        "xPct": 40.51,
+        "yPct": 63.02
       },
       "focus": {
         "xPct": 50.0,
@@ -16183,6 +17261,1056 @@
         "fr": "Circuit central",
         "de": "Zentralzirkel",
         "ko": "속둘레"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "eureka-anemos",
+      "parentId": "northern-empty",
+      "tier": "zone",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 24.0,
+        "yPct": 74.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "优雷卡常风之地",
+        "en": "Eureka Anemos",
+        "ja": "エウレカ：アネモス帯",
+        "fr": "Eurêka Anemos",
+        "de": "Eureka Anemos",
+        "ko": "에우레카: 아네모스 지대"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3",
+        "tribe-5"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-eureka-anemos-2415",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 41.58,
+        "yPct": 79.69
+      },
+      "focus": {
+        "xPct": 41.58,
+        "yPct": 79.69,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "萨盖特港",
+        "en": "Port Surgate",
+        "ja": "ポート・サーゲイト",
+        "fr": "Port Surgate",
+        "de": "Hafentor",
+        "ko": "서게이트 항구"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2416",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 59.59,
+        "yPct": 79.1
+      },
+      "focus": {
+        "xPct": 59.59,
+        "yPct": 79.1,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "爆壳滩",
+        "en": "Squib Sands",
+        "ja": "スクイブ浜",
+        "fr": "Plage des squibs",
+        "de": "Pulverdünen",
+        "ko": "스퀴브 모래톱"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2419",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 60.01,
+        "yPct": 45.07
+      },
+      "focus": {
+        "xPct": 60.01,
+        "yPct": 45.07,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "瓦尔河流域",
+        "en": "The Val River Swale",
+        "ja": "バル川流域",
+        "fr": "Lit de la Val",
+        "de": "Val-Becken",
+        "ko": "발 강 유역"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2417",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 21.63,
+        "yPct": 70.26
+      },
+      "focus": {
+        "xPct": 21.63,
+        "yPct": 70.26,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "碎心树林",
+        "en": "Heartbreak Holt",
+        "ja": "ハートブレイク樹林",
+        "fr": "Bois Crève-cœur",
+        "de": "Hain der klagenden Herzen",
+        "ko": "하트브레이크 삼림"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2420",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 11.23,
+        "yPct": 51.76
+      },
+      "focus": {
+        "xPct": 11.23,
+        "yPct": 51.76,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "新虚无洞",
+        "en": "Newvoid",
+        "ja": "ニューヴォイド",
+        "fr": "Néonéant",
+        "de": "Neunichts",
+        "ko": "뉴보이드"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2421",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 30.62,
+        "yPct": 22.22
+      },
+      "focus": {
+        "xPct": 30.62,
+        "yPct": 22.22,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "克劳泽庭园",
+        "en": "Klauser's Peace",
+        "ja": "クラウザーの庭",
+        "fr": "Éden de Klauser",
+        "de": "Klausers Frieden",
+        "ko": "클라우저의 정원"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2422",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 67.91,
+        "yPct": 32.52
+      },
+      "focus": {
+        "xPct": 67.91,
+        "yPct": 32.52,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "常风结晶脉",
+        "en": "The Anemos Seam",
+        "ja": "アネモス結晶脈",
+        "fr": "Veine d'Anemos",
+        "de": "Anemos-Ader",
+        "ko": "아네모스 결정층"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2423",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 81.35,
+        "yPct": 42.43
+      },
+      "focus": {
+        "xPct": 81.35,
+        "yPct": 42.43,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "奇怪谷",
+        "en": "Uncanny Valley",
+        "ja": "奇怪の谷",
+        "fr": "Vallée de l'Étrange",
+        "de": "Schaudertal",
+        "ko": "기괴한 골짜기"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2418",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 48.34,
+        "yPct": 51.9
+      },
+      "focus": {
+        "xPct": 48.34,
+        "yPct": 51.9,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "高树果林",
+        "en": "The Orchard",
+        "ja": "オーチャード高木林",
+        "fr": "Le Verger",
+        "de": "Obstgarten",
+        "ko": "오차드 교목림"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2424",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 70.65,
+        "yPct": 67.48
+      },
+      "focus": {
+        "xPct": 70.65,
+        "yPct": 67.48,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "离景瀑布",
+        "en": "The Scape",
+        "ja": "スケープ滝",
+        "fr": "La Scène",
+        "de": "Schaftfall",
+        "ko": "스케이프 폭포"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-anemos-2430",
+      "parentId": "eureka-anemos",
+      "tier": "locality",
+      "mapId": "z3fa",
+      "pin": {
+        "xPct": 48.74,
+        "yPct": 27.88
+      },
+      "focus": {
+        "xPct": 48.74,
+        "yPct": 27.88,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "边缘瀑布",
+        "en": "The Marge",
+        "ja": "マージ滝",
+        "fr": "L'Orée",
+        "de": "Saumfall",
+        "ko": "마지 폭포"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "eureka-pagos",
+      "parentId": "northern-empty",
+      "tier": "zone",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 19.03,
+        "yPct": 63.68
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "优雷卡恒冰之地",
+        "en": "Eureka Pagos",
+        "ja": "エウレカ：パゴス帯",
+        "fr": "Eurêka Pagos",
+        "de": "Eureka Pagos",
+        "ko": "에우레카: 파고스 지대"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3",
+        "tribe-5"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-eureka-pagos-2463",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 7.32,
+        "yPct": 62.26
+      },
+      "focus": {
+        "xPct": 7.32,
+        "yPct": 62.26,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "冰点",
+        "en": "Icepoint",
+        "ja": "アイスポイント",
+        "fr": "L'Engelure",
+        "de": "Eiskuppe",
+        "ko": "빙점"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2464",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 19.53,
+        "yPct": 68.36
+      },
+      "focus": {
+        "xPct": 19.53,
+        "yPct": 68.36,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "松塔林",
+        "en": "The Cones",
+        "ja": "パインコーン樹林",
+        "fr": "Vallée des Pins",
+        "de": "Die Kegel",
+        "ko": "솔방울 수목림"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2465",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 48.83,
+        "yPct": 73.24
+      },
+      "focus": {
+        "xPct": 48.83,
+        "yPct": 73.24,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "凝冰湖",
+        "en": "Frozen Lake",
+        "ja": "フローズンレイク",
+        "fr": "Lac gelé",
+        "de": "Gefrorener See",
+        "ko": "얼어붙은 호수"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2466",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 80.57,
+        "yPct": 68.36
+      },
+      "focus": {
+        "xPct": 80.57,
+        "yPct": 68.36,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "瓦尔河谷",
+        "en": "The Val River Belly",
+        "ja": "バル川中流域",
+        "fr": "Cours moyen de la Val",
+        "de": "Val-Mittellauf",
+        "ko": "발 강 중류"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2467",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 14.65,
+        "yPct": 27.34
+      },
+      "focus": {
+        "xPct": 14.65,
+        "yPct": 27.34,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "热泉",
+        "en": "Hot Water",
+        "ja": "ホットウォーター",
+        "fr": "La Bouilloire",
+        "de": "Heißwasser",
+        "ko": "열천"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2468",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 41.99,
+        "yPct": 47.36
+      },
+      "focus": {
+        "xPct": 41.99,
+        "yPct": 47.36,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "笔尖狭路",
+        "en": "Brushtip Gap",
+        "ja": "筆先の道",
+        "fr": "La Plume",
+        "de": "Pinselspitze",
+        "ko": "붓끝길"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2469",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 67.14,
+        "yPct": 31.25
+      },
+      "focus": {
+        "xPct": 67.14,
+        "yPct": 31.25,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "伞菌岩",
+        "en": "Agaric Rock",
+        "ja": "アガリックロック",
+        "fr": "Les Agarics de Roc",
+        "de": "Blätterpilzfels",
+        "ko": "느타리 암반지대"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pagos-2470",
+      "parentId": "eureka-pagos",
+      "tier": "locality",
+      "mapId": "z3fb",
+      "pin": {
+        "xPct": 56.15,
+        "yPct": 54.25
+      },
+      "focus": {
+        "xPct": 56.15,
+        "yPct": 54.25,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "尸首监视台",
+        "en": "Corse Rise",
+        "ja": "屍人の監視台",
+        "fr": "Butte aux revenants",
+        "de": "Totenturm",
+        "ko": "망자의 감시대"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "eureka-pyros",
+      "parentId": "northern-empty",
+      "tier": "zone",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 27.5,
+        "yPct": 57.82
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "优雷卡涌火之地",
+        "en": "Eureka Pyros",
+        "ja": "エウレカ：ピューロス帯",
+        "fr": "Eurêka Pyros",
+        "de": "Eureka Pyros",
+        "ko": "에우레카: 피로스 지대"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3",
+        "tribe-5"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-eureka-pyros-2531",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 26.46,
+        "yPct": 53.22
+      },
+      "focus": {
+        "xPct": 26.46,
+        "yPct": 53.22,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "北点",
+        "en": "Northpoint",
+        "ja": "ノースポイント",
+        "fr": "Le Septentrion",
+        "de": "Nordkuppe",
+        "ko": "북점"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2532",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 29.1,
+        "yPct": 63.57
+      },
+      "focus": {
+        "xPct": 29.1,
+        "yPct": 63.57,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "雪崩地",
+        "en": "Flurry",
+        "ja": "スノウクラッシュ",
+        "fr": "Front glacial",
+        "de": "Schneewehen",
+        "ko": "눈보라 협곡"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2533",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 68.36,
+        "yPct": 60.64
+      },
+      "focus": {
+        "xPct": 68.36,
+        "yPct": 60.64,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "冰针东北",
+        "en": "Northeastern Ice Needles",
+        "ja": "アイスニードル北東",
+        "fr": "Nord-est des Aiguilles de givre",
+        "de": "Nordöstliche Eisnadeln",
+        "ko": "얼음바늘 평원 북동부"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2534",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 63.48,
+        "yPct": 90.23
+      },
+      "focus": {
+        "xPct": 63.48,
+        "yPct": 90.23,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "冰针西南",
+        "en": "Southwestern Ice Needles",
+        "ja": "アイスニードル南西",
+        "fr": "Sud-ouest des Aiguilles de givre",
+        "de": "Südwestliche Eisnadeln",
+        "ko": "얼음바늘 평원 남서부"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2535",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 29.79,
+        "yPct": 86.23
+      },
+      "focus": {
+        "xPct": 29.79,
+        "yPct": 86.23,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "歌咏冰洞",
+        "en": "The Cavern of the Second Cant",
+        "ja": "歌う氷洞",
+        "fr": "Caverne mélodieuse",
+        "de": "Singende Eisgrotte",
+        "ko": "노래하는 얼음동굴"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2536",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 58.98,
+        "yPct": 47.17
+      },
+      "focus": {
+        "xPct": 58.98,
+        "yPct": 47.17,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "涌火炎洞",
+        "en": "Bonfire",
+        "ja": "ピューロスの炎穴",
+        "fr": "Puits de feu",
+        "de": "Leuchtfeuer",
+        "ko": "피로스 화염굴"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2537",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 20.7,
+        "yPct": 23.14
+      },
+      "focus": {
+        "xPct": 20.7,
+        "yPct": 23.14,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "火岩溶洞西侧",
+        "en": "West Flamerock",
+        "ja": "フレイムロック溶岩洞西",
+        "fr": "Ouest de Rocheflamme",
+        "de": "Westlicher Flammenfels",
+        "ko": "불꽃바위 용암동굴 서쪽"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-pyros-2538",
+      "parentId": "eureka-pyros",
+      "tier": "locality",
+      "mapId": "z3fc",
+      "pin": {
+        "xPct": 78.61,
+        "yPct": 24.9
+      },
+      "focus": {
+        "xPct": 78.61,
+        "yPct": 24.9,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "火岩溶洞东侧",
+        "en": "East Flamerock",
+        "ja": "フレイムロック溶岩洞東",
+        "fr": "Est de Rocheflamme",
+        "de": "Östlicher Flammenfels",
+        "ko": "불꽃바위 용암동굴 동쪽"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "eureka-hydatos",
+      "parentId": "northern-empty",
+      "tier": "zone",
+      "mapId": "z3fd_01",
+      "pin": {
+        "xPct": 33.5,
+        "yPct": 68.93
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "优雷卡丰水之地",
+        "en": "Eureka Hydatos",
+        "ja": "エウレカ：ヒュダトス帯",
+        "fr": "Eurêka Hydatos",
+        "de": "Eureka Hydatos",
+        "ko": "에우레카: 히다토스 지대"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3",
+        "tribe-5"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-eureka-hydatos-2876",
+      "parentId": "eureka-hydatos",
+      "tier": "locality",
+      "mapId": "z3fd_01",
+      "pin": {
+        "xPct": 51.17,
+        "yPct": 29.79
+      },
+      "focus": {
+        "xPct": 51.17,
+        "yPct": 29.79,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "中点",
+        "en": "Central Point",
+        "ja": "セントラルポイント",
+        "fr": "Le Mitan",
+        "de": "Zentraler Sammelpunkt",
+        "ko": "중앙점"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-hydatos-2877",
+      "parentId": "eureka-hydatos",
+      "tier": "locality",
+      "mapId": "z3fd_01",
+      "pin": {
+        "xPct": 21.0,
+        "yPct": 52.93
+      },
+      "focus": {
+        "xPct": 21.0,
+        "yPct": 52.93,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "瓦尔河西岸",
+        "en": "The West Val River Bank",
+        "ja": "バル川西岸",
+        "fr": "Rive ouest",
+        "de": "Westufer des Val",
+        "ko": "발 강 서부"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-hydatos-2878",
+      "parentId": "eureka-hydatos",
+      "tier": "locality",
+      "mapId": "z3fd_01",
+      "pin": {
+        "xPct": 43.46,
+        "yPct": 45.61
+      },
+      "focus": {
+        "xPct": 43.46,
+        "yPct": 45.61,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "瓦尔河源流",
+        "en": "The Val River Source",
+        "ja": "バル川源流域",
+        "fr": "Source de la Val",
+        "de": "Val-Delta",
+        "ko": "발 강 원류"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-eureka-hydatos-2879",
+      "parentId": "eureka-hydatos",
+      "tier": "locality",
+      "mapId": "z3fd_01",
+      "pin": {
+        "xPct": 74.51,
+        "yPct": 52.93
+      },
+      "focus": {
+        "xPct": 74.51,
+        "yPct": 52.93,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "瓦尔河东岸",
+        "en": "The East Val River Bank",
+        "ja": "バル川東岸",
+        "fr": "Rive est",
+        "de": "Ostufer des Val",
+        "ko": "발 강 동부"
       },
       "peoples": [
         "tribe-1",
@@ -17295,7 +19423,7 @@
       "mapId": "n4b4_01",
       "pin": {
         "xPct": 24.5,
-        "yPct": 72.0
+        "yPct": 73.98
       },
       "focus": {
         "xPct": 50.0,
@@ -17424,7 +19552,7 @@
       "mapId": "n4b6_01",
       "pin": {
         "xPct": 29.0,
-        "yPct": 66.0
+        "yPct": 63.74
       },
       "focus": {
         "xPct": 50.0,
@@ -17530,6 +19658,96 @@
         "fr": "Plateau nord",
         "de": "Nördliches Plateau",
         "ko": "고원 북쪽 대지"
+      },
+      "peoples": [
+        "tribe-13",
+        "tribe-14"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "delubrum-reginae",
+      "parentId": "ilsabard",
+      "tier": "zone",
+      "mapId": "n4b5_01",
+      "pin": {
+        "xPct": 19.5,
+        "yPct": 68.78
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "女王古殿",
+        "en": "Delubrum Reginae",
+        "ja": "グンヒルド・ディルーブラム",
+        "fr": "Delubrum Reginae",
+        "de": "Delubrum Reginae",
+        "ko": "군힐드 사원"
+      },
+      "peoples": [
+        "tribe-13",
+        "tribe-14",
+        "tribe-1"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-delubrum-reginae-3601",
+      "parentId": "delubrum-reginae",
+      "tier": "locality",
+      "mapId": "n4b5_01",
+      "pin": {
+        "xPct": 59.47,
+        "yPct": 44.82
+      },
+      "focus": {
+        "xPct": 59.47,
+        "yPct": 44.82,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "遗留的前庭",
+        "en": "Suspended Approach",
+        "ja": "取り残された前庭",
+        "fr": "Jardins royaux délaissés",
+        "de": "Verwilderter Vorhof",
+        "ko": "남겨진 앞뜰"
+      },
+      "peoples": [
+        "tribe-13",
+        "tribe-14"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-delubrum-reginae-3605",
+      "parentId": "delubrum-reginae",
+      "tier": "locality",
+      "mapId": "n4b5_01",
+      "pin": {
+        "xPct": 49.66,
+        "yPct": 20.12
+      },
+      "focus": {
+        "xPct": 49.66,
+        "yPct": 20.12,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "无述的拜廊",
+        "en": "Uninviting Entrance",
+        "ja": "語られぬ拝廊",
+        "fr": "Avant-nef ineffable",
+        "de": "Verschlossener Eingang",
+        "ko": "언급되지 않는 배랑"
       },
       "peoples": [
         "tribe-13",
@@ -19769,6 +21987,65 @@
       "questIds": []
     },
     {
+      "id": "mount-rokkon",
+      "parentId": "hingashi",
+      "tier": "zone",
+      "mapId": "e5d1_01",
+      "pin": {
+        "xPct": 33.5,
+        "yPct": 34.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "六根山",
+        "en": "Mount Rokkon",
+        "ja": "六根山",
+        "fr": "Mont Rokkon",
+        "de": "Rokkon",
+        "ko": "육근산"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-11"
+      ],
+      "questIds": [],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-mount-rokkon-4309",
+      "parentId": "mount-rokkon",
+      "tier": "locality",
+      "mapId": "e5d1_01",
+      "pin": {
+        "xPct": 50.0,
+        "yPct": 55.86
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 55.86,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "六根山麓",
+        "en": "Mountain Base",
+        "ja": "六根山麓",
+        "fr": "Pied du mont Rokkon",
+        "de": "Fuß des Rokkon",
+        "ko": "육근산 기슭"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-11"
+      ],
+      "questIds": []
+    },
+    {
       "id": "zone-u5f1",
       "parentId": "sea-of-stars",
       "tier": "zone",
@@ -20301,6 +22578,1134 @@
       "peoples": [
         "bt-16",
         "bt-17"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "sinus-ardorum",
+      "parentId": "sea-of-stars",
+      "tier": "zone",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 22.0,
+        "yPct": 56.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "憧憬湾",
+        "en": "Sinus Ardorum",
+        "ja": "焦がれの入江",
+        "fr": "Sinus Ardorum",
+        "de": "Sinus Ardorum",
+        "ko": "동경의 만"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1",
+        "tribe-5"
+      ],
+      "questIds": [
+        70790,
+        70860
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-sinus-ardorum-5446",
+      "parentId": "sinus-ardorum",
+      "tier": "locality",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 49.8,
+        "yPct": 48.39
+      },
+      "focus": {
+        "xPct": 49.8,
+        "yPct": 48.39,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "月门基地",
+        "en": "Moongate Hub",
+        "ja": "ムーンゲート基地",
+        "fr": "Station sélénienne",
+        "de": "Mondtor-Station",
+        "ko": "달 관문 기지"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sinus-ardorum-5447",
+      "parentId": "sinus-ardorum",
+      "tier": "locality",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 23.63,
+        "yPct": 24.27
+      },
+      "focus": {
+        "xPct": 23.63,
+        "yPct": 24.27,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "葫芦小湾",
+        "en": "Calabash Cove",
+        "ja": "キャラバシュ・コーヴ",
+        "fr": "La Gourde",
+        "de": "Kalabassenbucht",
+        "ko": "조롱박 만"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sinus-ardorum-5448",
+      "parentId": "sinus-ardorum",
+      "tier": "locality",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 70.85,
+        "yPct": 74.27
+      },
+      "focus": {
+        "xPct": 70.85,
+        "yPct": 74.27,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "婚庆威的实验园",
+        "en": "Weddingway's Bower",
+        "ja": "ウェディングウェイの式園",
+        "fr": "Pépinière de Weddingway",
+        "de": "Weddingways Traugarten",
+        "ko": "웨딩웨이의 식장"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sinus-ardorum-5449",
+      "parentId": "sinus-ardorum",
+      "tier": "locality",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 19.73,
+        "yPct": 69.48
+      },
+      "focus": {
+        "xPct": 19.73,
+        "yPct": 69.48,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "闪亮山",
+        "en": "Gleamslope",
+        "ja": "グリーミングマウンテン",
+        "fr": "Mont scintillant",
+        "de": "Glimmberg",
+        "ko": "빛나는 산"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sinus-ardorum-5450",
+      "parentId": "sinus-ardorum",
+      "tier": "locality",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 80.71,
+        "yPct": 22.02
+      },
+      "focus": {
+        "xPct": 80.71,
+        "yPct": 22.02,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "月底",
+        "en": "Lunar Nadir",
+        "ja": "ルナ・ネイディア",
+        "fr": "Nadir lunaire",
+        "de": "Lunarer Nadir",
+        "ko": "월면 지하"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-sinus-ardorum-5220",
+      "parentId": "sinus-ardorum",
+      "tier": "locality",
+      "mapId": "c1w1_21",
+      "pin": {
+        "xPct": 26.86,
+        "yPct": 44.53
+      },
+      "focus": {
+        "xPct": 26.86,
+        "yPct": 44.53,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "宇宙门关",
+        "en": "The Cosmoor",
+        "ja": "コスモ・ゲートウェイ",
+        "fr": "Portail du Cosmos",
+        "de": "Kosmopforte",
+        "ko": "우주 현관"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "phaenna",
+      "parentId": "sea-of-stars",
+      "tier": "zone",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 24.0,
+        "yPct": 23.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "法恩娜行星",
+        "en": "Phaenna",
+        "ja": "惑星パエンナ",
+        "fr": "Phaenna",
+        "de": "Phaenna",
+        "ko": "행성 파엔나"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1",
+        "tribe-5"
+      ],
+      "questIds": [
+        70985
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-phaenna-5451",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 66.41,
+        "yPct": 31.35
+      },
+      "focus": {
+        "xPct": 66.41,
+        "yPct": 31.35,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "玻璃匠基地",
+        "en": "Glassblowers' Beacon",
+        "ja": "グラスブロワーズ基地",
+        "fr": "Station Souffleverre",
+        "de": "Glasbläser-Basis",
+        "ko": "유리직공 기지"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5452",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 42.63,
+        "yPct": 65.33
+      },
+      "focus": {
+        "xPct": 42.63,
+        "yPct": 65.33,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "虹彩阶梯",
+        "en": "Iridized Rise",
+        "ja": "イリデセント・ステップス",
+        "fr": "Marches iridescentes",
+        "de": "Schillerstufen",
+        "ko": "무지갯빛 계단"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5453",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 18.7,
+        "yPct": 19.34
+      },
+      "focus": {
+        "xPct": 18.7,
+        "yPct": 19.34,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "玻砾河岸",
+        "en": "The Saltpeter Shore",
+        "ja": "硝礫の川浜",
+        "fr": "Berges de Salpêtre",
+        "de": "Glassteinküste",
+        "ko": "유리조각 강가"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5454",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 82.81,
+        "yPct": 70.61
+      },
+      "focus": {
+        "xPct": 82.81,
+        "yPct": 70.61,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "胶囊峡谷",
+        "en": "Capsule Chasm",
+        "ja": "カプセル・カズム",
+        "fr": "Gouffre aux Capsules",
+        "de": "Kapselgrund",
+        "ko": "캡슐 협곡"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5455",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 21.14,
+        "yPct": 85.25
+      },
+      "focus": {
+        "xPct": 21.14,
+        "yPct": 85.25,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "熔火涌道",
+        "en": "Fusingway Vent",
+        "ja": "フュージングウェイ・ヴェント",
+        "fr": "Cheminée de Fusingway",
+        "de": "Fusingway-Schlund",
+        "ko": "퓨징웨이 분화구"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5302",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 62.99,
+        "yPct": 20.7
+      },
+      "focus": {
+        "xPct": 62.99,
+        "yPct": 20.7,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "玻璃匠岩窟",
+        "en": "Glassblown Grotto",
+        "ja": "グラスブロワーズ岩窟",
+        "fr": "Antre des Souffleurs de verre",
+        "de": "Glasbläser-Grotte",
+        "ko": "유리직공 바위굴"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5303",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 58.59,
+        "yPct": 47.27
+      },
+      "focus": {
+        "xPct": 58.59,
+        "yPct": 47.27,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "千花山丘",
+        "en": "Millefiori",
+        "ja": "ミルフィオリの丘",
+        "fr": "Colline Milliaflore",
+        "de": "Millefiori-Hügel",
+        "ko": "밀레피오리 언덕"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-phaenna-5304",
+      "parentId": "phaenna",
+      "tier": "locality",
+      "mapId": "c1w2_22",
+      "pin": {
+        "xPct": 46.68,
+        "yPct": 52.93
+      },
+      "focus": {
+        "xPct": 46.68,
+        "yPct": 52.93,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "碱石灰河",
+        "en": "The Soda-lime Float",
+        "ja": "ソーダライム・フロート",
+        "fr": "Flots sodocalciques",
+        "de": "Weichglasspiegel",
+        "ko": "소다석회 강"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "oizys",
+      "parentId": "sea-of-stars",
+      "tier": "zone",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 44.0,
+        "yPct": 18.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "俄匊斯行星",
+        "en": "Oizys",
+        "ja": "惑星オイジュス",
+        "fr": "Oizys",
+        "de": "Oizys",
+        "ko": "행성 오이지스"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1",
+        "tribe-5"
+      ],
+      "questIds": [
+        71019,
+        70985
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-oizys-5456",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 41.94,
+        "yPct": 54.39
+      },
+      "focus": {
+        "xPct": 41.94,
+        "yPct": 54.39,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "大地基地",
+        "en": "Terra Firma",
+        "ja": "テラ・ファーマ基地",
+        "fr": "Station Terra Firma",
+        "de": "Terra Firma",
+        "ko": "마른땅 기지"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": [
+        70985
+      ]
+    },
+    {
+      "id": "loc-oizys-5457",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 43.07,
+        "yPct": 21.09
+      },
+      "focus": {
+        "xPct": 43.07,
+        "yPct": 21.09,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "升地沙石滩西北",
+        "en": "Northwestern Regolift",
+        "ja": "リフティング・レグ北西",
+        "fr": "Nord-ouest du Reg levant",
+        "de": "Nordwestlicher Regolift",
+        "ko": "뜬자갈 사막 북서쪽"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-oizys-5458",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 27.78,
+        "yPct": 87.11
+      },
+      "focus": {
+        "xPct": 27.78,
+        "yPct": 87.11,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "革剌斯角",
+        "en": "Cape Geras",
+        "ja": "ケープ・ゲーラス",
+        "fr": "Cap Géras",
+        "de": "Kap Geras",
+        "ko": "게라스 만"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-oizys-5459",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 85.79,
+        "yPct": 45.07
+      },
+      "focus": {
+        "xPct": 85.79,
+        "yPct": 45.07,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "蓝裂幽陆",
+        "en": "Shadefleet",
+        "ja": "藍裂の幽陸",
+        "fr": "Bâtiment ombré",
+        "de": "Schattenflotte",
+        "ko": "푸른줄 부유대지"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": [
+        70985
+      ]
+    },
+    {
+      "id": "loc-oizys-5460",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 43.9,
+        "yPct": 11.07
+      },
+      "focus": {
+        "xPct": 43.9,
+        "yPct": 11.07,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "荒漠地洞遗迹",
+        "en": "Desert Burrow",
+        "ja": "デザート・バロー遺跡",
+        "fr": "Terrier désertique",
+        "de": "Wüstenbau",
+        "ko": "사막굴 유적"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": [
+        70985
+      ]
+    },
+    {
+      "id": "loc-oizys-5407",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 39.16,
+        "yPct": 49.17
+      },
+      "focus": {
+        "xPct": 39.16,
+        "yPct": 49.17,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "巨石城",
+        "en": "Megalithopolis",
+        "ja": "メガリスポリス",
+        "fr": "Mégalithopolis",
+        "de": "Megalithopolis",
+        "ko": "거석 도시"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-oizys-5408",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 26.61,
+        "yPct": 33.94
+      },
+      "focus": {
+        "xPct": 26.61,
+        "yPct": 33.94,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "无风无息沙漠",
+        "en": "Erg Eris",
+        "ja": "凪去った砂漠",
+        "fr": "Désert de l'Emporte-brise",
+        "de": "Erg Eris",
+        "ko": "잔잔한 사막"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-oizys-5409",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 53.71,
+        "yPct": 43.95
+      },
+      "focus": {
+        "xPct": 53.71,
+        "yPct": 43.95,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "升地沙石滩",
+        "en": "The Regolift",
+        "ja": "リフティング・レグ",
+        "fr": "Reg levant",
+        "de": "Regolift",
+        "ko": "뜬자갈 사막"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-oizys-5411",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 66.06,
+        "yPct": 27.0
+      },
+      "focus": {
+        "xPct": 66.06,
+        "yPct": 27.0,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "摩罗斯井",
+        "en": "The Moros Well",
+        "ja": "モロス・ウェル",
+        "fr": "Puits de Moros",
+        "de": "Moros-Brunnen",
+        "ko": "모로스 우물"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-oizys-5413",
+      "parentId": "oizys",
+      "tier": "locality",
+      "mapId": "c1w3_23",
+      "pin": {
+        "xPct": 38.77,
+        "yPct": 5.87
+      },
+      "focus": {
+        "xPct": 38.77,
+        "yPct": 5.87,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "翠核深谷",
+        "en": "Emerald Echoes",
+        "ja": "翠核の谷",
+        "fr": "Échos d'Émeraude",
+        "de": "Tiefgrünes Echo",
+        "ko": "비취핵 골짜기"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": [
+        70985
+      ]
+    },
+    {
+      "id": "auxesia",
+      "parentId": "sea-of-stars",
+      "tier": "zone",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 78.0,
+        "yPct": 77.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "奥克塞西亚行星",
+        "en": "Auxesia",
+        "ja": "惑星アウクセシア",
+        "fr": "Auxesia",
+        "de": "Auxesia",
+        "ko": "행성 아욱세시아"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1",
+        "tribe-5"
+      ],
+      "questIds": [
+        71019
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-auxesia-5546",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 62.7,
+        "yPct": 67.38
+      },
+      "focus": {
+        "xPct": 62.7,
+        "yPct": 67.38,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "原木屋基地",
+        "en": "The Timberlodge",
+        "ja": "ティンバーロッジ基地",
+        "fr": "Havre forestier",
+        "de": "Baumesruh",
+        "ko": "나무꾼 기지"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5547",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 38.96,
+        "yPct": 22.66
+      },
+      "focus": {
+        "xPct": 38.96,
+        "yPct": 22.66,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "盛放花园",
+        "en": "Full Bloom Gardens",
+        "ja": "フルブルーム・ガーデン",
+        "fr": "Jardins luxuriants",
+        "de": "Prachtblüh-Gärten",
+        "ko": "만개 정원"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5548",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 38.13,
+        "yPct": 65.67
+      },
+      "focus": {
+        "xPct": 38.13,
+        "yPct": 65.67,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "伞帽凉棚",
+        "en": "Pileus Pergola",
+        "ja": "パイレウス・パーゴラ",
+        "fr": "Pileus Pergola",
+        "de": "Pileus-Pergola",
+        "ko": "버섯갓 정자"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5549",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 20.7,
+        "yPct": 31.69
+      },
+      "focus": {
+        "xPct": 20.7,
+        "yPct": 31.69,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "树晶堆栈",
+        "en": "Sylvan Stacks",
+        "ja": "シルヴァン・スタックス",
+        "fr": "Bibliothèques sylvestres",
+        "de": "Sylvan-Archive",
+        "ko": "숲속 서고"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5550",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 17.04,
+        "yPct": 80.37
+      },
+      "focus": {
+        "xPct": 17.04,
+        "yPct": 80.37,
+        "scale": 2.15
+      },
+      "markerKind": "aethernet",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "苍石林班",
+        "en": "Stratostone Stand",
+        "ja": "石蒼き林班",
+        "fr": "Parcelle verdoyante",
+        "de": "Stratofels-Stellung",
+        "ko": "푸른돌 임반"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5552",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 78.12,
+        "yPct": 22.07
+      },
+      "focus": {
+        "xPct": 78.12,
+        "yPct": 22.07,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "核心林区",
+        "en": "Core Shroud",
+        "ja": "コア・シュラウド",
+        "fr": "Écosystème central",
+        "de": "Kernmantelwald",
+        "ko": "중추 삼림"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5553",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 88.87,
+        "yPct": 60.74
+      },
+      "focus": {
+        "xPct": 88.87,
+        "yPct": 60.74,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "原木池",
+        "en": "Timberpond",
+        "ja": "ティンバーポンド",
+        "fr": "Bois dormant",
+        "de": "Bäumebad",
+        "ko": "목재 연못"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5554",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 82.23,
+        "yPct": 91.99
+      },
+      "focus": {
+        "xPct": 82.23,
+        "yPct": 91.99,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "翠枝圆林",
+        "en": "Netroot Radius",
+        "ja": "翠枝の円森",
+        "fr": "Répertoire racine",
+        "de": "Netzwurzel-Perimeter",
+        "ko": "푸른가지 둥근숲"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-auxesia-5557",
+      "parentId": "auxesia",
+      "tier": "locality",
+      "mapId": "c1w4_22",
+      "pin": {
+        "xPct": 42.97,
+        "yPct": 56.64
+      },
+      "focus": {
+        "xPct": 42.97,
+        "yPct": 56.64,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "叶脉绿道",
+        "en": "The Emerald Nervure",
+        "ja": "ナーヴュア緑道",
+        "fr": "Nervure routière",
+        "de": "Smaragdnervatur",
+        "ko": "초록잎맥길"
+      },
+      "peoples": [
+        "bt-17",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -21752,6 +25157,674 @@
       "questIds": []
     },
     {
+      "id": "phantom-village",
+      "parentId": "yok-tural",
+      "tier": "zone",
+      "mapId": "o6e1",
+      "pin": {
+        "xPct": 85.0,
+        "yPct": 22.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "幻境村",
+        "en": "Phantom Village",
+        "ja": "蜃気楼の町",
+        "fr": "Ville fantôme",
+        "de": "Trugstadt",
+        "ko": "신기루 마을"
+      },
+      "peoples": [
+        "race-1",
+        "race-7",
+        "race-3"
+      ],
+      "questIds": [
+        71047
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "crescent-south",
+      "parentId": "yok-tural",
+      "tier": "zone",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 88.5,
+        "yPct": 30.5
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "新月岛南部",
+        "en": "South Horn",
+        "ja": "三日月島南部",
+        "fr": "Île de Lunule méridionale",
+        "de": "Südliches Kreszentia",
+        "ko": "초승달 섬 남부"
+      },
+      "peoples": [
+        "race-1",
+        "race-7",
+        "race-3"
+      ],
+      "questIds": [
+        70852
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-crescent-south-4934",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 76.76,
+        "yPct": 26.27
+      },
+      "focus": {
+        "xPct": 76.76,
+        "yPct": 26.27,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "南部平原",
+        "en": "Southdown Heath",
+        "ja": "南部平原",
+        "fr": "Plaines de bruyère",
+        "de": "Südheide",
+        "ko": "남부 평원"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4935",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 50.68,
+        "yPct": 21.88
+      },
+      "focus": {
+        "xPct": 50.68,
+        "yPct": 21.88,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "幻境滩",
+        "en": "Vanishing Slope",
+        "ja": "蜃気楼の浜",
+        "fr": "Versant des Visions",
+        "de": "Trughalde",
+        "ko": "신기루 해변"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4936",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 28.12,
+        "yPct": 11.13
+      },
+      "focus": {
+        "xPct": 28.12,
+        "yPct": 11.13,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "放浪神圣域遗迹",
+        "en": "The Wanderer's Haven",
+        "ja": "放浪神聖域跡",
+        "fr": "Refuge du Vagabond",
+        "de": "Zuflucht des Wanderers",
+        "ko": "방랑신 성역 유적"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4937",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 79.2,
+        "yPct": 49.02
+      },
+      "focus": {
+        "xPct": 79.2,
+        "yPct": 49.02,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "圆顶城塞",
+        "en": "Lost Citadel",
+        "ja": "円蓋の城塞",
+        "fr": "Forteresse perdue",
+        "de": "Verlorene Festung",
+        "ko": "원개 성채"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4938",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 44.14,
+        "yPct": 38.77
+      },
+      "focus": {
+        "xPct": 44.14,
+        "yPct": 38.77,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "南部丘陵",
+        "en": "Heathcliff",
+        "ja": "南部丘陵",
+        "fr": "Quiètes collines",
+        "de": "Heidklipp",
+        "ko": "남부 구릉"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4939",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 21.88,
+        "yPct": 55.27
+      },
+      "focus": {
+        "xPct": 21.88,
+        "yPct": 55.27,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "水晶洞窟",
+        "en": "Crystallized Caverns",
+        "ja": "水晶洞窟",
+        "fr": "Cavernes de cristal",
+        "de": "Kristallgrotte",
+        "ko": "수정 동굴"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4940",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 62.79,
+        "yPct": 72.46
+      },
+      "focus": {
+        "xPct": 62.79,
+        "yPct": 72.46,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "古树湿原",
+        "en": "Eldergrowth",
+        "ja": "古樹の湿原",
+        "fr": "Vieilleracine",
+        "de": "Holderwuchs",
+        "ko": "고목 습원"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4941",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 70.8,
+        "yPct": 83.01
+      },
+      "focus": {
+        "xPct": 70.8,
+        "yPct": 83.01,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "禁忌废都",
+        "en": "Shadowed City",
+        "ja": "禁忌の廃都",
+        "fr": "Cité des Interdits",
+        "de": "Stadt der Schemen",
+        "ko": "금기의 폐허도시"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4942",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 38.38,
+        "yPct": 77.64
+      },
+      "focus": {
+        "xPct": 38.38,
+        "yPct": 77.64,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "石塔水沼",
+        "en": "Stonemarsh",
+        "ja": "石塔水沼",
+        "fr": "Lagune lapidaire",
+        "de": "Felsfenn",
+        "ko": "석탑 늪지대"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-south-4943",
+      "parentId": "crescent-south",
+      "tier": "locality",
+      "mapId": "o6b1_01",
+      "pin": {
+        "xPct": 16.6,
+        "yPct": 85.64
+      },
+      "focus": {
+        "xPct": 16.6,
+        "yPct": 85.64,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "阶梯殿堂",
+        "en": "Abandoned Ascent",
+        "ja": "階段の殿堂",
+        "fr": "L'Ascension archaïque",
+        "de": "Leere Stufen",
+        "ko": "계단의 전당"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "crescent-north",
+      "parentId": "yok-tural",
+      "tier": "zone",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 86.5,
+        "yPct": 14.5
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "新月岛北部",
+        "en": "North Horn",
+        "ja": "三日月島北部",
+        "fr": "Île de Lunule septentrionale",
+        "de": "Nördliches Kreszentia",
+        "ko": "초승달 섬 북부"
+      },
+      "peoples": [
+        "race-1",
+        "race-7",
+        "race-3"
+      ],
+      "questIds": [
+        71050
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-crescent-north-5579",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 93.55,
+        "yPct": 87.01
+      },
+      "focus": {
+        "xPct": 93.55,
+        "yPct": 87.01,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "卡纳克城塞",
+        "en": "The Crown of Karnak",
+        "ja": "カルナック城塞",
+        "fr": "La Couronne de Karnak",
+        "de": "Festung Karnak",
+        "ko": "카르낙 성채"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5580",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 51.56,
+        "yPct": 73.24
+      },
+      "focus": {
+        "xPct": 51.56,
+        "yPct": 73.24,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "妖火湖南岸",
+        "en": "South Shadowdeep Shore",
+        "ja": "妖火の湖南岸",
+        "fr": "Rive sud du Lac spectral",
+        "de": "Finsterflammen-Südufer",
+        "ko": "도깨비불 호수 남쪽 기슭"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5581",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 48.83,
+        "yPct": 26.37
+      },
+      "focus": {
+        "xPct": 48.83,
+        "yPct": 26.37,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "妖火湖北岸",
+        "en": "North Shadowdeep Shore",
+        "ja": "妖火の湖北岸",
+        "fr": "Rive nord du Lac spectral",
+        "de": "Finsterflammen-Nordufer",
+        "ko": "도깨비불 호수 북쪽 기슭"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5582",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 90.43,
+        "yPct": 15.62
+      },
+      "focus": {
+        "xPct": 90.43,
+        "yPct": 15.62,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "沉没圣堂",
+        "en": "Sinking Sanctuary",
+        "ja": "沈んだ聖堂",
+        "fr": "Sanctuaire englouti",
+        "de": "Versunkene Kirche",
+        "ko": "가라앉은 성당"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5583",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 46.29,
+        "yPct": 11.72
+      },
+      "focus": {
+        "xPct": 46.29,
+        "yPct": 11.72,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "暴尸林",
+        "en": "The Marrowood",
+        "ja": "野晒し森",
+        "fr": "Bois ballotés",
+        "de": "Witterwald",
+        "ko": "백골의 숲"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5584",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 14.84,
+        "yPct": 84.77
+      },
+      "focus": {
+        "xPct": 14.84,
+        "yPct": 84.77,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "浮游遗迹",
+        "en": "Suspended Masonry",
+        "ja": "浮遊遺跡",
+        "fr": "Structures suspendues",
+        "de": "Schwebende Ruine",
+        "ko": "하늘유적"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": [
+        67209
+      ]
+    },
+    {
+      "id": "loc-crescent-north-5585",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 6.25,
+        "yPct": 61.33
+      },
+      "focus": {
+        "xPct": 6.25,
+        "yPct": 61.33,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "球像神殿",
+        "en": "Shrine of Spheres",
+        "ja": "球体像の神殿",
+        "fr": "Temple des sphères",
+        "de": "Sphärenpalast",
+        "ko": "구체 조각상 신전"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5586",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 6.93,
+        "yPct": 19.92
+      },
+      "focus": {
+        "xPct": 6.93,
+        "yPct": 19.92,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "腐坏的街道",
+        "en": "Moldering Streets",
+        "ja": "腐敗した市街地",
+        "fr": "Cité décrépie",
+        "de": "Verdorbenes Viertel",
+        "ko": "부패한 시가지"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
+      "id": "loc-crescent-north-5587",
+      "parentId": "crescent-north",
+      "tier": "locality",
+      "mapId": "o6b2_01",
+      "pin": {
+        "xPct": 49.8,
+        "yPct": 41.31
+      },
+      "focus": {
+        "xPct": 49.8,
+        "yPct": 41.31,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "妖火渔村",
+        "en": "Unhallowed Hamlet",
+        "ja": "妖火の漁村",
+        "fr": "Hameau hanté",
+        "de": "Finsterflammen-Fischerdorf",
+        "ko": "도깨비불 어촌"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": []
+    },
+    {
       "id": "zone-x6t1",
       "parentId": "xak-tural",
       "tier": "zone",
@@ -22935,6 +27008,66 @@
         "race-3"
       ],
       "questIds": []
+    },
+    {
+      "id": "cenote-deepest",
+      "parentId": "unlost-world",
+      "tier": "zone",
+      "mapId": "y6e2",
+      "pin": {
+        "xPct": 50.0,
+        "yPct": 74.71
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "深空天坑最深处",
+        "en": "Skydeep Cenote Inner Chamber",
+        "ja": "天深きセノーテ 最深部",
+        "fr": "Profondeurs du cénote des Cieux infinis",
+        "de": "Tiefste Tiefen des Himmelstiefen Cenote",
+        "ko": "하늘심연 세노테 최심부"
+      },
+      "peoples": [
+        "race-1",
+        "race-7"
+      ],
+      "questIds": [],
+      "mapLinks": [
+        {
+          "id": "exit-cenote-deepest-zone-y6f3",
+          "targetNodeId": "zone-y6f3",
+          "iconKind": "dot",
+          "xPct": 49.95,
+          "yPct": 54.39,
+          "names": {
+            "zh-CN": "亚克特尔树海",
+            "en": "Yak T'el",
+            "ja": "ヤクテル樹海",
+            "fr": "Yak T'el",
+            "de": "Yak T'el",
+            "ko": "야크텔 밀림"
+          }
+        },
+        {
+          "id": "exit-cenote-deepest-zone-x6f3",
+          "targetNodeId": "zone-x6f3",
+          "iconKind": "dot",
+          "xPct": 50.0,
+          "yPct": 38.87,
+          "names": {
+            "zh-CN": "活着的记忆",
+            "en": "Living Memory",
+            "ja": "リビング・メモリー",
+            "fr": "La Mémoire vivante",
+            "de": "Lebende Erinnerung",
+            "ko": "리빙 메모리"
+          }
+        }
+      ]
     },
     {
       "id": "lakeland",
@@ -26272,6 +30405,67 @@
       "questIds": [
         68723
       ]
+    },
+    {
+      "id": "aloalo-island",
+      "parentId": "three-continents",
+      "tier": "zone",
+      "mapId": "o5d1_01",
+      "pin": {
+        "xPct": 59.5,
+        "yPct": 83.0
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "阿罗阿罗岛",
+        "en": "Aloalo Island",
+        "ja": "アロアロ島",
+        "fr": "Île d'Aloalo",
+        "de": "Aloalo",
+        "ko": "알로알로 섬"
+      },
+      "peoples": [
+        "tribe-5",
+        "tribe-6"
+      ],
+      "questIds": [
+        70325
+      ],
+      "mapLinks": []
+    },
+    {
+      "id": "loc-aloalo-island-4400",
+      "parentId": "aloalo-island",
+      "tier": "locality",
+      "mapId": "o5d1_01",
+      "pin": {
+        "xPct": 50.05,
+        "yPct": 40.04
+      },
+      "focus": {
+        "xPct": 50.05,
+        "yPct": 40.04,
+        "scale": 2.15
+      },
+      "markerKind": "pin",
+      "isSettlement": false,
+      "names": {
+        "zh-CN": "无名沙滩",
+        "en": "Silver-white Sands",
+        "ja": "名もなき白浜",
+        "fr": "Plage anonyme",
+        "de": "Silberweiß-Strand",
+        "ko": "이름 없는 백사장"
+      },
+      "peoples": [
+        "tribe-5",
+        "tribe-6"
+      ],
+      "questIds": []
     }
   ],
   "quests": [
@@ -30721,8 +34915,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "armurière",
-            "de": "Händlerin",
+            "fr": "quincaillière",
+            "de": "Krämerin",
             "ko": "만물상"
           },
           "lines": {
@@ -30739,8 +34933,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "armurière",
-            "de": "Händlerin",
+            "fr": "quincaillière",
+            "de": "Krämerin",
             "ko": "만물상"
           },
           "lines": {
@@ -30757,8 +34951,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "armurière",
-            "de": "Händlerin",
+            "fr": "quincaillière",
+            "de": "Krämerin",
             "ko": "만물상"
           },
           "lines": {
@@ -33042,12 +37236,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "魔法学研究员",
-            "en": "Studium researcher",
-            "ja": "魔法学の研究員",
-            "fr": "magismologue",
-            "de": "Forscher[p] der Magieakademie",
-            "ko": "마법학 연구원"
+            "zh-CN": "担忧的研究员",
+            "en": "skeptical researcher",
+            "ja": "憂いた様子の研究員",
+            "fr": "chercheur inquiet",
+            "de": "schwermütig[a] Studiert[a]",
+            "ko": "침울한 연구원"
           },
           "lines": {
             "zh-CN": "嘁嘁嘁……人类冒险者啊，你来得正好。不洁三塔的龙族委托我们处理一下栖息在彻悟岩窟的下等眷属。",
@@ -33060,12 +37254,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "魔法学研究员",
-            "en": "Studium researcher",
-            "ja": "魔法学の研究員",
-            "fr": "magismologue",
-            "de": "Forscher[p] der Magieakademie",
-            "ko": "마법학 연구원"
+            "zh-CN": "担忧的研究员",
+            "en": "skeptical researcher",
+            "ja": "憂いた様子の研究員",
+            "fr": "chercheur inquiet",
+            "de": "schwermütig[a] Studiert[a]",
+            "ko": "침울한 연구원"
           },
           "lines": {
             "zh-CN": "好像是被邪龙眷属作为士兵召集来的古代野兽暴龙超乎想象地大量繁殖起来了。如果是这样的话，把它们的蛋处理掉应该就可以了……",
@@ -33078,12 +37272,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "魔法学研究员",
-            "en": "Studium researcher",
-            "ja": "魔法学の研究員",
-            "fr": "magismologue",
-            "de": "Forscher[p] der Magieakademie",
-            "ko": "마법학 연구원"
+            "zh-CN": "担忧的研究员",
+            "en": "skeptical researcher",
+            "ja": "憂いた様子の研究員",
+            "fr": "chercheur inquiet",
+            "de": "schwermütig[a] Studiert[a]",
+            "ko": "침울한 연구원"
           },
           "lines": {
             "zh-CN": "去完成委托的同胞胆子大现在还没有回来。可能发生了什么不妙的事情。",
@@ -37179,12 +41373,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "路过的研究者",
-            "en": "Hyuran scholar",
-            "ja": "通りすがりの研究者",
-            "fr": "érudite hyure",
-            "de": "vor<SoftHyphen/>über<SoftHyphen/>gehend[a] Forscherin",
-            "ko": "지나가던 연구자"
+            "zh-CN": "第13团学者",
+            "en": "13th Order scholar",
+            "ja": "13オーダー・スカラー",
+            "fr": "savant du 13e ordre",
+            "de": "Gelehrt[a] des 13. Ordens",
+            "ko": "제13단 학자"
           },
           "lines": {
             "zh-CN": "……在很久以前，菁灵族曾支配诺弗兰特整个大陆。但是，没有“国家”概念的他们逐渐被其他种族的外来者占据了上风，最终不得已被赶到了雷克兰德。",
@@ -37197,12 +41391,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "路过的研究者",
-            "en": "Hyuran scholar",
-            "ja": "通りすがりの研究者",
-            "fr": "érudite hyure",
-            "de": "vor<SoftHyphen/>über<SoftHyphen/>gehend[a] Forscherin",
-            "ko": "지나가던 연구자"
+            "zh-CN": "第13团学者",
+            "en": "13th Order scholar",
+            "ja": "13オーダー・スカラー",
+            "fr": "savant du 13e ordre",
+            "de": "Gelehrt[a] des 13. Ordens",
+            "ko": "제13단 학자"
           },
           "lines": {
             "zh-CN": "但在这种情况下他们认为唯独圣地始源湖必须要死守下来，因此菁灵各部族纷纷联合起来，选出了国王，建立了国家。",
@@ -37215,12 +41409,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "路过的研究者",
-            "en": "Hyuran scholar",
-            "ja": "通りすがりの研究者",
-            "fr": "érudite hyure",
-            "de": "vor<SoftHyphen/>über<SoftHyphen/>gehend[a] Forscherin",
-            "ko": "지나가던 연구자"
+            "zh-CN": "第13团学者",
+            "en": "13th Order scholar",
+            "ja": "13オーダー・スカラー",
+            "fr": "savant du 13e ordre",
+            "de": "Gelehrt[a] des 13. Ordens",
+            "ko": "제13단 학자"
           },
           "lines": {
             "zh-CN": "这就是雷克兰德联邦。而这拉克汕城，就是联邦王城荣耀的象徵。之后，联邦又和尘族结盟，共同守护圣地。",
@@ -37252,12 +41446,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "冷静的喀部族人",
-            "en": "wayfaring Kha hunter",
-            "ja": "冷静なカー族",
-            "fr": "Kha flegmatique",
-            "de": "bescheiden[a] Kha-Reisend[a]",
-            "ko": "침착한 카족"
+            "zh-CN": "聪明的维斯猎人",
+            "en": "wary hunter",
+            "ja": "聡明なヴィースの狩人",
+            "fr": "chasseuse Viis rusée",
+            "de": "weis[a] Viis-Jägerin",
+            "ko": "총명한 비스족 사냥꾼"
           },
           "lines": {
             "zh-CN": "是能看到伊奇丝玛雅艾禁林的地方吧！那里的话大概能受到古老居民的祝福呢……好，就照你说的做！",
@@ -37270,12 +41464,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "冷静的喀部族人",
-            "en": "wayfaring Kha hunter",
-            "ja": "冷静なカー族",
-            "fr": "Kha flegmatique",
-            "de": "bescheiden[a] Kha-Reisend[a]",
-            "ko": "침착한 카족"
+            "zh-CN": "聪明的维斯猎人",
+            "en": "wary hunter",
+            "ja": "聡明なヴィースの狩人",
+            "fr": "chasseuse Viis rusée",
+            "de": "weis[a] Viis-Jägerin",
+            "ko": "총명한 비스족 사냥꾼"
           },
           "lines": {
             "zh-CN": "是能看到蛇水湖的地方吧！那里悠久的历史说不定能助我一臂之力呢……好，就照你说的做！",
@@ -37435,12 +41629,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "矿场职员",
-            "en": "electrope miner",
-            "ja": "採石場の職員",
-            "fr": "employé des mines d'électrope",
-            "de": "Brucharbeiter",
-            "ko": "채석장 직원"
+            "zh-CN": "小个子迦震族",
+            "en": "stout miner",
+            "ja": "小柄なガルジェント族",
+            "fr": "Galdjent chétif",
+            "de": "schmächtig[a] Galdjent",
+            "ko": "왜소한 갈젠트족"
           },
           "lines": {
             "zh-CN": "一般认为其起源是来自于诺弗兰特的原住民，也就是菁灵族的信仰，随着其他民族的迁入，这个信仰就逐渐传播开了。",
@@ -39251,9 +43445,9 @@
       "code": "LucKhz004_03961",
       "kind": "side",
       "level": 60,
-      "zoneId": null,
-      "xPct": null,
-      "yPct": null,
+      "zoneId": "firmament",
+      "xPct": 42.1,
+      "yPct": 60.52,
       "names": {
         "zh-CN": "集结吧！风筝猫",
         "en": "A Gathering of Gaelicats",
@@ -39268,43 +43462,7 @@
             "zh-CN": "天穹街的居民",
             "en": "Firmament resident",
             "ja": "蒼天街の住人",
-            "fr": "habitant d'Azurée",
-            "de": "Himmelsstadt-Bewohnerin",
-            "ko": "창천 거리 주민"
-          },
-          "lines": {
-            "zh-CN": "其实……那家伙好像仍然在这条街上我行我素地生活着呢。",
-            "en": "You couldn't have come at a better time. For reasons I cannot begin to imagine, one of those confounded cats is back─and what's more, it appears to have brought its friends.",
-            "ja": "実は……やつはまだ、この街に居座っているようなんです。",
-            "ko": "You couldn't have come at a better time. For reasons I cannot begin to imagine, one of those confounded cats is back─and what's more, it appears to have brought its friends.",
-            "fr": "Enfin, je dis ça mais... pour être honnête avec vous, j'ai bien peur que nous n'ayons pas fini d'entendre parler de lui, et qu'il rôde encore à Azurée à la recherche d'un bout de viande à se mettre sous la dent!",
-            "de": "Du hättest dir keinen besseren Zeitpunkt aussuchen können, um vorbeizuschauen. Aus unerfindlichen Gründen ist diese verflixte Katze zurück. Und diesmal scheint sie ein paar ihrer Freunde mitgebracht zu haben."
-          }
-        },
-        {
-          "speaker": {
-            "zh-CN": "天穹街的居民",
-            "en": "Firmament resident",
-            "ja": "蒼天街の住人",
-            "fr": "habitant d'Azurée",
-            "de": "Himmelsstadt-Bewohnerin",
-            "ko": "창천 거리 주민"
-          },
-          "lines": {
-            "zh-CN": "不仅如此，我还听到了令人在意的目击证言，有人声称看到了成群结队的风筝猫，还有人说见到了不同样子的亚种什么的。",
-            "en": "...Or so I've been told. As you might imagine, we are at something of a loss as to how to address the situation.",
-            "ja": "それどころか、群れをなしているのを見ただとか、異なる姿かたちの別種を見ただとか、気になる証言がありましてェ！",
-            "ko": "...Or so I've been told. As you might imagine, we are at something of a loss as to how to address the situation.",
-            "fr": "Selon certains témoins, ils seraient même plusieurs... voire d'une tout autre race peut-être encore plus gloutonne! Allez savoir à quoi on a vraiment affaire!",
-            "de": "... So lauten wenigstens die Gerüchte. Wie du dir sicher denken kannst, wissen wir nicht mehr weiter."
-          }
-        },
-        {
-          "speaker": {
-            "zh-CN": "天穹街的居民",
-            "en": "Firmament resident",
-            "ja": "蒼天街の住人",
-            "fr": "habitant d'Azurée",
+            "fr": "habitante d'Azurée",
             "de": "Himmelsstadt-Bewohnerin",
             "ko": "창천 거리 주민"
           },
@@ -39316,6 +43474,24 @@
             "fr": "Les gaélichats sont en général des monstres originaires de L'Écume des cieux d'Abalathia, mais certains m'ont dit avoir aperçu une variété inédite... Apparemment, c'était une sorte de... prêtre? Oh là là, j'y comprends plus rien, moi!",
             "de": "Wenn die Geschichten, die ich gehört habe, wahr sind, stammen diese Kreaturen ursprünglich aus dem Wolkenmeer, und einige Gelehrte glauben sogar, dass es sich bei ihnen um eine Art von Nichtsgesandten handelt."
           }
+        },
+        {
+          "speaker": {
+            "zh-CN": "天穹街的居民",
+            "en": "Firmament resident",
+            "ja": "蒼天街の住人",
+            "fr": "habitante d'Azurée",
+            "de": "Himmelsstadt-Bewohnerin",
+            "ko": "창천 거리 주민"
+          },
+          "lines": {
+            "zh-CN": "要是让这样的风筝猫在天穹街肆意繁殖的话，那后果可就严重了！",
+            "en": "Why, it is enough to send a shiver up a man's spine! Surely you see that we simply cannot allow these baleful creatures to prowl about the Firmament as they please.",
+            "ja": "そんなゲイラキャットたちが、もしこの蒼天街で繁殖していたら大変です……！",
+            "ko": "Why, it is enough to send a shiver up a man's spine! Surely you see that we simply cannot allow these baleful creatures to prowl about the Firmament as they please.",
+            "fr": "Vous imaginez ce qui se passerait si de pareils nuisibles venaient à proliférer à Ishgard pendant qu'Azurée est en pleine reconstruction? Nous courrions tout droit à la catastrophe!",
+            "de": "Wenn das einem Mann nicht mal einen kalten Schauer den Rücken runterjagt! Du siehst sicherlich ein, dass wir diese unheilvollen Kreaturen nicht einfach nach Belieben durch die Himmelsstadt streunen lassen können."
+          }
         }
       ]
     },
@@ -39324,9 +43500,9 @@
       "code": "LucKhz005_03962",
       "kind": "side",
       "level": 60,
-      "zoneId": null,
-      "xPct": null,
-      "yPct": null,
+      "zoneId": "firmament",
+      "xPct": 40.18,
+      "yPct": 58.52,
       "names": {
         "zh-CN": "冒险者们的据点",
         "en": "Calling All Adventurers",
@@ -40126,12 +44302,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "懦弱的男子",
-            "en": "spineless soldier",
-            "ja": "気弱な男",
-            "fr": "Intrépide timoré",
-            "de": "rückgratlos[a] Soldat",
-            "ko": "소심한 남자"
+            "zh-CN": "争强好胜的守卫",
+            "en": "unflappable soldier",
+            "ja": "勝ち気な防人",
+            "fr": "garde sûr de lui",
+            "de": "willensstark[a] Wachsoldat",
+            "ko": "자신감 넘치는 경비병"
           },
           "lines": {
             "zh-CN": "谢谢你帮助了他。你真是一位既勇敢又勇猛的冒险者啊。就像是萨维奈传说中登场的阿迦玛一样。",
@@ -40144,12 +44320,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "懦弱的男子",
-            "en": "spineless soldier",
-            "ja": "気弱な男",
-            "fr": "Intrépide timoré",
-            "de": "rückgratlos[a] Soldat",
-            "ko": "소심한 남자"
+            "zh-CN": "争强好胜的守卫",
+            "en": "unflappable soldier",
+            "ja": "勝ち気な防人",
+            "fr": "garde sûr de lui",
+            "de": "willensstark[a] Wachsoldat",
+            "ko": "자신감 넘치는 경비병"
           },
           "lines": {
             "zh-CN": "传说他曾是悌阳象族的一名苦行僧，就在人族来到这座岛引发了战争时，据说是他不分种族拯救了人们。",
@@ -42103,13 +46279,68 @@
       ]
     },
     {
+      "id": 70325,
+      "code": "AktKva301_04789",
+      "kind": "plus",
+      "level": 90,
+      "zoneId": "zone-k5t1",
+      "xPct": 54.01,
+      "yPct": 60.53,
+      "names": {
+        "zh-CN": "神子使者与被遗忘之岛",
+        "en": "Stranger from Paradise",
+        "ja": "神子の使いと忘れられた島",
+        "fr": "L'île du peuple oublié",
+        "de": "Des Vogels Paradies",
+        "ko": "무녀의 심부름꾼과 잊힌 섬"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "卡利卡",
+            "en": "Kalika",
+            "ja": "カリカ",
+            "fr": "Kalika",
+            "de": "Kalika",
+            "ko": "칼리카"
+          },
+          "lines": {
+            "zh-CN": "那里曾是被遗忘之民的家园。数千年前，他们忽然销声匿迹……在岛上留下了巨大的神子像和供奉它的祭场。",
+            "en": "It was home to a people thousands of years ago of whom now no trace remains, save for a grand shrine, and the great statue of the Speaker enshrined within.",
+            "ja": "数千年前、忽然と姿を消したとされる「忘れられた人々」……島には、彼らが遺したとされる大いなる神子像と、これを祀る祭祀場がございます。",
+            "ko": "It was home to a people thousands of years ago of whom now no trace remains, save for a grand shrine, and the great statue of the Speaker enshrined within.",
+            "fr": "Il y a des millénaires, le peuple oublié qui habitait l'île disparut soudainement. Il ne laissa derrière lui qu'une énorme statue représentant une prêtresse, au milieu de ce qui semble être un lieu de culte.",
+            "de": "Und vielleicht habt ihr sogar schon einmal von den „Vergessenen“ gehört. Sie bewohnten Aloalo, verschwanden aber schon vor Tausenden von Jahren, was ihnen diesen Spitznamen einbrachte. Doch sie hinterließen eine riesige Statue, mitsamt einem Schrein zu ihrer Huldigung. Wir nennen diese Statue Loquloqui - die Sprecherin."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "卡利卡",
+            "en": "Kalika",
+            "ja": "カリカ",
+            "fr": "Kalika",
+            "de": "Kalika",
+            "ko": "칼리카"
+          },
+          "lines": {
+            "zh-CN": "神子像上的宝玉拥有“孕育自然的力量”，在这股力量的影响下，阿罗阿罗岛孕育出了多样的自然环境！就连后世来到岛上的人类也沾沐了诸多恩泽。",
+            "en": "The statue was embedded with a glorious gemstone which bestowed vitality and beauty to the island. Nowhere else did nature thrive so! Long after the builders vanished, others would cross the sea to bask in this bounty.",
+            "ja": "その像に据えられた宝玉が持つ「自然を育む力」によって、島には豊かな環境がつくりだされているのです！後世に島へ渡ってきたヒトも、その恩恵を受けておりました。",
+            "ko": "The statue was embedded with a glorious gemstone which bestowed vitality and beauty to the island. Nowhere else did nature thrive so! Long after the builders vanished, others would cross the sea to bask in this bounty.",
+            "fr": "Cette sculpture tient dans ses mains un joyau au pouvoir étrange, conférant à la nature avoisinante une vitalité unique. Les peuplades qui s'installèrent par la suite sur l'île purent ainsi jouir de ressources abondantes.",
+            "de": "Und in diese Statue gebettet ist ein wunderbarer Edelstein, der die Natur ringsherum mit ungeahnter Lebenskraft erfüllt. So gedieh die Insel zu einem wahren Paradies. Auch die Leute, die sich viele Generationen später auf ihr niederließen, zehrten noch von diesem Wunder der Fruchtbarkeit."
+          }
+        }
+      ]
+    },
+    {
       "id": 70330,
       "code": "AktKua205_04794",
       "kind": "side",
       "level": 1,
-      "zoneId": null,
-      "xPct": null,
-      "yPct": null,
+      "zoneId": "unnamed-island",
+      "xPct": 27.96,
+      "yPct": 67.69,
       "names": {
         "zh-CN": "外传故事？工作狂乐享无人岛",
         "en": "Where Worries Melt Away",
@@ -43987,12 +48218,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "路过的研究者",
-            "en": "Hyuran scholar",
-            "ja": "通りすがりの研究者",
-            "fr": "érudite hyure",
-            "de": "vor<SoftHyphen/>über<SoftHyphen/>gehend[a] Forscherin",
-            "ko": "지나가던 연구자"
+            "zh-CN": "第13团学者",
+            "en": "13th Order scholar",
+            "ja": "13オーダー・スカラー",
+            "fr": "savant du 13e ordre",
+            "de": "Gelehrt[a] des 13. Ordens",
+            "ko": "제13단 학자"
           },
           "lines": {
             "zh-CN": "你的意思是通过模仿其叫声，能有机会考察其生态和栖息地？！那我也不能输给你！必须得抓起来研究一下才行！",
@@ -44005,12 +48236,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "路过的研究者",
-            "en": "Hyuran scholar",
-            "ja": "通りすがりの研究者",
-            "fr": "érudite hyure",
-            "de": "vor<SoftHyphen/>über<SoftHyphen/>gehend[a] Forscherin",
-            "ko": "지나가던 연구자"
+            "zh-CN": "第13团学者",
+            "en": "13th Order scholar",
+            "ja": "13オーダー・スカラー",
+            "fr": "savant du 13e ordre",
+            "de": "Gelehrt[a] des 13. Ordens",
+            "ko": "제13단 학자"
           },
           "lines": {
             "zh-CN": "我会在最初目击到它的这个港口进行探索。你就去高地的……叫翼镜街的住宅区那边找找如何？",
@@ -44960,9 +49191,9 @@
       "code": "KinGwk102_05254",
       "kind": "plus",
       "level": 10,
-      "zoneId": null,
-      "xPct": null,
-      "yPct": null,
+      "zoneId": "sinus-ardorum",
+      "xPct": 47.4,
+      "yPct": 46.48,
       "names": {
         "zh-CN": "对未知宇宙的憧憬",
         "en": "Passion, Thy Name Is Ardorum",
@@ -45006,6 +49237,24 @@
             "ko": "This improved soil is to be known as remediated regolith, and as you can see, it's already growing a layer of pink moss!",
             "fr": "Vous voyez une sorte de mousse rose qui recouvre le sol, n'est-ce pas ? Si nous parvenons à nos fins grâce à elle, peut-être qu'un jour il sera possible de cultiver des fruits et légumes d'Ætherys sur une autre planète, qui sait ?",
             "de": "Siehst du den rosa Belag hier? Das ist eine Schicht aus Moos, welche die Mondoberfläche umschließt. Das beweist doch, dass eine Bepflanzung anderer Planeten ebenfalls möglich sein könnte, oder?"
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "命名威",
+            "en": "Namingway",
+            "ja": "ネミングウェイ",
+            "fr": "Namingway",
+            "de": "Namingway",
+            "ko": "네이밍웨이"
+          },
+          "lines": {
+            "zh-CN": "总之，我给这种培育了粉色苔藓的土壤起名为改善月壤！整个憧憬湾里只有这里有，非常显眼！",
+            "en": "For now, Weddingway's Bower is the only place to witness this botanical miracle. But should we succeed in fostering more types of plant growth, we may be able to grow entire farms on other stars!",
+            "ja": "というわけで、改良が進みつつあるこの桃色に茂る土壌を、「ベターメント・レゴリス」って呼ぶことにしたんだー！焦がれの入江ではこの一帯だけだから、よく目立ってるよね！",
+            "ko": "For now, Weddingway's Bower is the only place to witness this botanical miracle. But should we succeed in fostering more types of plant growth, we may be able to grow entire farms on other stars!",
+            "fr": "En tout cas, j'ai baptisé ce substrat amélioré “régolithe fertilisateur”. C'est le seul endroit de tout Sinus Ardorum où on peut l'observer, forcément ça attire l'œil !",
+            "de": "Und diese Aussicht auf Verbesserung hat mich auf den Namen gebracht: Remedierter Regolith. In ganz Sinus Ardorum gibt es das nur hier und fällt somit ganz schön auf!"
           }
         }
       ]
@@ -45267,6 +49516,134 @@
       ]
     },
     {
+      "id": 70852,
+      "code": "KinGkd008_05316",
+      "kind": "plus",
+      "level": 100,
+      "zoneId": "crescent-south",
+      "xPct": 90.3,
+      "yPct": 16.97,
+      "names": {
+        "zh-CN": "看不见的共同点",
+        "en": "A Common Thread",
+        "ja": "見えない共通項",
+        "fr": "Une piste qui mène aux ruines",
+        "de": "Ein roter Faden",
+        "ko": "보이지 않는 공통점"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "柯坦拉姆",
+            "en": "Ketenramm",
+            "ja": "ケテンラム",
+            "fr": "Ketenramm",
+            "de": "Ketenramm",
+            "ko": "케텐람"
+          },
+          "lines": {
+            "zh-CN": "原来如此，确实有可能……为了将第五星历的文明流传于后世，所以才将当时的建筑保存在这座岛上。",
+            "en": "You could be onto something. Mayhap the isle's purpose is to preserve Fifth Astral Era heritage for generations to come.",
+            "ja": "なるほど、それが目的だった可能性もあるな。つまり、この島は第五星暦の文明を後世に伝えるものとして、当時の建物を保存している場所なのかもしれん。",
+            "ko": "You could be onto something. Mayhap the isle's purpose is to preserve Fifth Astral Era heritage for generations to come.",
+            "fr": "C'était peut-être le but, après tout. Faire de cette île un sanctuaire pour préserver l'héritage culturel de la 5e ère astrale et le transmettre aux générations futures...",
+            "de": "Das ist kein dummer Gedanke. Ein Freilichtmuseum, in dem die Spuren der Hochkulturen der Fünften Ära des Lichts verweilen und nicht von der Zeit fortgeweht werden. Damit jüngere Generationen etwas über sie erfahren."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "柯坦拉姆",
+            "en": "Ketenramm",
+            "ja": "ケテンラム",
+            "fr": "Ketenramm",
+            "de": "Ketenramm",
+            "ko": "케텐람"
+          },
+          "lines": {
+            "zh-CN": "可能是为了让造访这里的人，体验并学习第五星历的历史……所以才模仿当时的环境搭建了这些建筑。",
+            "en": "Methinks that might be the crux of it all. By replicatin' the architecture of the Fifth Astral Era, whoever built all this might've been tryin' to curate an educational experience of sorts.",
+            "ja": "当時の環境を模倣することで、訪れた者に第五星暦を体験学習してもらう……そんな目的のために建てられたのかもしれんな。",
+            "ko": "Methinks that might be the crux of it all. By replicatin' the architecture of the Fifth Astral Era, whoever built all this might've been tryin' to curate an educational experience of sorts.",
+            "fr": "C'était peut-être le but, après tout. Préserver l'Éorzéa de la 5e ère astrale dans un sanctuaire afin de transmettre son héritage culturel aux générations futures...",
+            "de": "Das ist kein dummer Gedanke. Eine Art Freilichtmuseum, in dem die Spuren der Hochkulturen aus dieser Zeit verweilen und nicht von der Zeit fortgeweht werden. Damit jüngere Generationen etwas über sie erfahren."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "柯坦拉姆",
+            "en": "Ketenramm",
+            "ja": "ケテンラム",
+            "fr": "Ketenramm",
+            "de": "Ketenramm",
+            "ko": "케텐람"
+          },
+          "lines": {
+            "zh-CN": "可是，为什么要在远洋的孤岛上做这种事？怎么想也是在大陆上实施更合适，不仅效率更高，还能方便人们参观。",
+            "en": "Though the question remains: why go to the trouble on a tiny isle malms away from the nearest port? Ye'd get more visitors on the mainland...",
+            "ja": "だが、なぜ絶海の孤島でそんなことをする必要があった？どう考えても、大陸でやった方が効率的だし、人々が訪れるのも容易だろう。",
+            "ko": "Though the question remains: why go to the trouble on a tiny isle malms away from the nearest port? Ye'd get more visitors on the mainland...",
+            "fr": "Mais dans ce cas, pourquoi avoir choisi un endroit aussi reculé? Un tel projet aurait eu beaucoup plus de succès dans un site accessible, sur le continent par exemple.",
+            "de": "Aber wieso sucht man sich dafür eine derart abgelegene Insel aus? Das Festland wäre doch weitaus praktischer, zumal wesentlich mehr Leute Zugang dazu hätten."
+          }
+        }
+      ]
+    },
+    {
+      "id": 70860,
+      "code": "KinGwz002_05324",
+      "kind": "side",
+      "level": 10,
+      "zoneId": "sinus-ardorum",
+      "xPct": 50.49,
+      "yPct": 49.16,
+      "names": {
+        "zh-CN": "项目经理的风险意识",
+        "en": "A Manager's Persistence",
+        "ja": "プロジェクトマネージャーの周到なお仕事",
+        "fr": "L'obstination de la gestionnaire",
+        "de": "Mondhasenjagd",
+        "ko": "프로젝트 매니저의 빈틈없는 일 처리"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "姆姆珂",
+            "en": "Mumukko",
+            "ja": "ムムッコ",
+            "fr": "Mumukko",
+            "de": "Mumukko",
+            "ko": "무무코"
+          },
+          "lines": {
+            "zh-CN": "总之，最保险的办法就是抵达新星球后立马找到水源，实现稳定的当地资源当地取用！因此，这个魔导探索器是不可或缺的。",
+            "en": "In times of emergency, this probe will enable them to locate a water source as soon as they land. It's nonnegotiable!",
+            "ja": "つまり、異星に着陸したら、速やかに水源の在処を探し出して、現地調達の体制を整えるのが最良というワケです！そのためにこそ、この魔導探査機は必要なんですヨ。",
+            "ko": "In times of emergency, this probe will enable them to locate a water source as soon as they land. It's nonnegotiable!",
+            "fr": "C'est pourquoi il est primordial de pouvoir trouver de nouvelles sources dès l'arrivée sur une autre planète et de mettre au point un système d'acheminement efficace ! C'est exactement le rôle que va remplir ce prospecteur magitek.",
+            "de": "Verstehst du, worauf ich hinauswill? Wir müssen eine Möglichkeit haben, auf fremden Planeten schnellstmöglich an Trinkwasser zu gelangen. Genau dafür ist diese Magitek-Suchdrone entwickelt worden."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "姆姆珂",
+            "en": "Mumukko",
+            "ja": "ムムッコ",
+            "fr": "Mumukko",
+            "de": "Mumukko",
+            "ko": "무무코"
+          },
+          "lines": {
+            "zh-CN": "我重新清点了一下货物清单……发现胡萝卜栽培器的备用数量太多啦！必须拿掉一些，给我们的探索器腾地方！！",
+            "en": "And to be frank, Packingway, I've had a look at your “cargo list.” Do you honestly think we need two carrot cultivation stations!?",
+            "ja": "貨物リストを確認しましたけれど……キャロット栽培機器の予備が多すぎます！予備を外して、こちらの機器を入れてもらわなくては！！",
+            "ko": "And to be frank, Packingway, I've had a look at your “cargo list.” Do you honestly think we need two carrot cultivation stations!?",
+            "fr": "Quant à ton inventaire du matériel prévu à bord, figure-toi que j'y ai jeté un œil... et il inclut beaucoup trop d'appareils destinés à la culture de carottes ! Tu vas donc me faire le plaisir d'en retirer de ta liste pour y ajouter ma machine !",
+            "de": "Ich hab übrigens auch mal selbst einen Blick auf die Frachtenliste geworfen... Haufenweise Ersatzteile für den „Möhrinator 2000“? Ist das dein Ernst? Die streichen wir mal lieber ganz fix raus, mein Guter."
+          }
+        }
+      ]
+    },
+    {
       "id": 70867,
       "code": "BanYok002_05331",
       "kind": "plus",
@@ -45432,13 +49809,86 @@
       ]
     },
     {
+      "id": 70985,
+      "code": "KinGwk302_05449",
+      "kind": "plus",
+      "level": 10,
+      "zoneId": "oizys",
+      "xPct": 39.55,
+      "yPct": 53.29,
+      "names": {
+        "zh-CN": "俄匊斯行星的记忆",
+        "en": "Memory's Orbit",
+        "ja": "辿る砂星の記憶",
+        "fr": "Oizys c'est bon<Indent/>!",
+        "de": "Und noch sooo viel weiter",
+        "ko": "더듬어 보는 모래별의 기억"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "命名威",
+            "en": "Namingway",
+            "ja": "ネミングウェイ",
+            "fr": "Namingway",
+            "de": "Namingway",
+            "ko": "네이밍웨이"
+          },
+          "lines": {
+            "zh-CN": "这片浮游大陆就是“蓝裂幽陆”！这里地势极高，望下去连大地基地都变得小小的……感觉在被重力球吸走之前，就要被高空的风吹走了！",
+            "en": "Did you catch sight of Terra Firma growing smaller as we made our way up? It struck me that at this altitude, a sufficiently stiff breeze is as much of a danger as any anomaly...",
+            "ja": "この浮遊大陸が「藍裂の幽陸」さ！テラ・ファーマ基地が小さく見えるくらい高くって……重力球に引き寄せられる前に、風に吹き飛ばされちゃいそう！",
+            "ko": "Did you catch sight of Terra Firma growing smaller as we made our way up? It struck me that at this altitude, a sufficiently stiff breeze is as much of a danger as any anomaly...",
+            "fr": "Le “Bâtiment ombré”, c'est le nom du bout de l'île flottante où nous nous trouvons! La station Terra Firma paraît minuscule vue d'aussi haut... Et à cette altitude, les bourrasques sont au moins aussi dangereuses que les anomalies gravitationnelles!",
+            "de": "Da sind wir also- willkommen auf der Schattenflotte! Von Terra Firma aus ist diese fliegende Insel kaum auszumachen, so hoch schwebt sie. Da sind plötzliche Windböen fast gefährlicher als die Anziehungskraft der Gravisphären!"
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "命名威",
+            "en": "Namingway",
+            "ja": "ネミングウェイ",
+            "fr": "Namingway",
+            "de": "Namingway",
+            "ko": "네이밍웨이"
+          },
+          "lines": {
+            "zh-CN": "从这里可以一览俄匊斯行星的各种环境，你就慢慢观察吧！",
+            "en": "But put that from your mind for now. Tell me what else catches your eye!",
+            "ja": "惑星オイジュスのいろんな環境が、ここからなら一望できると思うよー！じーっくり、観察してみようっ！",
+            "ko": "But put that from your mind for now. Tell me what else catches your eye!",
+            "fr": "Malgré tout, j'aime beaucoup cet endroit, car on peut y apercevoir tout un tas de curiosités propres à Oizys. Il suffit d'ouvrir l'œil!",
+            "de": "Genau der richtige Ort, um Oizys' geballte Pracht zu bewundern. Also... Richte deine Schnurrhärchen auf und lass dich berauschen!"
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "命名威",
+            "en": "Namingway",
+            "ja": "ネミングウェイ",
+            "fr": "Namingway",
+            "de": "Namingway",
+            "ko": "네이밍웨이"
+          },
+          "lines": {
+            "zh-CN": "蓝裂幽陆原本是地面的一部分，后来被重力球剥离地表，一边与行星本身的引力对抗，一边不断上浮。",
+            "en": "These landmasses were once part of the lithosphere, but Oizys's own gravity hasn't the strength to contend with the anomaly's effects on them.",
+            "ja": "「藍裂の幽陸」は、元は地上の一部だったんだよ。それが重力球に引き剥がされて、惑星自身の引力と拮抗しながら、ずっと浮かび上がっているんだ。",
+            "ko": "These landmasses were once part of the lithosphere, but Oizys's own gravity hasn't the strength to contend with the anomaly's effects on them.",
+            "fr": "Le Bâtiment ombré est un bout de continent qui s'est détaché sous l'effet de l'anomalie gravitationnelle. Il reste depuis en suspension, tiraillé entre cette force d'attraction et celle de la planète elle-même.",
+            "de": "Die Schattenflotte schwebte nicht immer so weit oben. Aber irgendwann vor langer Zeit wurde sie von der Gravisphäre aus der Planetenoberfläche gerissen. Und jetzt leisten sich die Schwerkräfte der Sphäre und Oizys' ein waschechtes Kräftemessen darum, wer sie zuerst zu sich bringt."
+          }
+        }
+      ]
+    },
+    {
       "id": 70990,
       "code": "KinGkw201_05454",
       "kind": "plus",
       "level": 100,
-      "zoneId": null,
-      "xPct": null,
-      "yPct": null,
+      "zoneId": "phantom-village",
+      "xPct": 55.05,
+      "yPct": 60.43,
       "names": {
         "zh-CN": "寻找最适合的技术",
         "en": "Timeworn Techniques",
@@ -45611,6 +50061,207 @@
             "ko": "We journeyed east through Loazeniheta before heading up the coast to the frigid northern reaches, where they revere a storied beast of the sea. The excursion only served to reinforce just how diverse Tural really is.",
             "fr": "Nous avons d'abord traversé le plateau de Loazeniheta en direction de l'est avant de longer la côte vers le nord. Là-bas se trouve une contrée au climat glacial, où les autochtones vénèrent une créature marine. Une preuve de plus de la diversité de ce pays...",
             "de": "Wir reisten gen Osten nach Loazeniheta, dann zogen wir entlang der Küste in die eisigen nördlichen Gefilde, wo man ein spezielles Ungeheuer des Meeres verehrt. Unser Ausflug hat uns wieder einmal vor Augen geführt, wie vielfältig Tural ist."
+          }
+        }
+      ]
+    },
+    {
+      "id": 71019,
+      "code": "KinGwk401_05483",
+      "kind": "plus",
+      "level": 10,
+      "zoneId": "oizys",
+      "xPct": 39.55,
+      "yPct": 53.29,
+      "names": {
+        "zh-CN": "乐园葱葱，深绿幽幽",
+        "en": "The Forests of Paradise",
+        "ja": "楽園の緑は深き",
+        "fr": "Le paradis vert",
+        "de": "Der grüne Planet",
+        "ko": "푸르름에 감싸인 낙원"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "迪莉斯",
+            "en": "Dylise",
+            "ja": "ディリズ",
+            "fr": "Dylise",
+            "de": "Dylise",
+            "ko": "딜리즈"
+          },
+          "lines": {
+            "zh-CN": "当然！虽然这里已经完全被植物覆盖了，但是我们已经着手开始调查都市的遗迹构造了，而且还在和俄匊斯行星的数据进行着对比。",
+            "en": "Through liberal use of pruning shears, we've uncovered urban ruins with arcane architecture unlike aught recorded thus far.",
+            "ja": "ああ、すっかり植物に覆われているけれど、すでに都市遺構の調査に着手しているよ。惑星オイジュスとの比較をしながら、ね。",
+            "ko": "Through liberal use of pruning shears, we've uncovered urban ruins with arcane architecture unlike aught recorded thus far.",
+            "fr": "Bien sûr! Malgré les plantes très envahissantes, nous avons commencé à analyser les bâtiments tout autour pour les comparer aux structures découvertes sur Oizys.",
+            "de": "In der Tat! Die ersten Vorstöße sind bereits getan. Zwar mag die hiesige Flora das meiste verdecken, aber es sind eindeutig die Ruinen einer Stadt, die sich hier vor uns ausbreiten. Gerade der Vergleich mit Oizys ist dabei von Interesse."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "迪莉斯",
+            "en": "Dylise",
+            "ja": "ディリズ",
+            "fr": "Dylise",
+            "de": "Dylise",
+            "ko": "딜리즈"
+          },
+          "lines": {
+            "zh-CN": "就拿建筑样式来举例吧，俄匊斯行星上的建筑似乎是用魔法来操纵岩石建成的，但是在这里就是用魔法改变草木的形态组成建筑了。",
+            "en": "Whereas the structures on Oizys were built through the simple repositioning of stone, these were all but sculpted from flora.",
+            "ja": "たとえば建築様式……。オイジュスでは魔法的に岩盤を操っていたようだけど、ここでは、草木を魔法で整形していたようだ。",
+            "ko": "Whereas the structures on Oizys were built through the simple repositioning of stone, these were all but sculpted from flora.",
+            "fr": "Par exemple, leurs procédés de construction sont très différents. Sur Oizys, la magie a été utilisée pour manipuler de lourdes pierres alors qu'ici, elle a plutôt servi à modeler la végétation pour créer des édifices.",
+            "de": "Auf architektonischer Ebene fällt sofort eins ins Auge: Im Gegensatz zu Oizys, wo Gestein und Felsplatten mit Äther manipuliert worden waren, bestehen die Formationen hier auf Auxesia aus auf magische Weise verschlungenen Bäumen und Gewächsen."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "迪莉斯",
+            "en": "Dylise",
+            "ja": "ディリズ",
+            "fr": "Dylise",
+            "de": "Dylise",
+            "ko": "딜리즈"
+          },
+          "lines": {
+            "zh-CN": "从文明程度上来分析，奥克塞西亚行星实则为先驱者们的母星一说也具有很强的说服力。",
+            "en": "You heard the theory that this star could be the Voyagers' homeland. Well, having seen its sophistication for myself, I may well have to subscribe.",
+            "ja": "文明レベルの洗練度合いからしても、惑星アウクセシアこそが、先駆者たちの母星だったとする説の、説得力が強まったと言えるだろう。",
+            "ko": "You heard the theory that this star could be the Voyagers' homeland. Well, having seen its sophistication for myself, I may well have to subscribe.",
+            "fr": "D'un point de vue anthropologique, ce niveau de raffinement semble indiquer qu'Auxesia pourrait bien être la planète d'origine des pionniers.",
+            "de": "Zudem zeugen sie von einer gewissen Eleganz und Ästhetik, ganz entgegen der schlichten Praktikabilität, die uns auf Oizys untergekommen ist. Wenn Oizys also nur eine Art Kolonie war, dann können wir daraus schließen, dass es sich bei Auxesia um den Heimatplaneten der Gegangenen handeln muss."
+          }
+        }
+      ]
+    },
+    {
+      "id": 71047,
+      "code": "KinGkd101_05511",
+      "kind": "plus",
+      "level": 100,
+      "zoneId": "zone-y6t1",
+      "xPct": 71.37,
+      "yPct": 47.8,
+      "names": {
+        "zh-CN": "重返新月岛",
+        "en": "Occult Reunion",
+        "ja": "ふたたび三日月島へ",
+        "fr": "Retour au croissant",
+        "de": "Rückkehr nach Kreszentia",
+        "ko": "다시 초승달 섬으로"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "柯坦拉姆",
+            "en": "Ketenramm",
+            "ja": "ケテンラム",
+            "fr": "Ketenramm",
+            "de": "Ketenramm",
+            "ko": "케텐람"
+          },
+          "lines": {
+            "zh-CN": "这场大冒险可不是三言两语就能讲清楚的……我们跨过了断崖、逆流而上、穿过洞窟，最终到达了山间的盆地。",
+            "en": "It took some doin', mind. Scramblin' across sheer cliffs, battlin' upstream through ragin' rapids, and wendin' our way through gloomy caves until we finally reached a basin of sorts.",
+            "ja": "ひとことでは済ませられないくらいの大冒険があってな……。断崖を渡り、激流を遡上し、洞窟を抜け、とうとう山間の盆地一帯に辿りついたのさ。",
+            "ko": "It took some doin', mind. Scramblin' across sheer cliffs, battlin' upstream through ragin' rapids, and wendin' our way through gloomy caves until we finally reached a basin of sorts.",
+            "fr": "Dis-toi que c'était loin d'être une partie de plaisir. On a dû escalader des falaises escarpées, remonter des courants déchaînés, avancer à tâtons dans des grottes tortueuses...",
+            "de": "Und lass mich dir sagen, das war kein Zuckerschlecken. Aber nach unzähligen steilen Klippen, reißenden Strömen und stockfinsteren Höhlen haben wir endlich eine von Bergen umschlossene Senke erreicht."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "柯坦拉姆",
+            "en": "Ketenramm",
+            "ja": "ケテンラム",
+            "fr": "Ketenramm",
+            "de": "Ketenramm",
+            "ko": "케텐람"
+          },
+          "lines": {
+            "zh-CN": "同时，我们还将在当地发现的遗迹设立为据点，确保了与幻境村的往来道路，现在可以安全地前往两地了。",
+            "en": "We soon set up camp among some ruins, then set to work establishin' a path back here.",
+            "ja": "さらに現地で発見した遺跡の拠点化にも成功してな。ここ蜃気楼の町との経路を確立し、どうにか安全に行き来できるようにしたところだ。",
+            "ko": "We soon set up camp among some ruins, then set to work establishin' a path back here.",
+            "fr": "Finalement, on a trouvé des ruines entre deux montagnes, où on a décidé de s'installer. Et après quelques allers-retours jusqu'à la ville fantôme, le trajet peut désormais s'effectuer sans danger... ou presque.",
+            "de": "Dort gelang es unserem Spähtrupp, in einer der Ruinen ein Basislager zu errichten. Kurz bevor du angekommen bist, wurde die Route zu diesem neuen Lager endlich gut genug gesichert, sodass es sich verhältnismäßig angenehm erreichen lässt."
+          }
+        }
+      ]
+    },
+    {
+      "id": 71050,
+      "code": "KinGkd104_05514",
+      "kind": "plus",
+      "level": 100,
+      "zoneId": "crescent-north",
+      "xPct": 92.75,
+      "yPct": 92.21,
+      "names": {
+        "zh-CN": "调查地脉异常",
+        "en": "Aetherial Oddities",
+        "ja": "異常地脈の調査",
+        "fr": "Courants alternatifs",
+        "de": "Quell der Zerstörung",
+        "ko": "이상 지맥 조사"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "档案",
+            "en": "Archive",
+            "ja": "アーカイブ",
+            "fr": "Archive",
+            "de": "Archiv",
+            "ko": "아카이브"
+          },
+          "lines": {
+            "zh-CN": "我检测了一下地脉中流动的以太，其中的土属性之力已经极为微弱，土壤无法进行净化，导致不净黏菌疯狂繁殖！",
+            "en": "Thankfully I was able to examine several aetherial flows en route. Something has sapped the area's earth-aspected energies, leading to a decline in the purifying potential of the soil, and a veritable mold invasion!",
+            "ja": "というのも、道中の地脈を流れるエーテルを検分してきたところ、なんと土属性の力がかなり弱まっておるのじゃ。土壌の浄化作用が失われ、不浄な粘菌が大繁殖しているぞい！",
+            "ko": "Thankfully I was able to examine several aetherial flows en route. Something has sapped the area's earth-aspected energies, leading to a decline in the purifying potential of the soil, and a veritable mold invasion!",
+            "fr": "Pour faire vite, les courants éthérés que j'ai ressentis en arrivant ici m'ont paru pauvres en élément terre. Les propriétés purificatrices du sol ont disparu, ce qui a permis la propagation de cette ignoble moisissure!",
+            "de": "Der Ätherstrom hier ist relativ schwach und hat den Großteil seiner Erdaffinität verloren. Dadurch kann sich die Erde nicht mehr selbst reinigen und bietet allerlei Pilzen und Verschmutzungen den perfekten Nährboden."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "档案",
+            "en": "Archive",
+            "ja": "アーカイブ",
+            "fr": "Archive",
+            "de": "Archiv",
+            "ko": "아카이브"
+          },
+          "lines": {
+            "zh-CN": "听说现存的无限城遗迹也是差不多的情况，不过这都是环境出现了显著变化导致的，然而造成环境变化的灵灾真的能影响到这座岛吗？",
+            "en": "Now, I understand that the Lost City of Amdapor is likewise riddled with rot. Yet I find it difficult to believe those moldering forces could sweep as far as here.",
+            "ja": "聞けば、現存するアムダプールの遺跡も似たような有り様とか。環境の著しい変化によるものじゃろうが、この島にまで、遠き地の霊災の影響が及んだかは疑問じゃのう。",
+            "ko": "Now, I understand that the Lost City of Amdapor is likewise riddled with rot. Yet I find it difficult to believe those moldering forces could sweep as far as here.",
+            "fr": "Au détour d'une discussion avec Ketenramm, j'ai appris que la véritable Amdapor était aujourd'hui dans un état semblable... Si c'est un hasard, il est de taille!",
+            "de": "Soweit es meine Lauscher mitbekommen haben, befindet sich das echte Amdapor in einem ähnlichen Zustand, nicht wahr? Dort kann diese Verwesung durch die Siebte Katastrophe erklärt werden, aber die sollte auf eine solch weit entfernte Insel eigentlich keinen Einfluss haben."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "档案",
+            "en": "Archive",
+            "ja": "アーカイブ",
+            "fr": "Archive",
+            "de": "Archiv",
+            "ko": "아카이브"
+          },
+          "lines": {
+            "zh-CN": "这个盆地四面环山，在北部也属于相对独立的环境，同时，各地的遗迹也都出现了不同的异常现象，也就是说……",
+            "en": "Not only is the North Horn isolated from the rest of the isle, the Occult Crescent itself is malms away from the nearest port. Besides, if those foul spores had somehow spread here, I would expect the entire region to be infested...",
+            "ja": "この盆地は山に囲まれ、北部でも独立した環境になっておる。そして、各所の遺構にはそれぞれに異なる異常が見られる……ならば……。",
+            "ko": "Not only is the North Horn isolated from the rest of the isle, the Occult Crescent itself is malms away from the nearest port. Besides, if those foul spores had somehow spread here, I would expect the entire region to be infested...",
+            "fr": "La partie septentrionale de Lunule est entourée de montagnes, et l'île elle-même est isolée au milieu de l'océan. Et si un champignon identique s'était bel et bien répandu ici, il ne se serait pas arrêté à ces ruines...",
+            "de": "Dazu ist diese Senke komplett von Bergen umringt, und selbst vom Lager aus kann man sehen, dass die anderen Ruinen nicht unter demselben Pilzbefall leiden. Mysteriöser als mysteriös..."
           }
         }
       ]

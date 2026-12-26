@@ -715,7 +715,7 @@ def main() -> None:
         ("ancient-world", "first-world", "735", WORLD02_CROP, "382", ["kin-ancients"]),
     ]
 
-    # 跳过主城内部小型指令室与住宅扩建区重复子图
+    # 跳过主城内部小型指令室与住宅扩建区重复子图（保留 y6e2/00 深空天坑最深处以响应无失世界官方 MapMarker 608.1）
     SKIP_CHILD_MAP_CODES = {
         "s1t1/02", "s1h1/02",
         "f1h1/02",
@@ -723,7 +723,6 @@ def main() -> None:
         "r1h1/02",
         "e1h1/02",
         "n4t2/02", "n4t2/03",
-        "y6e2/00",
     }
 
     # 保持稳定可读语义 ID 的已知区域映射
@@ -738,6 +737,7 @@ def main() -> None:
         "512": "golmore",
         "606": "bozja",
         "665": "zadnor",
+        "641": "delubrum-reginae",
         "497": "crystarium",
         "498": "eulmore",
         "491": "lakeland",
@@ -754,6 +754,24 @@ def main() -> None:
         "30": "outer-la-noscea",
         "11": "limsa-upper",
         "12": "limsa-lower",
+        "936": "cenote-deepest",
+        "1031": "sinus-ardorum",
+        "1086": "phaenna",
+        "1160": "oizys",
+        "1266": "auxesia",
+        "414": "eureka-anemos",
+        "467": "eureka-pagos",
+        "484": "eureka-pyros",
+        "515": "eureka-hydatos",
+        "793": "unnamed-island",
+        "654": "firmament",
+        "584": "diadem",
+        "803": "sildihn-subterrane",
+        "843": "mount-rokkon",
+        "867": "aloalo-island",
+        "1025": "phantom-village",
+        "967": "crescent-south",
+        "1135": "crescent-north",
     }
 
     ZONE_PEOPLE_OVERRIDES = {
@@ -766,6 +784,7 @@ def main() -> None:
         "ridorana": ["tribe-1"],
         "bozja": ["tribe-13", "tribe-14", "tribe-1"],
         "zadnor": ["tribe-13", "tribe-14", "tribe-1"],
+        "delubrum-reginae": ["tribe-13", "tribe-14", "tribe-1"],
         "crystarium": ["race-1", "race-2", "race-4", "race-7", "race-8"],
         "eulmore": ["race-1", "race-2", "race-4", "bt-14"],
         "lakeland": ["race-2", "race-1"],
@@ -774,6 +793,24 @@ def main() -> None:
         "il-mheg": ["bt-12", "kin-nu-mou", "kin-fuath", "kin-amaro"],
         "raktika": ["race-8", "kin-nights-blessed", "race-7"],
         "tempest": ["kin-ondos", "kin-ancients"],
+        "sinus-ardorum": ["bt-17", "tribe-1", "tribe-5"],
+        "phaenna": ["bt-17", "tribe-1", "tribe-5"],
+        "oizys": ["bt-17", "tribe-1", "tribe-5"],
+        "auxesia": ["bt-17", "tribe-1", "tribe-5"],
+        "eureka-anemos": ["tribe-1", "tribe-3", "tribe-5"],
+        "eureka-pagos": ["tribe-1", "tribe-3", "tribe-5"],
+        "eureka-pyros": ["tribe-1", "tribe-3", "tribe-5"],
+        "eureka-hydatos": ["tribe-1", "tribe-3", "tribe-5"],
+        "unnamed-island": ["tribe-1", "tribe-9", "tribe-5"],
+        "firmament": ["tribe-3", "tribe-1"],
+        "diadem": ["tribe-3", "bt-6"],
+        "sildihn-subterrane": ["tribe-6", "tribe-2", "tribe-1"],
+        "mount-rokkon": ["tribe-1", "tribe-11"],
+        "aloalo-island": ["tribe-5", "tribe-6"],
+        "phantom-village": ["race-1", "race-7", "race-3"],
+        "crescent-south": ["race-1", "race-7", "race-3"],
+        "crescent-north": ["race-1", "race-7", "race-3"],
+        "cenote-deepest": ["race-1", "race-7"],
     }
 
     # 注册需要解码的全部地图纹理：(texId, mapRowId, vpath, (cropY0, cropY1))
@@ -865,39 +902,64 @@ def main() -> None:
                 }
             )
 
-        # 补充官方 MapMarker 未直挂在 region 图上、但地理从属明确的特别区域（多玛飞地、博兹雅、扎杜诺尔）
-        if r_node_id == "othard" and "379" not in seen_zone_map_rows:
-            seen_zone_map_rows.add("379")
-            dt_tex = register_texture("379", (0, 2048))
-            region_child_zones.append(
-                {
-                    "nodeId": "doman-enclave",
-                    "parentId": "othard",
-                    "texId": dt_tex,
-                    "mapRowId": "379",
-                    "pin": {"xPct": 34.5, "yPct": 72.0},
-                    "peoples": ZONE_PEOPLE_OVERRIDES["doman-enclave"],
-                }
-            )
-        elif r_node_id == "ilsabard":
-            for b_code, b_id, b_pin in (
+        # 补充官方 MapMarker 未直挂在 region 图上、但地理从属明确且客户端拥有独立 2048x2048 羊皮纸地图的探索/复兴/行星区域
+        EXTRA_REGION_ZONES: dict[str, list[tuple[str, str, dict[str, float]]]] = {
+            "othard": [
+                ("e3ea/00", "doman-enclave", {"xPct": 34.5, "yPct": 72.0}),
+            ],
+            "ilsabard": [
                 ("n4b4/01", "bozja", {"xPct": 24.5, "yPct": 72.0}),
                 ("n4b6/01", "zadnor", {"xPct": 29.0, "yPct": 66.0}),
-            ):
-                b_mrow_id = map_row_by_code.get(b_code)
-                if b_mrow_id and b_mrow_id not in seen_zone_map_rows:
-                    seen_zone_map_rows.add(b_mrow_id)
-                    b_tex = register_texture(b_mrow_id, (0, 2048))
-                    region_child_zones.append(
-                        {
-                            "nodeId": b_id,
-                            "parentId": "ilsabard",
-                            "texId": b_tex,
-                            "mapRowId": b_mrow_id,
-                            "pin": b_pin,
-                            "peoples": ZONE_PEOPLE_OVERRIDES[b_id],
-                        }
-                    )
+                ("n4b5/01", "delubrum-reginae", {"xPct": 19.5, "yPct": 68.5}),
+            ],
+            "northern-empty": [
+                ("z3fa/00", "eureka-anemos", {"xPct": 24.0, "yPct": 74.0}),
+                ("z3fb/00", "eureka-pagos", {"xPct": 19.5, "yPct": 64.5}),
+                ("z3fc/00", "eureka-pyros", {"xPct": 27.5, "yPct": 58.0}),
+                ("z3fd/01", "eureka-hydatos", {"xPct": 33.5, "yPct": 67.0}),
+            ],
+            "sea-of-stars": [
+                ("c1w1/21", "sinus-ardorum", {"xPct": 22.0, "yPct": 56.0}),
+                ("c1w2/22", "phaenna", {"xPct": 24.0, "yPct": 23.0}),
+                ("c1w3/23", "oizys", {"xPct": 44.0, "yPct": 18.0}),
+                ("c1w4/22", "auxesia", {"xPct": 78.0, "yPct": 77.0}),
+            ],
+            "la-noscea": [
+                ("h1m2/11", "unnamed-island", {"xPct": 23.5, "yPct": 86.0}),
+            ],
+            "coerthas": [
+                ("r1hx/47", "firmament", {"xPct": 71.5, "yPct": 37.5}),
+            ],
+            "abalathia": [
+                ("a2fx/00", "diadem", {"xPct": 46.0, "yPct": 32.0}),
+            ],
+            "thanalan": [
+                ("w5d1/00", "sildihn-subterrane", {"xPct": 42.0, "yPct": 69.5}),
+            ],
+            "hingashi": [
+                ("e5d1/01", "mount-rokkon", {"xPct": 33.5, "yPct": 34.0}),
+            ],
+            "yok-tural": [
+                ("o6e1/00", "phantom-village", {"xPct": 85.0, "yPct": 22.0}),
+                ("o6b1/01", "crescent-south", {"xPct": 88.5, "yPct": 30.5}),
+                ("o6b2/01", "crescent-north", {"xPct": 86.5, "yPct": 14.5}),
+            ],
+        }
+        for ex_code, ex_id, ex_pin in EXTRA_REGION_ZONES.get(r_node_id, []):
+            ex_mrow_id = map_row_by_code.get(ex_code)
+            if ex_mrow_id and ex_mrow_id not in seen_zone_map_rows:
+                seen_zone_map_rows.add(ex_mrow_id)
+                ex_tex = register_texture(ex_mrow_id, (0, 2048))
+                region_child_zones.append(
+                    {
+                        "nodeId": ex_id,
+                        "parentId": r_node_id,
+                        "texId": ex_tex,
+                        "mapRowId": ex_mrow_id,
+                        "pin": ex_pin,
+                        "peoples": ZONE_PEOPLE_OVERRIDES.get(ex_id, r_peoples[:3]),
+                    }
+                )
 
         nudge_overlapping_pins(region_child_zones)
         for zc in region_child_zones:
@@ -905,37 +967,191 @@ def main() -> None:
                 (zc["nodeId"], zc["parentId"], zc["texId"], zc["mapRowId"], zc["pin"], zc["peoples"])
             )
 
-    # 补充达尔马斯卡下辖三大详细区域（拉巴纳斯塔、瓯博讷/葛尔摩大密林、黎铎拉纳大灯塔）
-    for d_code, d_id, d_pin in (
-        ("z3r1/01", "rabanastre", {"xPct": 69.8, "yPct": 75.0}),
-        ("z3r3/01", "golmore", {"xPct": 65.8, "yPct": 72.0}),
-        ("z3r2/01", "ridorana", {"xPct": 73.6, "yPct": 80.2}),
+    # 补充达尔马斯卡下辖三大详细区域与三大洲南洋群岛阿罗阿罗岛详细地图
+    for d_code, d_id, d_parent, d_pin in (
+        ("z3r1/01", "rabanastre", "dalmasca", {"xPct": 69.8, "yPct": 75.0}),
+        ("z3r3/01", "golmore", "dalmasca", {"xPct": 65.8, "yPct": 72.0}),
+        ("z3r2/01", "ridorana", "dalmasca", {"xPct": 73.6, "yPct": 80.2}),
+        ("o5d1/01", "aloalo-island", "three-continents", {"xPct": 59.5, "yPct": 83.0}),
     ):
         d_mrow_id = map_row_by_code.get(d_code)
         if d_mrow_id and d_mrow_id not in seen_zone_map_rows:
             seen_zone_map_rows.add(d_mrow_id)
             d_tex = register_texture(d_mrow_id, (0, 2048))
             zone_configs.append(
-                (d_id, "dalmasca", d_tex, d_mrow_id, d_pin, ZONE_PEOPLE_OVERRIDES[d_id])
+                (d_id, d_parent, d_tex, d_mrow_id, d_pin, ZONE_PEOPLE_OVERRIDES[d_id])
             )
 
     # 3. 解码全部地图纹理与原生 FF14 UI 雪碧图切片至 local-assets/chronicle/
+    #    - Region 总图（region/00..17）：合成 MapMarker 063xxx 官方地域图版层（补全星外天域/古代世界/无失世界及各区海陆图版）
+    #    - 野外/探索地图（含 m_m.tex）：将 _m.tex 地形层与 m_m.tex 羊皮纸肌理+雕花边框+艾欧泽亚卷轴标题层按游戏着色器正片叠底合成
+    MULTI_ROUTE_GROUND_SUBS: dict[str, tuple[str, list[str]]] = {
+        "e5d1_01": ("e5d1", ["01", "02", "06", "07", "08"]),
+        "o5d1_01": ("o5d1", ["01", "02", "03", "06", "08", "09", "10"]),
+    }
+
     if not args.skip_images:
         sq = MinimalSqPack(sqpack_dir)
         ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
         print(f"[ui-sprites] newly extracted={ui_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
+
+        # 预计算 256x256 羊皮纸叠层查找表，避免 Python 逐像素除法开销
+        lut_r = [bytes(min(255, (a * b) // 230) for b in range(256)) for a in range(256)]
+        lut_g = [bytes(min(255, (a * b) // 224) for b in range(256)) for a in range(256)]
+        lut_b = [bytes(min(255, (a * b) // 212) for b in range(256)) for a in range(256)]
+        plate_cache: dict[int, tuple[int, int, bytearray]] = {}
+
         decoded_cnt = 0
-        for tex_id, _mrow_id, vpath, (y0, y1) in texture_registry.values():
+        for tex_id, mrow_id, vpath, (y0, y1) in texture_registry.values():
             dest = local_out / "maps" / f"{tex_id}.png"
             if dest.is_file() and not args.force_images:
                 continue
+
+            mrow_cur = map_by_row[mrow_id]
+            mcode_cur = mrow_cur[m_idx["Id"]]
             w, h, fmt, raw = sq.read_tex_mip0(vpath)
             if fmt != 0x3420:
                 raise ValueError(f"Unexpected texture format 0x{fmt:x} for {vpath}")
-            cw, ch, scan = decode_dxt1_scanlines(w, h, raw, y0, y1)
-            write_png_rgb(dest, cw, ch, scan)
+            cw, ch, scan_base = decode_dxt1_scanlines(w, h, raw, y0, y1)
+
+            if mcode_cur.startswith("region/"):
+                # 1) Region 羊皮纸总图：先合并该 Region 下全部 063xxx 图版到单一透明缓冲（防止同坐标多层重复提亮），再做暖羊皮纸墨色融合
+                mmr_cur = mrow_cur[m_idx["MapMarkerRange"]]
+                plate_canvas = bytearray(cw * ch * 4)
+                has_any_plate = False
+                for mr in markers_by_range.get(mmr_cur, []):
+                    ic = int(mr[mm_idx["Icon"]] or "0")
+                    if not (63000 <= ic < 64000):
+                        continue
+                    cx, cy = int(mr[mm_idx["X"]]), int(mr[mm_idx["Y"]])
+                    if cx == 0 and cy == 0:
+                        continue
+                    cached = plate_cache.get(ic)
+                    if cached is None:
+                        vp_ic = f"ui/icon/063000/{ic:06d}.tex"
+                        if path_hash64(vp_ic) not in sq.index06:
+                            continue
+                        pw, ph, pfmt, praw = sq.read_tex_mip0(vp_ic)
+                        cached = (pw, ph, decode_rgba_pixels(pw, ph, pfmt, praw))
+                        plate_cache[ic] = cached
+                    pw, ph, prgba = cached
+                    x0 = cx - pw // 2
+                    py0 = (cy - y0) - ph // 2
+                    sx_start = max(0, -x0)
+                    sx_end = min(pw, cw - x0)
+                    sy_start = max(0, -py0)
+                    sy_end = min(ph, ch - py0)
+                    if sx_start >= sx_end or sy_start >= sy_end:
+                        continue
+                    has_any_plate = True
+                    for sy in range(sy_start, sy_end):
+                        dy = py0 + sy
+                        srow = sy * pw * 4
+                        drow = dy * cw * 4
+                        for sx in range(sx_start, sx_end):
+                            soff = srow + sx * 4
+                            sa = prgba[soff + 3]
+                            if sa == 0:
+                                continue
+                            doff = drow + (x0 + sx) * 4
+                            da = plate_canvas[doff + 3]
+                            if da == 0 or sa == 255:
+                                plate_canvas[doff : doff + 4] = prgba[soff : soff + 4]
+                            else:
+                                inv = 255 - sa
+                                out_a = sa + (da * inv) // 255
+                                plate_canvas[doff] = (prgba[soff] * sa + plate_canvas[doff] * inv) // 255
+                                plate_canvas[doff + 1] = (prgba[soff + 1] * sa + plate_canvas[doff + 1] * inv) // 255
+                                plate_canvas[doff + 2] = (prgba[soff + 2] * sa + plate_canvas[doff + 2] * inv) // 255
+                                plate_canvas[doff + 3] = out_a
+
+                if has_any_plate:
+                    stride = 1 + cw * 3
+                    out_buf = bytearray(scan_base)
+                    for dy in range(ch):
+                        rbase = dy * stride + 1
+                        pbase = dy * cw * 4
+                        for dx in range(cw):
+                            poff = pbase + dx * 4
+                            sa = plate_canvas[poff + 3]
+                            if sa == 0:
+                                continue
+                            roff = rbase + dx * 3
+                            dr, dg, db = out_buf[roff], out_buf[roff + 1], out_buf[roff + 2]
+                            pr, pg, pb = plate_canvas[poff], plate_canvas[poff + 1], plate_canvas[poff + 2]
+                            tr = min(255, (dr * 285 * pr) // (255 * 226))
+                            tg = min(255, (dg * 280 * pg) // (255 * 226))
+                            tb = min(255, (db * 268 * pb) // (255 * 226))
+                            if sa == 255:
+                                out_buf[roff] = tr
+                                out_buf[roff + 1] = tg
+                                out_buf[roff + 2] = tb
+                            else:
+                                inv = 255 - sa
+                                out_buf[roff] = (tr * sa + dr * inv) // 255
+                                out_buf[roff + 1] = (tg * sa + dg * inv) // 255
+                                out_buf[roff + 2] = (tb * sa + db * inv) // 255
+                    scan_base = bytes(out_buf)
+
+            elif not mcode_cur.startswith("world/"):
+                # 2) 野外 / 探索 / 多路线区域地图：合并多路线地表层（若配置）并叠乘 m_m.tex 羊皮纸边框与标题卷轴层
+                stride = 1 + cw * 3
+                work_m = bytearray(scan_base)
+                if tex_id in MULTI_ROUTE_GROUND_SUBS:
+                    f_code, sub_list = MULTI_ROUTE_GROUND_SUBS[tex_id]
+                    extra_scans: list[bytes] = []
+                    for sub_s in sub_list[1:]:
+                        vp_sub = f"ui/map/{f_code}/{sub_s}/{f_code}{sub_s}_m.tex"
+                        if path_hash64(vp_sub) in sq.index06:
+                            sw, sh, _sfmt, sraw = sq.read_tex_mip0(vp_sub)
+                            _, _, s_scan = decode_dxt1_scanlines(sw, sh, sraw, y0, y1)
+                            extra_scans.append(s_scan)
+                    if extra_scans:
+                        all_scans = [scan_base, *extra_scans]
+                        for py in range(ch):
+                            rbase = py * stride + 1
+                            for px in range(cw):
+                                off = rbase + px * 3
+                                best_r, best_g, best_b = 230, 218, 180
+                                best_prio = 0
+                                for sc_i in all_scans:
+                                    r_v, g_v, b_v = sc_i[off], sc_i[off + 1], sc_i[off + 2]
+                                    d_bg = abs(r_v - 230) + abs(g_v - 218) + abs(b_v - 180)
+                                    if d_bg <= 6:
+                                        continue
+                                    if r_v < 148:
+                                        prio = 300 + (150 - r_v)
+                                    elif r_v >= 234:
+                                        prio = 200 + r_v
+                                    else:
+                                        prio = 50 + d_bg
+                                    if prio > best_prio:
+                                        best_prio = prio
+                                        best_r, best_g, best_b = r_v, g_v, b_v
+                                work_m[off] = best_r
+                                work_m[off + 1] = best_g
+                                work_m[off + 2] = best_b
+
+                vp_mm = vpath[:-6] + "m_m.tex"
+                if path_hash64(vp_mm) in sq.index06:
+                    mw, mh, mfmt, mraw = sq.read_tex_mip0(vp_mm)
+                    if mfmt == 0x3420 and mw == w and mh == h:
+                        _, _, scan_mm = decode_dxt1_scanlines(mw, mh, mraw, y0, y1)
+                        # 排除 r2t2 / d2t1 等预烘焙主城的纯黑占位 m_m.tex
+                        sample_off = min(len(scan_mm) - 3, 50 * stride + 301)
+                        if scan_mm[sample_off] > 40:
+                            for py in range(ch):
+                                rbase = py * stride + 1
+                                r_end = rbase + cw * 3
+                                for off in range(rbase, r_end, 3):
+                                    work_m[off] = lut_r[work_m[off]][scan_mm[off]]
+                                    work_m[off + 1] = lut_g[work_m[off + 1]][scan_mm[off + 1]]
+                                    work_m[off + 2] = lut_b[work_m[off + 2]][scan_mm[off + 2]]
+                scan_base = bytes(work_m)
+
+            write_png_rgb(dest, cw, ch, scan_base)
             decoded_cnt += 1
-            print(f"[map] {tex_id:<10} <- {vpath} ({cw}x{ch})")
+            print(f"[map] {tex_id:<12} <- {vpath} ({cw}x{ch})")
         print(f"[maps] total registered={len(texture_registry)}, newly decoded={decoded_cnt}")
 
     maps_out = [

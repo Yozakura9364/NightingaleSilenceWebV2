@@ -352,9 +352,9 @@ def main() -> None:
             seen_titles.add(zh_title)
         arr.append(item_id)
 
-    # 1. 《随身见闻录》(AkatsukiNote) 五语客户端原文
+    # 1. 《随身见闻录》(AkatsukiNote) 五语客户端原文（严格核对标题行与正文行号）
     AKATSUKI_BINDINGS = [
-        (["hydaelyn"], "28", "29", True),
+        (["hydaelyn"], "28", "30", True),
         (["hydaelyn", "first-world"], "32", "33", False),
         (["aldenard", "three-continents", "hydaelyn-three-continents"], "56", "57", True),
         (["three-continents", "mor-dhona"], "59", "60", False),
@@ -366,15 +366,15 @@ def main() -> None:
         (["zone-m5f2", "ilsabard"], "90", "91", False),
         (["zone-w1f5", "zone-m5f2"], "93", "94", False),
         (["northern-empty", "zone-k5t1"], "122", "123", True),
-        (["northern-empty", "zone-k5f1"], "96", "97", False),
+        (["northern-empty", "zone-k5f1", "eureka-anemos", "eureka-hydatos"], "96", "97", False),
         (["ancient-world", "zone-n5f1"], "9", "10", True),
-        (["sea-of-stars"], "128", "129", False),
+        (["sea-of-stars", "zone-u5f1", "sinus-ardorum"], "191", "193", False),
         (["tural"], "142", "143", True),
         (["zone-y6t1", "yok-tural"], "145", "146", False),
         (["xak-tural", "zone-x6f1"], "148", "149", False),
         (["zone-x6t1", "zone-x6f2"], "151", "152", True),
-        (["zone-x6t1"], "154", "155", False),
-        (["unlost-world", "zone-x6f3"], "191", "192", False),
+        (["zone-x6t1", "zone-x6f2"], "154", "155", False),
+        (["unlost-world", "zone-x6f3", "zone-x6t1"], "160", "161", False),
     ]
     for target_nids, t_sid, b_sid, as_ov in AKATSUKI_BINDINGS:
         t_map = get_akatsuki_text(t_sid)
@@ -443,11 +443,41 @@ def main() -> None:
                     },
                 )
 
-    for vid in ("1", "2", "5", "6"):
+    for vid in [str(i) for i in range(1, 13)]:
+        v_names, v_bodies = get_vvd_entry(vid)
+        if v_names and v_bodies:
+            for target_nid in ("sildihn-subterrane", "zone-w1t1-01"):
+                if target_nid == "zone-w1t1-01" and vid not in ("1", "2", "5", "6"):
+                    continue
+                add_node_item(
+                    target_nid,
+                    {
+                        "id": f"vvd-{vid}",
+                        "kind": "codex",
+                        "names": compact_i18n(v_names),
+                        "body": compact_i18n(v_bodies),
+                    },
+                )
+    for vid in [str(i) for i in range(13, 25)]:
+        v_names, v_bodies = get_vvd_entry(vid)
+        if v_names and v_bodies:
+            for target_nid in ("mount-rokkon", "hingashi"):
+                if target_nid == "hingashi" and vid not in ("13", "14", "15"):
+                    continue
+                add_node_item(
+                    target_nid,
+                    {
+                        "id": f"vvd-{vid}",
+                        "kind": "codex",
+                        "names": compact_i18n(v_names),
+                        "body": compact_i18n(v_bodies),
+                    },
+                )
+    for vid in [str(i) for i in range(25, 37)]:
         v_names, v_bodies = get_vvd_entry(vid)
         if v_names and v_bodies:
             add_node_item(
-                "zone-w1t1-01",
+                "aloalo-island",
                 {
                     "id": f"vvd-{vid}",
                     "kind": "codex",
@@ -455,30 +485,34 @@ def main() -> None:
                     "body": compact_i18n(v_bodies),
                 },
             )
-    for vid in ("13", "14", "15"):
-        v_names, v_bodies = get_vvd_entry(vid)
-        if v_names and v_bodies:
-            add_node_item(
-                "hingashi",
-                {
-                    "id": f"vvd-{vid}",
-                    "kind": "codex",
-                    "names": compact_i18n(v_names),
-                    "body": compact_i18n(v_bodies),
-                },
-            )
-    for mkd_id in ("2", "1"):
+    for mkd_id in ("2", "1", "5", "9"):
         mk_names, mk_bodies = get_mkd_entry(mkd_id)
         if mk_names and mk_bodies:
-            add_node_item(
-                "tural",
-                {
-                    "id": f"mkd-{mkd_id}",
-                    "kind": "codex",
-                    "names": compact_i18n(mk_names),
-                    "body": compact_i18n(mk_bodies),
-                },
-            )
+            for target_nid in ("phantom-village", "tural"):
+                if target_nid == "tural" and mkd_id not in ("2", "1"):
+                    continue
+                add_node_item(
+                    target_nid,
+                    {
+                        "id": f"mkd-{mkd_id}",
+                        "kind": "codex",
+                        "names": compact_i18n(mk_names),
+                        "body": compact_i18n(mk_bodies),
+                    },
+                )
+    for mkd_id in ("7", "12", "13", "15", "18", "19", "8", "10", "16"):
+        mk_names, mk_bodies = get_mkd_entry(mkd_id)
+        if mk_names and mk_bodies:
+            for target_nid in ("crescent-south", "crescent-north"):
+                add_node_item(
+                    target_nid,
+                    {
+                        "id": f"mkd-{mkd_id}",
+                        "kind": "codex",
+                        "names": compact_i18n(mk_names),
+                        "body": compact_i18n(mk_bodies),
+                    },
+                )
 
     # 3. 2.0–7.0 全量 340 条《探索笔记》(Adventure.csv) 五语客户端原文 + 精确地图坐标
     m_hdr = headers_cache["Map"]
