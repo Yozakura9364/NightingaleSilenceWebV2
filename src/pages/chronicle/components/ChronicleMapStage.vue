@@ -18,7 +18,6 @@
     <div
       v-else
       class="ff14-stage__plane"
-      :class="{ 'ff14-stage__plane--smooth': smoothTransition && !dragging }"
       :style="planeStyle"
     >
       <img
@@ -30,7 +29,27 @@
         @error="imageError = true"
       />
 
-      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（大水晶 060453 / 主城小水晶 060430 / 琥珀图钉 060442 + 跨图出入口，无遮图大白框） -->
+      <!-- 8K / 4K 超分按需视口瓦片叠层：全览零额外请求，放大时仅懒加载当前视口可见瓦片并无损按物理像素渲染 -->
+      <div
+        v-if="renderedTiles.length > 0"
+        class="ff14-stage__tiles"
+        aria-hidden="true"
+      >
+        <img
+          v-for="tile in renderedTiles"
+          :key="tile.key"
+          class="ff14-stage__tile"
+          :class="{ 'ff14-stage__tile--ready': readyTileKeys.has(tile.key) }"
+          :src="tile.src"
+          :style="tile.style"
+          alt=""
+          draggable="false"
+          decoding="async"
+          @load="onTileLoaded(tile.key)"
+        />
+      </div>
+
+      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（大水晶 060453 / 主城小水晶 060430 / 琥珀图钉 060442 + 跨图出入口） -->
       <template v-if="showLabels">
         <button
           v-for="item in pins"
@@ -98,7 +117,7 @@
       <button
         type="button"
         class="ff14-toolbtn ff14-toolbtn--zoom"
-        :disabled="transform.scale >= CHRONICLE_MAX_SCALE"
+        :disabled="targetTransform.scale >= CHRONICLE_MAX_SCALE"
         :title="t(chronicleTextKeys.zoomIn)"
         :aria-label="t(chronicleTextKeys.zoomIn)"
         @click="stepZoom(1.35)"
@@ -109,7 +128,7 @@
       <button
         type="button"
         class="ff14-toolbtn ff14-toolbtn--zoom"
-        :disabled="transform.scale <= CHRONICLE_MIN_SCALE"
+        :disabled="targetTransform.scale <= CHRONICLE_MIN_SCALE"
         :title="t(chronicleTextKeys.zoomOut)"
         :aria-label="t(chronicleTextKeys.zoomOut)"
         @click="stepZoom(1 / 1.35)"
@@ -168,6 +187,12 @@ import {
   type ViewportTransform
 } from '@/lib/chronicle/viewport'
 
+interface RenderedTileItem {
+  key: string
+  src: string
+  style: Record<string, string>
+}
+
 const props = defineProps<{
   mapTexture: GazetteerMapTexture
   activeNode: GazetteerPlaceNode
@@ -184,15 +209,20 @@ const { t, current: locale } = useLocale()
 const stageRef = ref<HTMLElement | null>(null)
 const stageSize = ref({ width: 960, height: 820 })
 const transform = ref<ViewportTransform>({ scale: 1, tx: 0, ty: 0 })
+const targetTransform = ref<ViewportTransform>({ scale: 1, tx: 0, ty: 0 })
 const dragging = ref(false)
-const smoothTransition = ref(false)
 const imageError = ref(false)
 const showLabels = ref(true)
 const userAdjustedCamera = ref(false)
 
+// 当前地图已进入视口触发请求的高清瓦片集合 & 已完成解码加载的瓦片集合
+const activatedTileCoords = ref<Set<string>>(new Set())
+const readyTileKeys = ref<Set<string>>(new Set())
+
 let pointerStartX = 0
 let pointerStartY = 0
 let resizeObserver: ResizeObserver | null = null
+let animRafId: number | null = null
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -211,12 +241,159 @@ const fittedPlane = computed(() =>
   )
 )
 
-const planeStyle = computed(() => ({
-  width: `${fittedPlane.value.width}px`,
-  height: `${fittedPlane.value.height}px`,
-  transform: `translate3d(${transform.value.tx}px, ${transform.value.ty}px, 0) scale(${transform.value.scale})`,
-  '--inv-scale': String(1 / Math.pow(transform.value.scale, 0.85))
+const scaledSize = computed(() => ({
+  width: fittedPlane.value.width * transform.value.scale,
+  height: fittedPlane.value.height * transform.value.scale
 }))
+
+/**
+ * 彻底弃用 CSS `scale()` 与 `will-change: transform`（避免 Chromium 将底图锁死在 1x 低清 GPU 位图再拉伸发糊）：
+ * 直接以真实缩放后的物理像素宽高布局平面，仅通过 translate3d 平移，使 8K 瓦片与地名描边字均按屏幕 1:1 锐利光栅化。
+ */
+const planeStyle = computed(() => {
+  const w = scaledSize.value.width
+  const h = scaledSize.value.height
+  const dx = transform.value.tx - w / 2
+  const dy = transform.value.ty - h / 2
+  return {
+    width: `${w}px`,
+    height: `${h}px`,
+    transform: `translate3d(${dx}px, ${dy}px, 0)`
+  }
+})
+
+function cancelCameraAnimation() {
+  if (animRafId !== null) {
+    cancelAnimationFrame(animRafId)
+    animRafId = null
+  }
+}
+
+function setTransformImmediate(next: ViewportTransform) {
+  cancelCameraAnimation()
+  transform.value = next
+  targetTransform.value = next
+}
+
+function animateToTransform(next: ViewportTransform, durationMs = 380) {
+  cancelCameraAnimation()
+  targetTransform.value = next
+  const start = { ...transform.value }
+  const dScale = next.scale - start.scale
+  const dTx = next.tx - start.tx
+  const dTy = next.ty - start.ty
+  if (Math.abs(dScale) < 0.002 && Math.abs(dTx) < 0.5 && Math.abs(dTy) < 0.5) {
+    transform.value = next
+    return
+  }
+  const t0 = performance.now()
+  const tick = (now: number) => {
+    const raw = Math.min(1, (now - t0) / durationMs)
+    const ease = 1 - Math.pow(1 - raw, 3)
+    transform.value = {
+      scale: start.scale + dScale * ease,
+      tx: start.tx + dTx * ease,
+      ty: start.ty + dTy * ease
+    }
+    if (raw < 1) {
+      animRafId = requestAnimationFrame(tick)
+    } else {
+      animRafId = null
+      transform.value = next
+    }
+  }
+  animRafId = requestAnimationFrame(tick)
+}
+
+function syncViewportTiles() {
+  const grid = props.mapTexture.tiles
+  if (!grid) return
+  const activeCam = animRafId !== null ? targetTransform.value : transform.value
+  const minScale = grid.minScale ?? 1.28
+  if (activeCam.scale < minScale) {
+    if (activeCam.scale <= 1.05 && activatedTileCoords.value.size > 0) {
+      activatedTileCoords.value = new Set()
+    }
+    return
+  }
+
+  const sw = stageSize.value.width
+  const sh = stageSize.value.height
+  const pw = fittedPlane.value.width * activeCam.scale
+  const ph = fittedPlane.value.height * activeCam.scale
+  if (pw <= 0 || ph <= 0) return
+
+  const planeLeft = sw / 2 + activeCam.tx - pw / 2
+  const planeTop = sh / 2 + activeCam.ty - ph / 2
+  const margin = 96
+  const u0 = Math.max(0, (-margin - planeLeft) / pw)
+  const u1 = Math.min(1, (sw + margin - planeLeft) / pw)
+  const v0 = Math.max(0, (-margin - planeTop) / ph)
+  const v1 = Math.min(1, (sh + margin - planeTop) / ph)
+  if (u1 <= u0 || v1 <= v0) return
+
+  const c0 = Math.max(0, Math.floor(u0 * grid.cols))
+  const c1 = Math.min(grid.cols - 1, Math.floor(Math.max(0, u1 - 1e-6) * grid.cols))
+  const r0 = Math.max(0, Math.floor(v0 * grid.rows))
+  const r1 = Math.min(grid.rows - 1, Math.floor(Math.max(0, v1 - 1e-6) * grid.rows))
+
+  let added = false
+  const nextSet = new Set(activatedTileCoords.value)
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const coord = `${c}_${r}`
+      if (!nextSet.has(coord)) {
+        nextSet.add(coord)
+        added = true
+      }
+    }
+  }
+  if (added) {
+    activatedTileCoords.value = nextSet
+  }
+}
+
+watch(
+  () => [transform.value.scale, transform.value.tx, transform.value.ty, stageSize.value.width, stageSize.value.height],
+  () => {
+    syncViewportTiles()
+  }
+)
+
+function onTileLoaded(tileKey: string) {
+  if (readyTileKeys.value.has(tileKey)) return
+  const next = new Set(readyTileKeys.value)
+  next.add(tileKey)
+  readyTileKeys.value = next
+}
+
+const renderedTiles = computed<RenderedTileItem[]>(() => {
+  const grid = props.mapTexture.tiles
+  if (!grid || activatedTileCoords.value.size === 0) return []
+  const minScale = grid.minScale ?? 1.28
+  if (transform.value.scale < Math.min(1.08, minScale)) return []
+
+  const wPct = 100 / grid.cols
+  const hPct = 100 / grid.rows
+  const items: RenderedTileItem[] = []
+  for (const coord of activatedTileCoords.value) {
+    const [cs, rs] = coord.split('_')
+    const c = Number(cs)
+    const r = Number(rs)
+    const key = `${props.mapTexture.id}:${coord}`
+    items.push({
+      key,
+      src: getChronicleAssetUrl(`${grid.dir}/${coord}.webp`),
+      style: {
+        left: `${c * wPct}%`,
+        top: `${r * hPct}%`,
+        width: c < grid.cols - 1 ? `calc(${wPct}% + 0.6px)` : `${wPct}%`,
+        height: r < grid.rows - 1 ? `calc(${hPct}% + 0.6px)` : `${hPct}%`
+      }
+    })
+  }
+  return items
+})
 
 function measureStage() {
   const el = stageRef.value
@@ -230,54 +407,61 @@ function measureStage() {
 function applyNodeCamera(instant = false) {
   const focus = props.activeNode.focus
   userAdjustedCamera.value = false
-  smoothTransition.value = !instant
-  if (!focus || focus.scale <= 1.01) {
-    transform.value = { scale: 1, tx: 0, ty: 0 }
-    return
+  const next: ViewportTransform =
+    !focus || focus.scale <= 1.01
+      ? { scale: 1, tx: 0, ty: 0 }
+      : focusPercentPoint(
+          focus.xPct,
+          focus.yPct,
+          focus.scale,
+          fittedPlane.value.width,
+          fittedPlane.value.height,
+          stageSize.value.width,
+          stageSize.value.height,
+          0
+        )
+  if (instant) {
+    setTransformImmediate(next)
+  } else {
+    animateToTransform(next, 380)
   }
-  transform.value = focusPercentPoint(
-    focus.xPct,
-    focus.yPct,
-    focus.scale,
-    fittedPlane.value.width,
-    fittedPlane.value.height,
-    stageSize.value.width,
-    stageSize.value.height,
-    0
-  )
+  syncViewportTiles()
 }
 
 function focusCustomPoint(xPct: number, yPct: number, minScale = 2.0) {
   userAdjustedCamera.value = true
-  smoothTransition.value = true
-  transform.value = focusPercentPoint(
+  const next = focusPercentPoint(
     xPct,
     yPct,
-    Math.max(transform.value.scale, minScale),
+    Math.max(targetTransform.value.scale, minScale),
     fittedPlane.value.width,
     fittedPlane.value.height,
     stageSize.value.width,
     stageSize.value.height,
     0
   )
+  animateToTransform(next, 360)
+  syncViewportTiles()
 }
 
 function stepZoom(factor: number) {
   userAdjustedCamera.value = true
-  smoothTransition.value = true
-  transform.value = zoomAroundPoint(
-    transform.value,
-    transform.value.scale * factor,
+  const next = zoomAroundPoint(
+    targetTransform.value,
+    targetTransform.value.scale * factor,
     0,
     0,
     stageSize.value.width,
     stageSize.value.height
   )
+  animateToTransform(next, 240)
+  syncViewportTiles()
 }
 
 function onPointerDown(event: PointerEvent) {
   if (event.button !== 0) return
-  smoothTransition.value = false
+  cancelCameraAnimation()
+  targetTransform.value = { ...transform.value }
   dragging.value = true
   pointerStartX = event.clientX
   pointerStartY = event.clientY
@@ -298,11 +482,11 @@ function onPointerMove(event: PointerEvent) {
     stageSize.value.width,
     stageSize.value.height
   )
-  transform.value = {
+  setTransformImmediate({
     scale: transform.value.scale,
     tx: clamped.tx,
     ty: clamped.ty
-  }
+  })
 }
 
 function onPointerUp() {
@@ -313,12 +497,11 @@ function onWheel(event: WheelEvent) {
   const el = stageRef.value
   if (!el) return
   userAdjustedCamera.value = true
-  smoothTransition.value = false
   const rect = el.getBoundingClientRect()
   const mx = event.clientX - rect.left - rect.width / 2
   const my = event.clientY - rect.top - rect.height / 2
   const factor = Math.exp(-event.deltaY * 0.0014)
-  transform.value = zoomAroundPoint(
+  const next = zoomAroundPoint(
     transform.value,
     transform.value.scale * factor,
     mx,
@@ -326,6 +509,7 @@ function onWheel(event: WheelEvent) {
     stageSize.value.width,
     stageSize.value.height
   )
+  setTransformImmediate(next)
 }
 
 watch(
@@ -334,6 +518,7 @@ watch(
     const mapChanged = !prev || prev[1] !== newMapId
     if (mapChanged) {
       imageError.value = false
+      activatedTileCoords.value = new Set()
     }
     await nextTick()
     measureStage()
@@ -367,17 +552,18 @@ onMounted(() => {
         stageSize.value.width,
         stageSize.value.height
       )
-      transform.value = {
+      setTransformImmediate({
         scale: transform.value.scale,
         tx: clamped.tx,
         ty: clamped.ty
-      }
+      })
     })
     resizeObserver.observe(stageRef.value)
   }
 })
 
 onBeforeUnmount(() => {
+  cancelCameraAnimation()
   resizeObserver?.disconnect()
 })
 </script>
@@ -387,8 +573,6 @@ onBeforeUnmount(() => {
 .ff14-stage {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
   overflow: hidden;
   cursor: grab;
   user-select: none;
@@ -403,18 +587,14 @@ onBeforeUnmount(() => {
 }
 
 .ff14-stage__plane {
-  position: relative;
-  transform-origin: center center;
-  will-change: transform;
+  position: absolute;
+  left: 50%;
+  top: 50%;
   border: 1px solid rgba(188, 148, 82, 0.55);
   box-shadow:
     0 18px 56px rgba(0, 0, 0, 0.82),
     inset 0 0 36px rgba(48, 28, 10, 0.42);
   background: #cbb68e;
-}
-
-.ff14-stage__plane--smooth {
-  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ff14-stage__img {
@@ -425,7 +605,32 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
+.ff14-stage__tiles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ff14-stage__tile {
+  position: absolute;
+  display: block;
+  object-fit: fill;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.ff14-stage__tile--ready {
+  opacity: 1;
+}
+
 .ff14-stage__fallback {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   max-width: 440px;
   padding: 20px 24px;
   border: 1px solid rgba(188, 148, 82, 0.6);
@@ -437,10 +642,10 @@ onBeforeUnmount(() => {
   z-index: 5;
 }
 
-/* 1:1 复原 FF14 AreaMap 游戏内地图跳转锚点与聚落描边浮字（不遮挡手绘底图） */
+/* 1:1 复原 FF14 AreaMap 游戏内地图跳转锚点与聚落描边浮字（无父层 CSS scale，字口与图标始终 1:1 锐利） */
 .ff14-marker {
   position: absolute;
-  transform: translate(-50%, -50%) scale(var(--inv-scale, 1));
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   gap: 3px;

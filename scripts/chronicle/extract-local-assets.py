@@ -469,6 +469,8 @@ def load_multilang_by_col(
         for row in rows:
             if row and row[0] in target_ids and len(row) > col_idx and row[col_idx]:
                 val = re.sub(r"[\ue000-\uf8ff]", "", row[col_idx])
+                val = val.replace("<SoftHyphen/>", "").replace("<Indent/>", " ")
+                val = re.sub(r"<[^<>]+>", "", val)
                 val = val.replace("\r\n", " ").replace("\n", " ").strip()
                 result[row[0]][loc] = val
 
@@ -530,21 +532,29 @@ def map_code_to_tex_id(map_code: str) -> str:
     return f"{folder}_{sub}"
 
 
-def nudge_overlapping_pins(items: list[dict], name_lookup: dict[str, str] | None = None) -> None:
-    """对同级地图上的地名签做二维矩形防重叠松弛（按标签字宽估算包围盒），确保任何海图上锚点绝不互相遮盖。"""
+def nudge_overlapping_pins(
+    items: list[dict],
+    name_lookup: dict[str, str] | None = None,
+    view_scale: float = 1.0,
+    aspect_y: float = 1.0,
+) -> None:
+    """对同级地图上的地名签做二维矩形防重叠松弛（按父视口实际放大倍率与纵横比换算屏幕字宽包围盒），确保锚点既不重叠又不偏离原地理坐标。"""
     pinned = [it for it in items if it.get("pin")]
     if len(pinned) <= 1:
         return
+
+    eff_scale = max(1.0, float(view_scale))
+    eff_aspect = max(0.40, min(1.0, float(aspect_y)))
 
     def half_w(it: dict) -> float:
         label = ""
         if name_lookup:
             key = str(it.get("id") or it.get("nodeId") or it.get("placeId") or "")
             label = name_lookup.get(key, "")
-        n_chars = max(4, len(label))
-        return min(15.5, 4.2 + n_chars * 1.15)
+        n_chars = max(3, len(label))
+        return min(15.5, 3.6 + n_chars * 1.08) / eff_scale
 
-    HALF_H = 2.45
+    half_h = 1.75 / (eff_scale * eff_aspect)
     for _step in range(24):
         moved = False
         for i in range(len(pinned)):
@@ -554,7 +564,7 @@ def nudge_overlapping_pins(items: list[dict], name_lookup: dict[str, str] | None
                 pj = pinned[j]["pin"]
                 wj = half_w(pinned[j])
                 min_dx = wi + wj
-                min_dy = HALF_H * 2.0
+                min_dy = half_h * 2.0
                 dx = pj["xPct"] - pi["xPct"]
                 dy = pj["yPct"] - pi["yPct"]
                 if abs(dx) >= min_dx or abs(dy) >= min_dy:
@@ -565,14 +575,14 @@ def nudge_overlapping_pins(items: list[dict], name_lookup: dict[str, str] | None
                 # 优先沿所需位移更小的轴推开（标签扁宽，通常纵向推开最自然且不偏离原地理点）
                 if overlap_y * 1.35 <= overlap_x:
                     sign_y = 1.0 if (dy > 0 or (dy == 0 and i < j)) else -1.0
-                    shift = overlap_y * 0.52 + 0.15
-                    pi["yPct"] = max(5.0, min(95.0, pi["yPct"] - sign_y * shift))
-                    pj["yPct"] = max(5.0, min(95.0, pj["yPct"] + sign_y * shift))
+                    shift = overlap_y * 0.52 + (0.08 / eff_scale)
+                    pi["yPct"] = max(4.5, min(95.5, pi["yPct"] - sign_y * shift))
+                    pj["yPct"] = max(4.5, min(95.5, pj["yPct"] + sign_y * shift))
                 else:
                     sign_x = 1.0 if (dx > 0 or (dx == 0 and i < j)) else -1.0
-                    shift = overlap_x * 0.52 + 0.2
-                    pi["xPct"] = max(8.0, min(92.0, pi["xPct"] - sign_x * shift))
-                    pj["xPct"] = max(8.0, min(92.0, pj["xPct"] + sign_x * shift))
+                    shift = overlap_x * 0.52 + (0.10 / eff_scale)
+                    pi["xPct"] = max(6.0, min(94.0, pi["xPct"] - sign_x * shift))
+                    pj["xPct"] = max(6.0, min(94.0, pj["xPct"] + sign_x * shift))
         if not moved:
             break
 
@@ -691,7 +701,7 @@ def main() -> None:
     WORLD02_CROP = (448, 1600)   # height = 1152
 
     region_specs = [
-        # === 阿尔迪纳德次大陆（艾欧泽亚）下辖 8 大地区 ===
+        # === 阿尔迪纳德次大陆（艾欧泽亚）下辖 8 大已实装地区 ===
         ("la-noscea", "aldenard", "87", WORLD01_CROP, "137", ["tribe-9", "tribe-1", "tribe-5", "tribe-7", "bt-3", "bt-4"]),
         ("black-shroud", "aldenard", "89", WORLD01_CROP, "137", ["tribe-3", "tribe-4", "tribe-1", "tribe-8", "bt-2", "bt-5"]),
         ("thanalan", "aldenard", "88", WORLD01_CROP, "137", ["tribe-6", "tribe-2", "tribe-1", "tribe-10", "bt-1"]),
@@ -700,10 +710,9 @@ def main() -> None:
         ("abalathia", "aldenard", "258", WORLD01_CROP, "137", ["bt-6", "tribe-3"]),
         ("dravania", "aldenard", "259", WORLD01_CROP, "137", ["bt-7", "bt-8", "tribe-1", "tribe-3"]),
         ("gyr-abania", "aldenard", "385", WORLD01_CROP, "137", ["tribe-2", "tribe-7", "bt-10"]),
-        # === 三大洲其余直辖地域（各自拥有独立 region 羊皮纸详图） ===
-        ("northern-empty", "three-continents", "732", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-9"]),
-        ("ilsabard", "three-continents", "733", WORLD01_CROP, "137", ["tribe-1", "tribe-13", "tribe-14", "bt-15"]),
-        ("othard", "three-continents", "386", WORLD01_CROP, "137", ["tribe-12", "tribe-11", "tribe-1", "tribe-15", "bt-9", "bt-11"]),
+        # === 北洋地域下辖萨雷安群岛（保留官方 region11 羊皮纸海图，同时让北洋地域在 8K world01 上承载埃尔斯兰特与瓦尔岛） ===
+        ("sharlayan", "northern-empty", "732", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-9"]),
+        # === 三大洲其余拥有独立 region 羊皮纸详图的地域 ===
         ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["tribe-1", "tribe-11", "tribe-5"]),
         ("sea-of-stars", "three-continents", "734", WORLD01_CROP, "137", ["bt-16", "bt-17", "kin-ancients"]),
         # === 海德林（world04）-> 图拉尔大陆 & 无失世界 ===
@@ -827,6 +836,8 @@ def main() -> None:
     register_texture("384", WORLD01_CROP)  # world01
     register_texture("919", WORLD04_CROP)  # world04
     register_texture("535", WORLD02_CROP)  # world02
+    register_texture("386", (0, 2048))     # region08 (保持注册以兼容纹理清单)
+    register_texture("733", (0, 2048))     # region12 (保持注册以兼容纹理清单)
 
     def find_marker_on_parent(mm_range: str, target_map_row: str, crop: tuple[int, int]) -> dict[str, float] | None:
         y0, y1 = crop
@@ -904,20 +915,6 @@ def main() -> None:
 
         # 补充官方 MapMarker 未直挂在 region 图上、但地理从属明确且客户端拥有独立 2048x2048 羊皮纸地图的探索/复兴/行星区域
         EXTRA_REGION_ZONES: dict[str, list[tuple[str, str, dict[str, float]]]] = {
-            "othard": [
-                ("e3ea/00", "doman-enclave", {"xPct": 34.5, "yPct": 72.0}),
-            ],
-            "ilsabard": [
-                ("n4b4/01", "bozja", {"xPct": 24.5, "yPct": 72.0}),
-                ("n4b6/01", "zadnor", {"xPct": 29.0, "yPct": 66.0}),
-                ("n4b5/01", "delubrum-reginae", {"xPct": 19.5, "yPct": 68.5}),
-            ],
-            "northern-empty": [
-                ("z3fa/00", "eureka-anemos", {"xPct": 24.0, "yPct": 74.0}),
-                ("z3fb/00", "eureka-pagos", {"xPct": 19.5, "yPct": 64.5}),
-                ("z3fc/00", "eureka-pyros", {"xPct": 27.5, "yPct": 58.0}),
-                ("z3fd/01", "eureka-hydatos", {"xPct": 33.5, "yPct": 67.0}),
-            ],
             "sea-of-stars": [
                 ("c1w1/21", "sinus-ardorum", {"xPct": 22.0, "yPct": 56.0}),
                 ("c1w2/22", "phaenna", {"xPct": 24.0, "yPct": 23.0}),
@@ -937,7 +934,7 @@ def main() -> None:
                 ("w5d1/00", "sildihn-subterrane", {"xPct": 42.0, "yPct": 69.5}),
             ],
             "hingashi": [
-                ("e5d1/01", "mount-rokkon", {"xPct": 33.5, "yPct": 34.0}),
+                ("e5d1/01", "mount-rokkon", {"xPct": 29.8, "yPct": 57.5}),
             ],
             "yok-tural": [
                 ("o6e1/00", "phantom-village", {"xPct": 85.0, "yPct": 22.0}),
@@ -967,20 +964,38 @@ def main() -> None:
                 (zc["nodeId"], zc["parentId"], zc["texId"], zc["mapRowId"], zc["pin"], zc["peoples"])
             )
 
-    # 补充达尔马斯卡下辖三大详细区域与三大洲南洋群岛阿罗阿罗岛详细地图
-    for d_code, d_id, d_parent, d_pin in (
-        ("z3r1/01", "rabanastre", "dalmasca", {"xPct": 69.8, "yPct": 75.0}),
-        ("z3r3/01", "golmore", "dalmasca", {"xPct": 65.8, "yPct": 72.0}),
-        ("z3r2/01", "ridorana", "dalmasca", {"xPct": 73.6, "yPct": 80.2}),
-        ("o5d1/01", "aloalo-island", "three-continents", {"xPct": 59.5, "yPct": 83.0}),
-    ):
+    # 补充挂载在 8K 总海图（奥萨德次大陆 / 伊尔萨巴德大陆 / 达尔马斯卡 / 瓦尔岛 / 南洋群岛）上的已实装 2048x2048 区域详图
+    WORLD_OVERVIEW_IMPLEMENTED_ZONES = (
+        # 奥萨德次大陆已实装区域（落点对应 world01 海图上的真实题记/城徽）
+        ("e3f3/00", "azim-steppe", "othard", {"xPct": 74.5, "yPct": 42.5}, ["tribe-12"]),
+        ("e3f2/00", "yanxia", "othard", {"xPct": 77.8, "yPct": 49.8}, ["tribe-1", "tribe-11", "bt-11"]),
+        ("e3ea/00", "doman-enclave", "othard", {"xPct": 77.2, "yPct": 54.8}, ["tribe-1", "tribe-11"]),
+        ("e3f1/00", "ruby-sea", "othard", {"xPct": 81.2, "yPct": 57.5}, ["tribe-1", "tribe-11", "bt-9"]),
+        # 达尔马斯卡已实装区域（world01）
+        ("z3r1/01", "rabanastre", "dalmasca", {"xPct": 65.6, "yPct": 66.5}, ZONE_PEOPLE_OVERRIDES["rabanastre"]),
+        ("z3r3/01", "golmore", "dalmasca", {"xPct": 63.6, "yPct": 72.5}, ZONE_PEOPLE_OVERRIDES["golmore"]),
+        ("z3r2/01", "ridorana", "dalmasca", {"xPct": 69.2, "yPct": 82.8}, ZONE_PEOPLE_OVERRIDES["ridorana"]),
+        # 伊尔萨巴德大陆已实装区域（world01）
+        ("m5f2/00", "zone-m5f2", "ilsabard", {"xPct": 39.5, "yPct": 31.2}, ["tribe-1", "tribe-2"]),
+        ("m5t1/00", "zone-m5t1", "ilsabard", {"xPct": 54.5, "yPct": 69.8}, ["tribe-1", "tribe-11", "bt-15"]),
+        ("m5f1/00", "zone-m5f1", "ilsabard", {"xPct": 53.8, "yPct": 74.8}, ["tribe-1", "tribe-11", "bt-15"]),
+        ("n4b4/01", "bozja", "ilsabard", {"xPct": 58.5, "yPct": 55.2}, ZONE_PEOPLE_OVERRIDES["bozja"]),
+        ("n4b6/01", "zadnor", "ilsabard", {"xPct": 60.2, "yPct": 50.2}, ZONE_PEOPLE_OVERRIDES["zadnor"]),
+        ("n4b5/01", "delubrum-reginae", "ilsabard", {"xPct": 56.2, "yPct": 52.0}, ZONE_PEOPLE_OVERRIDES["delubrum-reginae"]),
+        # 瓦尔岛 -> 禁地优雷卡四象限区域（world01）
+        ("z3fa/00", "eureka-anemos", "isle-of-val", {"xPct": 19.3, "yPct": 36.4}, ZONE_PEOPLE_OVERRIDES["eureka-anemos"]),
+        ("z3fb/00", "eureka-pagos", "isle-of-val", {"xPct": 18.9, "yPct": 33.1}, ZONE_PEOPLE_OVERRIDES["eureka-pagos"]),
+        ("z3fc/00", "eureka-pyros", "isle-of-val", {"xPct": 23.1, "yPct": 33.1}, ZONE_PEOPLE_OVERRIDES["eureka-pyros"]),
+        ("z3fd/01", "eureka-hydatos", "isle-of-val", {"xPct": 23.5, "yPct": 36.4}, ZONE_PEOPLE_OVERRIDES["eureka-hydatos"]),
+        # 南洋群岛 -> 阿罗阿罗岛（world04）
+        ("o5d1/01", "aloalo-island", "south-sea-isles", {"xPct": 66.2, "yPct": 55.5}, ZONE_PEOPLE_OVERRIDES["aloalo-island"]),
+    )
+    for d_code, d_id, d_parent, d_pin, d_peo in WORLD_OVERVIEW_IMPLEMENTED_ZONES:
         d_mrow_id = map_row_by_code.get(d_code)
         if d_mrow_id and d_mrow_id not in seen_zone_map_rows:
             seen_zone_map_rows.add(d_mrow_id)
             d_tex = register_texture(d_mrow_id, (0, 2048))
-            zone_configs.append(
-                (d_id, d_parent, d_tex, d_mrow_id, d_pin, ZONE_PEOPLE_OVERRIDES[d_id])
-            )
+            zone_configs.append((d_id, d_parent, d_tex, d_mrow_id, dict(d_pin), d_peo))
 
     # 3. 解码全部地图纹理与原生 FF14 UI 雪碧图切片至 local-assets/chronicle/
     #    - Region 总图（region/00..17）：合成 MapMarker 063xxx 官方地域图版层（补全星外天域/古代世界/无失世界及各区海陆图版）
@@ -1154,15 +1169,26 @@ def main() -> None:
             print(f"[map] {tex_id:<12} <- {vpath} ({cw}x{ch})")
         print(f"[maps] total registered={len(texture_registry)}, newly decoded={decoded_cnt}")
 
-    maps_out = [
-        {
+    tiles_manifest_path = local_out / "tiles" / "manifest.json"
+    webp_ids_set: set[str] = set()
+    tiles_meta_by_id: dict[str, dict] = {}
+    if tiles_manifest_path.is_file():
+        t_manifest = json.loads(tiles_manifest_path.read_text(encoding="utf-8"))
+        webp_ids_set = set(t_manifest.get("webpIds") or [])
+        tiles_meta_by_id = dict(t_manifest.get("tiles") or {})
+
+    maps_out: list[dict] = []
+    for (tex_id, _mrow_id, _vp, (y0, y1)) in texture_registry.values():
+        use_webp = tex_id in webp_ids_set or (local_out / "maps-webp" / f"{tex_id}.webp").is_file()
+        m_entry: dict = {
             "id": tex_id,
-            "file": f"maps/{tex_id}.png",
+            "file": f"maps-webp/{tex_id}.webp" if use_webp else f"maps/{tex_id}.png",
             "width": 2048,
             "height": y1 - y0,
         }
-        for (tex_id, _mrow_id, _vp, (y0, y1)) in texture_registry.values()
-    ]
+        if tex_id in tiles_meta_by_id:
+            m_entry["tiles"] = tiles_meta_by_id[tex_id]
+        maps_out.append(m_entry)
 
     map_row_to_zone_node: dict[str, str] = {cfg[3]: cfg[0] for cfg in zone_configs}
     folder_to_zone_node: dict[str, str] = {}
@@ -1196,11 +1222,12 @@ def main() -> None:
         if any(cfg[0] == v_node for cfg in zone_configs):
             map_row_to_zone_node[k_row] = v_node
 
-    needed_place_ids: set[str] = set()
+    needed_place_ids: set[str] = {"2830", "2840", "2851", "2936", "3641"}
     for zh_key in (
         "三大洲", "海德林", "第一世界", "诺弗兰特", "古代世界",
         "艾欧泽亚", "奥萨德", "达尔马斯卡", "伊尔萨巴德", "远东之国",
         "北洋地域", "星外天域", "图拉尔", "尤卡图拉尔", "萨卡图拉尔", "无失世界",
+        "终末焦土", "月神沙漠", "尾山山脉", "帕戈尔赞", "谢尔达莱群岛",
     ):
         if zh_key in zh_to_place_id:
             needed_place_ids.add(zh_to_place_id[zh_key])
@@ -1405,6 +1432,51 @@ def main() -> None:
             "questIds": [],
         },
         {
+            "id": "ilsabard",
+            "parentId": "three-continents",
+            "tier": "continent",
+            "mapId": "world01",
+            "pin": {"xPct": 46.0, "yPct": 42.0},
+            "focus": {"xPct": 47.8, "yPct": 49.5, "scale": 2.15},
+            "names": i18n_lit("伊尔萨巴德大陆", "Ilsabard", "イルサバード大陸", "일사바드 대륙"),
+            "peoples": ["tribe-1", "tribe-13", "tribe-14", "tribe-7", "tribe-8", "bt-15"],
+            "questIds": [],
+        },
+        {
+            "id": "othard",
+            "parentId": "three-continents",
+            "tier": "continent",
+            "mapId": "world01",
+            "pin": {"xPct": 73.0, "yPct": 52.0},
+            "focus": {"xPct": 71.5, "yPct": 56.5, "scale": 2.25},
+            "names": i18n_lit("奥萨德次大陆", "Othard", "オサード小大陸", "오사드 소대륙"),
+            "peoples": ["tribe-12", "tribe-11", "tribe-1", "tribe-15", "bt-9", "bt-11"],
+            "questIds": [],
+        },
+        {
+            "id": "northern-empty",
+            "parentId": "three-continents",
+            "tier": "continent",
+            "mapId": "world01",
+            "pin": {"xPct": 17.8, "yPct": 32.5},
+            "focus": {"xPct": 18.5, "yPct": 28.5, "scale": 2.45},
+            "names": place_i18n_or("北洋地域", i18n_lit("北洋地域", "The Northern Empty", "北洋地域", "북해 지역")),
+            "peoples": ["tribe-1", "tribe-3", "tribe-9", "tribe-10"],
+            "questIds": [],
+        },
+        {
+            "id": "three-continents-south-sea",
+            "parentId": "three-continents",
+            "tier": "region",
+            "mapId": "world01",
+            "pin": {"xPct": 58.8, "yPct": 84.5},
+            "focus": {"xPct": 58.8, "yPct": 84.5, "scale": 3.0},
+            "names": i18n_lit("南洋群岛", "South Sea Isles", "南洋諸島", "남양 제도", "Îles des mers du Sud", "Südsee-Inseln"),
+            "peoples": ["tribe-5", "tribe-6"],
+            "questIds": [],
+            "jumpNodeId": "south-sea-isles",
+        },
+        {
             "id": "tural",
             "parentId": "hydaelyn",
             "tier": "continent",
@@ -1427,14 +1499,53 @@ def main() -> None:
             "questIds": [],
             "jumpNodeId": "three-continents",
         },
+        {
+            "id": "meracydia",
+            "parentId": "hydaelyn",
+            "tier": "continent",
+            "mapId": "world04",
+            "pin": {"xPct": 63.2, "yPct": 74.2},
+            "focus": {"xPct": 63.2, "yPct": 73.0, "scale": 2.85},
+            "markerKind": "pin",
+            "names": i18n_lit(
+                "南方大陆美拉西迪亚",
+                "Meracydia",
+                "南方大陸メラシディア",
+                "남방대륙 메라시디아",
+                "Méracydia",
+                "Meracydia",
+            ),
+            "peoples": ["race-1", "race-4", "race-6"],
+            "questIds": [],
+        },
+        {
+            "id": "south-sea-isles",
+            "parentId": "hydaelyn",
+            "tier": "region",
+            "mapId": "world04",
+            "pin": {"xPct": 66.2, "yPct": 55.5},
+            "focus": {"xPct": 66.2, "yPct": 55.5, "scale": 3.25},
+            "markerKind": "pin",
+            "names": i18n_lit(
+                "南洋群岛",
+                "South Sea Isles",
+                "南洋諸島",
+                "남양 제도",
+                "Îles des mers du Sud",
+                "Südsee-Inseln",
+            ),
+            "peoples": ["tribe-5", "tribe-6"],
+            "questIds": [],
+        },
     ]
 
     for rn in region_nodes_built:
         rmrow = map_by_row[rn["mapRowId"]]
         r_pid = rmrow[m_idx["PlaceName"]]
         r_names = place_names_i18n.get(r_pid)
-        if rn["id"] == "othard":
-            r_names = i18n_lit("奥萨德次大陆", "Othard", "オサード小大陸", "오사드 소대륙")
+        if rn["id"] == "sharlayan":
+            r_names = i18n_lit("萨雷安群岛", "Sharlayan", "シャーレアン", "샬레이안")
+            rn["pin"] = {"xPct": 8.3, "yPct": 33.8}
         nodes_out.append(
             {
                 "id": rn["id"],
@@ -1455,13 +1566,163 @@ def main() -> None:
             "parentId": "othard",
             "tier": "region",
             "mapId": "world01",
-            "pin": {"xPct": 24.0, "yPct": 86.5},
-            "focus": {"xPct": 70.2, "yPct": 75.5, "scale": 3.15},
+            "pin": {"xPct": 65.6, "yPct": 66.5},
+            "focus": {"xPct": 67.8, "yPct": 73.5, "scale": 3.45},
             "names": place_i18n_or("达尔马斯卡", i18n_lit("达尔马斯卡", "Dalmasca", "ダルマスカ", "달마스카")),
             "peoples": ["tribe-1", "tribe-15", "tribe-16"],
             "questIds": [],
         }
     )
+
+    # 设定已提及但游戏尚未开放独立可探索地图的地区（全部落位在对应 8K 超分总海图的真实题记/地理方位，共用琥珀图钉）
+    LORE_ONLY_NODES = [
+        # === 奥萨德次大陆 & 达尔马斯卡（world01） ===
+        (
+            "nagxia", "othard", "region", "world01",
+            75.6, 69.5, 3.7,
+            i18n_lit("纳夏", "Nagxia", "ナグサ", "나그샤", "Nagxia", "Nagxia"),
+            ["tribe-1", "tribe-11", "tribe-9"],
+        ),
+        (
+            "the-burn", "othard", "region", "world01",
+            67.2, 53.5, 3.6,
+            place_names_i18n.get("2851") or i18n_lit("终末焦土", "The Burn", "ザ・バーン", "더 번"),
+            ["tribe-12"],
+        ),
+        (
+            "nhaama-desert", "othard", "region", "world01",
+            69.2, 44.5, 3.6,
+            place_names_i18n.get("2840") or i18n_lit("月神沙漠", "The Nhaama Desert", "ナーマ砂漠", "나마 사막"),
+            ["tribe-12"],
+        ),
+        (
+            "skatay-range", "othard", "region", "world01",
+            67.5, 62.2, 3.7,
+            i18n_lit("斯卡提山脉", "The Skatay Range", "スカテイ山脈", "스카테이 산맥", "Chaîne de Skatay", "Skatay-Gebirge"),
+            ["tribe-1", "tribe-15"],
+        ),
+        (
+            "tail-mountains", "othard", "region", "world01",
+            67.0, 35.5, 3.5,
+            place_names_i18n.get("2830") or i18n_lit("尾山山脉", "The Tail Mountains", "テール山脈", "테일 산맥"),
+            ["tribe-12", "tribe-11"],
+        ),
+        (
+            "blindfrost", "othard", "region", "world01",
+            72.5, 24.5, 3.5,
+            i18n_lit("盲霜海", "The Blindfrost", "ブラインドフロスト", "블라인드프로스트", "Gel aveugle", "Blindfrost"),
+            ["tribe-1", "tribe-12"],
+        ),
+        (
+            "valnain", "dalmasca", "zone", "world01",
+            73.8, 78.2, 4.1,
+            i18n_lit("瓦尔奈", "Valnain", "ヴァルナイン", "발나인", "Valnain", "Valnain"),
+            ["tribe-1", "tribe-7", "tribe-15"],
+        ),
+        (
+            "nalbina", "dalmasca", "zone", "world01",
+            67.5, 74.8, 4.0,
+            i18n_lit("那尔比纳", "Nalbina", "ナルビナ", "날비나", "Nalbina", "Nalbina"),
+            ["tribe-1", "tribe-6", "tribe-15"],
+        ),
+        # === 伊尔萨巴德大陆 & 近东（world01） ===
+        (
+            "corvos", "ilsabard", "region", "world01",
+            55.5, 58.2, 3.7,
+            i18n_lit("科尔沃地区", "Corvos", "コルヴォ地方", "코르보 지방", "Corvos", "Corvos"),
+            ["tribe-7", "tribe-8", "tribe-1"],
+        ),
+        (
+            "near-east", "ilsabard", "region", "world01",
+            48.0, 60.5, 3.4,
+            i18n_lit("近东地区", "The Near East", "近東地域", "근동 지역", "Proche-Orient", "Naher Osten"),
+            ["tribe-1", "tribe-11", "bt-15"],
+        ),
+        (
+            "werlyt", "ilsabard", "region", "world01",
+            34.8, 56.5, 3.7,
+            i18n_lit("维尔利特", "Werlyt", "ウェルリット", "웰리트", "Werlyt", "Werlyt"),
+            ["tribe-1", "tribe-2", "tribe-11"],
+        ),
+        (
+            "landis", "ilsabard", "region", "world01",
+            50.2, 46.0, 3.5,
+            i18n_lit("兰蒂斯", "Landis", "ランティス", "란티스", "Landis", "Landis"),
+            ["tribe-1", "tribe-3"],
+        ),
+        # === 远东之国列岛（region09 8K） ===
+        (
+            "koshu", "hingashi", "zone", "region09",
+            61.5, 54.5, 2.45,
+            i18n_lit("红州", "Koshu", "紅州", "홍주", "Koshu", "Koshu"),
+            ["tribe-1", "tribe-11"],
+        ),
+        (
+            "bukyo", "hingashi", "zone", "region09",
+            72.5, 57.8, 3.0,
+            i18n_lit("武京", "Bukyo", "ブキョウ", "부쿄", "Bukyo", "Bukyo"),
+            ["tribe-1", "tribe-11"],
+        ),
+        (
+            "shishu", "hingashi", "zone", "region09",
+            25.2, 64.2, 2.55,
+            i18n_lit("紫州", "Shishu", "紫州", "자주", "Shishu", "Shishu"),
+            ["tribe-1", "tribe-11", "tribe-5"],
+        ),
+        # === 北洋地域（world01） ===
+        (
+            "aerslaent", "northern-empty", "region", "world01",
+            22.3, 17.6, 3.9,
+            i18n_lit("埃尔斯兰特", "Aerslaent", "アースラント", "아슬란트", "Aerslaent", "Aerslaent"),
+            ["tribe-9", "tribe-10"],
+        ),
+        (
+            "isle-of-val", "northern-empty", "region", "world01",
+            21.2, 34.8, 3.8,
+            i18n_lit("瓦尔岛", "Isle of Val", "バル島", "발 섬", "Île de Val", "Insel Val"),
+            ["tribe-1", "tribe-3", "tribe-5"],
+        ),
+        # === 阿尔迪纳德次大陆周边（world01） ===
+        (
+            "xelphatol", "aldenard", "region", "world01",
+            27.6, 57.2, 3.9,
+            i18n_lit("塞尔法特尔", "Xelphatol", "ゼルファトル", "젤파톨", "Xelphatol", "Xelphatol"),
+            ["bt-2", "tribe-2"],
+        ),
+        (
+            "paglthan", "aldenard", "region", "world01",
+            26.2, 80.6, 3.9,
+            place_names_i18n.get("2936") or i18n_lit("帕戈尔赞", "Paglth'an", "パガルザン", "파갈잔"),
+            ["bt-1", "tribe-6"],
+        ),
+        (
+            "cieldalaes", "aldenard", "region", "world01",
+            15.6, 86.2, 3.9,
+            place_names_i18n.get("3641") or i18n_lit("谢尔达莱群岛", "The Cieldalaes", "シェルダレー諸島", "셸달레 제도"),
+            ["tribe-9", "tribe-1"],
+        ),
+        (
+            "mazlaya", "aldenard", "region", "world01",
+            24.2, 45.2, 3.9,
+            i18n_lit("马兹拉雅岛", "Mazlaya", "マズラヤ島", "마즈라야 섬", "Mazlaya", "Mazlaya"),
+            ["tribe-9", "tribe-3"],
+        ),
+    ]
+    for l_id, l_pid, l_tier, l_mid, l_x, l_y, l_sc, l_names, l_peo in LORE_ONLY_NODES:
+        nodes_out.append(
+            {
+                "id": l_id,
+                "parentId": l_pid,
+                "tier": l_tier,
+                "mapId": l_mid,
+                "pin": {"xPct": l_x, "yPct": l_y},
+                "focus": {"xPct": l_x, "yPct": l_y, "scale": l_sc},
+                "markerKind": "pin",
+                "names": l_names,
+                "peoples": l_peo,
+                "questIds": [],
+            }
+        )
 
     zone_place_id_by_node = {
         cfg[0]: map_by_row[cfg[3]][m_idx["PlaceName"]]
@@ -1590,14 +1851,36 @@ def main() -> None:
     for nd in nodes_out:
         nd["questIds"] = [int(q) for q in node_quest_ids.get(nd["id"], []) if str(q) in quests_dict]
 
-    # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（zone 内聚落已与过图锚点联合松弛）
+    # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（按父节点放大倍率与底图长宽比换算屏幕包围盒，并同步同底图推镜节点的 focus 锚点）
     zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}
+    node_meta_by_id = {nd["id"]: nd for nd in nodes_out}
+    map_aspect_by_id = {m["id"]: float(m["height"]) / float(m["width"]) for m in maps_out}
+    pre_nudge_pins = {
+        nd["id"]: (nd["pin"]["xPct"], nd["pin"]["yPct"])
+        for nd in nodes_out
+        if nd.get("pin")
+    }
     children_by_parent: dict[str, list[dict]] = {}
     for nd in nodes_out:
         if nd["parentId"] and nd.get("pin") and nd["tier"] != "locality":
             children_by_parent.setdefault(nd["parentId"], []).append(nd)
-    for sibs in children_by_parent.values():
-        nudge_overlapping_pins(sibs, zh_label_by_id)
+    for pid_key, sibs in children_by_parent.items():
+        p_node = node_meta_by_id.get(pid_key)
+        p_scale = float(p_node["focus"]["scale"]) if (p_node and p_node.get("focus")) else 1.0
+        p_aspect = map_aspect_by_id.get(p_node["mapId"], 1.0) if p_node else 1.0
+        nudge_overlapping_pins(sibs, zh_label_by_id, view_scale=p_scale, aspect_y=p_aspect)
+    for nd in nodes_out:
+        old_xy = pre_nudge_pins.get(nd["id"])
+        if old_xy and nd.get("pin") and nd.get("focus"):
+            p_node = node_meta_by_id.get(nd["parentId"] or "")
+            if (
+                p_node
+                and p_node["mapId"] == nd["mapId"]
+                and abs(nd["focus"]["xPct"] - old_xy[0]) < 0.05
+                and abs(nd["focus"]["yPct"] - old_xy[1]) < 0.05
+            ):
+                nd["focus"]["xPct"] = nd["pin"]["xPct"]
+                nd["focus"]["yPct"] = nd["pin"]["yPct"]
 
     payload = {
         "schemaVersion": 2,

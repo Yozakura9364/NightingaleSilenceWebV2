@@ -186,7 +186,7 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
     return items
   }
 
-  // 叶级节点（例如聚落或暂无子节点的次大陆）：若位于 zone 内则显示同区全部聚落并高亮自身
+  // 叶级节点（例如聚落或未实装设定地区）：若与父节点共底图则显示同区全部兄弟节点并高亮自身；跨底图推镜时按自身 focus 坐标落锚
   if (activeNode.parentId) {
     const parent = nodeById.get(activeNode.parentId)
     if (parent && parent.mapId === activeNode.mapId) {
@@ -200,6 +200,16 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
           isSelected: sibling.id === activeNode.id
         })
       }
+      return items
+    }
+    if (parent && parent.mapId !== activeNode.mapId && activeNode.focus) {
+      items.push({
+        node: activeNode,
+        xPct: activeNode.focus.xPct,
+        yPct: activeNode.focus.yPct,
+        isPrimary: true,
+        isSelected: true
+      })
       return items
     }
   }
@@ -236,9 +246,13 @@ export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
 
 const REGION_CREST_MAP: Record<string, string> = {
   'la-noscea': 'ui/crest-lanoscea.png',
+  cieldalaes: 'ui/crest-lanoscea.png',
+  mazlaya: 'ui/crest-lanoscea.png',
   'black-shroud': 'ui/crest-shroud.png',
   thanalan: 'ui/crest-thanalan.png',
+  paglthan: 'ui/crest-thanalan.png',
   coerthas: 'ui/crest-coerthas.png',
+  xelphatol: 'ui/crest-coerthas.png',
   'mor-dhona': 'ui/crest-mordhona.png',
   abalathia: 'ui/crest-coerthas.png',
   dravania: 'ui/crest-coerthas.png',

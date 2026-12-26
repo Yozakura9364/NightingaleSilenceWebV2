@@ -5,7 +5,7 @@ export interface ViewportTransform {
 }
 
 export const CHRONICLE_MIN_SCALE = 1
-export const CHRONICLE_MAX_SCALE = 4.5
+export const CHRONICLE_MAX_SCALE = 6.0
 
 export function clampScale(value: number): number {
   if (!Number.isFinite(value)) return 1

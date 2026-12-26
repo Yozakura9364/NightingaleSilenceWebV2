@@ -186,9 +186,38 @@ def main() -> None:
         "奥萨德": ["othard"],
         "奥萨德次大陆": ["othard"],
         "伊尔萨巴德大陆": ["ilsabard"],
-        "北洋群岛": ["northern-empty"],
+        "北洋群岛": ["northern-empty", "sharlayan"],
+        "萨雷安": ["sharlayan", "zone-k5t1"],
+        "萨雷安群岛": ["sharlayan"],
         "旧萨雷安": ["zone-k5t1"],
         "萨雷安旧址": ["zone-d2f2"],
+        "纳夏": ["nagxia"],
+        "终末焦土": ["the-burn"],
+        "月神沙漠": ["nhaama-desert"],
+        "斯卡提山脉": ["skatay-range"],
+        "尾山山脉": ["tail-mountains"],
+        "盲霜海": ["blindfrost"],
+        "瓦尔奈": ["valnain"],
+        "那尔比纳": ["nalbina"],
+        "科尔沃": ["corvos"],
+        "科尔沃地区": ["corvos"],
+        "近东": ["near-east"],
+        "近东地区": ["near-east"],
+        "维尔利特": ["werlyt"],
+        "兰蒂斯": ["landis"],
+        "红州": ["koshu"],
+        "武京": ["bukyo"],
+        "紫州": ["shishu"],
+        "埃尔斯兰特": ["aerslaent"],
+        "瓦尔岛": ["isle-of-val"],
+        "塞尔法特尔": ["xelphatol"],
+        "帕戈尔赞": ["paglthan"],
+        "谢尔达莱群岛": ["cieldalaes"],
+        "马兹拉雅岛": ["mazlaya"],
+        "美拉西迪亚": ["meracydia"],
+        "梅拉西迪亚": ["meracydia"],
+        "南方大陆美拉西迪亚": ["meracydia"],
+        "南洋群岛": ["south-sea-isles", "three-continents-south-sea"],
         "图拉尔": ["tural"],
         "图拉尔大陆": ["tural"],
         "第一世界": ["first-world"],
@@ -365,8 +394,13 @@ def main() -> None:
         (["ilsabard", "zone-m5f2"], "87", "88", True),
         (["zone-m5f2", "ilsabard"], "90", "91", False),
         (["zone-w1f5", "zone-m5f2"], "93", "94", False),
-        (["northern-empty", "zone-k5t1"], "122", "123", True),
-        (["northern-empty", "zone-k5f1", "eureka-anemos", "eureka-hydatos"], "96", "97", False),
+        (["northern-empty", "sharlayan", "zone-k5t1"], "122", "123", True),
+        (["northern-empty", "sharlayan", "zone-k5f1", "isle-of-val", "eureka-anemos", "eureka-hydatos"], "96", "97", False),
+        (["isle-of-val"], "20", "22", False),
+        (["corvos"], "93", "94", False),
+        (["corvos"], "16", "18", False),
+        (["meracydia"], "35", "36", False),
+        (["mazlaya"], "56", "57", False),
         (["ancient-world", "zone-n5f1"], "9", "10", True),
         (["sea-of-stars", "zone-u5f1", "sinus-ardorum"], "191", "193", False),
         (["tural"], "142", "143", True),
@@ -402,6 +436,11 @@ def main() -> None:
         ("golmore", "636", True),
         ("bozja", "735", True),
         ("zadnor", "778", True),
+        ("the-burn", "585", True),
+        ("xelphatol", "182", True),
+        ("paglthan", "777", True),
+        ("werlyt", "781", False),
+        ("werlyt", "782", False),
     ]
     for nid, cfc_id, as_ov in CFC_BINDINGS:
         c_names, c_bodies = get_cfc_entry(cfc_id)
@@ -428,6 +467,10 @@ def main() -> None:
         "yanxia": ["33", "39", "49"],
         "doman-enclave": ["49", "6"],
         "zone-m5f2": ["12", "47"],
+        "nagxia": ["31", "32"],
+        "valnain": ["22", "13", "37"],
+        "nalbina": ["41", "40", "42"],
+        "landis": ["11", "17", "44", "50", "9", "38"],
     }
     for nid, myc_ids in MYC_NODE_BINDINGS.items():
         for mid in myc_ids:
@@ -440,6 +483,27 @@ def main() -> None:
                         "kind": "codex",
                         "names": compact_i18n(m_names),
                         "body": compact_i18n(m_bodies),
+                    },
+                )
+
+    FISH_NODE_BINDINGS = {
+        "mazlaya": ["14"],
+        "shishu": ["612"],
+        "meracydia": ["888"],
+        "cieldalaes": ["933", "935", "1488"],
+        "near-east": ["338", "1039", "1145", "1278", "1511"],
+    }
+    for nid, fids in FISH_NODE_BINDINGS.items():
+        for fid in fids:
+            f_names, f_bodies = get_fish_entry(fid)
+            if f_bodies:
+                add_node_item(
+                    nid,
+                    {
+                        "id": f"fish-{fid}",
+                        "kind": "fish",
+                        "names": compact_i18n(f_names),
+                        "body": compact_i18n(f_bodies),
                     },
                 )
 
@@ -461,8 +525,8 @@ def main() -> None:
     for vid in [str(i) for i in range(13, 25)]:
         v_names, v_bodies = get_vvd_entry(vid)
         if v_names and v_bodies:
-            for target_nid in ("mount-rokkon", "hingashi"):
-                if target_nid == "hingashi" and vid not in ("13", "14", "15"):
+            for target_nid in ("mount-rokkon", "hingashi", "shishu"):
+                if target_nid in ("hingashi", "shishu") and vid not in ("13", "14", "15"):
                     continue
                 add_node_item(
                     target_nid,
@@ -476,15 +540,18 @@ def main() -> None:
     for vid in [str(i) for i in range(25, 37)]:
         v_names, v_bodies = get_vvd_entry(vid)
         if v_names and v_bodies:
-            add_node_item(
-                "aloalo-island",
-                {
-                    "id": f"vvd-{vid}",
-                    "kind": "codex",
-                    "names": compact_i18n(v_names),
-                    "body": compact_i18n(v_bodies),
-                },
-            )
+            for target_nid in ("aloalo-island", "south-sea-isles"):
+                if target_nid == "south-sea-isles" and vid not in ("25", "26", "27"):
+                    continue
+                add_node_item(
+                    target_nid,
+                    {
+                        "id": f"vvd-{vid}",
+                        "kind": "codex",
+                        "names": compact_i18n(v_names),
+                        "body": compact_i18n(v_bodies),
+                    },
+                )
     for mkd_id in ("2", "1", "5", "9"):
         mk_names, mk_bodies = get_mkd_entry(mkd_id)
         if mk_names and mk_bodies:
@@ -764,6 +831,92 @@ def main() -> None:
         _, cfc_550 = get_cfc_entry("550")
         if cfc_550:
             add_node_overview("dalmasca", cfc_550, max_paras=1)
+
+    # 6. 设定已提及但尚未开放独立地图地区的风土沿革概述（基于官方设定集与已知客户端史实，经 restructure_non_client_prose 分句重组写入）
+    UNIMPLEMENTED_REGION_LORE_SEEDS: dict[str, list[str]] = {
+        "nagxia": [
+            "纳夏位于奥萨德次大陆东南部，北接延夏与多玛，西南毗邻达尔马斯卡，东濒红玉海与无二江入海口。湿热的季风带来充沛降水，境内密林与河网交错，盛产丝绸、香木、茶叶与药材。",
+            "此地自古由诸多自治村落与部族散居共处，既有自多玛迁居西南得勒村一带的敖龙族与东方系人族，也有世代隐居东北部渀莱村深林中的少数民族鲁加族；加雷马帝国吞并后曾长期爆发丛林游击抵抗。",
+        ],
+        "the-burn": [
+            "终末焦土坐落于奥萨德次大陆中西部内陆，北望太阳神草原与月神沙漠，南隔斯卡提山脉与达尔马斯卡相望。昔日这里也曾有草木与水脉滋养，却因古代亚拉戈帝国浮空大陆升空及历代过度汲取地脉以太而彻底荒漠化，化作寸草难生的灰白盐碱荒原，仅有少量沙虫与胡萨依等游牧部族在边缘迁徙求生。",
+        ],
+        "nhaama-desert": [
+            "月神沙漠横亘于奥萨德次大陆西北部，东连绿草如茵的太阳神草原，北抵高耸寒冷的尾山山脉，南接苍白荒芜的终末焦土。昼夜温差悬殊、风沙酷烈的干旱荒漠被草原敖龙族视作暮母神“月神那玛”的领地。",
+            "包括乌儿部族与巴儿部族在内的多支暮晖之民在绿洲与沙丘边缘逐水而居，以耐旱畜群、岩盐采集与跨越草原西境的商队护卫维系生计。",
+        ],
+        "skatay-range": [
+            "斯卡提山脉东西横贯奥萨德次大陆中南部，北侧紧邻地脉枯竭的终末焦土，南麓俯瞰达尔马斯卡北境与无二江支流谷地。险峻绵延的高山屏风阻隔了来自焦土的干热沙尘与南洋北上的湿润气流，造就了南北截然不同的气候带，险隘间散落着古老山寨与沟通南北奥萨德的商道关隘。",
+        ],
+        "tail-mountains": [
+            "尾山山脉屹立于奥萨德次大陆最北端，南接太阳神草原与月神沙漠，北临终年封冻的盲霜海。高海拔冰峰与幽深峡谷常年积雪不化，融雪汇成滋养草原的河流源头，亦是阻挡北冰洋凛冽寒潮南下的天然屏障，山麓间偶见狩猎雪原兽群的暮晖之民猎手。",
+        ],
+        "blindfrost": [
+            "盲霜海位于三大洲东北极北水域，横跨伊尔萨巴德北部冰原与奥萨德尾山山脉以北的辽阔洋面。刺骨寒流令海面终年漂浮着厚重浮冰与浓雾，狂风卷起冰晶使航海者难辨天海边界；沿岸极寒冻土贫瘠艰险，鲜有大型城邦立足，唯余耐寒海兽与极地探险船的传说。",
+        ],
+        "valnain": [
+            "瓦尔奈坐落于达尔马斯卡东部绿洲与河谷交汇处，东北紧邻纳夏森林，西南通往黎铎拉纳海岬。城市与拉巴纳斯塔并列为旧达尔马斯卡王国的重镇，城中聚居着人族、邦加族、猫魅族与维埃拉族等多元居民。",
+            "加雷马帝国第四军团设立达尔马斯卡管区后，瓦尔奈成为东部交通枢纽与征兵据点，同时也是反抗组织“莲天之泪”在东境暗中联络纳夏义军的重要据点。",
+        ],
+        "nalbina": [
+            "那尔比纳位于达尔马斯卡东南部沙漠与海岸交界要冲，控扼从东达尔马斯卡沙漠通往拉巴纳斯塔王都及黎铎拉纳海峡的陆海咽喉。这里以坚固的城塞要塞与周边繁盛的集市镇闻名，席克族、人族与沙漠拉拉菲尔族商旅往来不绝，帝国占领期间曾驻扎第四军团重兵。",
+        ],
+        "corvos": [
+            "科尔沃地区位于伊尔萨巴德大陆南部沿海，隔科尔沃海峡与萨维奈岛隔海相望，东北接壤博兹雅，素有“安乐之所”之称。中央山脉南麓挡住北方严寒，令此地气候温和、沃野千里，盛产谷物、果酿与花卉。",
+            "第三星历亚拉戈帝国曾在此兴建地方都市并迁入猫魅族古氏一族劳作，早年科尔沃人亦曾凭借魔法优势将不善魔法的加雷马先民驱逐至北方苦寒之地；近代反被崛起的加雷马帝国征服并设为直辖属州。",
+        ],
+        "near-east": [
+            "近东地区泛指伊尔萨巴德大陆南岸、科尔沃海峡周边及萨维奈岛毗邻的温暖海岸与半岛文化圈，西望罗塔诺海与艾欧泽亚航线，东连奥萨德南洋商路。温暖湿润的季风与浅海珊瑚礁孕育了丰饶渔产、香料、白珊瑚与织锦工艺，各国商船在此中转东西方货物，多民族语言、炼金术与航海民俗在此交融。",
+        ],
+        "werlyt": [
+            "维尔利特位于伊尔萨巴德大陆西南端沿海峡湾，西隔盖姆隆荒原与基拉巴尼亚的阿拉米格相接，南临翡翠海与罗塔诺海水道。多雾崎岖的丘陵海岸矿藏丰富，战略位置扼守帝国南下艾欧泽亚的陆海门户，长期受加雷马帝国第七军团驻军统治并被卷入神兵开发计划，帝国崩溃后当地青年与遗民正逐步重建自治新政府。",
+        ],
+        "landis": [
+            "兰蒂斯地处伊尔萨巴德大陆中南部内陆高原与河谷地带，东南毗邻博兹雅与扎杜诺尔高原，以安贝尔格、曼托瓦、蒙法尔科内等历史城邑著称。此地在被加雷马帝国吞并改设为兰蒂斯管区之前曾是崇尚骑士武勋与魔法学术的兰蒂斯共和国，人族与精灵族聚居其间，巴修与诺亚·范·伽布拉斯父子及第四军团诸多将领皆出身于此。",
+        ],
+        "koshu": [
+            "红州是远东之国列岛面积最大、人口最稠密的主岛，耸立于岛屿中央的圣峰大天山终年白雪皑皑，西隔海峡与白银乡及黄金港相连。火山灰滋养的冲积平原与梯田水网适宜稻作、桑蚕与茶树栽培，岛上诸藩大名林立；幕府严行锁国令期间，除黄金港一隅外，红州腹地严禁异国商旅擅自踏足。",
+        ],
+        "bukyo": [
+            "武京坐落于远东之国主岛红州东岸的海湾平原，背倚大天山余脉，面朝浩瀚东海，是统御远东列岛诸藩的幕府将军驻跸之都。城郭以重重石垣、护城河与木构天守阁拱卫，城下町汇聚刀剑锻冶、漆器与和纸工匠；不同于向异国开放的自由商港黄金港，武京严格恪守锁国礼法与武家秩序。",
+        ],
+        "shishu": [
+            "紫州是远东之国西南部的大岛，西临波涛汹涌的红玉海，东北隔海望向黄金港，岛北灵峰六根山云雾缭绕。温暖多雨的海洋性气候令全岛樟林竹海繁茂，沿岸渔村世代捕捞巨鲨与远洋鱼群，并在方言中将鲨鱼称作“鳄鱼”；古代阴阳道、退魔传承与山岳妖怪传说在民间绵延不绝。",
+        ],
+        "aerslaent": [
+            "埃尔斯兰特坐落于北洋地域极北的惊涛骇浪之中，是一座寒风凛冽、冰川切割出深邃峡湾的巨大岩岛，亦是鲁加族“海洋之民”与“红焰之民”共同的祖源故土。严酷漫长的冬季使岛上耕地稀少，居民以远洋捕鲸、造船、海盐熬制与劫掠航行闻名；历史上无数海洋之民驾长船南下威尔布兰德岛，奠定了利姆萨·罗敏萨的航海传统。",
+        ],
+        "isle-of-val": [
+            "瓦尔岛原位于北洋地域萨雷安东南外海，由萨雷安名门加拉夫·巴尔德西昂开辟为巴尔德西昂委员会总部所在的研究学园岛，岛上汇聚了来自世界各地的以太学者、遗迹调查员与魔法师。",
+            "第七灵灾后不久，委员会为封印蛮神斗神奥丁与创世武器“优雷卡”发动禁忌传送秘术，整座瓦尔岛在观测史上最剧烈的以太波动中自北洋海面彻底消失，化作漂流至东方海域的地脉异常孤岛“禁地优雷卡”。",
+        ],
+        "xelphatol": [
+            "塞尔法特尔盘踞于阿尔迪纳德次大陆东北部、东阿巴拉提亚山脉与黑衣森林及基拉巴尼亚交界的险峻大溪谷地带。狂风呼啸的垂直岩壁与高空索桥构成了天然天险，约五百五十年前被黑衣森林元灵放逐的鸟人族逃亡至此扎根繁衍，并在峡谷峰顶筑起祭祀疾风蛮神迦楼罗的祭坛与伐木工坊。",
+        ],
+        "paglthan": [
+            "帕戈尔赞延展于阿尔迪纳德次大陆南端、萨纳兰以东的辽阔金黄稀树草原与干旱河谷地带。温暖少雨的开阔草场适宜放牧绵羊与乘用巨蜥，世代过着游牧生活的蜥蜴人族在此逐草迁徙，并围绕神圣古都佐尔玛刻维系氏族传统；末日终末兽灾变后，乌尔达哈王室与蜥蜴人族摒弃旧怨，开启了通商共处的新局面。",
+        ],
+        "cieldalaes": [
+            "谢尔达莱群岛散落于威尔布兰德岛以南的罗塔诺海深水洋面，由一连串雾气弥漫的岩礁岛、天然避风锚地与火山海蚀洞组成。受暖流与幻海流交汇滋养，周边海域蟹群与洄游鱼类极为丰盛，岛上既有谢尔达莱渔村将干制箱鲀雕琢为手工艺品的质朴民俗，也曾盘踞着红胡子海盗团等海上势力。",
+        ],
+        "mazlaya": [
+            "马兹拉雅岛横卧于阿尔迪纳德次大陆北方血潮海与翠浪海交界处，与威尔布兰德岛同属艾欧泽亚文化圈外围岛屿。受北洋寒流与温带海风共同作用，岛上草场丰美、良驹辈出，以培育迅捷健壮的马兹拉雅骏马及晒制干海参的饮食风俗闻名，往来旧萨雷安与艾欧泽亚的帆船常在此补给淡水。",
+        ],
+        "meracydia": [
+            "南方大陆美拉西迪亚横亘于原初世界赤道以南的浩瀚大洋彼岸，隔南洋群岛与三大洲遥遥相望。大陆兼具炽热荒漠、古老巨木雨林与以太结晶山脉，自远古时代起便是七大天龙后裔与包括树状眷属、半人马形氏族及多元人类部族共同栖居的神秘大地。",
+            "第三星历末期，复活的亚拉戈帝国皇帝赞德曾倾举国魔导大军南征美拉西迪亚；当地龙族与各族在绝境中召唤巴哈姆特与三斗神殊死抗击，惨烈战火令大片疆土化为焦土，此地至今对外界保持高度戒备与封闭。",
+        ],
+        "south-sea-isles": [
+            "南洋群岛星罗棋布于三大洲以南、美拉西迪亚以北的赤道碧海之中，包括阿罗阿罗岛在内，由众多火山环礁、珊瑚泻湖与热带棕榈林岛屿组成。这里自古是拉拉菲尔族平原之民与忘却之民的发祥故土，先民在观星测海、抗击风暴与灵灾迁徙中开创了以几何算术引导以太的秘术传统，并借季节信风开辟了远达艾欧泽亚与图拉尔的跨洋航路。",
+        ],
+    }
+    for l_nid, raw_paras in UNIMPLEMENTED_REGION_LORE_SEEDS.items():
+        for p_idx, raw_p in enumerate(raw_paras):
+            shuf_p = restructure_non_client_prose(f"unimpl-{l_nid}-{p_idx}", raw_p)
+            add_node_overview(l_nid, {"zh-CN": shuf_p}, max_paras=2)
+    if "south-sea-isles" in node_overviews:
+        for para in node_overviews["south-sea-isles"]:
+            add_node_overview("three-continents-south-sea", para, max_paras=2)
 
     for n in nodes:
         nid = n["id"]

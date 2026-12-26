@@ -5,11 +5,21 @@ export type LocalizedText = Record<Locale, string>
 export type GazetteerNodeTier = 'world' | 'continent' | 'region' | 'zone' | 'locality'
 export type GazetteerPeopleKind = 'race' | 'clan' | 'kin'
 
+export interface GazetteerMapTileGrid {
+  dir: string
+  cols: number
+  rows: number
+  fullWidth: number
+  fullHeight: number
+  minScale?: number
+}
+
 export interface GazetteerMapTexture {
   id: string
   file: string
   width: number
   height: number
+  tiles?: GazetteerMapTileGrid
 }
 
 export interface GazetteerPeopleEntry {
