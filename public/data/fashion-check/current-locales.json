@@ -1,263 +1,281 @@
 {
   "schemaVersion": "fashion-check.current-locales.v3",
   "items": {
-    "2907": {
-      "zh-CN": "残戮者之冠",
-      "en": "Butcher's Crown",
-      "ja": "ブッチャークラウン",
-      "ko": "학살자의 왕관"
+    "11336": {
+      "zh-CN": "萨雷安管理者手套",
+      "en": "Sharlayan Custodian's Gloves",
+      "ja": "シャーレアン・ガーディアングローブ",
+      "ko": "샬레이안 파수꾼 장갑"
     },
-    "2908": {
-      "zh-CN": "记录者之冠",
-      "en": "Chronicler's Crown",
-      "ja": "クロニクラークラウン",
-      "ko": "역사가의 왕관"
+    "11337": {
+      "zh-CN": "萨雷安探索者手套",
+      "en": "Sharlayan Pathmaker's Gloves",
+      "ja": "シャーレアン・パスファインダーグローブ",
+      "ko": "샬레이안 길잡이 장갑"
     },
-    "2909": {
-      "zh-CN": "探究者之冠",
-      "en": "Paragon's Crown",
-      "ja": "パラゴンクラウン",
-      "ko": "호걸의 왕관"
+    "11338": {
+      "zh-CN": "萨雷安混斗者手套",
+      "en": "Sharlayan Pankratiast's Gloves",
+      "ja": "シャーレアン・パンクラティアストグローブ",
+      "ko": "샬레이안 격투가 장갑"
     },
-    "2910": {
-      "zh-CN": "赌博者之冠",
-      "en": "Gambler's Crown",
-      "ja": "ギャンブラークラウン",
-      "ko": "도박사의 왕관"
+    "11339": {
+      "zh-CN": "萨雷安监督者手套",
+      "en": "Sharlayan Conservator's Gloves",
+      "ja": "シャーレアン・ハンターグローブ",
+      "ko": "샬레이안 사냥꾼 장갑"
     },
-    "3032": {
-      "zh-CN": "掠夺外袍",
-      "en": "Plundered Bliaud",
-      "ja": "プランダードブリオー",
-      "ko": "약탈자의 블리오"
+    "11340": {
+      "zh-CN": "萨雷安出使者手套",
+      "en": "Sharlayan Emissary's Gloves",
+      "ja": "シャーレアン・エージェントグローブ",
+      "ko": "샬레이안 밀정 장갑"
     },
-    "3111": {
-      "zh-CN": "牙兵外袍",
-      "en": "Serpent Private's Bliaud",
-      "ja": "グリダニアンプライベート・ブリオー",
-      "ko": "그리다니아 사병의 블리오"
+    "11341": {
+      "zh-CN": "萨雷安训导者手套",
+      "en": "Sharlayan Preceptor's Gloves",
+      "ja": "シャーレアン・プロフェッサーグローブ",
+      "ko": "샬레이안 교수 장갑"
     },
-    "3112": {
-      "zh-CN": "漩兵外袍",
-      "en": "Storm Private's Bliaud",
-      "ja": "ロミンサンプライベート・ブリオー",
-      "ko": "림사 로민사 사병의 블리오"
+    "11342": {
+      "zh-CN": "萨雷安哲学者手套",
+      "en": "Sharlayan Philosopher's Gloves",
+      "ja": "シャーレアン・フィロソファーグローブ",
+      "ko": "샬레이안 철학자 장갑"
     },
-    "3117": {
-      "zh-CN": "耀兵外袍",
-      "en": "Flame Private's Bliaud",
-      "ja": "ウルダハンプライベート・ブリオー",
-      "ko": "울다하 사병의 블리오"
+    "11787": {
+      "zh-CN": "秘武斗裤",
+      "en": "Tantra Galligaskins",
+      "ja": "タントラガリガスキン",
+      "ko": "경전의 넓은바지"
     },
-    "3146": {
-      "zh-CN": "亚麻外袍",
-      "en": "Linen Bliaud",
-      "ja": "リネンブリオー",
-      "ko": "아마포 블리오"
+    "18298": {
+      "zh-CN": "紫水拳士小袴",
+      "en": "Shisui Kohakama of Striking",
+      "ja": "紫水小袴【拳士】",
+      "ko": "시스이 타격대 하의"
     },
-    "3154": {
-      "zh-CN": "漩士外袍",
-      "en": "Storm Sergeant's Bliaud",
-      "ja": "ロミンサンサージェント・ブリオー",
-      "ko": "림사 로민사 부사관의 블리오"
+    "18304": {
+      "zh-CN": "紫水弓士小袴",
+      "en": "Shisui Kohakama of Aiming",
+      "ja": "紫水小袴【弓士】",
+      "ko": "시스이 유격대 하의"
     },
-    "3211": {
-      "zh-CN": "纤维外袍",
-      "en": "Felt Bliaud",
-      "ja": "フェルトブリオー",
-      "ko": "펠트 블리오"
+    "18310": {
+      "zh-CN": "紫水间士小袴",
+      "en": "Shisui Kohakama of Scouting",
+      "ja": "紫水小袴【間士】",
+      "ko": "시스이 정찰대 하의"
     },
-    "6109": {
-      "zh-CN": "军阀王冠",
-      "en": "Warlord's Crown",
-      "ja": "ウォーロードクラウン",
-      "ko": "지휘관의 왕관"
+    "18316": {
+      "zh-CN": "紫水学士小袴",
+      "en": "Shisui Kohakama of Healing",
+      "ja": "紫水小袴【学士】",
+      "ko": "시스이 치유사 하의"
     },
-    "6110": {
-      "zh-CN": "游击王冠",
-      "en": "Partisan's Crown",
-      "ja": "パルチザンクラウン",
-      "ko": "덕망의 왕관"
+    "19376": {
+      "zh-CN": "源氏之豪士大铠",
+      "en": "Genji Oyoroi of Fending",
+      "ja": "源氏之大鎧【武士】",
+      "ko": "겐지 수호자 갑옷"
     },
-    "7342": {
-      "zh-CN": "昏光手套",
-      "en": "Evenstar Gloves",
-      "ja": "イヴンスターグローブ",
-      "ko": "저녁별 장갑"
+    "19382": {
+      "zh-CN": "源氏之枪士阵羽织",
+      "en": "Genji Jin-baori of Maiming",
+      "ja": "源氏之陣羽織【槍士】",
+      "ko": "겐지 학살자 겉옷"
     },
-    "7464": {
-      "zh-CN": "狩猎者手套",
-      "en": "Shikaree's Gloves",
-      "ja": "スカリーグローブ",
-      "ko": "수렵인 장갑"
+    "19388": {
+      "zh-CN": "源氏之拳士胴丸",
+      "en": "Genji Domaru of Striking",
+      "ja": "源氏之胴丸【拳士】",
+      "ko": "겐지 타격대 동환"
     },
-    "10046": {
-      "zh-CN": "兽爪指甲",
-      "en": "Claws of the Beast",
-      "ja": "クロウ・オブ・ビースト",
-      "ko": "맹수의 발톱"
+    "19394": {
+      "zh-CN": "源氏之弓士大铠",
+      "en": "Genji Oyoroi of Aiming",
+      "ja": "源氏之大鎧【弓士】",
+      "ko": "겐지 유격대 갑옷"
     },
-    "10813": {
-      "zh-CN": "巨龙革精准手套",
-      "en": "Dragonskin Gloves of Aiming",
-      "ja": "ドラゴンレザー・レンジャーグローブ",
-      "ko": "드래곤 가죽 유격대 장갑"
+    "19400": {
+      "zh-CN": "源氏之间士阵羽织",
+      "en": "Genji Jin-baori of Scouting",
+      "ja": "源氏之陣羽織【間士】",
+      "ko": "겐지 정찰대 겉옷"
     },
-    "10897": {
-      "zh-CN": "巨龙革治愈手套",
-      "en": "Dragonskin Gloves of Healing",
-      "ja": "ドラゴンレザー・ヒーラーグローブ",
-      "ko": "드래곤 가죽 치유사 장갑"
+    "19406": {
+      "zh-CN": "源氏之学士胴丸",
+      "en": "Genji Domaru of Healing",
+      "ja": "源氏之胴丸【学士】",
+      "ko": "겐지 치유사 동환"
     },
-    "10939": {
-      "zh-CN": "巨龙革咏咒手套",
-      "en": "Dragonskin Gloves of Casting",
-      "ja": "ドラゴンレザー・キャスターグローブ",
-      "ko": "드래곤 가죽 마술사 장갑"
+    "19412": {
+      "zh-CN": "源氏之术士胴丸",
+      "en": "Genji Domaru of Casting",
+      "ja": "源氏之胴丸【術士】",
+      "ko": "겐지 마술사 동환"
     },
-    "15454": {
-      "zh-CN": "瓦努衮杜手臂",
-      "en": "Vanu Vanu Arms",
-      "ja": "バヌバヌ・グンドアーム",
-      "ko": "바누바누 군두 팔"
+    "19438": {
+      "zh-CN": "源太豪士大铠",
+      "en": "Genta Oyoroi of Fending",
+      "ja": "源太大鎧【武士】",
+      "ko": "겐타 수호자 갑옷"
     },
-    "15459": {
-      "zh-CN": "骨颌手臂",
-      "en": "Gnath Arms",
-      "ja": "グナースアーム",
-      "ko": "그나스 팔"
+    "19444": {
+      "zh-CN": "源太枪士阵羽织",
+      "en": "Genta Jin-baori of Maiming",
+      "ja": "源太陣羽織【槍士】",
+      "ko": "겐타 학살자 겉옷"
     },
-    "16613": {
-      "zh-CN": "吸血鬼坎肩",
-      "en": "Vampire's Vest",
-      "ja": "ヴァンパイアベスト",
-      "ko": "흡혈귀 조끼"
+    "19450": {
+      "zh-CN": "源太拳士胴丸",
+      "en": "Genta Domaru of Striking",
+      "ja": "源太胴丸【拳士】",
+      "ko": "겐타 타격대 동환"
     },
-    "17488": {
-      "zh-CN": "瓦努尊杜手臂",
-      "en": "Zundu Arms",
-      "ja": "バヌバヌ・ズンドアーム",
-      "ko": "바누바누 준두 손"
+    "19456": {
+      "zh-CN": "源太弓士大铠",
+      "en": "Genta Oyoroi of Aiming",
+      "ja": "源太大鎧【弓士】",
+      "ko": "겐타 유격대 갑옷"
     },
-    "19378": {
-      "zh-CN": "源氏之豪士筒袴",
-      "en": "Genji Tsutsu-hakama of Fending",
-      "ja": "源氏之筒袴【武士】",
-      "ko": "겐지 수호자 하의"
+    "19462": {
+      "zh-CN": "源太间士阵羽织",
+      "en": "Genta Jin-baori of Scouting",
+      "ja": "源太陣羽織【間士】",
+      "ko": "겐타 정찰대 겉옷"
     },
-    "19384": {
-      "zh-CN": "源氏之枪士筒袴",
-      "en": "Genji Tsutsu-hakama of Maiming",
-      "ja": "源氏之筒袴【槍士】",
-      "ko": "겐지 학살자 하의"
+    "19468": {
+      "zh-CN": "源太学士胴丸",
+      "en": "Genta Domaru of Healing",
+      "ja": "源太胴丸【学士】",
+      "ko": "겐타 치유사 동환"
     },
-    "19390": {
-      "zh-CN": "源氏之拳士筒袴",
-      "en": "Genji Tsutsu-hakama of Striking",
-      "ja": "源氏之筒袴【拳士】",
-      "ko": "겐지 타격대 하의"
+    "19474": {
+      "zh-CN": "源太术士胴丸",
+      "en": "Genta Domaru of Casting",
+      "ja": "源太胴丸【術士】",
+      "ko": "겐타 마술사 동환"
     },
-    "19396": {
-      "zh-CN": "源氏之弓士筒袴",
-      "en": "Genji Tsutsu-hakama of Aiming",
-      "ja": "源氏之筒袴【弓士】",
-      "ko": "겐지 유격대 하의"
+    "22361": {
+      "zh-CN": "甲片",
+      "en": "False Nails",
+      "ja": "ネイルチップ",
+      "ko": "인조 손톱"
     },
-    "19402": {
-      "zh-CN": "源氏之间士筒袴",
-      "en": "Genji Tsutsu-hakama of Scouting",
-      "ja": "源氏之筒袴【間士】",
-      "ko": "겐지 정찰대 하의"
+    "23011": {
+      "zh-CN": "辨天衬裙",
+      "en": "Far Eastern Socialite's Skirt",
+      "ja": "辨天袴下",
+      "ko": "변재천 하의"
     },
-    "19408": {
-      "zh-CN": "源氏之学士筒袴",
-      "en": "Genji Tsutsu-hakama of Healing",
-      "ja": "源氏之筒袴【学士】",
-      "ko": "겐지 치유사 하의"
+    "23019": {
+      "zh-CN": "永夏短裤",
+      "en": "Endless Summer Bottom",
+      "ja": "エンドレスサマーボトム",
+      "ko": "끝없는 여름 하의"
     },
-    "19414": {
-      "zh-CN": "源氏之术士筒袴",
-      "en": "Genji Tsutsu-hakama of Casting",
-      "ja": "源氏之筒袴【術士】",
-      "ko": "겐지 마술사 하의"
+    "26743": {
+      "zh-CN": "水晶都胫甲",
+      "en": "Crystarium Greaves",
+      "ja": "クリスタリウムグリーヴ",
+      "ko": "크리스타리움 갑주장화"
     },
-    "19440": {
-      "zh-CN": "源太豪士筒袴",
-      "en": "Genta Tsutsu-hakama of Fending",
-      "ja": "源太筒袴【武士】",
-      "ko": "겐타 수호자 하의"
+    "29281": {
+      "zh-CN": "改良型水晶都御敌高筒靴",
+      "en": "Augmented Crystarium Thighboots of Fending",
+      "ja": "クリスタリウム・ディフェンダーサイブーツRE",
+      "ko": "보강된 크리스타리움 수호자 허벅지장화"
     },
-    "19446": {
-      "zh-CN": "源太枪士筒袴",
-      "en": "Genta Tsutsu-hakama of Maiming",
-      "ja": "源太筒袴【槍士】",
-      "ko": "겐타 학살자 하의"
+    "29287": {
+      "zh-CN": "改良型水晶都制敌高筒靴",
+      "en": "Augmented Crystarium Thighboots of Maiming",
+      "ja": "クリスタリウム・スレイヤーサイブーツRE",
+      "ko": "보강된 크리스타리움 학살자 허벅지장화"
     },
-    "19452": {
-      "zh-CN": "源太拳士筒袴",
-      "en": "Genta Tsutsu-hakama of Striking",
-      "ja": "源太筒袴【拳士】",
-      "ko": "겐타 타격대 하의"
+    "29293": {
+      "zh-CN": "改良型水晶都强袭短靴",
+      "en": "Augmented Crystarium Shoes of Striking",
+      "ja": "クリスタリウム・ストライカーシューズRE",
+      "ko": "보강된 크리스타리움 타격대 신발"
     },
-    "19458": {
-      "zh-CN": "源太弓士筒袴",
-      "en": "Genta Tsutsu-hakama of Aiming",
-      "ja": "源太筒袴【弓士】",
-      "ko": "겐타 유격대 하의"
+    "29299": {
+      "zh-CN": "改良型水晶都精准长靴",
+      "en": "Augmented Crystarium Boots of Aiming",
+      "ja": "クリスタリウム・レンジャーブーツRE",
+      "ko": "보강된 크리스타리움 유격대 장화"
     },
-    "19464": {
-      "zh-CN": "源太间士筒袴",
-      "en": "Genta Tsutsu-hakama of Scouting",
-      "ja": "源太筒袴【間士】",
-      "ko": "겐타 정찰대 하의"
+    "29305": {
+      "zh-CN": "改良型水晶都游击长靴",
+      "en": "Augmented Crystarium Boots of Scouting",
+      "ja": "クリスタリウム・スカウトブーツRE",
+      "ko": "보강된 크리스타리움 정찰대 장화"
     },
-    "19470": {
-      "zh-CN": "源太学士筒袴",
-      "en": "Genta Tsutsu-hakama of Healing",
-      "ja": "源太筒袴【学士】",
-      "ko": "겐타 치유사 하의"
+    "29311": {
+      "zh-CN": "改良型水晶都治愈短靴",
+      "en": "Augmented Crystarium Shoes of Healing",
+      "ja": "クリスタリウム・ヒーラーシューズRE",
+      "ko": "보강된 크리스타리움 치유사 신발"
     },
-    "19476": {
-      "zh-CN": "源太术士筒袴",
-      "en": "Genta Tsutsu-hakama of Casting",
-      "ja": "源太筒袴【術士】",
-      "ko": "겐타 마술사 하의"
+    "29317": {
+      "zh-CN": "改良型水晶都咏咒筒靴",
+      "en": "Augmented Crystarium Boots of Casting",
+      "ja": "クリスタリウム・キャスターブーツRE",
+      "ko": "보강된 크리스타리움 마술사 장화"
     },
-    "35865": {
-      "zh-CN": "小丑短手套",
-      "en": "Clown's Shortgloves",
-      "ja": "クラウンショーティ",
-      "ko": "광대 단장갑"
+    "30753": {
+      "zh-CN": "夏炎裹身裙",
+      "en": "Summer's Flame Pareo",
+      "ja": "サマーフレイム・パレオ",
+      "ko": "여름불꽃 파레오"
+    },
+    "36991": {
+      "zh-CN": "美德秘武斗裤",
+      "en": "Virtu Tantra Galligaskins",
+      "ja": "ヴァートゥ・タントラガリガスキン",
+      "ko": "빼어난 경전의 넓은바지"
+    },
+    "38216": {
+      "zh-CN": "海岛农场磨边短裤",
+      "en": "Isle Farmhand's Cutoffs",
+      "ja": "アイルファーマー・カットオフボトム",
+      "ko": "섬농부 찢은바지"
+    },
+    "39511": {
+      "zh-CN": "夜鹤衬裙",
+      "en": "Yakaku Koshita",
+      "ja": "夜鶴袴下",
+      "ko": "밤두루미 하의"
     }
   },
   "dyes": {
-    "7": {
-      "zh-CN": "玫瑰粉",
-      "en": "Rose Pink",
-      "ja": "カララント:ローズピンク",
-      "ko": "염료: 장미색"
+    "6": {
+      "zh-CN": "煤烟黑",
+      "en": "Soot Black",
+      "ja": "スートブラック",
+      "ko": "숯검정색"
     },
-    "32": {
-      "zh-CN": "鼹鼠棕",
-      "en": "Mole Brown",
-      "ja": "モールブラウン",
-      "ko": "두더지색"
+    "67": {
+      "zh-CN": "靛青蓝",
+      "en": "Woad Blue",
+      "ja": "ウォードブルー",
+      "ko": "쪽빛 파란색"
     },
-    "86": {
-      "zh-CN": "宝石红",
-      "en": "Ruby Red",
-      "ja": "カララント:ルビーレッド",
-      "ko": "염료: 홍옥색"
+    "79": {
+      "zh-CN": "醋栗紫",
+      "en": "Currant Purple",
+      "ja": "カラントパープル",
+      "ko": "머루색"
     },
-    "116": {
-      "zh-CN": "金属黄",
-      "en": "General-purpose Metallic Yellow",
-      "ja": "カララント:メタリックイエロー",
-      "ko": "염료: 금속질 노란색"
+    "112": {
+      "zh-CN": "闪耀银",
+      "en": "Metallic Silver",
+      "ja": "シャインシルバー",
+      "ko": "반짝이는 은색"
     }
   },
   "dyeItems": {
-    "7": {
+    "6": {
       "itemId": 52254,
       "iconId": 22811,
       "names": {
@@ -267,7 +285,7 @@
         "ko": "염료: 기본 색상"
       }
     },
-    "32": {
+    "67": {
       "itemId": 52254,
       "iconId": 22811,
       "names": {
@@ -277,51 +295,51 @@
         "ko": "염료: 기본 색상"
       }
     },
-    "86": {
-      "itemId": 52255,
-      "iconId": 22805,
+    "79": {
+      "itemId": 52254,
+      "iconId": 22811,
       "names": {
-        "zh-CN": "追加染剂1",
-        "en": "Wide Spectrum #1 Dye",
-        "ja": "カララント:アディショナルカラー1",
-        "ko": "염료: 추가 색상 1"
+        "zh-CN": "通用染剂",
+        "en": "Standard Spectrum Dye",
+        "ja": "カララント:ノーマルカラー",
+        "ko": "염료: 기본 색상"
       }
     },
-    "116": {
-      "itemId": 13719,
-      "iconId": 22815,
+    "112": {
+      "itemId": 13116,
+      "iconId": 22817,
       "names": {
-        "zh-CN": "金属黄染剂",
-        "en": "General-purpose Metallic Yellow Dye",
-        "ja": "カララント:メタリックイエロー",
-        "ko": "염료: 금속질 노란색"
+        "zh-CN": "闪耀银染剂",
+        "en": "General-purpose Metallic Silver Dye",
+        "ja": "カララント:シャインシルバー",
+        "ko": "염료: 반짝이는 은색"
       }
     }
   },
   "tags": {
-    "32": {
-      "zh-CN": "小丑",
-      "en": "Motley Crew",
-      "ja": "道化",
-      "ko": "광대"
-    },
-    "77": {
-      "zh-CN": "王者",
-      "en": "Royal",
-      "ja": "王者",
-      "ko": "왕"
-    },
-    "93": {
-      "zh-CN": "外袍",
-      "en": "Born Bliaud",
-      "ja": "ブリオー",
-      "ko": "블리오"
+    "36": {
+      "zh-CN": "雅致",
+      "en": "C'est Chic",
+      "ja": "シック",
+      "ko": "시크하게"
     },
     "161": {
       "zh-CN": "源氏",
       "en": "The Tale of Genji",
       "ja": "源氏",
       "ko": "겐지"
+    },
+    "247": {
+      "zh-CN": "花",
+      "en": "Floral Delight",
+      "ja": "フローラル",
+      "ko": "꽃"
+    },
+    "251": {
+      "zh-CN": "水晶都",
+      "en": "Crystarium Couture",
+      "ja": "クリスタリウム",
+      "ko": "크리스타리움"
     }
   },
   "themes": {
