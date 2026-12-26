@@ -73,6 +73,7 @@ ERRAND_PENALTIES: tuple[tuple[str, int], ...] = (
 
 # 口语简称与文化圈别名表：让 NPC 自然对白里的常用称呼准确命中地图节点
 NODE_DIALOGUE_ALIASES: dict[str, tuple[str, ...]] = {
+    "hydaelyn": ("原初世界", "亚伊太利斯"),
     "aldenard": ("艾欧泽亚", "阿尔迪纳德"),
     "la-noscea": ("拉诺西亚", "威尔布兰德岛"),
     "limsa-lower": ("利姆萨·罗敏萨", "海之都"),

@@ -383,9 +383,11 @@ def main() -> None:
 
     # 1. 《随身见闻录》(AkatsukiNote) 五语客户端原文（严格核对标题行与正文行号）
     AKATSUKI_BINDINGS = [
-        (["hydaelyn"], "28", "30", True),
-        (["hydaelyn", "first-world"], "32", "33", False),
-        (["aldenard", "three-continents", "hydaelyn-three-continents"], "56", "57", True),
+        (["hydaelyn"], "32", "33", True),
+        (["hydaelyn"], "28", "30", False),
+        (["hydaelyn"], "125", "126", False),
+        (["first-world"], "32", "33", False),
+        (["aldenard", "three-continents"], "56", "57", True),
         (["three-continents", "mor-dhona"], "59", "60", False),
         (["mor-dhona", "crystarium"], "35", "36", False),
         (["abalathia", "dravania"], "46", "47", True),

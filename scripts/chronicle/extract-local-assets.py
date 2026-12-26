@@ -1223,9 +1223,9 @@ def main() -> None:
         if any(cfg[0] == v_node for cfg in zone_configs):
             map_row_to_zone_node[k_row] = v_node
 
-    needed_place_ids: set[str] = {"2830", "2840", "2851", "2936", "3641"}
+    needed_place_ids: set[str] = {"2830", "2840", "2851", "2936", "3641", "3700"}
     for zh_key in (
-        "三大洲", "海德林", "第一世界", "诺弗兰特", "古代世界",
+        "原初世界", "三大洲", "海德林", "第一世界", "诺弗兰特", "古代世界",
         "艾欧泽亚", "奥萨德", "达尔马斯卡", "伊尔萨巴德", "远东之国",
         "北洋地域", "星外天域", "图拉尔", "尤卡图拉尔", "萨卡图拉尔", "无失世界",
         "终末焦土", "月神沙漠", "尾山山脉", "帕戈尔赞", "谢尔达莱群岛",
@@ -1384,18 +1384,7 @@ def main() -> None:
 
     # 6. 先组装统一多级地理树骨架，再基于全量任务剧本（0a0000 exd/quest/*）风物对白内容反向精确归属任务
     nodes_out: list[dict] = [
-        # === 顶层三大图卷根 ===
-        {
-            "id": "three-continents",
-            "parentId": None,
-            "tier": "world",
-            "mapId": "world01",
-            "pin": None,
-            "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
-            "names": place_i18n_or("三大洲", i18n_lit("三大洲", "The Three Great Continents", "三大州", "삼대주")),
-            "peoples": [f"race-{i}" for i in range(1, 9)],
-            "questIds": [],
-        },
+        # === 顶层两大世界图卷根（原初世界 | 第一世界） ===
         {
             "id": "hydaelyn",
             "parentId": None,
@@ -1403,7 +1392,10 @@ def main() -> None:
             "mapId": "world04",
             "pin": None,
             "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
-            "names": place_i18n_or("海德林", i18n_lit("海德林", "Hydaelyn", "ハイデリン", "하이델린")),
+            "names": place_names_i18n.get("3700") or place_i18n_or(
+                "原初世界",
+                i18n_lit("原初世界", "The Source", "原初世界", "원초세계", "Monde primitif", "Ursprungswelt"),
+            ),
             "peoples": [f"race-{i}" for i in range(1, 9)],
             "questIds": [],
         },
@@ -1416,6 +1408,18 @@ def main() -> None:
             "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
             "names": place_i18n_or("第一世界", i18n_lit("第一世界", "The First", "第一世界", "제1세계")),
             "peoples": ["race-1", "race-2", "bt-14", "race-4", "race-7", "race-8", "bt-12", "kin-nu-mou"],
+            "questIds": [],
+        },
+        # === 原初世界下辖：三大洲（点击由 world04 跳转至 world01 详图） ===
+        {
+            "id": "three-continents",
+            "parentId": "hydaelyn",
+            "tier": "continent",
+            "mapId": "world01",
+            "pin": {"xPct": 57.5, "yPct": 41.5},
+            "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
+            "names": place_i18n_or("三大洲", i18n_lit("三大洲", "The Three Great Continents", "三大州", "삼대주")),
+            "peoples": [f"race-{i}" for i in range(1, 9)],
             "questIds": [],
         },
         {
@@ -1487,18 +1491,6 @@ def main() -> None:
             "names": place_i18n_or("图拉尔", i18n_lit("图拉尔大陆", "Tural", "トラル大陸", "투랄 대륙")),
             "peoples": ["race-1", "race-7", "race-4", "race-8", "bt-18", "bt-19", "bt-20"],
             "questIds": [],
-        },
-        {
-            "id": "hydaelyn-three-continents",
-            "parentId": "hydaelyn",
-            "tier": "continent",
-            "mapId": "world04",
-            "pin": {"xPct": 57.5, "yPct": 41.5},
-            "focus": {"xPct": 59.0, "yPct": 44.0, "scale": 1.85},
-            "names": place_i18n_or("三大洲", i18n_lit("三大洲", "The Three Great Continents", "三大州", "삼대주")),
-            "peoples": [f"race-{i}" for i in range(1, 9)],
-            "questIds": [],
-            "jumpNodeId": "three-continents",
         },
         {
             "id": "meracydia",
@@ -1885,7 +1877,7 @@ def main() -> None:
 
     payload = {
         "schemaVersion": 2,
-        "rootIds": ["three-continents", "hydaelyn", "first-world"],
+        "rootIds": ["hydaelyn", "first-world"],
         "maps": maps_out,
         "peoples": list(peoples_dict.values()),
         "nodes": nodes_out,

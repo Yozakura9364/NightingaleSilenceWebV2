@@ -1,7 +1,6 @@
 {
   "schemaVersion": 2,
   "rootIds": [
-    "three-continents",
     "hydaelyn",
     "first-world"
   ],
@@ -1481,37 +1480,6 @@
   ],
   "nodes": [
     {
-      "id": "three-continents",
-      "parentId": null,
-      "tier": "world",
-      "mapId": "world01",
-      "pin": null,
-      "focus": {
-        "xPct": 50.0,
-        "yPct": 50.0,
-        "scale": 1.0
-      },
-      "names": {
-        "zh-CN": "三大洲",
-        "en": "The Three Great Continents",
-        "ja": "三大州",
-        "ko": "삼대주",
-        "fr": "The Three Great Continents",
-        "de": "The Three Great Continents"
-      },
-      "peoples": [
-        "race-1",
-        "race-2",
-        "race-3",
-        "race-4",
-        "race-5",
-        "race-6",
-        "race-7",
-        "race-8"
-      ],
-      "questIds": []
-    },
-    {
       "id": "hydaelyn",
       "parentId": null,
       "tier": "world",
@@ -1523,12 +1491,12 @@
         "scale": 1.0
       },
       "names": {
-        "zh-CN": "海德林",
-        "en": "Hydaelyn",
-        "ja": "ハイデリン",
-        "fr": "Hydaelyn",
-        "de": "Hydaelyn",
-        "ko": "하이델린"
+        "zh-CN": "原初世界",
+        "en": "The Source",
+        "ja": "原初世界",
+        "fr": "Monde primitif",
+        "de": "Ursprungswelt",
+        "ko": "원초세계"
       },
       "peoples": [
         "race-1",
@@ -1541,10 +1509,12 @@
         "race-8"
       ],
       "questIds": [
-        70289,
-        69976,
-        69977,
-        69985
+        70138,
+        70790,
+        70950,
+        70985,
+        71025,
+        69780
       ]
     },
     {
@@ -1584,6 +1554,40 @@
         68971,
         70941
       ]
+    },
+    {
+      "id": "three-continents",
+      "parentId": "hydaelyn",
+      "tier": "continent",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 57.5,
+        "yPct": 41.5
+      },
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "三大洲",
+        "en": "The Three Great Continents",
+        "ja": "三大州",
+        "ko": "삼대주",
+        "fr": "The Three Great Continents",
+        "de": "The Three Great Continents"
+      },
+      "peoples": [
+        "race-1",
+        "race-2",
+        "race-3",
+        "race-4",
+        "race-5",
+        "race-6",
+        "race-7",
+        "race-8"
+      ],
+      "questIds": []
     },
     {
       "id": "aldenard",
@@ -1808,41 +1812,6 @@
         70539,
         70426
       ]
-    },
-    {
-      "id": "hydaelyn-three-continents",
-      "parentId": "hydaelyn",
-      "tier": "continent",
-      "mapId": "world04",
-      "pin": {
-        "xPct": 57.5,
-        "yPct": 41.5
-      },
-      "focus": {
-        "xPct": 59.0,
-        "yPct": 44.0,
-        "scale": 1.85
-      },
-      "names": {
-        "zh-CN": "三大洲",
-        "en": "The Three Great Continents",
-        "ja": "三大州",
-        "ko": "삼대주",
-        "fr": "The Three Great Continents",
-        "de": "The Three Great Continents"
-      },
-      "peoples": [
-        "race-1",
-        "race-2",
-        "race-3",
-        "race-4",
-        "race-5",
-        "race-6",
-        "race-7",
-        "race-8"
-      ],
-      "questIds": [],
-      "jumpNodeId": "three-continents"
     },
     {
       "id": "meracydia",
@@ -24762,7 +24731,6 @@
         68910,
         68895,
         69173,
-        68821,
         69080
       ],
       "mapLinks": [
@@ -35841,8 +35809,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "quincaillier",
-            "de": "Händler",
+            "fr": "marchand",
+            "de": "Krämer",
             "ko": "만물상"
           },
           "lines": {
@@ -35859,8 +35827,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "quincaillier",
-            "de": "Händler",
+            "fr": "marchand",
+            "de": "Krämer",
             "ko": "만물상"
           },
           "lines": {
@@ -35877,8 +35845,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "quincaillier",
-            "de": "Händler",
+            "fr": "marchand",
+            "de": "Krämer",
             "ko": "만물상"
           },
           "lines": {
@@ -38217,12 +38185,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "温和的研究员",
-            "en": "mild researcher",
-            "ja": "温和そうな研究員",
-            "fr": "chercheuse bienveillante",
-            "de": "ruhig[a] Forscherin",
-            "ko": "온화한 연구원"
+            "zh-CN": "匿名的爆弹怪研究者",
+            "en": "Bombardier researcher",
+            "ja": "匿名のボム研究者",
+            "fr": "spécialiste des bombos incognito",
+            "de": "anonym[a] Bombenforscher",
+            "ko": "익명의 봄 연구자"
           },
           "lines": {
             "zh-CN": "嘁嘁嘁……人类冒险者啊，你来得正好。不洁三塔的龙族委托我们处理一下栖息在彻悟岩窟的下等眷属。",
@@ -38235,12 +38203,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "温和的研究员",
-            "en": "mild researcher",
-            "ja": "温和そうな研究員",
-            "fr": "chercheuse bienveillante",
-            "de": "ruhig[a] Forscherin",
-            "ko": "온화한 연구원"
+            "zh-CN": "匿名的爆弹怪研究者",
+            "en": "Bombardier researcher",
+            "ja": "匿名のボム研究者",
+            "fr": "spécialiste des bombos incognito",
+            "de": "anonym[a] Bombenforscher",
+            "ko": "익명의 봄 연구자"
           },
           "lines": {
             "zh-CN": "好像是被邪龙眷属作为士兵召集来的古代野兽暴龙超乎想象地大量繁殖起来了。如果是这样的话，把它们的蛋处理掉应该就可以了……",
@@ -38253,12 +38221,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "温和的研究员",
-            "en": "mild researcher",
-            "ja": "温和そうな研究員",
-            "fr": "chercheuse bienveillante",
-            "de": "ruhig[a] Forscherin",
-            "ko": "온화한 연구원"
+            "zh-CN": "匿名的爆弹怪研究者",
+            "en": "Bombardier researcher",
+            "ja": "匿名のボム研究者",
+            "fr": "spécialiste des bombos incognito",
+            "de": "anonym[a] Bombenforscher",
+            "ko": "익명의 봄 연구자"
           },
           "lines": {
             "zh-CN": "去完成委托的同胞胆子大现在还没有回来。可能发生了什么不妙的事情。",
@@ -41586,61 +41554,6 @@
       ]
     },
     {
-      "id": 68821,
-      "code": "LucKma204_03285",
-      "kind": "msq",
-      "level": 70,
-      "zoneId": "kholusia",
-      "xPct": 58.1,
-      "yPct": 83.06,
-      "names": {
-        "zh-CN": "动荡不安的生活",
-        "en": "A Fickle Existence",
-        "ja": "たゆたう暮らし",
-        "fr": "L'envers d'Eulmore",
-        "de": "Angst verleiht Flügel",
-        "ko": "흔들리는 삶"
-      },
-      "dialogues": [
-        {
-          "speaker": {
-            "zh-CN": "阿尔菲诺",
-            "en": "Alphinaud",
-            "ja": "アルフィノ",
-            "fr": "Alphinaud",
-            "de": "Alphinaud",
-            "ko": "알피노"
-          },
-          "lines": {
-            "zh-CN": "这座岛的近海居住着一种名为鳍人族的种族，也就是我们原初世界所说的鱼人族。",
-            "en": "There is a beast tribe who makes its home in the seas surrounding the island. The Ondo, they are called, though you and I know them as Sahagin.",
-            "ja": "この島の近海には、「オンド族」と呼ばれる種族が暮らしている。原初世界でいう、サハギン族さ。",
-            "ko": "There is a beast tribe who makes its home in the seas surrounding the island. The Ondo, they are called, though you and I know them as Sahagin.",
-            "fr": "Il y a une tribu d'hommes-bêtes appelés Ondos qui habite les mers autour de l'île. Dans notre monde, nous les connaissons sous le nom de Sahuagins.",
-            "de": "Im Meer um diese Insel herum leben die Ondo. In unserer Welt würde man sie Sahagin nennen."
-          }
-        },
-        {
-          "speaker": {
-            "zh-CN": "阿尔菲诺",
-            "en": "Alphinaud",
-            "ja": "アルフィノ",
-            "fr": "Alphinaud",
-            "de": "Alphinaud",
-            "ko": "알피노"
-          },
-          "lines": {
-            "zh-CN": "他们平常都悄悄待在海底，和人类没什么交流。",
-            "en": "For the most part, they keep to themselves in their ocean grottoes, and rarely have dealings with land-dwellers.",
-            "ja": "彼らは普段、海底でひっそりと過ごしていて、あまり人と交流を持っていない。",
-            "ko": "For the most part, they keep to themselves in their ocean grottoes, and rarely have dealings with land-dwellers.",
-            "fr": "La majeure partie du temps, ils se terrent dans leurs grottes sous-marines et évitent de traiter avec les habitants de la surface.",
-            "de": "Sie verbringen ihr Dasein unbehelligt auf dem Grund des Ozeans und haben nur sehr wenig mit den Bewohnern Kholusias zu schaffen."
-          }
-        }
-      ]
-    },
-    {
       "id": 68827,
       "code": "LucKma301_03291",
       "kind": "msq",
@@ -42427,12 +42340,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "未能逃走的维斯族",
-            "en": "wayward hunter",
-            "ja": "逃げ遅れたヴィース",
-            "fr": "Viis égarée",
-            "de": "vermisst[a] Viis",
-            "ko": "도망치지 못한 비스족"
+            "zh-CN": "新人卫士",
+            "en": "hapless hunter",
+            "ja": "新米の衛士",
+            "fr": "jeune soldat",
+            "de": "Neuling[p] der Wache",
+            "ko": "신입 위병"
           },
           "lines": {
             "zh-CN": "是能看到伊奇丝玛雅艾禁林的地方吧！那里的话大概能受到古老居民的祝福呢……好，就照你说的做！",
@@ -42445,12 +42358,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "未能逃走的维斯族",
-            "en": "wayward hunter",
-            "ja": "逃げ遅れたヴィース",
-            "fr": "Viis égarée",
-            "de": "vermisst[a] Viis",
-            "ko": "도망치지 못한 비스족"
+            "zh-CN": "新人卫士",
+            "en": "hapless hunter",
+            "ja": "新米の衛士",
+            "fr": "jeune soldat",
+            "de": "Neuling[p] der Wache",
+            "ko": "신입 위병"
           },
           "lines": {
             "zh-CN": "是能看到蛇水湖的地方吧！那里悠久的历史说不定能助我一臂之力呢……好，就照你说的做！",
@@ -42610,12 +42523,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "少年的父亲",
-            "en": "chiseled miner",
-            "ja": "少年の父親",
-            "fr": "père du garçon motivé",
-            "de": "altgedient[a] Minenarbeiter",
-            "ko": "소년의 아버지"
+            "zh-CN": "年迈的矿工",
+            "en": "elderly miner",
+            "ja": "年老いた労働者",
+            "fr": "vieux travailleur",
+            "de": "alt[a] Minenarbeiter",
+            "ko": "나이든 노동자"
           },
           "lines": {
             "zh-CN": "一般认为其起源是来自于诺弗兰特的原住民，也就是菁灵族的信仰，随着其他民族的迁入，这个信仰就逐渐传播开了。",
@@ -44440,12 +44353,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "天穹街的居民",
-            "en": "Firmament resident",
-            "ja": "蒼天街の住人",
-            "fr": "habitant d'Azurée",
-            "de": "Himmelsstadt-Bewohnerin",
-            "ko": "창천 거리 주민"
+            "zh-CN": "联合重建工程的现场监督",
+            "en": "Firmament foreman",
+            "ja": "共同作業の現場監督",
+            "fr": "responsable de l'ouvrage collectif",
+            "de": "Bauleiter",
+            "ko": "공동 작업 현장 감독"
           },
           "lines": {
             "zh-CN": "风筝猫是本应栖息在阿巴拉提亚云海的魔物。不过有传闻说某些学者认为更应该将它们划分为妖异……",
@@ -44458,12 +44371,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "天穹街的居民",
-            "en": "Firmament resident",
-            "ja": "蒼天街の住人",
-            "fr": "habitant d'Azurée",
-            "de": "Himmelsstadt-Bewohnerin",
-            "ko": "창천 거리 주민"
+            "zh-CN": "联合重建工程的现场监督",
+            "en": "Firmament foreman",
+            "ja": "共同作業の現場監督",
+            "fr": "responsable de l'ouvrage collectif",
+            "de": "Bauleiter",
+            "ko": "공동 작업 현장 감독"
           },
           "lines": {
             "zh-CN": "要是让这样的风筝猫在天穹街肆意繁殖的话，那后果可就严重了！",
@@ -45594,12 +45507,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "机器兵",
-            "en": "mechanical soldier",
-            "ja": "機械仕掛けの兵士",
-            "fr": "sentinelle mécanique",
-            "de": "mechanisch[a] Soldat",
-            "ko": "기계 병사"
+            "zh-CN": "勇猛的战士",
+            "en": "stalwart soldier",
+            "ja": "勇猛なる烈士",
+            "fr": "Intrépide vaillant",
+            "de": "tapfer[a] Soldat",
+            "ko": "용맹한 열사"
           },
           "lines": {
             "zh-CN": "谢谢你帮助了他。你真是一位既勇敢又勇猛的冒险者啊。就像是萨维奈传说中登场的阿迦玛一样。",
@@ -45612,12 +45525,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "机器兵",
-            "en": "mechanical soldier",
-            "ja": "機械仕掛けの兵士",
-            "fr": "sentinelle mécanique",
-            "de": "mechanisch[a] Soldat",
-            "ko": "기계 병사"
+            "zh-CN": "勇猛的战士",
+            "en": "stalwart soldier",
+            "ja": "勇猛なる烈士",
+            "fr": "Intrépide vaillant",
+            "de": "tapfer[a] Soldat",
+            "ko": "용맹한 열사"
           },
           "lines": {
             "zh-CN": "传说他曾是悌阳象族的一名苦行僧，就在人族来到这座岛引发了战争时，据说是他不分种族拯救了人们。",
@@ -46307,43 +46220,6 @@
       ]
     },
     {
-      "id": 69976,
-      "code": "AktKmf102_04440",
-      "kind": "msq",
-      "level": 88,
-      "zoneId": "zone-m5f2",
-      "xPct": 30.4,
-      "yPct": 70.51,
-      "names": {
-        "zh-CN": "契机与提案",
-        "en": "Outside Help",
-        "ja": "きっかけと提案",
-        "fr": "Les Héritiers contre-attaquent",
-        "de": "Verhandlungen für die Zukunft",
-        "ko": "계기와 제안"
-      },
-      "dialogues": [
-        {
-          "speaker": {
-            "zh-CN": "古·拉哈·提亚",
-            "en": "G'raha Tia",
-            "ja": "グ・ラハ・ティア",
-            "fr": "G'raha Tia",
-            "de": "G'raha Tia",
-            "ko": "그라하 티아"
-          },
-          "lines": {
-            "zh-CN": "在那种甚至都不清楚双方的历史是否在同一时间线的情况下，哲学家议会还是通过海德林的指引完成了方舟的建造。虽然性能不足，但这已经可以说是一种几近奇迹的伟业了不是吗？",
-            "en": "Even so, the completion of the Forum's preparations to escape to the moon aligning so closely with the advent of the Final Days is surely no coincidence...",
-            "ja": "ましてや、歴史が繋がるかどうかわからない状況じゃな……。哲学者議会の方舟が、性能不足であれほぼ完成してるのは、奇跡的な偉業なんじゃないか？",
-            "ko": "Even so, the completion of the Forum's preparations to escape to the moon aligning so closely with the advent of the Final Days is surely no coincidence...",
-            "fr": "Comme rien ne garantit que l'Histoire suive le cours qu'on lui prédit en voyageant entre les époques, c'est un vérrritable miracle que le Conseil soit sur le point d'achever son vaisseau maintenant!",
-            "de": "Dennoch kommt es mir unwahrscheinlich vor, dass der Beginn der Letzten Tage und die Fertigstellung des Rettungsschiffs rein zufällig so nahe beieinander liegen."
-          }
-        }
-      ]
-    },
-    {
       "id": 69977,
       "code": "AktKmf103_04441",
       "kind": "msq",
@@ -46450,61 +46326,6 @@
             "ko": "I know we won't be able to take every species with us. No doubt the Forum agonized over what was worth preserving...and what will be consigned to history. Hard choices, but make them we must if we're to survive.",
             "fr": "Quand je pense qu'on va devoir en laisser la majeure partie ici... Je comprends le dilemme auquel le Conseil est confronté, mais ça ne m'en déchire pas moins le cœur.",
             "de": "Deswegen schmerzt es auch so sehr, dass wir viele dieser wunderbaren Pflanzen zurücklassen werden müssen. Sie würden einfach nicht alle Platz finden, hoch oben auf dem Mond. Dem Rat fällt nun die Aufgabe zu, diese undankbare Entscheidung zu treffen... Was wird gerettet, was wird unwiederbringlich verloren gehen?"
-          }
-        }
-      ]
-    },
-    {
-      "id": 69985,
-      "code": "AktKmf111_04449",
-      "kind": "msq",
-      "level": 89,
-      "zoneId": "zone-k5f1",
-      "xPct": 30.13,
-      "yPct": 64.85,
-      "names": {
-        "zh-CN": "所有的孩子们",
-        "en": "Her Children, One and All",
-        "ja": "すべての子らよ",
-        "fr": "À tous mes enfants",
-        "de": "Der Wille des Planeten",
-        "ko": "모든 아이들에게"
-      },
-      "dialogues": [
-        {
-          "speaker": {
-            "zh-CN": "富尔什诺",
-            "en": "Fourchenault",
-            "ja": "フルシュノ",
-            "fr": "Fourchenault",
-            "de": "Fourchenault",
-            "ko": "푸르슈노"
-          },
-          "lines": {
-            "zh-CN": "自从哲学家议会决定执行大撤退计划，便开始在这里秘密建造新的星海观测设施。",
-            "en": "No sooner did the Forum decide that an exodus from the star would be necessary than it began work on this facility.",
-            "ja": "そして哲学者議会は、大撤収が決定したころから、秘密裏に新たな星海観測施設を造りはじめていた。",
-            "ko": "No sooner did the Forum decide that an exodus from the star would be necessary than it began work on this facility.",
-            "fr": "Plus récemment, lorsque le Conseil a entrepris le projet de Grand Exode, il a mis au point un nouvel instrument pour étendre ses recherches dans ce domaine.",
-            "de": "Wie ihr wisst, wird dieser aber nicht mehr aktiv genutzt. Der Bau eines neuen Observatoriums begann zu etwa der Zeit, als der Rat beschloss, nach Hydaelyns Prophezeiung zu handeln und sich auf den Großen Exodus vorzubereiten."
-          }
-        },
-        {
-          "speaker": {
-            "zh-CN": "富尔什诺",
-            "en": "Fourchenault",
-            "ja": "フルシュノ",
-            "fr": "Fourchenault",
-            "de": "Fourchenault",
-            "ko": "푸르슈노"
-          },
-          "lines": {
-            "zh-CN": "目的就是从更深的地方观测星球的中心，以求更加稳定地接收海德林逐渐变弱的声音……",
-            "en": "Our work culminated in a device that allowed us to peer deeper into the aetherial sea than ever before, in search of Hydaelyn's ever-fainter echoes...",
-            "ja": "次第に力が弱まっているハイデリンの声を、少しでも安定して拾えるよう、より深く、星の中心まで見通せるようにして……。",
-            "ko": "Our work culminated in a device that allowed us to peer deeper into the aetherial sea than ever before, in search of Hydaelyn's ever-fainter echoes...",
-            "fr": "Au fil du temps, l'énergie d'Hydaelyn s'amenuisait et sa voix faiblissait d'autant plus... Ce dispositif devait ainsi permettre de scruter les profondeurs de la mer des étoiles, afin de communiquer avec la volonté de la planète.",
-            "de": "Da sie selbst beständig schwächer wurde, war es notwendig, tiefer in das Gestirn vorzudringen als jemals zuvor. Nur so würden wir ihre Stimme weiterhin vernehmen können."
           }
         }
       ]
@@ -47187,6 +47008,79 @@
       ]
     },
     {
+      "id": 70138,
+      "code": "BanOmi002_04602",
+      "kind": "plus",
+      "level": 80,
+      "zoneId": "zone-u5f2",
+      "xPct": 64.84,
+      "yPct": 57.56,
+      "names": {
+        "zh-CN": "渴望所有的鱼",
+        "en": "Longing So for All the Fish",
+        "ja": "忘れられた大海の味",
+        "fr": "яÉmιni§c∈ηcε 0010 : mεRs  ∀bФηdαπt∈s",
+        "de": "Wohlschmeckende Wellen",
+        "ko": "잊힌 대양의 맛"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "N-7000",
+            "en": "N-7000",
+            "ja": "N-7000",
+            "fr": "N-7000",
+            "de": "N-7000",
+            "ko": "N-7000"
+          },
+          "lines": {
+            "zh-CN": "据数据分析显示再赋肉身的西南方向存在富含海洋矿物的矿脉。采集便可获得与亚伊太利斯海水盐同样的气味。",
+            "en": "<ping> Chemical match found. Salt mined from deposits at approximate coordinates “14, 17, 2” will produce a similar odor to the “sea salt” of your home star.",
+            "ja": "再受肉槽の南西に、海洋鉱物の鉱脈があります。採掘できる「」からは、アーテリスの海水塩と同様の香りが得られるでしょう。",
+            "ko": "<ping> Chemical match found. Salt mined from deposits at approximate coordinates “14, 17, 2” will produce a similar odor to the “sea salt” of your home star.",
+            "fr": "Au sud-ouest du vague de la Chair, je détecte une veine de minerai océanique. Vous pourrez en extraire , qui nous permettront d'obtenir le goût recherché. Pshhh...",
+            "de": "Suchergebnis >> Südwestlich eines Ortes, den die Ea „Sehnsucht des Fleisches“ nennen, wurde ein Vorkommen an Sternenmeersalz entdeckt. Dieses Salz ist in urzeitlichen Meeren entstanden und sondert im gemahlenen Zustand einen für organische Lebensformen wahrnehmbaren Meeresgeruch ab."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "N-7000",
+            "en": "N-7000",
+            "ja": "N-7000",
+            "fr": "N-7000",
+            "de": "N-7000",
+            "ko": "N-7000"
+          },
+          "lines": {
+            "zh-CN": "据数据分析显示再赋肉身西北方向生长着源自龙星营养丰富的豆类。采集便可获得龙鳞中也含有的丰富氨基酸，由此可以合成类似海洋的气味。",
+            "en": "<ping> Chemical match found. Constituent amino acids of the legumes located at approximate coordinates “13, 14, 2” will be useful in simulating the smell of your oceans. Similar amino acids are present in dragon scales─however, these are not so easily digested.",
+            "ja": "再受肉槽の北西に、竜星由来の栄養豊富な豆類が確認できます。採集できる「」には、竜族の鱗にも含まれるような、豊富なアミノ酸が含まれ、海に似た香りを合成できるでしょう。",
+            "ko": "<ping> Chemical match found. Constituent amino acids of the legumes located at approximate coordinates “13, 14, 2” will be useful in simulating the smell of your oceans. Similar amino acids are present in dragon scales─however, these are not so easily digested.",
+            "fr": "Au nord-ouest du vague de la Chair, je détecte des pousses de légumes secs originaires de la planète des dragons. Vous pourrez y cueillir , riches en acides aminés, qui nous permettront d'obtenir un parfum d'air marin. Pshhh...",
+            "de": "Suchergebnis >> Nordwestlich eines Ortes, den die Ea „Sehnsucht des Fleisches“ nennen, wurde ein Vorkommen an Drachenblickbohnen entdeckt. Diese Hülsenfrüchte erhielten ihren Namen, weil sie ähnlich reich an Aminosäuren wie Drachenschuppen sind. Bei Zufuhr von Hitze setzen sie ein meeresähnliches Aroma frei."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "N-7000",
+            "en": "N-7000",
+            "ja": "N-7000",
+            "fr": "N-7000",
+            "de": "N-7000",
+            "ko": "N-7000"
+          },
+          "lines": {
+            "zh-CN": "据数据分析显示逡巡泉栖息着仍然处于原生态的水栖生命体。散发的独特芳香与海洋的气味十分相似。",
+            "en": "<ping> Convenient chemical matches found among the life-forms present in the wellspring of regret. This unit assumes your olfactory senses are sufficient to discern which ones.",
+            "ja": "逡巡の泉に、原生地の生態のまま暮らす水棲生命体がいます。報告されている「」の独特の芳香は、それこそが海の香りとされるものの可能性があります。",
+            "ko": "<ping> Convenient chemical matches found among the life-forms present in the wellspring of regret. This unit assumes your olfactory senses are sufficient to discern which ones.",
+            "fr": "Dans la source des Velléitaires, je détecte plusieurs formes de vie aquatiques vivant dans des conditions identiques à leur planète d'origine. Pêchez-y , dont la chair nous permettra d'obtenir un goût authentique.",
+            "de": "Suchergebnis >> Am Quell der Reue wurde das Vorkommen einer urzeitlichen Fischart entdeckt. Aufzeichnungen zufolge entwickeln sogenannte Sternheringe bei korrekter Zubereitung ein Aroma, welches dem Geruch von Meeresluft entspricht."
+          }
+        }
+      ]
+    },
+    {
       "id": 70151,
       "code": "BanOmi109_04615",
       "kind": "side",
@@ -47534,38 +47428,56 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "Book04753C",
-            "en": "Book04753C",
-            "ja": "Book04753C",
-            "ko": "Book04753C",
-            "fr": "Book04753C",
-            "de": "Book04753C"
+            "zh-CN": "阿尔菲诺",
+            "en": "Alphinaud",
+            "ja": "アルフィノ",
+            "fr": "Alphinaud",
+            "de": "Alphinaud",
+            "ko": "알피노"
           },
           "lines": {
-            "zh-CN": "(-«行星海德林地政学概论»-)另一方面，在图拉尔大陆上虽然各地的众多部族不断地与近邻势力重复着大大小小的纷争，但长期以来并没有呈现出南北统一的趋势。",
-            "en": "(-Lines in the Sand: The Geopolitics of Hydaelyn-)Meanwhile, although the disparate tribes of Tural waged war with one another for generations, stymied by the climate, none could make any great headway north or south.",
-            "ja": "(-『惑星ハイデリン地政学概論』-)一方、トラル大陸では各地の諸部族が、近隣の勢力と小競り合いを繰り返しはしたが、南北を統一する動きは、長らく実現してこなかったようだ。",
-            "ko": "(-Lines in the Sand: The Geopolitics of Hydaelyn-)Meanwhile, although the disparate tribes of Tural waged war with one another for generations, stymied by the climate, none could make any great headway north or south.",
-            "fr": "(-Traité de géopolitique d'Hydaelyn-)Au Tural, en revanche, réaliser une telle manœuvre fut plus difficile. S'il y a bien eu des guerres de pouvoir entre tribus voisines, il a longtemps été impossible pour chaque clan de mener campagne contre les peuplades plus éloignées, notamment à cause des variations climatiques susmentionnées.",
-            "de": "(-Einführung in die Geopolitik Hydaelyns-)Blickt man jedoch nach Tural, so fanden zwischen benachbarten Völkern zwar regelmäßig kleinere territoriale Auseinandersetzungen statt, aber Anstrengungen für eine langfristige Vereinigung von Nord und Süd wurden lange Zeit nicht realisiert."
+            "zh-CN": "他们和拉札罕缔结通商条约后，算是起了一个好的开头，接下来应该会与更多的国家产生联系。其中也包含原来的行省。",
+            "en": "Having forged a new trade agreement with Radz-at-Han, they will next look to foster relations with other nations. This includes former imperial provinces.",
+            "ja": "ラザハンとの通商条約が交わされたことを皮切りに、彼らはいくつもの国と関わりあっていくことになるだろう。その中には、元属州も含まれる。",
+            "ko": "Having forged a new trade agreement with Radz-at-Han, they will next look to foster relations with other nations. This includes former imperial provinces.",
+            "fr": "Maintenant que l'accord commercial avec Radz-at-Han vient d'être signé, ils seront amenés à échanger avec d'autres nations, y compris leurs anciennes provinces annexées... Sans compter qu'ils devront nouer des relations avec diverses peuplades aux régimes politiques différents du leur.",
+            "de": "Jetzt, da das Handelsabkommen mit Radz-at-Han ins Rollen kommt, wird Garlemald sicher auch mit anderen Ländern Verhandlungen eingehen wollen. Das schließt selbstverständlich auch ehemalige Provinzen mit ein."
           }
         },
         {
           "speaker": {
-            "zh-CN": "Book04753C",
-            "en": "Book04753C",
-            "ja": "Book04753C",
-            "ko": "Book04753C",
-            "fr": "Book04753C",
-            "de": "Book04753C"
+            "zh-CN": "阿尔菲诺",
+            "en": "Alphinaud",
+            "ja": "アルフィノ",
+            "fr": "Alphinaud",
+            "de": "Alphinaud",
+            "ko": "알피노"
           },
           "lines": {
-            "zh-CN": "(-«行星海德林地政学概论»-)极地之民的人虽然抗寒，但却无法穿越灼热的荒野。温带之民的人虽然人口繁盛，但却输在了密林的战斗中。南北的气候差异阻挡了他们扩张自己的势力。",
-            "en": "(-Lines in the Sand: The Geopolitics of Hydaelyn-)Tribes hailing from frozen lands withered beneath the desert sun, while those that thrived in open plains could not pierce dense jungle. Such was the way of it─until the leader of the Mamool Ja succeeded in bringing the continent under one banner.",
-            "ja": "(-『惑星ハイデリン地政学概論』-)極地の民は寒さに強くとも、灼熱の荒野を越えられず、温帯の民は人口を増やしても、密林の戦いで敗れ去る。南北の気候差が勢力拡大を阻んできたのだ。",
-            "ko": "(-Lines in the Sand: The Geopolitics of Hydaelyn-)Tribes hailing from frozen lands withered beneath the desert sun, while those that thrived in open plains could not pierce dense jungle. Such was the way of it─until the leader of the Mamool Ja succeeded in bringing the continent under one banner.",
-            "fr": "(-Traité de géopolitique d'Hydaelyn-)En effet, les clans des régions froides, habitués aux basses températures, étaient incapables de franchir les brûlantes étendues désertiques ; ceux des zones tempérées, bien que plus nombreux, étaient généralement inaptes aux affrontements en jungle profonde et donc contraints de battre en retraite. Ainsi, le continent fut préservé d'une domination totale durant des siècles, du fait de ses disparités territoriales.",
-            "de": "(-Einführung in die Geopolitik Hydaelyns-)Sind die nördlichen Bewohner zwar die Kälte gewohnt, so war es ihnen praktisch unmöglich, die glühend heiße Steppe zu durchqueren. Und mögen die Völker der gemäßigten Zone auch zahlenmäßig überlegen sein, würden sie beim Kampf im Dschungel kläglich scheitern. Die klimatischen Unterschiede zwischen Nord und Süd schränkten das Einflussgebiet jedes Volkes stark ein."
+            "zh-CN": "于是我们就来大书院这里翻翻历史书，看有没有能够让种族、主义、主张各不相同的国家和平相处的参考例。",
+            "en": "In view of this, we hope to find hints in history on how neighbors of differing races and ideologies might engage with one another.",
+            "ja": "それで、種族や主義主張が異なる国家との付き合い方について、なにか参考になる実例がないか、歴史書を紐解こうと思ったんだ。",
+            "ko": "In view of this, we hope to find hints in history on how neighbors of differing races and ideologies might engage with one another.",
+            "fr": "Ce ne sera pas chose facile, et je tiens à ce que tout se passe pour le mieux. Voilà pourquoi nous espérions trouver dans les ouvrages entreposés au Noumène des antécédents d'échanges entre nations étrangères au cours de l'Histoire et nous en inspirer.",
+            "de": "Daher dachte ich, es wäre möglicherweise hilfreich, nach historischen Beispielen zu suchen, wie Verhandlungen zwischen Völkern mit unterschiedlichen Werten und Ansichten am besten zu bewerkstelligen sind."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "阿尔菲诺",
+            "en": "Alphinaud",
+            "ja": "アルフィノ",
+            "fr": "Alphinaud",
+            "de": "Alphinaud",
+            "ko": "알피노"
+          },
+          "lines": {
+            "zh-CN": "图莱尤拉联合王国……管理着多种族定居的图拉尔大陆的国家吗。听起来很有意思啊。",
+            "en": "A nation composed of the disparate peoples of Tural...",
+            "ja": "多くの種族が住まうトラル大陸を統べる、トライヨラ連王国か。……それは興味深いね。",
+            "ko": "A nation composed of the disparate peoples of Tural...",
+            "fr": "Le royaume fédéré du Tuliyollal... Ainsi, les nombreuses tribus du continent de Tural seraient unies sous une même bannière ? Mais c'est absolument fascinant, dites-moi...",
+            "de": "Hm, der Kontinent Tural wird also von einem vereinigten Königreich regiert, und doch leben auf ihm gänzlich verschiedene Völker... Äußerst faszinierend."
           }
         }
       ]
@@ -51192,6 +51104,79 @@
       ]
     },
     {
+      "id": 70950,
+      "code": "KinGwz204_05414",
+      "kind": "side",
+      "level": 10,
+      "zoneId": "phaenna",
+      "xPct": 67.12,
+      "yPct": 28.59,
+      "names": {
+        "zh-CN": "项目经理的存在意义",
+        "en": "A Manager's Delegation",
+        "ja": "プロジェクトマネージャーの意義あるお仕事",
+        "fr": "L'implication de la gestionnaire",
+        "de": "Hoher Besuch auf Phaenna",
+        "ko": "프로젝트 매니저의 값진 일 처리"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "雅·阿德布",
+            "en": "Y'adebh",
+            "ja": "ヤ・アデブ",
+            "fr": "Y'adebh",
+            "de": "Y'adebh",
+            "ko": "야아데브"
+          },
+          "lines": {
+            "zh-CN": "基地中央设置了用于维持环境稳定的重要设施，周围还配备了其他用途的设施和居住区。船只停泊处和重型机械仓库都是配合此地的地形建设的……",
+            "en": "Key facilities at the center, encircled by residential and other, less vital structures...",
+            "ja": "基地中央に環境安定用の重要施設を設置し、その周縁に他用途の施設や居住区を配しているな。船の発着所や重機の格納庫は、地形に合わせた配置だが……。",
+            "ko": "Key facilities at the center, encircled by residential and other, less vital structures...",
+            "fr": "Je vois que le centre de la station dispose des infrastructures essentielles pour rrréguler l'environnement, et que des habitations et autres installations diverses ont été aménagées tout autour. Le cosmoport et le hangar, eux, ont été bâtis en adéquation avec le relief du sol...",
+            "de": "Im Zentrum der Basis wurden wichtige Einrichtungen zur Umgebungsstabilisierung platziert und außenherum wurden anschließend kreisförmig die übrigen Stationen sowie Wohngebiete errichtet. Darüber hinaus wurden die Anlegestelle des Raumschiffs sowie der Hangar für schwere Maschinerie an die lokale Topographie angepasst..."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "雅·阿德布",
+            "en": "Y'adebh",
+            "ja": "ヤ・アデブ",
+            "fr": "Y'adebh",
+            "de": "Y'adebh",
+            "ko": "야아데브"
+          },
+          "lines": {
+            "zh-CN": "原来如此，基本上沿袭了方舟计划中星外据点的设计。也能看出针对这颗行星的特征做出了相应的调整。",
+            "en": "Whilst the hangar position has been suitably adapted to Phaenna's geography, the layout bears a close resemblance to that of our original designs for a post-exodus colony.",
+            "ja": "なるほど、基本的には方舟計画における、星外拠点の設計予定だったものが踏襲されているようだな。そして、この惑星に合わせてうまく応用もされていると見える。",
+            "ko": "Whilst the hangar position has been suitably adapted to Phaenna's geography, the layout bears a close resemblance to that of our original designs for a post-exodus colony.",
+            "fr": "Intéressant. Les organisateurs de cette entreprise ont donc fondamentalement repris les plans que nous avions prévus pour la construction d'une base surrr de nouvelles planètes. Et ils les ont habilement adaptés à Phaenna.",
+            "de": "Hm, die ursprünglichen Pläne der Arche wurden also größtenteils unverändert übernommen. Und mit ein paar wenigen Anpassungen ließen sie sich wohl problemlos auf diesem Planeten umsetzen."
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "雅·阿德布",
+            "en": "Y'adebh",
+            "ja": "ヤ・アデブ",
+            "fr": "Y'adebh",
+            "de": "Y'adebh",
+            "ko": "야아데브"
+          },
+          "lines": {
+            "zh-CN": "与之前看过的资料相比在规模上缩小了很多……所以这里原本是打算让亚伊太利斯难民居住的生活区域吗？",
+            "en": "Indeed, scale notwithstanding, 'tis the very picture of the shelter we once envisioned for refugees of the Final Days, with comforts echoing those found in the cities of Etheirys.",
+            "ja": "以前確認した資料から大きく規模縮小されているとすれば……アーテリスの避難民を住まわせる予定だった生活区画か。",
+            "ko": "Indeed, scale notwithstanding, 'tis the very picture of the shelter we once envisioned for refugees of the Final Days, with comforts echoing those found in the cities of Etheirys.",
+            "fr": "Si l'on considèrrre que cette station est une version très réduite de celle que nous avions établie dans les documents que j'ai pu consulter... ceci correspondrait au quartier d'habitation où les rescapés d'Ætherys devaient résider.",
+            "de": "Die Dimensionen mögen zwar kleiner sein, aber es handelt sich hier eindeutig um die Pläne, die ich einst einsehen konnte... Mit anderen Worten haben wir hier eine Miniaturversion des Wohnsektors vor uns, der als Lebensraum für die Flüchtlinge von Ætheris vorgesehen war."
+          }
+        }
+      ]
+    },
+    {
       "id": 70964,
       "code": "KinGmj103_05428",
       "kind": "msq",
@@ -51627,6 +51612,61 @@
             "ko": "You heard the theory that this star could be the Voyagers' homeland. Well, having seen its sophistication for myself, I may well have to subscribe.",
             "fr": "D'un point de vue anthropologique, ce niveau de raffinement semble indiquer qu'Auxesia pourrait bien être la planète d'origine des pionniers.",
             "de": "Zudem zeugen sie von einer gewissen Eleganz und Ästhetik, ganz entgegen der schlichten Praktikabilität, die uns auf Oizys untergekommen ist. Wenn Oizys also nur eine Art Kolonie war, dann können wir daraus schließen, dass es sich bei Auxesia um den Heimatplaneten der Gegangenen handeln muss."
+          }
+        }
+      ]
+    },
+    {
+      "id": 71025,
+      "code": "KinGwz404_05489",
+      "kind": "side",
+      "level": 10,
+      "zoneId": "auxesia",
+      "xPct": 64.81,
+      "yPct": 65.98,
+      "names": {
+        "zh-CN": "深宇宙探查学的实地研习II",
+        "en": "Another Interstellar Field Trip",
+        "ja": "深宇宙探査学のフィールドスタディII",
+        "fr": "Une deuxième visite très académique",
+        "de": "Feldstudien mit noch mehr Freunden",
+        "ko": "심우주탐사학 현장 조사 2"
+      },
+      "dialogues": [
+        {
+          "speaker": {
+            "zh-CN": "雏芥子",
+            "en": "Hinageshi",
+            "ja": "ヒナゲシ",
+            "fr": "Hinageshi",
+            "de": "Hinageshi",
+            "ko": "히나게시"
+          },
+          "lines": {
+            "zh-CN": "我们刚刚参观的那些遗迹，应该只是这颗星球历史的沧海一粟。就像我们研究的亚伊太利斯的多样文化一样，我相信沉睡在这颗星球的文明，一定也有各种超乎想象的文化！",
+            "en": "Doubtless these ruins are but a fraction of the star's history. From what we've seen on Etheirys, countless more civilizations could be buried underneath!",
+            "ja": "今見えている遺構も、星ひとつの歴史のほんの一部のはず。私たちがアーテリスで行っている多様な文化の研究を思えば、この星に眠っている文明は、とてつもないんだろうなって！",
+            "ko": "Doubtless these ruins are but a fraction of the star's history. From what we've seen on Etheirys, countless more civilizations could be buried underneath!",
+            "fr": "Reste que je suis persuadée que les vestiges autour ne sont que la partie émergée de l'iceberg. J'ai étudié assez de cultures différentes sur Ætherys pour deviner que les Nagylvi possèdent une histoire hors du commun!",
+            "de": "Aber wenn ich aus kulturwissenschaftlicher Sicht eins sagen darf: Die Ruinen, die auf dem Planeten entdeckt wurden, sind aller Wahrscheinlichkeit nach nur ein klitzekleiner Teil der Gesamtgeschichte des Planeten. Die Zivilisation, die hier schlummert, muss wirklich Wahnsinn gewesen sein!"
+          }
+        },
+        {
+          "speaker": {
+            "zh-CN": "雏芥子",
+            "en": "Hinageshi",
+            "ja": "ヒナゲシ",
+            "fr": "Hinageshi",
+            "de": "Hinageshi",
+            "ko": "히나게시"
+          },
+          "lines": {
+            "zh-CN": "这样一想，我就觉得自己浑身是劲，想回到亚伊太利斯重新把我们的研究再深入一下呢！嘿嘿，看到我这么有干劲，断金教授也会吃惊吧！",
+            "en": "Suffice to say I shall return to my research refreshed and renewed─so much so, poor Professor Tankin may not even recognize me!",
+            "ja": "なんだか、アーテリスに戻ってからの自分たちの研究も、気持ちを一新して励めるような気がしますよ～！やる気満々のヒナゲシで帰って、タンキン教授を驚かせなきゃ！",
+            "ko": "Suffice to say I shall return to my research refreshed and renewed─so much so, poor Professor Tankin may not even recognize me!",
+            "fr": "Une telle découverte, forcément, ça galvanise! Je vais rentrer à l'académie, et me donner à fond dans mes propres recherches... Le professeur Tankin ne va pas en revenir!",
+            "de": "Bei dem Gedanken bekommt man selbst richtig Lust, Großes zu bewirken! Professor Tankin wird mich gar nicht wiedererkennen!"
           }
         }
       ]

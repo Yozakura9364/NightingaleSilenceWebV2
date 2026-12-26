@@ -240,7 +240,7 @@ export function getQuestsForNode(node: GazetteerPlaceNode): GazetteerQuestEntry[
 
 export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
   return gazetteerDataset.nodes.filter(
-    (n) => n.tier !== 'world' && n.peoples.includes(peopleId)
+    (n) => n.tier !== 'world' && !n.jumpNodeId && n.peoples.includes(peopleId)
   )
 }
 
@@ -312,14 +312,16 @@ export function searchGazetteer(rawQuery: string): GazetteerSearchResults {
   const term = rawQuery.trim().toLowerCase()
   if (!term) {
     return {
-      places: gazetteerDataset.nodes.filter((n) => n.tier !== 'locality'),
+      places: gazetteerDataset.nodes.filter((n) => n.tier !== 'locality' && !n.jumpNodeId),
       peoples: gazetteerDataset.peoples,
       quests: gazetteerDataset.quests
     }
   }
 
-  const places = gazetteerDataset.nodes.filter((n) =>
-    Object.values(n.names).some((v) => v.toLowerCase().includes(term))
+  const places = gazetteerDataset.nodes.filter(
+    (n) =>
+      !n.jumpNodeId &&
+      Object.values(n.names).some((v) => v.toLowerCase().includes(term))
   )
   const peoples = gazetteerDataset.peoples.filter((p) =>
     Object.values(p.names).some((v) => v.toLowerCase().includes(term))

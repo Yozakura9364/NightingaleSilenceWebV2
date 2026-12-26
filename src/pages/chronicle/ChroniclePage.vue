@@ -150,7 +150,7 @@ import ChronicleIndexModal from './components/ChronicleIndexModal.vue'
 import ChronicleManuscriptDrawer from './components/ChronicleManuscriptDrawer.vue'
 import ChronicleMapStage from './components/ChronicleMapStage.vue'
 
-const DEFAULT_ROOT_ID = 'three-continents'
+const DEFAULT_ROOT_ID = 'hydaelyn'
 
 const route = useRoute()
 const router = useRouter()
@@ -253,6 +253,7 @@ function onLocaleChange(event: Event) {
 
 function resolveNodeFromLegacyMapParam(mapParam: string): string | null {
   if (!mapParam) return null
+  if (mapParam === 'hydaelyn-three-continents') return 'three-continents'
   if (getNodeById(mapParam)) return mapParam
   if (mapParam === 'world01') return 'three-continents'
   if (mapParam === 'world04') return 'hydaelyn'
