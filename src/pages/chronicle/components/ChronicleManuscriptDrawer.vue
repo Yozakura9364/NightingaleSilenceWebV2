@@ -438,20 +438,29 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .ff14-codex__title {
   margin: 0;
-  color: #241407;
+  color: #221206;
   font-family:
-    'Palatino Linotype', 'Book Antiqua', Georgia, 'Source Han Serif SC',
-    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
-  font-size: 23px;
-  font-weight: 700;
+    'NS Codex Serif Heavy', 'Palatino Linotype', 'Book Antiqua', Georgia,
+    'Source Han Serif SC Heavy', 'Source Han Serif SC Bold', 'Noto Serif SC Black',
+    'NotoSerifSC-Heavy', 'Noto Serif SC Bold', 'NotoSerifSC-Bold',
+    'Source Han Serif SC', 'Noto Serif CJK SC', 'Noto Serif SC',
+    'STZhongsong', 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 23.5px;
+  font-weight: 900;
+  font-variation-settings: 'wght' 900;
+  -webkit-text-stroke: 0.45px #221206;
+  paint-order: stroke fill;
   line-height: 1.3;
   letter-spacing: 0.05em;
-  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.48);
+  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.52);
 }
 
 :global(:root:lang(ja)) .ff14-codex__title {
   font-family:
-    'Palatino Linotype', Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
+    'NS Codex Serif Heavy', 'Palatino Linotype', Georgia,
+    'Source Han Serif JP Heavy', 'Noto Serif JP Black', 'NotoSerifJP-Heavy',
+    'Source Han Serif JP', 'Noto Serif CJK JP', 'Noto Serif JP',
+    'Yu Mincho Demibold', 'Yu Mincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
 }
 
 :global(:root:lang(ko)) .ff14-codex__title {
@@ -786,5 +795,21 @@ function toggleQuest(quest: GazetteerQuestEntry) {
     inset: 3.8% 10.8% 13.2% 5.6%;
     padding: 6px 10px 14px 12px;
   }
+}
+</style>
+
+<style>
+@font-face {
+  font-family: 'NS Codex Serif Heavy';
+  src:
+    local('Source Han Serif SC Heavy'),
+    local('Noto Serif SC Black'),
+    local('NotoSerifSC-Heavy'),
+    local('Source Han Serif SC Bold'),
+    local('Noto Serif SC Bold'),
+    local('NotoSerifSC-Bold'),
+    local('STZhongsong');
+  font-weight: 100 900;
+  font-style: normal;
 }
 </style>
