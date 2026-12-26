@@ -9,7 +9,12 @@
       <!-- AreaMap 窗口顶栏：标题 + 层级路径 + 世界图卷切页 + 放大镜检索 + 语言 + 原生 [✕] 关闭回桌面 -->
       <header class="ff14-mapwin__bar">
         <div class="ff14-mapwin__titlegroup">
-          <strong class="ff14-mapwin__brand">{{ t(chronicleTextKeys.title) }}</strong>
+          <RouterLink
+            to="/"
+            class="ff14-mapwin__brand"
+          >
+            {{ t(chronicleTextKeys.title) }}
+          </RouterLink>
 
           <nav class="ff14-mapwin__crumbs" :aria-label="t(chronicleTextKeys.title)">
             <template v-for="(crumb, idx) in ancestors" :key="crumb.id">
@@ -407,12 +412,20 @@ watch(activeNodeId, (nextId) => {
 }
 
 .ff14-mapwin__brand {
+  border-radius: 3px;
   color: #f3dfb7;
   font-family: var(--ns-font-ui);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.06em;
+  text-decoration: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.ff14-mapwin__brand:hover {
+  color: #fff3d6;
 }
 
 .ff14-mapwin__crumbs {
