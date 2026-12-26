@@ -23,12 +23,12 @@
           </div>
 
           <button
-            v-if="loadingImageUrl"
             type="button"
             class="ff14-codex__artbtn"
-            :title="t(chronicleTextKeys.viewArtwork)"
+            :disabled="!loadingImageUrl"
+            :title="loadingImageUrl ? t(chronicleTextKeys.viewArtwork) : undefined"
             :aria-label="t(chronicleTextKeys.viewArtwork)"
-            @click="emit('openArtwork')"
+            @click="loadingImageUrl && emit('openArtwork')"
           >
             <img
               :src="uiUrl('ui/btn-codex-painting.png')"
@@ -534,10 +534,6 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   gap: 10px;
 }
 
-.ff14-codex__toprow:not(:has(.ff14-codex__artbtn)) {
-  padding-right: 26px;
-}
-
 .ff14-codex__titleline {
   display: flex;
   align-items: center;
@@ -560,7 +556,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   place-items: center;
   cursor: pointer;
   filter: drop-shadow(0 2px 3px rgba(34, 18, 6, 0.45));
-  transition: transform 0.14s ease, filter 0.14s ease;
+  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
 }
 
 .ff14-codex__artbtn img {
@@ -570,13 +566,19 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   object-fit: contain;
 }
 
-.ff14-codex__artbtn:hover {
+.ff14-codex__artbtn:hover:not(:disabled) {
   transform: translateY(-1px) scale(1.04);
   filter: brightness(1.08) drop-shadow(0 3px 5px rgba(34, 18, 6, 0.58));
 }
 
-.ff14-codex__artbtn:active {
+.ff14-codex__artbtn:active:not(:disabled) {
   transform: translateY(0.5px) scale(0.97);
+}
+
+.ff14-codex__artbtn:disabled {
+  opacity: 0.48;
+  filter: grayscale(1) contrast(0.9) drop-shadow(0 1px 2px rgba(34, 18, 6, 0.22));
+  cursor: default;
 }
 
 .ff14-codex__crest {
