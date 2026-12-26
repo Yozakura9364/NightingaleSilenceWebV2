@@ -1106,8 +1106,30 @@ def main() -> None:
         shard_file.write_text(
             json.dumps(shard_payload, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
+            newline="\n",
         )
         shard_sizes.append(f"{loc}={shard_file.stat().st_size / 1024:.1f}KB")
+
+    has_lore_ids = (
+        {nid for nid, paras in node_overviews.items() if paras}
+        | {nid for nid, ids in node_item_ids.items() if ids}
+        | {nid for nid, ids in node_chronology_ids.items() if ids}
+    )
+    lore_flag_changed = False
+    for nd in nodes:
+        should_have = nd["id"] in has_lore_ids
+        if should_have and not nd.get("hasLore"):
+            nd["hasLore"] = True
+            lore_flag_changed = True
+        elif not should_have and "hasLore" in nd:
+            nd.pop("hasLore", None)
+            lore_flag_changed = True
+    if lore_flag_changed:
+        gaz_path.write_text(
+            json.dumps(gaz, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
 
     non_loc = [n for n in nodes if n["tier"] != "locality"]
     non_loc_cov = sum(1 for n in non_loc if n["id"] in node_overviews)

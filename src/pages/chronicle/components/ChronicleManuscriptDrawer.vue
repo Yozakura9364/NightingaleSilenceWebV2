@@ -69,19 +69,14 @@
         </button>
       </section>
 
-      <!-- 3. 风物手稿正文（无「地理」「气候」说明书填表框；未撰写时仅留一行克制占位） -->
-      <section class="ff14-codex__lore">
-        <template v-if="authoredParagraphs.length > 0">
-          <p
-            v-for="(para, idx) in authoredParagraphs"
-            :key="`${activeNode.id}-p-${idx}`"
-            class="ff14-codex__prose"
-          >
-            {{ para }}
-          </p>
-        </template>
-        <p v-else class="ff14-codex__prose ff14-codex__prose--pending">
-          {{ placeholderText }}
+      <!-- 3. 风物手稿正文（无首段总述时不展示「占位用，待编辑」，仅留标题或紧接下方已有词条/任务） -->
+      <section v-if="authoredParagraphs.length > 0" class="ff14-codex__lore">
+        <p
+          v-for="(para, idx) in authoredParagraphs"
+          :key="`${activeNode.id}-p-${idx}`"
+          class="ff14-codex__prose"
+        >
+          {{ para }}
         </p>
       </section>
 
@@ -277,9 +272,9 @@ import { computed, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
-  getChildNodes,
   getChronicleAssetUrl,
   getCrestUrlForNode,
+  getInteractiveChildNodes,
   getLoadingImageUrlForNode,
   getNodeById,
   getPeoplesForNode,
@@ -358,11 +353,10 @@ watch(
 
 const crestUrl = computed(() => getCrestUrlForNode(props.activeNode.id))
 const loadingImageUrl = computed(() => getLoadingImageUrlForNode(props.activeNode))
-const childNodes = computed(() => getChildNodes(props.activeNode.id))
+const childNodes = computed(() => getInteractiveChildNodes(props.activeNode.id))
 const peoples = computed(() => getPeoplesForNode(props.activeNode))
 const quests = computed(() => getQuestsForNode(props.activeNode))
 
-const placeholderText = computed(() => t(chronicleTextKeys.pendingNote))
 const authoredParagraphs = computed(() =>
   getNodeOverviewParagraphs(props.activeNode.id, locale.value)
 )
@@ -681,11 +675,6 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   font-size: 13px;
   line-height: 1.78;
   white-space: pre-line;
-}
-
-.ff14-codex__prose--pending {
-  color: rgba(86, 58, 28, 0.72);
-  font-size: 12.5px;
 }
 
 /* 原生藤蔓小节分割线 */

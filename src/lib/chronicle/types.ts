@@ -72,6 +72,7 @@ export interface GazetteerPlaceNode {
   names: LocalizedText
   peoples: string[]
   questIds: number[]
+  hasLore?: boolean
   loadingImage?: string
   mapLinks?: GazetteerMapExitLink[]
 }

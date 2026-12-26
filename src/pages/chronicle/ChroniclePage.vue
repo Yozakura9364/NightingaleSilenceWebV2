@@ -177,7 +177,8 @@ import {
   getPinsForActiveNode,
   getRootNodes,
   getRootOfNode,
-  pickLocalized
+  pickLocalized,
+  resolveInteractiveNodeId
 } from '@/lib/chronicle/catalog'
 import { ensureGazetteerLoreLoaded } from '@/lib/chronicle/lore'
 import type { GazetteerQuestEntry } from '@/lib/chronicle/types'
@@ -233,9 +234,10 @@ const activeLoadingImageUrl = computed(() =>
 )
 
 function selectNode(nodeId: string) {
-  if (!getNodeById(nodeId)) return
+  const resolved = resolveInteractiveNodeId(nodeId)
+  if (!resolved) return
   focusedQuestId.value = null
-  activeNodeId.value = nodeId
+  activeNodeId.value = resolved
 }
 
 function openGeneralIndex() {
@@ -309,12 +311,13 @@ function onWorldSelectChange(event: Event) {
 function resolveNodeFromLegacyMapParam(mapParam: string): string | null {
   if (!mapParam) return null
   if (mapParam === 'hydaelyn-three-continents') return 'three-continents'
-  if (getNodeById(mapParam)) return mapParam
+  const direct = resolveInteractiveNodeId(mapParam)
+  if (direct) return direct
   if (mapParam === 'world01') return 'three-continents'
   if (mapParam === 'world04') return 'hydaelyn'
   if (mapParam === 'world02' || mapParam === 'region10') return 'first-world'
   const matched = gazetteerDataset.nodes.find((n) => n.mapId === mapParam)
-  return matched ? matched.id : null
+  return matched ? resolveInteractiveNodeId(matched.id) : null
 }
 
 let syncingFromRoute = false
@@ -323,9 +326,13 @@ function applyRouteQuery() {
   syncingFromRoute = true
   try {
     const qNode = typeof route.query.node === 'string' ? route.query.node : ''
-    if (qNode && getNodeById(qNode)) {
-      if (activeNodeId.value !== qNode) {
-        activeNodeId.value = qNode
+    const resolvedNode = qNode ? resolveInteractiveNodeId(qNode) : null
+    if (resolvedNode) {
+      if (activeNodeId.value !== resolvedNode) {
+        activeNodeId.value = resolvedNode
+      }
+      if (resolvedNode !== qNode) {
+        void router.replace({ query: { node: resolvedNode } })
       }
       return
     }

@@ -119,6 +119,47 @@ export function getChildNodes(parentId: string): GazetteerPlaceNode[] {
   return childrenByParentId.get(parentId) ?? []
 }
 
+function hasCustomNoteForNode(nodeId: string): boolean {
+  const entry = customNotes.entries?.[nodeId]
+  if (!entry) return false
+  const fields: (keyof GazetteerCustomNote)[] = ['geography', 'climate', 'customs']
+  return fields.some((field) => {
+    const raw = entry[field]
+    if (!raw) return false
+    if (typeof raw === 'string') return raw.trim().length > 0
+    return Object.values(raw).some((val) => Boolean(val && val.trim().length > 0))
+  })
+}
+
+export function isNodeInteractive(node: GazetteerPlaceNode): boolean {
+  const target =
+    node.jumpNodeId && nodeById.get(node.jumpNodeId)
+      ? nodeById.get(node.jumpNodeId)!
+      : node
+  if (target.tier !== 'locality') return true
+  if (target.hasLore || target.questIds.length > 0) return true
+  if ((childrenByParentId.get(target.id)?.length ?? 0) > 0) return true
+  return hasCustomNoteForNode(target.id)
+}
+
+export function resolveInteractiveNodeId(nodeId: string): string | null {
+  let current = nodeById.get(nodeId)
+  if (!current) return null
+  if (current.jumpNodeId && nodeById.get(current.jumpNodeId)) {
+    current = nodeById.get(current.jumpNodeId)!
+  }
+  const visited = new Set<string>()
+  while (current && !visited.has(current.id) && !isNodeInteractive(current)) {
+    visited.add(current.id)
+    current = current.parentId ? nodeById.get(current.parentId) : undefined
+  }
+  return current ? current.id : null
+}
+
+export function getInteractiveChildNodes(parentId: string): GazetteerPlaceNode[] {
+  return (childrenByParentId.get(parentId) ?? []).filter((n) => isNodeInteractive(n))
+}
+
 export function getAncestorChain(nodeId: string): GazetteerPlaceNode[] {
   const chain: GazetteerPlaceNode[] = []
   let current = nodeById.get(nodeId)
@@ -148,6 +189,7 @@ export interface MapPinRenderItem {
   yPct: number
   isPrimary: boolean
   isSelected: boolean
+  isInteractive: boolean
 }
 
 export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRenderItem[] {
@@ -164,7 +206,8 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
         xPct: child.pin.xPct,
         yPct: child.pin.yPct,
         isPrimary: true,
-        isSelected: false
+        isSelected: false,
+        isInteractive: isNodeInteractive(child)
       })
     }
     if (activeNode.parentId) {
@@ -178,7 +221,8 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
             xPct: sibling.pin.xPct,
             yPct: sibling.pin.yPct,
             isPrimary: false,
-            isSelected: false
+            isSelected: false,
+            isInteractive: isNodeInteractive(sibling)
           })
         }
       }
@@ -197,7 +241,8 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
           xPct: sibling.pin.xPct,
           yPct: sibling.pin.yPct,
           isPrimary: true,
-          isSelected: sibling.id === activeNode.id
+          isSelected: sibling.id === activeNode.id,
+          isInteractive: isNodeInteractive(sibling)
         })
       }
       return items
@@ -208,7 +253,8 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
         xPct: activeNode.focus.xPct,
         yPct: activeNode.focus.yPct,
         isPrimary: true,
-        isSelected: true
+        isSelected: true,
+        isInteractive: isNodeInteractive(activeNode)
       })
       return items
     }
@@ -220,7 +266,8 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
       xPct: activeNode.pin.xPct,
       yPct: activeNode.pin.yPct,
       isPrimary: true,
-      isSelected: true
+      isSelected: true,
+      isInteractive: isNodeInteractive(activeNode)
     })
   }
   return items
@@ -240,7 +287,11 @@ export function getQuestsForNode(node: GazetteerPlaceNode): GazetteerQuestEntry[
 
 export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
   return gazetteerDataset.nodes.filter(
-    (n) => n.tier !== 'world' && !n.jumpNodeId && n.peoples.includes(peopleId)
+    (n) =>
+      n.tier !== 'world' &&
+      !n.jumpNodeId &&
+      isNodeInteractive(n) &&
+      n.peoples.includes(peopleId)
   )
 }
 
@@ -325,7 +376,9 @@ export function searchGazetteer(rawQuery: string): GazetteerSearchResults {
   const term = rawQuery.trim().toLowerCase()
   if (!term) {
     return {
-      places: gazetteerDataset.nodes.filter((n) => n.tier !== 'locality' && !n.jumpNodeId),
+      places: gazetteerDataset.nodes.filter(
+        (n) => n.tier !== 'locality' && !n.jumpNodeId && isNodeInteractive(n)
+      ),
       peoples: gazetteerDataset.peoples,
       quests: gazetteerDataset.quests
     }
@@ -334,6 +387,7 @@ export function searchGazetteer(rawQuery: string): GazetteerSearchResults {
   const places = gazetteerDataset.nodes.filter(
     (n) =>
       !n.jumpNodeId &&
+      isNodeInteractive(n) &&
       Object.values(n.names).some((v) => v.toLowerCase().includes(term))
   )
   const peoples = gazetteerDataset.peoples.filter((p) =>

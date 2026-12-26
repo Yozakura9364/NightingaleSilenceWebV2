@@ -2116,11 +2116,23 @@ def main() -> None:
             "dialogues": dlg_blocks,
         }
 
+    zh_lore_path = repo_root / "src" / "lib" / "chronicle" / "data" / "lore" / "zh-CN.json"
+    existing_has_lore_ids: set[str] = set()
+    if zh_lore_path.is_file():
+        zh_shard = json.loads(zh_lore_path.read_text(encoding="utf-8"))
+        existing_has_lore_ids = (
+            {k for k, v in (zh_shard.get("nodeOverviews") or {}).items() if v}
+            | {k for k, v in (zh_shard.get("nodeItemIds") or {}).items() if v}
+            | {k for k, v in (zh_shard.get("nodeChronologyIds") or {}).items() if v}
+        )
+
     for nd in nodes_out:
         nd["questIds"] = [int(q) for q in node_quest_ids.get(nd["id"], []) if str(q) in quests_dict]
         r_lid = REGION_LOADING_IMAGE_IDS.get(nd["id"])
         if r_lid and r_lid in valid_loading_ids and "loadingImage" not in nd:
             nd["loadingImage"] = f"loading/loading-{r_lid:02d}.webp"
+        if nd["id"] in existing_has_lore_ids:
+            nd["hasLore"] = True
 
     # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（按父节点放大倍率与底图长宽比换算屏幕包围盒，并同步同底图推镜节点的 focus 锚点）
     zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}

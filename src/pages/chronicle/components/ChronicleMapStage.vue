@@ -49,35 +49,57 @@
         />
       </div>
 
-      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（大水晶 060453 / 主城小水晶 060430 / 琥珀图钉 060442 + 跨图出入口） -->
+      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（大水晶 060453 / 主城小水晶 060430 / 琥珀图钉 060442 + 无文案静态地名标题 + 跨图出入口） -->
       <template v-if="showLabels">
-        <button
-          v-for="item in pins"
-          :key="item.node.id"
-          type="button"
-          class="ff14-marker"
-          :class="{
-            'ff14-marker--locality': item.node.tier === 'locality',
-            'ff14-marker--aetheryte': item.node.markerKind === 'aetheryte' || item.node.isSettlement,
-            'ff14-marker--aethernet': item.node.markerKind === 'aethernet',
-            'ff14-marker--muted': !item.isPrimary,
-            'ff14-marker--selected': item.isSelected
-          }"
-          :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
-          :title="pickLocalized(item.node.names, locale)"
-          :aria-label="pickLocalized(item.node.names, locale)"
-          :aria-pressed="item.isSelected"
-          @pointerdown.stop
-          @click.stop="emit('selectNode', item.node.jumpNodeId || item.node.id)"
-        >
-          <img
-            class="ff14-marker__icon"
-            :src="getPlaceMarkerIconUrl(item.node)"
-            alt=""
-            draggable="false"
-          />
-          <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
-        </button>
+        <template v-for="item in pins" :key="item.node.id">
+          <button
+            v-if="item.isInteractive"
+            type="button"
+            class="ff14-marker"
+            :class="{
+              'ff14-marker--locality': item.node.tier === 'locality',
+              'ff14-marker--aetheryte': item.node.markerKind === 'aetheryte' || item.node.isSettlement,
+              'ff14-marker--aethernet': item.node.markerKind === 'aethernet',
+              'ff14-marker--muted': !item.isPrimary,
+              'ff14-marker--selected': item.isSelected
+            }"
+            :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
+            :title="pickLocalized(item.node.names, locale)"
+            :aria-label="pickLocalized(item.node.names, locale)"
+            :aria-pressed="item.isSelected"
+            @pointerdown.stop
+            @click.stop="emit('selectNode', item.node.jumpNodeId || item.node.id)"
+          >
+            <img
+              class="ff14-marker__icon"
+              :src="getPlaceMarkerIconUrl(item.node)"
+              alt=""
+              draggable="false"
+            />
+            <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
+          </button>
+
+          <span
+            v-else
+            class="ff14-marker ff14-marker--static"
+            :class="{
+              'ff14-marker--locality': item.node.tier === 'locality',
+              'ff14-marker--aetheryte': item.node.markerKind === 'aetheryte' || item.node.isSettlement,
+              'ff14-marker--aethernet': item.node.markerKind === 'aethernet',
+              'ff14-marker--muted': !item.isPrimary
+            }"
+            :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
+          >
+            <img
+              v-if="item.node.markerKind === 'aetheryte' || item.node.isSettlement || item.node.markerKind === 'aethernet'"
+              class="ff14-marker__icon"
+              :src="getPlaceMarkerIconUrl(item.node)"
+              alt=""
+              draggable="false"
+            />
+            <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
+          </span>
+        </template>
 
         <button
           v-for="exit in exitLinks"
@@ -742,7 +764,15 @@ onBeforeUnmount(() => {
   z-index: 3;
 }
 
-.ff14-marker:hover {
+.ff14-marker--static {
+  padding: 2px 4px;
+  pointer-events: none;
+  user-select: none;
+  cursor: default;
+  z-index: 4;
+}
+
+.ff14-marker:not(.ff14-marker--static):hover {
   opacity: 1;
   border-color: rgba(226, 186, 110, 0.72);
   background: rgba(24, 17, 11, 0.74);
@@ -751,7 +781,7 @@ onBeforeUnmount(() => {
   z-index: 10;
 }
 
-.ff14-marker:hover .ff14-marker__icon {
+.ff14-marker:not(.ff14-marker--static):hover .ff14-marker__icon {
   transform: scale(1.12);
 }
 
