@@ -1921,7 +1921,8 @@
         "bt-9",
         "bt-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "loadingImage": "loading/loading-10.webp"
     },
     {
       "id": "northern-empty",
@@ -2033,7 +2034,8 @@
         70397,
         70539,
         70426
-      ]
+      ],
+      "loadingImage": "loading/loading-35.webp"
     },
     {
       "id": "meracydia",
@@ -2140,7 +2142,8 @@
         68158,
         65782,
         70361
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "black-shroud",
@@ -2179,7 +2182,8 @@
         67155,
         65724,
         70386
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "thanalan",
@@ -2217,7 +2221,8 @@
         66979,
         66613,
         65725
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "coerthas",
@@ -2253,7 +2258,8 @@
         67585,
         67588,
         66832
-      ]
+      ],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "mor-dhona",
@@ -2287,7 +2293,8 @@
         66525,
         66618,
         70072
-      ]
+      ],
+      "loadingImage": "loading/loading-06.webp"
     },
     {
       "id": "abalathia",
@@ -2320,7 +2327,8 @@
         69895,
         69497,
         67182
-      ]
+      ],
+      "loadingImage": "loading/loading-07.webp"
     },
     {
       "id": "dravania",
@@ -2355,7 +2363,8 @@
         68157,
         69604,
         67311
-      ]
+      ],
+      "loadingImage": "loading/loading-08.webp"
     },
     {
       "id": "gyr-abania",
@@ -2391,7 +2400,8 @@
         68576,
         66298,
         70990
-      ]
+      ],
+      "loadingImage": "loading/loading-09.webp"
     },
     {
       "id": "sharlayan",
@@ -2427,7 +2437,8 @@
         70493,
         69895,
         70010
-      ]
+      ],
+      "loadingImage": "loading/loading-22.webp"
     },
     {
       "id": "hingashi",
@@ -2463,7 +2474,8 @@
         68647,
         68097,
         68447
-      ]
+      ],
+      "loadingImage": "loading/loading-11.webp"
     },
     {
       "id": "sea-of-stars",
@@ -2497,7 +2509,8 @@
         71019,
         69780,
         70985
-      ]
+      ],
+      "loadingImage": "loading/loading-26.webp"
     },
     {
       "id": "yok-tural",
@@ -2537,7 +2550,8 @@
         70413,
         70433,
         70399
-      ]
+      ],
+      "loadingImage": "loading/loading-35.webp"
     },
     {
       "id": "xak-tural",
@@ -2576,7 +2590,8 @@
         71010,
         70358,
         70362
-      ]
+      ],
+      "loadingImage": "loading/loading-32.webp"
     },
     {
       "id": "unlost-world",
@@ -2609,7 +2624,8 @@
         70484,
         70493,
         70488
-      ]
+      ],
+      "loadingImage": "loading/loading-34.webp"
     },
     {
       "id": "norvrandt",
@@ -2654,7 +2670,8 @@
         69038,
         68971,
         70941
-      ]
+      ],
+      "loadingImage": "loading/loading-19.webp"
     },
     {
       "id": "ancient-world",
@@ -2684,7 +2701,8 @@
       "questIds": [
         70549,
         69830
-      ]
+      ],
+      "loadingImage": "loading/loading-27.webp"
     },
     {
       "id": "dalmasca",
@@ -3506,7 +3524,8 @@
             "ko": "올드 샬레이안"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-limsa-lower-738",
@@ -3740,7 +3759,8 @@
             "ko": "림사 로민사 하층 갑판"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-limsa-upper-766",
@@ -3964,7 +3984,8 @@
             "ko": "서부 라노시아"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-middle-la-noscea-184",
@@ -4333,7 +4354,8 @@
             "ko": "선착장: 늑대우리"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-lower-la-noscea-337",
@@ -4614,7 +4636,8 @@
             "ko": "림사 로민사 하층 갑판"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-eastern-la-noscea-206",
@@ -4901,7 +4924,8 @@
             "ko": "저지 라노시아"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-western-la-noscea-218",
@@ -5234,7 +5258,8 @@
             "ko": "서부 라노시아"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-upper-la-noscea-239",
@@ -5404,7 +5429,8 @@
             "ko": "고지 라노시아"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-outer-la-noscea-237",
@@ -5558,7 +5584,8 @@
             "ko": "림사 로민사 하층 갑판"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-zone-s1h1-01-1204",
@@ -6085,7 +6112,8 @@
             "ko": "선착장: 모라비 조선소"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-02.webp"
     },
     {
       "id": "loc-zone-s1p1-358",
@@ -6394,7 +6422,8 @@
             "ko": "라벤더 안식처"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1t2-783",
@@ -6713,7 +6742,8 @@
             "ko": "검은장막 숲 중부삼림"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1t1-590",
@@ -6974,7 +7004,8 @@
             "ko": "라벤더 안식처"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1f1-94",
@@ -7336,7 +7367,8 @@
             "ko": "기라바니아 변방지대"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1f2-107",
@@ -7563,7 +7595,8 @@
             "ko": "동부 다날란"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1f3-123",
@@ -7915,7 +7948,8 @@
             "ko": "커르다스 중앙고지"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1f4-140",
@@ -8159,7 +8193,8 @@
             "ko": "그리다니아 구시가지"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-03.webp"
     },
     {
       "id": "loc-zone-f1h1-01-1226",
@@ -8731,7 +8766,8 @@
             "ko": "하늘잔 마루"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1f1-271",
@@ -9099,7 +9135,8 @@
             "ko": "울다하 달 회랑"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1f2-290",
@@ -9448,7 +9485,8 @@
             "ko": "남부 다날란"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1f3-300",
@@ -9754,7 +9792,8 @@
             "ko": "동부 다날란"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1f4-01-313",
@@ -10034,7 +10073,8 @@
             "ko": "모르도나"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1f5-325",
@@ -10332,7 +10372,8 @@
             "ko": "울다하 달 회랑"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1t1-01-378",
@@ -10601,7 +10642,8 @@
             "ko": "하늘잔 마루"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1t2-01-774",
@@ -10921,7 +10963,8 @@
             "ko": "울다하 달 회랑"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1h1-01-1213",
@@ -11435,7 +11478,8 @@
         70264,
         65971
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-zone-w1eb-1486",
@@ -11767,7 +11811,8 @@
         "tribe-1"
       ],
       "questIds": [],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-04.webp"
     },
     {
       "id": "loc-sildihn-subterrane-4216",
@@ -12143,7 +12188,8 @@
             "ko": "이슈가르드 하층"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "loc-zone-r1f1-388",
@@ -12513,7 +12559,8 @@
             "ko": "아발라시아 구름바다"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "loc-zone-r2f1-2204",
@@ -12871,7 +12918,8 @@
             "ko": "커르다스 서부고지"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "loc-zone-r2t1-2303",
@@ -13083,7 +13131,8 @@
             "ko": "아지스 라"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "loc-zone-r2t2-1658",
@@ -13271,7 +13320,8 @@
         69497,
         69498
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "loc-zone-r1h1-01-3714",
@@ -13783,7 +13833,8 @@
         69497,
         69498
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-05.webp"
     },
     {
       "id": "loc-firmament-3436",
@@ -14121,7 +14172,8 @@
             "ko": "북부 다날란"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-06.webp"
     },
     {
       "id": "loc-zone-l1f1-01-411",
@@ -14372,7 +14424,8 @@
             "ko": "이슈가르드 상층"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-07.webp"
     },
     {
       "id": "loc-zone-a2f1-2123",
@@ -14662,7 +14715,8 @@
             "ko": "이슈가르드 상층"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-07.webp"
     },
     {
       "id": "loc-zone-a2f2-2131",
@@ -14871,7 +14925,8 @@
         "bt-6"
       ],
       "questIds": [],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-07.webp"
     },
     {
       "id": "loc-diadem-2241",
@@ -15102,7 +15157,8 @@
             "ko": "드라바니아 구름바다"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-08.webp"
     },
     {
       "id": "loc-zone-d2f1-2018",
@@ -15523,7 +15579,8 @@
             "ko": "커르다스 서부고지"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-08.webp"
     },
     {
       "id": "loc-zone-d2f2-2052",
@@ -15940,7 +15997,8 @@
             "ko": "고지 드라바니아"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-08.webp"
     },
     {
       "id": "loc-zone-d2f3-2046",
@@ -16270,7 +16328,8 @@
             "ko": "저지 드라바니아"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-08.webp"
     },
     {
       "id": "loc-zone-d2t1-2087",
@@ -16412,7 +16471,8 @@
             "ko": "기라바니아 산악지대"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-09.webp"
     },
     {
       "id": "loc-zone-g3f1-2634",
@@ -16888,7 +16948,8 @@
             "ko": "기라바니아 호반지대"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-09.webp"
     },
     {
       "id": "loc-zone-g3f2-2646",
@@ -17341,7 +17402,8 @@
             "ko": "갈레말드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-12.webp"
     },
     {
       "id": "loc-zone-g3f3-2670",
@@ -17616,7 +17678,8 @@
             "ko": "기라바니아 변방지대"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-09.webp"
     },
     {
       "id": "loc-zone-g3t1-2705",
@@ -17836,7 +17899,8 @@
             "ko": "툴라이욜라"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-22.webp"
     },
     {
       "id": "loc-zone-k5t1-3814",
@@ -18182,7 +18246,8 @@
             "ko": "울티마 툴레"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-25.webp"
     },
     {
       "id": "loc-zone-k5f1-3833",
@@ -18477,7 +18542,8 @@
             "ko": "림사 로민사 하층 갑판"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-11.webp"
     },
     {
       "id": "loc-kugane-2931",
@@ -18957,7 +19023,8 @@
             "ko": "쿠가네"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-11.webp"
     },
     {
       "id": "loc-zone-e1h1-01-1902",
@@ -19466,7 +19533,8 @@
         "tribe-11"
       ],
       "questIds": [],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-11.webp"
     },
     {
       "id": "loc-mount-rokkon-4309",
@@ -19532,7 +19600,8 @@
         70117,
         69980
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-26.webp"
     },
     {
       "id": "loc-zone-u5f1-3949",
@@ -19820,7 +19889,8 @@
             "ko": "라비린토스"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-28.webp"
     },
     {
       "id": "loc-zone-u5f2-3973",
@@ -21278,7 +21348,8 @@
             "ko": "야크텔 밀림"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-35.webp"
     },
     {
       "id": "loc-zone-y6t1-4535",
@@ -21742,7 +21813,8 @@
             "ko": "코자말루 카"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-29.webp"
     },
     {
       "id": "loc-zone-y6f1-4550",
@@ -22047,7 +22119,8 @@
             "ko": "오르코 파차"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-30.webp"
     },
     {
       "id": "loc-zone-y6f2-4582",
@@ -22406,7 +22479,8 @@
             "ko": "툴라이욜라"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-31.webp"
     },
     {
       "id": "loc-zone-y6f3-4614",
@@ -22632,7 +22706,8 @@
       "questIds": [
         71047
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-37.webp"
     },
     {
       "id": "crescent-south",
@@ -22664,7 +22739,8 @@
       "questIds": [
         70852
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-37.webp"
     },
     {
       "id": "loc-crescent-south-4934",
@@ -22996,7 +23072,8 @@
       "questIds": [
         71050
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-37.webp"
     },
     {
       "id": "loc-crescent-north-5579",
@@ -23323,7 +23400,8 @@
             "ko": "헤리티지 파운드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-36.webp"
     },
     {
       "id": "loc-zone-x6t1-4746",
@@ -23752,7 +23830,8 @@
             "ko": "헤리티지 파운드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-32.webp"
     },
     {
       "id": "loc-zone-x6f1-4659",
@@ -23995,7 +24074,8 @@
             "ko": "솔루션 나인"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-33.webp"
     },
     {
       "id": "loc-zone-x6f2-4678",
@@ -24210,7 +24290,8 @@
         70488,
         70484
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-34.webp"
     },
     {
       "id": "loc-zone-x6f3-4700",
@@ -24515,7 +24596,8 @@
             "ko": "리빙 메모리"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-31.webp"
     },
     {
       "id": "lakeland",
@@ -24612,7 +24694,8 @@
             "ko": "크리스타리움"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-13.webp"
     },
     {
       "id": "loc-lakeland-3044",
@@ -25004,7 +25087,8 @@
             "ko": "템페스트"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-14.webp"
     },
     {
       "id": "loc-kholusia-3075",
@@ -25468,7 +25552,8 @@
             "ko": "레이크랜드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-15.webp"
     },
     {
       "id": "loc-amh-araeng-3122",
@@ -25887,7 +25972,8 @@
             "ko": "레이크랜드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-16.webp"
     },
     {
       "id": "loc-il-mheg-3147",
@@ -26240,7 +26326,8 @@
             "ko": "레이크랜드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-17.webp"
     },
     {
       "id": "loc-raktika-3170",
@@ -26569,7 +26656,8 @@
             "ko": "콜루시아 섬"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-18.webp"
     },
     {
       "id": "loc-tempest-3195",
@@ -26777,7 +26865,8 @@
             "ko": "레이크랜드"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-19.webp"
     },
     {
       "id": "loc-crystarium-3241",
@@ -27197,7 +27286,8 @@
             "ko": "콜루시아 섬"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-20.webp"
     },
     {
       "id": "loc-eulmore-3340",
@@ -27407,7 +27497,8 @@
       "questIds": [
         69830
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-27.webp"
     },
     {
       "id": "loc-zone-n5f1-3928",
@@ -27707,7 +27798,8 @@
             "ko": "홍옥해"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-10.webp"
     },
     {
       "id": "loc-azim-steppe-2814",
@@ -28250,7 +28342,8 @@
             "ko": "홍옥해"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-10.webp"
     },
     {
       "id": "loc-yanxia-2793",
@@ -28562,7 +28655,8 @@
         68622,
         68058
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "loadingImage": "loading/loading-10.webp"
     },
     {
       "id": "ruby-sea",
@@ -28645,7 +28739,8 @@
             "ko": "쿠가네"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-10.webp"
     },
     {
       "id": "loc-ruby-sea-2769",
@@ -29095,7 +29190,8 @@
             "ko": "기라바니아 호반지대"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-21.webp"
     },
     {
       "id": "loc-zone-m5f2-3903",
@@ -29420,7 +29516,8 @@
             "ko": "사베네어 섬"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-24.webp"
     },
     {
       "id": "loc-zone-m5t1-3875",
@@ -29895,7 +29992,8 @@
             "ko": "라자한"
           }
         }
-      ]
+      ],
+      "loadingImage": "loading/loading-23.webp"
     },
     {
       "id": "loc-zone-m5f1-3880",

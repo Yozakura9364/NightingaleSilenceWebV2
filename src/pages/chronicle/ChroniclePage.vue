@@ -136,6 +136,15 @@
       @inspect-people="inspectPeople"
       @locate-quest="locateQuest"
       @locate-point="locatePoint"
+      @open-artwork="openArtwork"
+    />
+
+    <!-- 地域概念插画极简灯箱（按需加载） -->
+    <ChronicleArtworkModal
+      :open="artworkModalOpen"
+      :image-url="activeLoadingImageUrl"
+      :place-name="pickLocalized(activeNode.names, locale)"
+      @close="closeArtwork"
     />
 
     <!-- 原生任务日志铜雕框检索窗口 -->
@@ -162,6 +171,7 @@ import {
   getAncestorChain,
   getChronicleAssetUrl,
   getExitLinksForActiveNode,
+  getLoadingImageUrlForNode,
   getMapTextureById,
   getNodeById,
   getPinsForActiveNode,
@@ -171,6 +181,7 @@ import {
 } from '@/lib/chronicle/catalog'
 import { ensureGazetteerLoreLoaded } from '@/lib/chronicle/lore'
 import type { GazetteerQuestEntry } from '@/lib/chronicle/types'
+import ChronicleArtworkModal from './components/ChronicleArtworkModal.vue'
 import ChronicleIndexModal from './components/ChronicleIndexModal.vue'
 import ChronicleManuscriptDrawer from './components/ChronicleManuscriptDrawer.vue'
 import ChronicleMapStage from './components/ChronicleMapStage.vue'
@@ -187,6 +198,7 @@ const focusedQuestId = ref<number | null>(null)
 const indexModalOpen = ref<boolean>(false)
 const initialIndexTab = ref<'places' | 'peoples' | 'quests' | 'chronology'>('places')
 const focusedPeopleId = ref<string | null>(null)
+const artworkModalOpen = ref<boolean>(false)
 
 const mapStageRef = ref<InstanceType<typeof ChronicleMapStage> | null>(null)
 
@@ -216,6 +228,9 @@ const activeMapTexture = computed(
 
 const activePins = computed(() => getPinsForActiveNode(activeNode.value))
 const activeExitLinks = computed(() => getExitLinksForActiveNode(activeNode.value))
+const activeLoadingImageUrl = computed(() =>
+  getLoadingImageUrlForNode(activeNode.value)
+)
 
 function selectNode(nodeId: string) {
   if (!getNodeById(nodeId)) return
@@ -243,6 +258,15 @@ function inspectPeople(peopleId: string) {
 function closeIndex() {
   indexModalOpen.value = false
   focusedPeopleId.value = null
+}
+
+function openArtwork() {
+  if (!activeLoadingImageUrl.value) return
+  artworkModalOpen.value = true
+}
+
+function closeArtwork() {
+  artworkModalOpen.value = false
 }
 
 async function locateQuest(quest: GazetteerQuestEntry) {
@@ -329,6 +353,7 @@ watch(
 )
 
 watch(activeNodeId, (nextId) => {
+  artworkModalOpen.value = false
   if (syncingFromRoute) return
   const curNode = typeof route.query.node === 'string' ? route.query.node : ''
   const hasLegacyMap = typeof route.query.map === 'string'

@@ -208,11 +208,65 @@ def write_png_rgba(dest: Path, w: int, h: int, scanlines: bytes) -> None:
 
 
 def decode_rgba_pixels(w: int, h: int, fmt: int, data: bytes) -> bytearray:
-    """将 0x1450 (BGRA8888) 或 0x3431 (DXT5) 解码为紧密 RGBA 字节缓冲 (w * h * 4)。"""
+    """将 0x1450 (BGRA8888)、0x1441 (A1R5G5B5)、0x3420 (DXT1) 或 0x3431 (DXT5) 解码为紧密 RGBA 字节缓冲 (w * h * 4)。"""
     mv = memoryview(data)
     if fmt == 0x1450:
         buf = bytearray(mv[: w * h * 4])
         buf[0::4], buf[2::4] = buf[2::4], buf[0::4]
+        return buf
+    if fmt == 0x1441:
+        buf = bytearray(w * h * 4)
+        unpack_u16 = struct.Struct("<H").unpack_from
+        for i in range(w * h):
+            v = unpack_u16(mv, i * 2)[0]
+            off = i * 4
+            buf[off] = ((v >> 10) & 0x1F) * 255 // 31
+            buf[off + 1] = ((v >> 5) & 0x1F) * 255 // 31
+            buf[off + 2] = (v & 0x1F) * 255 // 31
+            buf[off + 3] = 255 if (v & 0x8000) else 0
+        return buf
+    if fmt == 0x3420:
+        bw, bh = w // 4, h // 4
+        buf = bytearray(w * h * 4)
+        unpack_block = struct.Struct("<HHI").unpack_from
+        pal_cache: dict[tuple[int, int], tuple[bytes, bytes, bytes, bytes]] = {}
+        pos = 0
+        for by in range(bh):
+            py0 = by * 4
+            for bx in range(bw):
+                c0, c1, bits = unpack_block(mv, pos)
+                pos += 8
+                key = (c0, c1)
+                pal = pal_cache.get(key)
+                if pal is None:
+                    r0 = ((c0 >> 11) & 31) * 255 // 31
+                    g0 = ((c0 >> 5) & 63) * 255 // 63
+                    b0 = (c0 & 31) * 255 // 31
+                    r1 = ((c1 >> 11) & 31) * 255 // 31
+                    g1 = ((c1 >> 5) & 63) * 255 // 63
+                    b1 = (c1 & 31) * 255 // 31
+                    p0 = bytes((r0, g0, b0, 255))
+                    p1 = bytes((r1, g1, b1, 255))
+                    if c0 > c1:
+                        p2 = bytes(((2 * r0 + r1) // 3, (2 * g0 + g1) // 3, (2 * b0 + b1) // 3, 255))
+                        p3 = bytes(((r0 + 2 * r1) // 3, (g0 + 2 * g1) // 3, (b0 + 2 * b1) // 3, 255))
+                    else:
+                        p2 = bytes(((r0 + r1) // 2, (g0 + g1) // 2, (b0 + b1) // 2, 255))
+                        p3 = b"\x00\x00\x00\x00"
+                    pal = (p0, p1, p2, p3)
+                    if len(pal_cache) > 16384:
+                        pal_cache.clear()
+                    pal_cache[key] = pal
+                x_off = bx * 16
+                for ry in range(4):
+                    r_base = (py0 + ry) * w * 4 + x_off
+                    rb = (bits >> (ry * 8)) & 0xFF
+                    buf[r_base : r_base + 16] = (
+                        pal[rb & 3]
+                        + pal[(rb >> 2) & 3]
+                        + pal[(rb >> 4) & 3]
+                        + pal[(rb >> 6) & 3]
+                    )
         return buf
     if fmt == 0x3431:
         bw, bh = w // 4, h // 4
@@ -349,6 +403,82 @@ def backfill_gold_button_plate(cw: int, ch: int, buf: bytearray) -> None:
             buf[off + 3] = 255
 
 
+def apply_rounded_corner_mask(cw: int, ch: int, buf: bytearray, radius: float = 14.0) -> None:
+    """为 DXT1 方形物品/风景画图标裁出平滑抗锯齿圆角，消除四角底色黑边。"""
+    for y in range(ch):
+        cy = y + 0.5
+        dy = 0.0
+        if cy < radius:
+            dy = radius - cy
+        elif cy > ch - radius:
+            dy = cy - (ch - radius)
+        if dy == 0.0:
+            continue
+        for x in range(cw):
+            cx = x + 0.5
+            dx = 0.0
+            if cx < radius:
+                dx = radius - cx
+            elif cx > cw - radius:
+                dx = cx - (cw - radius)
+            if dx == 0.0:
+                continue
+            dist = math.hypot(dx, dy)
+            if dist <= radius - 0.6:
+                continue
+            off = (y * cw + x) * 4
+            if dist >= radius + 0.6:
+                buf[off + 3] = 0
+            else:
+                cov = (radius + 0.6 - dist) / 1.2
+                buf[off + 3] = int(buf[off + 3] * max(0.0, min(1.0, cov)))
+
+
+def extract_ff14_loading_images(
+    sq: MinimalSqPack,
+    li_rows: list[list[str]],
+    loading_dir: Path,
+    force: bool = False,
+    target_width: int = 2560,
+) -> int:
+    """从客户端 ui/loadingimage 解包 36 张原生 16:9 区域手绘概念插画（排除 #1 纯黑通用底板）并编码为高清 WebP。"""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise RuntimeError(
+            "Pillow is required to encode LoadingImage WebP assets. "
+            "Run via: uv run --with pillow python scripts/chronicle/extract-local-assets.py"
+        ) from exc
+
+    loading_dir.mkdir(parents=True, exist_ok=True)
+    written = 0
+    for row in li_rows:
+        if not row or not row[0].isdigit():
+            continue
+        lid = int(row[0])
+        if lid <= 1 or len(row) <= 1 or not row[1]:
+            continue
+        tex_base = row[1].strip()
+        dst = loading_dir / f"loading-{lid:02d}.webp"
+        if dst.is_file() and not force:
+            continue
+        vpath = f"ui/loadingimage/{tex_base}_hr1.tex"
+        if path_hash64(vpath) not in sq.index06:
+            vpath = f"ui/loadingimage/{tex_base}.tex"
+            if path_hash64(vpath) not in sq.index06:
+                continue
+        w, h, fmt, raw = sq.read_tex_mip0(vpath)
+        rgba = decode_rgba_pixels(w, h, fmt, raw)
+        im = Image.frombytes("RGBA", (w, h), bytes(rgba)).convert("RGB")
+        if w > target_width:
+            target_height = round(h * (target_width / float(w)))
+            im = im.resize((target_width, target_height), Image.Resampling.LANCZOS)
+        im.save(dst, format="WEBP", quality=88, method=4)
+        written += 1
+        print(f"[loading] #{lid:02d} <- {vpath} ({w}x{h} 0x{fmt:x}) -> {dst.name}")
+    return written
+
+
 def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False) -> int:
     """从客户端 ui/uld 与 ui/icon 提取真实 FF14 地图窗口、无尽古籍、任务日志雪碧图切片与图标。"""
     sheet_slices: dict[str, list[tuple[str, tuple[int, int, int, int] | None]]] = {
@@ -399,6 +529,7 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
             ("crest-north.png", (342, 150, 406, 214)),
             ("crest-mordhona.png", (478, 150, 542, 214)),
         ],
+        "ui/icon/025000/025999_hr1.tex": [("btn-codex-painting.png", None)],
         "ui/icon/060000/060339_hr1.tex": [("icon-exit-ferry.png", None)],
         "ui/icon/060000/060352_hr1.tex": [("icon-exit-airship.png", None)],
         "ui/icon/060000/060430_hr1.tex": [("icon-aethernet.png", None)],
@@ -431,6 +562,8 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
                 isolate_corner_component(cw, ch, crop_buf, "bl")
             elif fname == "btn-close.png":
                 backfill_gold_button_plate(cw, ch, crop_buf)
+            elif fname == "btn-codex-painting.png":
+                apply_rounded_corner_mask(cw, ch, crop_buf, radius=14.0)
             write_png_rgba(ui_dir / fname, cw, ch, rgba_to_scanlines(cw, ch, crop_buf))
             written += 1
     return written
@@ -638,6 +771,68 @@ def main() -> None:
     ae_headers, ae_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Aetheryte.csv")
     ae_idx = {h: i for i, h in enumerate(ae_headers) if h}
     aetheryte_by_id: dict[str, list[str]] = {r[0]: r for r in ae_rows_raw if r}
+
+    _lih, li_rows_raw = read_csv_rows(wb_csv_root / "chs" / "LoadingImage.csv")
+    valid_loading_ids: set[int] = {
+        int(r[0])
+        for r in li_rows_raw
+        if r and r[0].isdigit() and int(r[0]) > 1 and len(r) > 1 and r[1].strip()
+    }
+    tt_headers, tt_rows_raw = read_csv_rows(wb_csv_root / "chs" / "TerritoryType.csv")
+    tt_idx = {h: i for i, h in enumerate(tt_headers) if h}
+    tt_use_col = tt_idx.get("TerritoryIntendedUse", -1)
+    map_row_to_loading_id: dict[str, int] = {}
+    place_id_to_loading_id: dict[str, int] = {}
+    sorted_tt_rows = sorted(
+        (r for r in tt_rows_raw if r and r[0].isdigit()),
+        key=lambda r: (
+            0
+            if (
+                tt_use_col >= 0
+                and len(r) > tt_use_col
+                and r[tt_use_col].isdigit()
+                and int(r[tt_use_col]) in (0, 1, 13)
+            )
+            else 1,
+            int(r[0]),
+        ),
+    )
+    for tr in sorted_tt_rows:
+        if len(tr) <= max(tt_idx["Map"], tt_idx["PlaceName"], tt_idx["LoadingImage"]):
+            continue
+        li_raw = tr[tt_idx["LoadingImage"]]
+        if not li_raw.isdigit():
+            continue
+        lid = int(li_raw)
+        if lid not in valid_loading_ids:
+            continue
+        t_map = tr[tt_idx["Map"]]
+        t_place = tr[tt_idx["PlaceName"]]
+        if t_map and t_map != "0" and t_map not in map_row_to_loading_id:
+            map_row_to_loading_id[t_map] = lid
+        if t_place and t_place != "0" and t_place not in place_id_to_loading_id:
+            place_id_to_loading_id[t_place] = lid
+
+    REGION_LOADING_IMAGE_IDS: dict[str, int] = {
+        "la-noscea": 2,
+        "black-shroud": 3,
+        "thanalan": 4,
+        "coerthas": 5,
+        "mor-dhona": 6,
+        "abalathia": 7,
+        "dravania": 8,
+        "gyr-abania": 9,
+        "othard": 10,
+        "hingashi": 11,
+        "norvrandt": 19,
+        "sharlayan": 22,
+        "sea-of-stars": 26,
+        "ancient-world": 27,
+        "tural": 35,
+        "yok-tural": 35,
+        "xak-tural": 32,
+        "unlost-world": 34,
+    }
 
     # 1. 提取官方八大种族 + 十六部族 + 二十友好部族六语词典
     race_ids = {str(i) for i in range(1, 9)}
@@ -1046,6 +1241,10 @@ def main() -> None:
         sq = MinimalSqPack(sqpack_dir)
         ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
         print(f"[ui-sprites] newly extracted={ui_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
+        loading_cnt = extract_ff14_loading_images(
+            sq, li_rows_raw, local_out / "loading", force=args.force_images
+        )
+        print(f"[loading-art] newly extracted={loading_cnt} -> {(local_out / 'loading').relative_to(repo_root)}")
 
         # 预计算 256x256 羊皮纸叠层查找表，避免 Python 逐像素除法开销
         lut_r = [bytes(min(255, (a * b) // 230) for b in range(256)) for a in range(256)]
@@ -1853,20 +2052,22 @@ def main() -> None:
             for ex in z_exits_built
         ]
 
-        nodes_out.append(
-            {
-                "id": node_id,
-                "parentId": parent_id,
-                "tier": "zone",
-                "mapId": tex_id,
-                "pin": pin_dict,
-                "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
-                "names": place_names_i18n[pid],
-                "peoples": zone_peoples,
-                "questIds": [],
-                "mapLinks": map_links_out,
-            }
-        )
+        zone_node_obj: dict = {
+            "id": node_id,
+            "parentId": parent_id,
+            "tier": "zone",
+            "mapId": tex_id,
+            "pin": pin_dict,
+            "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
+            "names": place_names_i18n[pid],
+            "peoples": zone_peoples,
+            "questIds": [],
+            "mapLinks": map_links_out,
+        }
+        z_lid = map_row_to_loading_id.get(mrow_id) or place_id_to_loading_id.get(pid)
+        if z_lid:
+            zone_node_obj["loadingImage"] = f"loading/loading-{z_lid:02d}.webp"
+        nodes_out.append(zone_node_obj)
         for ln in loc_nodes_for_zone:
             ln["focus"]["xPct"] = ln["pin"]["xPct"]
             ln["focus"]["yPct"] = ln["pin"]["yPct"]
@@ -1917,6 +2118,9 @@ def main() -> None:
 
     for nd in nodes_out:
         nd["questIds"] = [int(q) for q in node_quest_ids.get(nd["id"], []) if str(q) in quests_dict]
+        r_lid = REGION_LOADING_IMAGE_IDS.get(nd["id"])
+        if r_lid and r_lid in valid_loading_ids and "loadingImage" not in nd:
+            nd["loadingImage"] = f"loading/loading-{r_lid:02d}.webp"
 
     # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（按父节点放大倍率与底图长宽比换算屏幕包围盒，并同步同底图推镜节点的 focus 锚点）
     zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}

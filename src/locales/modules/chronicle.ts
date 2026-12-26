@@ -26,6 +26,12 @@ export const chronicleUiMessages: UiMessageMap = {
     ja: '索引',
     ko: '색인'
   }),
+  'chronicle.viewArtwork': msg({
+    zh: '插画',
+    en: 'Artwork',
+    ja: 'アート',
+    ko: '일러스트'
+  }),
   'chronicle.closePanel': msg({
     zh: '收起',
     en: 'Close',

@@ -8,17 +8,34 @@
     <div class="ff14-codex__vine-corner" aria-hidden="true"></div>
 
     <div class="ff14-codex__scroll ns-scroll-area--plain">
-      <!-- 1. 地域纹章 + 题名 + 《随身见闻录》原生藤蔓水晶卷首花纹 -->
+      <!-- 1. 地域纹章 + 题名 + 右上角地域插画入口 + 《随身见闻录》原生藤蔓水晶卷首花纹 -->
       <header class="ff14-codex__head">
-        <div class="ff14-codex__titleline">
-          <img
-            v-if="crestUrl"
-            class="ff14-codex__crest"
-            :src="crestUrl"
-            alt=""
-            draggable="false"
-          />
-          <h1 class="ff14-codex__title">{{ pickLocalized(activeNode.names, locale) }}</h1>
+        <div class="ff14-codex__toprow">
+          <div class="ff14-codex__titleline">
+            <img
+              v-if="crestUrl"
+              class="ff14-codex__crest"
+              :src="crestUrl"
+              alt=""
+              draggable="false"
+            />
+            <h1 class="ff14-codex__title">{{ pickLocalized(activeNode.names, locale) }}</h1>
+          </div>
+
+          <button
+            v-if="loadingImageUrl"
+            type="button"
+            class="ff14-codex__artbtn"
+            :title="t(chronicleTextKeys.viewArtwork)"
+            :aria-label="t(chronicleTextKeys.viewArtwork)"
+            @click="emit('openArtwork')"
+          >
+            <img
+              :src="uiUrl('ui/btn-codex-painting.png')"
+              alt=""
+              draggable="false"
+            />
+          </button>
         </div>
 
         <img
@@ -263,6 +280,7 @@ import {
   getChildNodes,
   getChronicleAssetUrl,
   getCrestUrlForNode,
+  getLoadingImageUrlForNode,
   getNodeById,
   getPeoplesForNode,
   getPlaceMarkerIconUrl,
@@ -291,6 +309,7 @@ const emit = defineEmits<{
   inspectPeople: [peopleId: string]
   locateQuest: [quest: GazetteerQuestEntry]
   locatePoint: [zoneId: string, xPct: number, yPct: number]
+  openArtwork: []
 }>()
 
 const { t, current: locale } = useLocale()
@@ -338,6 +357,7 @@ watch(
 )
 
 const crestUrl = computed(() => getCrestUrlForNode(props.activeNode.id))
+const loadingImageUrl = computed(() => getLoadingImageUrlForNode(props.activeNode))
 const childNodes = computed(() => getChildNodes(props.activeNode.id))
 const peoples = computed(() => getPeoplesForNode(props.activeNode))
 const quests = computed(() => getQuestsForNode(props.activeNode))
@@ -499,10 +519,22 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 /* 卷首地域纹章与原生藤蔓水晶分割图 */
 .ff14-codex__head {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+}
+
+.ff14-codex__toprow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ff14-codex__toprow:not(:has(.ff14-codex__artbtn)) {
   padding-right: 26px;
 }
 
@@ -510,6 +542,41 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ff14-codex__artbtn {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  align-self: flex-start;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 3px rgba(34, 18, 6, 0.45));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.ff14-codex__artbtn img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: contain;
+}
+
+.ff14-codex__artbtn:hover {
+  transform: translateY(-1px) scale(1.04);
+  filter: brightness(1.08) drop-shadow(0 3px 5px rgba(34, 18, 6, 0.58));
+}
+
+.ff14-codex__artbtn:active {
+  transform: translateY(0.5px) scale(0.97);
 }
 
 .ff14-codex__crest {

@@ -3,6 +3,7 @@ export const chronicleTextKeys = {
   backDesktop: 'chronicle.backDesktop',
   upLevel: 'chronicle.upLevel',
   openIndex: 'chronicle.openIndex',
+  viewArtwork: 'chronicle.viewArtwork',
   closePanel: 'chronicle.closePanel',
   toggleMenu: 'chronicle.toggleMenu',
   sectionSubregions: 'chronicle.sectionSubregions',

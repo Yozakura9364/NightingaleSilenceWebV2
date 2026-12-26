@@ -279,6 +279,19 @@ export function getCrestUrlForNode(nodeId: string): string {
   return ''
 }
 
+export function getLoadingImageUrlForNode(node: GazetteerPlaceNode): string {
+  if (node.loadingImage) {
+    return getChronicleAssetUrl(node.loadingImage)
+  }
+  if (node.tier === 'locality' && node.parentId) {
+    const parent = nodeById.get(node.parentId)
+    if (parent?.loadingImage) {
+      return getChronicleAssetUrl(parent.loadingImage)
+    }
+  }
+  return ''
+}
+
 export function resolveCustomNoteParagraphs(nodeId: string, locale: Locale): string[] {
   const fields: (keyof GazetteerCustomNote)[] = ['geography', 'climate', 'customs']
   const out: string[] = []
