@@ -3,7 +3,7 @@
     class="ff14-codex"
     :aria-label="pickLocalized(activeNode.names, locale)"
   >
-    <!-- 《随身见闻录》右上角原生红丝流苏书签与右下角藤蔓角花 -->
+    <!-- 《随身见闻录》右上角原生红丝流苏书签与左下角藤蔓角花 -->
     <div class="ff14-codex__tassel" aria-hidden="true"></div>
     <div class="ff14-codex__vine-corner" aria-hidden="true"></div>
 
@@ -357,15 +357,15 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .ff14-codex__vine-corner {
   position: absolute;
-  right: 10.8%;
-  bottom: 11.4%;
-  width: 88px;
-  height: 88px;
+  left: 4.6%;
+  bottom: 10.8%;
+  width: 136px;
+  height: 136px;
   background-image: var(--ff14-codex-corner);
   background-size: contain;
   background-repeat: no-repeat;
-  background-position: bottom right;
-  opacity: 0.42;
+  background-position: bottom left;
+  opacity: 0.48;
   mix-blend-mode: multiply;
   pointer-events: none;
   z-index: 2;
@@ -764,8 +764,10 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   }
 
   .ff14-codex__vine-corner {
-    width: 64px;
-    height: 64px;
+    left: 4.6%;
+    bottom: 11.2%;
+    width: 98px;
+    height: 98px;
   }
 
   .ff14-codex__scroll {
