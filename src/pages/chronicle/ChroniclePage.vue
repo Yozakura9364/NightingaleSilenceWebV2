@@ -28,6 +28,7 @@
         </div>
 
         <div class="ff14-mapwin__actions">
+          <!-- 桌面端：FF14 原生圆胶囊按钮贴图（激活 buttonb_hr1 亮金 / 未激活 buttona_hr1 炭灰，无外层套框） -->
           <nav class="ff14-worldtabs" :aria-label="t(chronicleTextKeys.title)">
             <button
               v-for="root in rootNodes"
@@ -40,6 +41,25 @@
               {{ pickLocalized(root.names, locale) }}
             </button>
           </nav>
+
+          <!-- 手机端：FF14 AreaMap 同款炭灰胶囊下拉选单（buttona_hr1 + 金色下拉箭头） -->
+          <div class="ff14-worldselect-wrap">
+            <select
+              class="ff14-worldselect"
+              :value="activeRoot.id"
+              :aria-label="t(chronicleTextKeys.title)"
+              @change="onWorldSelectChange"
+            >
+              <option
+                v-for="root in rootNodes"
+                :key="root.id"
+                :value="root.id"
+              >
+                {{ pickLocalized(root.names, locale) }}
+              </option>
+            </select>
+            <span class="ff14-worldselect__arrow" aria-hidden="true"></span>
+          </div>
 
           <button
             type="button"
@@ -173,7 +193,9 @@ const uiSpriteVars = computed(() => ({
   '--ff14-map-frame': `url("${uiUrl('ui/map-window-frame.png')}")`,
   '--ff14-codex-page': `url("${uiUrl('ui/codex-page.png')}")`,
   '--ff14-codex-tassel': `url("${uiUrl('ui/codex-tassel.png')}")`,
-  '--ff14-codex-corner': `url("${uiUrl('ui/codex-corner-br.png')}")`
+  '--ff14-codex-corner': `url("${uiUrl('ui/codex-corner-br.png')}")`,
+  '--ff14-btn-charcoal': `url("${uiUrl('ui/btn-capsule-charcoal.png')}")`,
+  '--ff14-btn-gold': `url("${uiUrl('ui/btn-capsule-gold.png')}")`
 }))
 
 const activeNode = computed(
@@ -249,6 +271,10 @@ watch(
 
 function onLocaleChange(event: Event) {
   setLocale((event.target as HTMLSelectElement).value as Locale)
+}
+
+function onWorldSelectChange(event: Event) {
+  selectNode((event.target as HTMLSelectElement).value)
 }
 
 function resolveNodeFromLegacyMapParam(mapParam: string): string | null {
@@ -430,42 +456,107 @@ watch(activeNodeId, (nextId) => {
   gap: 6px;
 }
 
-/* FF14 风格凹槽分段胶囊页签 */
+/* 桌面端：FF14 原生立体圆胶囊按钮组（buttona_hr1 / buttonb_hr1 真实 3-slice 贴图，无外层人工套框） */
 .ff14-worldtabs {
   display: inline-flex;
-  padding: 2px;
-  border: 1px solid rgba(178, 142, 82, 0.48);
-  border-radius: 4px;
-  background: rgba(14, 12, 10, 0.72);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+  align-items: center;
+  gap: 6px;
 }
 
 .ff14-worldtab {
-  height: 24px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 3px;
+  position: relative;
+  height: 27px;
+  padding: 0 15px;
+  border: 0;
   background: transparent;
-  color: #bfb39d;
+  border-image-source: var(--ff14-btn-charcoal);
+  border-image-slice: 0 24 0 24 fill;
+  border-image-width: 0 15px 0 15px;
+  border-image-repeat: stretch;
+  color: #dad2c4;
   font-family: var(--ns-font-ui);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 27px;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.92),
+    0 0 2px rgba(0, 0, 0, 0.8);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: filter 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
 .ff14-worldtab:hover {
-  color: #f6ead2;
+  color: #fff6df;
+  filter: brightness(1.1) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.78));
 }
 
-.ff14-worldtab--active {
-  border-color: rgba(226, 186, 112, 0.72);
-  background: linear-gradient(180deg, #6b532e 0%, #44331a 100%);
-  color: #fff4d8;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 232, 182, 0.36),
-    0 1px 3px rgba(0, 0, 0, 0.6);
+.ff14-worldtab:active {
+  transform: translateY(0.5px);
+}
+
+.ff14-worldtab--active,
+.ff14-worldtab--active:hover {
+  border-image-source: var(--ff14-btn-gold);
+  border-image-slice: 0 30 0 30 fill;
+  border-image-width: 0 15px 0 15px;
+  color: #fff9e6;
+  text-shadow:
+    0 1px 2px rgba(20, 11, 2, 0.95),
+    0 0 3px rgba(32, 18, 4, 0.82);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.78));
+}
+
+/* 手机端：FF14 AreaMap 同款炭灰胶囊下拉框（桌面默认隐藏） */
+.ff14-worldselect-wrap {
+  display: none;
+  position: relative;
+  align-items: center;
+  height: 27px;
+  border-image-source: var(--ff14-btn-charcoal);
+  border-image-slice: 0 24 0 24 fill;
+  border-image-width: 0 15px 0 15px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+.ff14-worldselect {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  padding: 0 25px 0 13px;
+  border: 0;
+  background: transparent;
+  color: #f4ead4;
+  font-family: var(--ns-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+}
+
+.ff14-worldselect:focus {
+  outline: none;
+}
+
+.ff14-worldselect option {
+  background: #201c18;
+  color: #efe2c9;
+}
+
+.ff14-worldselect__arrow {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-40%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #dab978;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+  pointer-events: none;
 }
 
 /* 原生雪碧图纯图标按钮（无多余文字标签） */
@@ -542,9 +633,12 @@ watch(activeNodeId, (nextId) => {
     gap: 5px 6px;
   }
 
-  .ff14-worldtab {
-    padding: 0 7px;
-    font-size: 11.5px;
+  .ff14-worldtabs {
+    display: none;
+  }
+
+  .ff14-worldselect-wrap {
+    display: inline-flex;
   }
 }
 </style>

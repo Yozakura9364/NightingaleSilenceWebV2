@@ -378,6 +378,12 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
         "ui/uld/journal_hr1.tex": [
             ("btn-search.png", (4, 148, 69, 212)),
         ],
+        "ui/uld/buttona_hr1.tex": [
+            ("btn-capsule-charcoal.png", (4, 3, 196, 47)),
+        ],
+        "ui/uld/buttonb_hr1.tex": [
+            ("btn-capsule-gold.png", (4, 5, 156, 63)),
+        ],
         "ui/uld/teleport_hr1.tex": [
             ("btn-close.png", (3, 3, 69, 69)),
             ("crest-lanoscea.png", (2, 82, 66, 146)),
