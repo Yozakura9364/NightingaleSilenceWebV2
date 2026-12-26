@@ -173,7 +173,15 @@
                 alt=""
                 draggable="false"
               />
-              <span class="ff14-codex__chron-year">{{ chron.year }}</span>
+              <span class="ff14-codex__chron-year">
+                <span
+                  v-for="(yLine, yIdx) in splitChronYearLines(chron.year)"
+                  :key="`${chron.id}-y-${yIdx}`"
+                  class="ff14-codex__chron-year-line"
+                >
+                  {{ yLine }}
+                </span>
+              </span>
               <strong class="ff14-codex__quest-title">{{ chron.title }}</strong>
             </button>
 
@@ -351,6 +359,31 @@ function toggleLore(itemId: string) {
 
 function toggleChronology(chronId: string) {
   expandedChronologyId.value = expandedChronologyId.value === chronId ? null : chronId
+}
+
+function splitChronYearLines(year: string): string[] {
+  const s = year.trim()
+  const arrowIdx = s.indexOf(' → ')
+  if (arrowIdx > 0) {
+    return [s.slice(0, arrowIdx), `→ ${s.slice(arrowIdx + 3)}`]
+  }
+  const commaIdx = s.indexOf(', ')
+  if (commaIdx > 0) {
+    return [s.slice(0, commaIdx), s.slice(commaIdx + 2)]
+  }
+  const cjkSpaceMatch = s.match(/^([\u3040-\u9fff]{2,8})\s+(.+)$/)
+  if (cjkSpaceMatch) {
+    return [cjkSpaceMatch[1]!, cjkSpaceMatch[2]!]
+  }
+  const fwParenIdx = s.indexOf('（')
+  if (fwParenIdx > 0) {
+    return [s.slice(0, fwParenIdx), s.slice(fwParenIdx)]
+  }
+  const hwParenIdx = s.indexOf(' (')
+  if (hwParenIdx > 0) {
+    return [s.slice(0, hwParenIdx), s.slice(hwParenIdx + 1)]
+  }
+  return [s]
 }
 
 function formatLevel(level: number): string {
@@ -722,8 +755,8 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 .ff14-codex__chron-head {
   width: 100%;
   display: grid;
-  grid-template-columns: 20px auto 1fr;
-  align-items: baseline;
+  grid-template-columns: 22px auto 1fr;
+  align-items: start;
   gap: 7px;
   padding: 5px 7px;
   border: 0;
@@ -736,7 +769,12 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 }
 
 .ff14-codex__chron-head .ff14-codex__quest-icon {
-  align-self: center;
+  margin-top: 0;
+}
+
+.ff14-codex__chron-head .ff14-codex__quest-title {
+  margin-top: 1px;
+  line-height: 1.45;
 }
 
 .ff14-codex__chron-head:hover {
@@ -744,11 +782,27 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 }
 
 .ff14-codex__chron-year {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 3px;
   color: #6b2415;
   font-family: var(--ns-font-data);
   font-size: 11px;
   font-weight: 800;
+  line-height: 1.38;
+}
+
+.ff14-codex__chron-year-line {
   white-space: nowrap;
+}
+
+:global(:root:lang(en)) .ff14-codex__chron-year {
+  max-width: 112px;
+}
+
+:global(:root:lang(en)) .ff14-codex__chron-year-line {
+  white-space: normal;
 }
 
 .ff14-codex__lore-lead {
