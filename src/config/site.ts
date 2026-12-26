@@ -29,6 +29,7 @@ export type RoutePath =
   | '/ffxiv/fitting-room'
   | '/ffxiv/fashioncheck/tags'
   | '/ffxiv/fashioncheck/sources'
+  | '/ffxiv/atlas'
   | '/silence'
   | '/silence/angel'
   | '/silence/glitch'
@@ -136,6 +137,7 @@ export const siteRoutes = {
   fashionCheck: '/ffxiv/fashioncheck',
   fashionCheckTags: '/ffxiv/fashioncheck/tags',
   fashionCheckSources: '/ffxiv/fashioncheck/sources',
+  atlas: '/ffxiv/atlas',
   silence: '/silence',
   silenceAngel: '/silence/angel',
   silenceGlitch: '/silence/glitch',

@@ -156,8 +156,14 @@ const router = createRouter({
       name: 'home',
       meta: { titleKey: siteMeta.zhNameKey, showTaskbar: true },
       component: loadLocalizedPage(
-        // 桌面工具列表含 housing / gearCoffer / island 入口，标题文案需随页加载。
-        ['ffxiv', 'housing', 'island', 'gearCoffer'],
+        // 桌面工具列表含 housing / gearCoffer / island 入口（启用幻想时含 chronicle），标题文案需随页加载。
+        [
+          'ffxiv',
+          'housing',
+          'island',
+          'gearCoffer',
+          ...(isChronicleEnabled ? (['chronicle'] as const) : [])
+        ],
         () => import('@/pages/style-lab/OsShellPrototype.vue')
       )
     },
