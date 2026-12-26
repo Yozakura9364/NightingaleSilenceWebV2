@@ -1406,6 +1406,114 @@
       }
     },
     {
+      "id": "first-hume",
+      "kind": "race",
+      "names": {
+        "zh-CN": "尘族",
+        "en": "Hume",
+        "ja": "ヒュム族",
+        "ko": "흄족",
+        "fr": "Hume",
+        "de": "Hume"
+      }
+    },
+    {
+      "id": "first-elf",
+      "kind": "race",
+      "names": {
+        "zh-CN": "菁灵族",
+        "en": "Elf",
+        "ja": "エルフ族",
+        "ko": "엘프족",
+        "fr": "Elfe",
+        "de": "Elf"
+      }
+    },
+    {
+      "id": "first-mystel",
+      "kind": "race",
+      "names": {
+        "zh-CN": "猫秘族",
+        "en": "Mystel",
+        "ja": "ミステル族",
+        "ko": "미스텔족",
+        "fr": "Mystel",
+        "de": "Mystel"
+      }
+    },
+    {
+      "id": "first-galdjent",
+      "kind": "race",
+      "names": {
+        "zh-CN": "迦震族",
+        "en": "Galdjent",
+        "ja": "ガルジェント族",
+        "ko": "갈젠트족",
+        "fr": "Galdjent",
+        "de": "Galdjent"
+      }
+    },
+    {
+      "id": "first-drahn",
+      "kind": "race",
+      "names": {
+        "zh-CN": "朵龙族",
+        "en": "Drahn",
+        "ja": "ドラン族",
+        "ko": "드란족",
+        "fr": "Drahn",
+        "de": "Drahn"
+      }
+    },
+    {
+      "id": "first-ronso",
+      "kind": "race",
+      "names": {
+        "zh-CN": "隆索族",
+        "en": "Ronso",
+        "ja": "ロンゾ族",
+        "ko": "론조족",
+        "fr": "Ronso",
+        "de": "Ronso"
+      }
+    },
+    {
+      "id": "first-viis",
+      "kind": "race",
+      "names": {
+        "zh-CN": "维斯族",
+        "en": "Viis",
+        "ja": "ヴィース族",
+        "ko": "비스족",
+        "fr": "Viis",
+        "de": "Viis"
+      }
+    },
+    {
+      "id": "kin-mord",
+      "kind": "kin",
+      "names": {
+        "zh-CN": "鼹灵族",
+        "en": "Mord",
+        "ja": "モルド族",
+        "ko": "모르드족",
+        "fr": "Mord",
+        "de": "Mordh"
+      }
+    },
+    {
+      "id": "kin-zun",
+      "kind": "kin",
+      "names": {
+        "zh-CN": "勇人族",
+        "en": "Zun",
+        "ja": "ズン族",
+        "ko": "즌족",
+        "fr": "Zun",
+        "de": "Zun"
+      }
+    },
+    {
       "id": "kin-nights-blessed",
       "kind": "kin",
       "names": {
@@ -1463,6 +1571,114 @@
         "ko": "온도족",
         "fr": "Ondo",
         "de": "Ondo"
+      }
+    },
+    {
+      "id": "tural-tonawawta",
+      "kind": "race",
+      "names": {
+        "zh-CN": "迎曦之民",
+        "en": "Tonawawta",
+        "ja": "トナワータ族",
+        "ko": "토나와터족",
+        "fr": "Tonawawta",
+        "de": "Tonawawta"
+      }
+    },
+    {
+      "id": "tural-hhetsarro",
+      "kind": "race",
+      "names": {
+        "zh-CN": "崇灵之民",
+        "en": "Hhetsarro",
+        "ja": "ヘイザ・アロ族",
+        "ko": "헤이자알로족",
+        "fr": "Hhetsarro",
+        "de": "Hhetsarro"
+      }
+    },
+    {
+      "id": "tural-xbraal",
+      "kind": "race",
+      "names": {
+        "zh-CN": "灵豹之民",
+        "en": "Xbr'aal",
+        "ja": "シュバラール族",
+        "ko": "슈발라족",
+        "fr": "Xbr'aal",
+        "de": "Xbr'aal"
+      }
+    },
+    {
+      "id": "tural-shetona",
+      "kind": "race",
+      "names": {
+        "zh-CN": "众阳之民",
+        "en": "Shetona",
+        "ja": "シャトナ族",
+        "ko": "셔토나족",
+        "fr": "Shetona",
+        "de": "Shetona"
+      }
+    },
+    {
+      "id": "kin-hanuhanu",
+      "kind": "kin",
+      "names": {
+        "zh-CN": "哈努族",
+        "en": "Hanuhanu",
+        "ja": "ハヌハヌ族",
+        "ko": "하누하누족",
+        "fr": "Hanu Hanu",
+        "de": "Hanuhanu"
+      }
+    },
+    {
+      "id": "kin-moblins",
+      "kind": "kin",
+      "names": {
+        "zh-CN": "莫布林族",
+        "en": "Moblins",
+        "ja": "モブリン族",
+        "ko": "모블린족",
+        "fr": "Mobelins",
+        "de": "Moblins"
+      }
+    },
+    {
+      "id": "alex-hyune",
+      "kind": "race",
+      "names": {
+        "zh-CN": "珲族",
+        "en": "Hyune",
+        "ja": "ヒューネ族",
+        "ko": "휴네족",
+        "fr": "Hyune",
+        "de": "Hyune"
+      }
+    },
+    {
+      "id": "alex-eldite",
+      "kind": "race",
+      "names": {
+        "zh-CN": "晶灵族",
+        "en": "Eldite",
+        "ja": "エレダイト族",
+        "ko": "엘레다이트족",
+        "fr": "Eldite",
+        "de": "Eldite"
+      }
+    },
+    {
+      "id": "alex-milalla",
+      "kind": "race",
+      "names": {
+        "zh-CN": "米拉拉族",
+        "en": "Milalla",
+        "ja": "ミララ族",
+        "ko": "밀라라족",
+        "fr": "Milalla",
+        "de": "Milalla"
       }
     },
     {
@@ -1537,14 +1753,18 @@
         "ko": "제1세계"
       },
       "peoples": [
-        "race-1",
-        "race-2",
+        "first-hume",
+        "first-elf",
         "bt-14",
-        "race-4",
-        "race-7",
-        "race-8",
+        "first-mystel",
+        "first-galdjent",
+        "first-drahn",
+        "first-ronso",
+        "first-viis",
         "bt-12",
-        "kin-nu-mou"
+        "kin-nu-mou",
+        "bt-13",
+        "kin-mord"
       ],
       "questIds": [
         69061,
@@ -1762,7 +1982,7 @@
       },
       "peoples": [
         "tribe-5",
-        "tribe-6"
+        "alex-milalla"
       ],
       "questIds": [
         70857,
@@ -1796,13 +2016,15 @@
         "de": "Tural"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-4",
-        "race-8",
-        "bt-18",
+        "tural-tonawawta",
+        "tural-xbraal",
+        "tural-hhetsarro",
+        "tural-shetona",
         "bt-19",
-        "bt-20"
+        "bt-18",
+        "bt-20",
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": [
         70396,
@@ -1871,7 +2093,7 @@
       },
       "peoples": [
         "tribe-5",
-        "tribe-6"
+        "alex-milalla"
       ],
       "questIds": [
         70857,
@@ -2300,12 +2522,13 @@
         "ko": "요카 투랄"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3",
-        "bt-18",
         "bt-19",
-        "bt-20"
+        "tural-xbraal",
+        "bt-18",
+        "kin-hanuhanu",
+        "kin-moblins",
+        "bt-20",
+        "tural-tonawawta"
       ],
       "questIds": [
         70398,
@@ -2339,10 +2562,12 @@
         "ko": "사카 투랄"
       },
       "peoples": [
-        "race-1",
-        "race-8",
-        "race-4",
-        "race-7"
+        "tural-tonawawta",
+        "tural-hhetsarro",
+        "tural-shetona",
+        "alex-hyune",
+        "alex-eldite",
+        "alex-milalla"
       ],
       "questIds": [
         70426,
@@ -2376,8 +2601,9 @@
         "ko": "언로스트 월드"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite",
+        "alex-milalla"
       ],
       "questIds": [
         70484,
@@ -2408,15 +2634,18 @@
         "ko": "노르브란트"
       },
       "peoples": [
-        "race-1",
-        "race-2",
-        "race-4",
-        "race-7",
-        "race-8",
-        "bt-12",
-        "bt-13",
+        "first-hume",
+        "first-elf",
         "bt-14",
-        "kin-nu-mou"
+        "first-mystel",
+        "first-galdjent",
+        "first-drahn",
+        "first-ronso",
+        "first-viis",
+        "bt-12",
+        "kin-nu-mou",
+        "bt-13",
+        "kin-mord"
       ],
       "questIds": [
         69061,
@@ -20956,10 +21185,14 @@
         "ko": "툴라이욜라"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3",
-        "bt-18"
+        "bt-19",
+        "tural-xbraal",
+        "bt-18",
+        "kin-hanuhanu",
+        "kin-moblins",
+        "tural-tonawawta",
+        "tural-hhetsarro",
+        "tural-shetona"
       ],
       "questIds": [
         70549,
@@ -21072,8 +21305,8 @@
         "ko": "에테라이트 광장"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": [
         67985
@@ -21104,8 +21337,8 @@
         "ko": "기구 발착장"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21134,8 +21367,8 @@
         "ko": "오색깃털 거리"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": [
         70398,
@@ -21167,8 +21400,8 @@
         "ko": "뱃머리 선실"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21197,8 +21430,8 @@
         "ko": "장터(바닷새떼 시장)"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": [
         70397
@@ -21229,8 +21462,8 @@
         "ko": "볼로크 연왕궁"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21259,8 +21492,8 @@
         "ko": "와추메키메키 종합상가"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21289,8 +21522,8 @@
         "ko": "밝은깃 주둔지"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21319,8 +21552,8 @@
         "ko": "줄고개"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21349,8 +21582,8 @@
         "ko": "적동색 앞뜰"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21379,8 +21612,8 @@
         "ko": "만조 현관"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21409,8 +21642,8 @@
         "ko": "난새 성곽"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21439,8 +21672,8 @@
         "ko": "새발톱 대로"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": []
     },
@@ -21467,10 +21700,8 @@
         "ko": "오르코 파차"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3",
-        "bt-18"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": [
         70426,
@@ -21538,8 +21769,7 @@
         "ko": "와춘 펠로"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18"
       ],
       "questIds": []
     },
@@ -21568,8 +21798,7 @@
         "ko": "워라의 잔향"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21598,8 +21827,8 @@
         "ko": "차바 유케크"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21628,8 +21857,8 @@
         "ko": "차바 메키"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21658,8 +21887,8 @@
         "ko": "천고의 위안"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21688,8 +21917,8 @@
         "ko": "아득한 탄식"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21718,8 +21947,8 @@
         "ko": "라아 토토"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21748,8 +21977,8 @@
         "ko": "만 개의 발자국"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-18",
+        "bt-20"
       ],
       "questIds": []
     },
@@ -21776,10 +22005,8 @@
         "ko": "코자말루 카"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3",
-        "bt-18"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": [
         70750,
@@ -21847,8 +22074,7 @@
         "ko": "오크 하누"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu"
       ],
       "questIds": [
         70617,
@@ -21881,8 +22107,8 @@
         "ko": "동무의 등불"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": [
         70750
@@ -21913,8 +22139,8 @@
         "ko": "어슨샤이어"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-moblins",
+        "tural-hhetsarro"
       ],
       "questIds": []
     },
@@ -21943,8 +22169,8 @@
         "ko": "포가 선착장"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": [
         70729
@@ -21975,8 +22201,8 @@
         "ko": "우유우브"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": []
     },
@@ -22005,8 +22231,8 @@
         "ko": "미야카벡 하류"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": []
     },
@@ -22035,8 +22261,8 @@
         "ko": "우유포가"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": []
     },
@@ -22065,8 +22291,8 @@
         "ko": "이슬방울 기슭"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": []
     },
@@ -22095,8 +22321,8 @@
         "ko": "미야카벡 상류"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": []
     },
@@ -22125,8 +22351,8 @@
         "ko": "재벌구이 둑"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "kin-hanuhanu",
+        "kin-moblins"
       ],
       "questIds": []
     },
@@ -22153,10 +22379,8 @@
         "ko": "야크텔 밀림"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3",
-        "bt-18"
+        "tural-xbraal",
+        "bt-19"
       ],
       "questIds": [
         70443,
@@ -22209,8 +22433,7 @@
         "ko": "이크브라샤"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-xbraal"
       ],
       "questIds": [
         70433
@@ -22241,8 +22464,7 @@
         "ko": "마무크"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-19"
       ],
       "questIds": [
         70443,
@@ -22276,8 +22498,8 @@
         "ko": "우토무 지평선"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-xbraal",
+        "bt-19"
       ],
       "questIds": [
         70443
@@ -22308,8 +22530,8 @@
         "ko": "쇼브리트 숯전쟁터"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-xbraal",
+        "bt-19"
       ],
       "questIds": [
         70803
@@ -22340,8 +22562,8 @@
         "ko": "자티카 중부삼림"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-xbraal",
+        "bt-19"
       ],
       "questIds": [
         70444,
@@ -22375,8 +22597,8 @@
         "ko": "깊푸른 세슈드로스"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-xbraal",
+        "bt-19"
       ],
       "questIds": []
     },
@@ -22403,9 +22625,9 @@
         "ko": "신기루 마을"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3"
+        "tural-tonawawta",
+        "tribe-1",
+        "tribe-5"
       ],
       "questIds": [
         71047
@@ -22435,9 +22657,9 @@
         "ko": "초승달 섬 남부"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3"
+        "tural-tonawawta",
+        "tribe-1",
+        "tribe-5"
       ],
       "questIds": [
         70852
@@ -22469,8 +22691,8 @@
         "ko": "남부 평원"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22499,8 +22721,8 @@
         "ko": "신기루 해변"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22529,8 +22751,8 @@
         "ko": "방랑신 성역 유적"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22559,8 +22781,8 @@
         "ko": "원개 성채"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22589,8 +22811,8 @@
         "ko": "남부 구릉"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22619,8 +22841,8 @@
         "ko": "수정 동굴"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22649,8 +22871,8 @@
         "ko": "고목 습원"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22679,8 +22901,8 @@
         "ko": "금기의 폐허도시"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22709,8 +22931,8 @@
         "ko": "석탑 늪지대"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22739,8 +22961,8 @@
         "ko": "계단의 전당"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22767,9 +22989,9 @@
         "ko": "초승달 섬 북부"
       },
       "peoples": [
-        "race-1",
-        "race-7",
-        "race-3"
+        "tural-tonawawta",
+        "tribe-1",
+        "tribe-5"
       ],
       "questIds": [
         71050
@@ -22801,8 +23023,8 @@
         "ko": "카르낙 성채"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22831,8 +23053,8 @@
         "ko": "도깨비불 호수 남쪽 기슭"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22861,8 +23083,8 @@
         "ko": "도깨비불 호수 북쪽 기슭"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22891,8 +23113,8 @@
         "ko": "가라앉은 성당"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22921,8 +23143,8 @@
         "ko": "백골의 숲"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -22951,8 +23173,8 @@
         "ko": "하늘유적"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": [
         67209
@@ -22983,8 +23205,8 @@
         "ko": "구체 조각상 신전"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -23013,8 +23235,8 @@
         "ko": "부패한 시가지"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -23043,8 +23265,8 @@
         "ko": "도깨비불 어촌"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "tural-tonawawta",
+        "tribe-1"
       ],
       "questIds": []
     },
@@ -23071,10 +23293,11 @@
         "ko": "솔루션 나인"
       },
       "peoples": [
-        "race-1",
-        "race-8",
-        "race-4",
-        "race-7"
+        "alex-hyune",
+        "alex-eldite",
+        "alex-milalla",
+        "tural-shetona",
+        "tural-tonawawta"
       ],
       "questIds": [
         70488,
@@ -23127,8 +23350,8 @@
         "ko": "에테라이트 광장"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": [
         67985
@@ -23159,8 +23382,8 @@
         "ko": "인포메이션 센터"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23189,8 +23412,8 @@
         "ko": "트루뷰"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23219,8 +23442,8 @@
         "ko": "네온 스타인"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23249,8 +23472,8 @@
         "ko": "아르카디아 소사이어티"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23279,8 +23502,8 @@
         "ko": "레졸루션"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23309,8 +23532,8 @@
         "ko": "넥서스 아케이드"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23339,8 +23562,8 @@
         "ko": "레지덴셜 섹터"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23369,8 +23592,8 @@
         "ko": "스캐닝 포트"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23399,8 +23622,8 @@
         "ko": "커머스 섹터"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23429,8 +23652,8 @@
         "ko": "거번먼트 섹터"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23459,8 +23682,8 @@
         "ko": "레크리에이션 존"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -23487,10 +23710,9 @@
         "ko": "샬로니 황야"
       },
       "peoples": [
-        "race-1",
-        "race-8",
-        "race-4",
-        "race-7"
+        "tural-tonawawta",
+        "tural-hhetsarro",
+        "tural-shetona"
       ],
       "questIds": [
         70449,
@@ -23557,8 +23779,8 @@
         "ko": "후사타위 역마을"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-tonawawta",
+        "tural-hhetsarro"
       ],
       "questIds": []
     },
@@ -23587,8 +23809,7 @@
         "ko": "메와헤이존"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-hhetsarro"
       ],
       "questIds": []
     },
@@ -23617,8 +23838,8 @@
         "ko": "셰셰네 청린샘"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-tonawawta",
+        "tural-hhetsarro"
       ],
       "questIds": [
         70452
@@ -23649,8 +23870,8 @@
         "ko": "야타나네 초원"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-tonawawta",
+        "tural-hhetsarro"
       ],
       "questIds": []
     },
@@ -23679,8 +23900,8 @@
         "ko": "파리요난 옥야"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-tonawawta",
+        "tural-hhetsarro"
       ],
       "questIds": []
     },
@@ -23709,8 +23930,8 @@
         "ko": "에쉬케야니 황야"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-tonawawta",
+        "tural-hhetsarro"
       ],
       "questIds": []
     },
@@ -23737,10 +23958,10 @@
         "ko": "헤리티지 파운드"
       },
       "peoples": [
-        "race-1",
-        "race-8",
-        "race-4",
-        "race-7"
+        "tural-shetona",
+        "alex-hyune",
+        "alex-eldite",
+        "alex-milalla"
       ],
       "questIds": [],
       "mapLinks": [
@@ -23801,8 +24022,8 @@
         "ko": "야술라니 역"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-shetona",
+        "alex-hyune"
       ],
       "questIds": []
     },
@@ -23831,8 +24052,8 @@
         "ko": "일렉트로프 채석장"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-shetona",
+        "alex-hyune"
       ],
       "questIds": []
     },
@@ -23861,8 +24082,8 @@
         "ko": "아웃스커츠"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-shetona",
+        "tural-tonawawta"
       ],
       "questIds": []
     },
@@ -23891,8 +24112,8 @@
         "ko": "야술라니 황야 동부"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-shetona",
+        "alex-hyune"
       ],
       "questIds": []
     },
@@ -23921,8 +24142,8 @@
         "ko": "에버킵 외곽"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "tural-shetona",
+        "alex-hyune"
       ],
       "questIds": []
     },
@@ -23951,8 +24172,9 @@
         "ko": "구 알렉산드리아"
       },
       "peoples": [
-        "race-1",
-        "race-8"
+        "alex-hyune",
+        "alex-eldite",
+        "alex-milalla"
       ],
       "questIds": []
     },
@@ -23979,8 +24201,9 @@
         "ko": "리빙 메모리"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite",
+        "alex-milalla"
       ],
       "questIds": [
         70493,
@@ -24014,8 +24237,8 @@
         "ko": "레이노드 메모리즈"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -24044,8 +24267,8 @@
         "ko": "레이노드 파이어"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-milalla",
+        "alex-hyune"
       ],
       "questIds": []
     },
@@ -24074,8 +24297,8 @@
         "ko": "레이노드 윈드"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -24104,8 +24327,8 @@
         "ko": "기억의 문"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -24134,8 +24357,8 @@
         "ko": "커낼타운"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": []
     },
@@ -24164,8 +24387,8 @@
         "ko": "예스터랜드"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": [
         70488
@@ -24196,8 +24419,8 @@
         "ko": "윈드패스 가든"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-hyune",
+        "alex-eldite"
       ],
       "questIds": [
         70493
@@ -24228,8 +24451,8 @@
         "ko": "볼케이노 어사일럼"
       },
       "peoples": [
-        "race-1",
-        "race-3"
+        "alex-milalla",
+        "alex-hyune"
       ],
       "questIds": []
     },
@@ -24256,8 +24479,9 @@
         "ko": "하늘심연 세노테 최심부"
       },
       "peoples": [
-        "race-1",
-        "race-7"
+        "bt-20",
+        "bt-19",
+        "tural-xbraal"
       ],
       "questIds": [],
       "mapLinks": [
@@ -24316,8 +24540,8 @@
         "ko": "레이크랜드"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": [
         68971,
@@ -24415,8 +24639,8 @@
         "ko": "좁 요새"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": [
         68859
@@ -24447,8 +24671,8 @@
         "ko": "오스탈 엄명성"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": [
         68920
@@ -24479,8 +24703,8 @@
         "ko": "헤매는 양치기의 숲"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": []
     },
@@ -24509,8 +24733,8 @@
         "ko": "수정공 관문"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": []
     },
@@ -24539,8 +24763,8 @@
         "ko": "풍화한 대지"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": []
     },
@@ -24569,8 +24793,8 @@
         "ko": "태초의 호수"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": [
         68971
@@ -24601,8 +24825,8 @@
         "ko": "매듭길"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": []
     },
@@ -24631,8 +24855,8 @@
         "ko": "래크산 성"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": [
         68971
@@ -24663,8 +24887,8 @@
         "ko": "찌푸린 마을"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": [
         68775
@@ -24695,8 +24919,8 @@
         "ko": "마르지 않는 해변"
       },
       "peoples": [
-        "race-2",
-        "race-1"
+        "first-elf",
+        "first-hume"
       ],
       "questIds": []
     },
@@ -24723,8 +24947,9 @@
         "ko": "콜루시아 섬"
       },
       "peoples": [
-        "race-1",
-        "bt-14"
+        "first-hume",
+        "bt-14",
+        "first-mystel"
       ],
       "questIds": [
         69174,
@@ -24806,8 +25031,8 @@
         "ko": "멈춘 물결"
       },
       "peoples": [
-        "race-1",
-        "bt-14"
+        "first-hume",
+        "first-mystel"
       ],
       "questIds": []
     },
@@ -24836,8 +25061,8 @@
         "ko": "직공 마을"
       },
       "peoples": [
-        "race-1",
-        "bt-14"
+        "first-hume",
+        "first-mystel"
       ],
       "questIds": [
         68910,
@@ -24869,7 +25094,6 @@
         "ko": "톰라 마을"
       },
       "peoples": [
-        "race-1",
         "bt-14"
       ],
       "questIds": [
@@ -24901,7 +25125,7 @@
         "ko": "빛나는 절벽"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -24931,7 +25155,7 @@
         "ko": "그늘 단층"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -24961,7 +25185,7 @@
         "ko": "돌더미 산지"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": [
@@ -24993,7 +25217,6 @@
         "ko": "드베르가르 산맥"
       },
       "peoples": [
-        "race-1",
         "bt-14"
       ],
       "questIds": []
@@ -25023,7 +25246,7 @@
         "ko": "아린맛 샘"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -25053,7 +25276,7 @@
         "ko": "와츠 강 하류"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -25083,7 +25306,7 @@
         "ko": "고래곶"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -25113,7 +25336,7 @@
         "ko": "느린길"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -25143,7 +25366,7 @@
         "ko": "와츠 강 상류"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -25173,7 +25396,7 @@
         "ko": "빠른길"
       },
       "peoples": [
-        "race-1",
+        "first-hume",
         "bt-14"
       ],
       "questIds": []
@@ -25201,9 +25424,10 @@
         "ko": "아므 아랭"
       },
       "peoples": [
-        "race-1",
-        "race-4",
-        "bt-13"
+        "first-hume",
+        "kin-mord",
+        "first-mystel",
+        "first-ronso"
       ],
       "questIds": [
         69061,
@@ -25271,8 +25495,8 @@
         "ko": "모르드 수크"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "kin-mord",
+        "first-hume"
       ],
       "questIds": [
         68914,
@@ -25305,8 +25529,8 @@
         "ko": "여행길 여관"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": [
         68827
@@ -25337,8 +25561,8 @@
         "ko": "타래 마을"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-ronso",
+        "first-mystel"
       ],
       "questIds": [
         69149,
@@ -25370,8 +25594,8 @@
         "ko": "카스르 샬"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25400,8 +25624,8 @@
         "ko": "호박석 벌판"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25430,8 +25654,8 @@
         "ko": "호박석 산맥 북부"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25460,8 +25684,8 @@
         "ko": "호박석 산맥 중부"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25490,8 +25714,7 @@
         "ko": "나바스아렝 폐허"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume"
       ],
       "questIds": []
     },
@@ -25520,8 +25743,8 @@
         "ko": "모래강"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25550,8 +25773,8 @@
         "ko": "나바스의 단절"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25580,8 +25803,8 @@
         "ko": "무의 대지"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25610,8 +25833,8 @@
         "ko": "호박석 산맥 남부"
       },
       "peoples": [
-        "race-1",
-        "race-4"
+        "first-hume",
+        "kin-mord"
       ],
       "questIds": []
     },
@@ -25691,8 +25914,7 @@
         "ko": "리다 란"
       },
       "peoples": [
-        "bt-12",
-        "kin-nu-mou"
+        "bt-12"
       ],
       "questIds": []
     },
@@ -25721,7 +25943,6 @@
         "ko": "플라 엔니 버섯굴"
       },
       "peoples": [
-        "bt-12",
         "kin-nu-mou"
       ],
       "questIds": []
@@ -25841,8 +26062,9 @@
         "ko": "푀부텐부르크"
       },
       "peoples": [
-        "bt-12",
-        "kin-nu-mou"
+        "first-drahn",
+        "first-galdjent",
+        "bt-12"
       ],
       "questIds": []
     },
@@ -25989,9 +26211,10 @@
         "ko": "라케티카 대삼림"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed",
-        "race-7"
+        "bt-13",
+        "first-ronso"
       ],
       "questIds": [
         69015,
@@ -26044,8 +26267,9 @@
         "ko": "똬리가지 마을"
       },
       "peoples": [
-        "race-8",
-        "kin-nights-blessed"
+        "kin-nights-blessed",
+        "first-hume",
+        "first-mystel"
       ],
       "questIds": []
     },
@@ -26074,8 +26298,7 @@
         "ko": "파노브 마을"
       },
       "peoples": [
-        "race-8",
-        "kin-nights-blessed"
+        "first-viis"
       ],
       "questIds": [
         69015
@@ -26106,7 +26329,7 @@
         "ko": "시튀아 습지"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": [
@@ -26138,7 +26361,7 @@
         "ko": "투시 메키타 호수"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": [
@@ -26170,7 +26393,7 @@
         "ko": "익스 마야 숲"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": [
@@ -26205,7 +26428,7 @@
         "ko": "크물 별유적"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": []
@@ -26235,7 +26458,7 @@
         "ko": "염색공의 세척조"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": []
@@ -26265,7 +26488,7 @@
         "ko": "로차틀 강"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": []
@@ -26295,7 +26518,7 @@
         "ko": "옥스 달란의 심연"
       },
       "peoples": [
-        "race-8",
+        "first-viis",
         "kin-nights-blessed"
       ],
       "questIds": []
@@ -26521,11 +26744,14 @@
         "ko": "크리스타리움"
       },
       "peoples": [
-        "race-1",
-        "race-2",
-        "race-4",
-        "race-7",
-        "race-8"
+        "first-hume",
+        "first-elf",
+        "first-mystel",
+        "first-galdjent",
+        "first-drahn",
+        "first-ronso",
+        "first-viis",
+        "kin-zun"
       ],
       "questIds": [
         68775,
@@ -26578,8 +26804,8 @@
         "ko": "에테라이트 광장"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": [
         67985
@@ -26610,8 +26836,8 @@
         "ko": "장터(우주의 화음 시장)"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26640,8 +26866,9 @@
         "ko": "성스러운 군생지 목장"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "kin-zun",
+        "kin-amaro",
+        "first-hume"
       ],
       "questIds": [
         68880
@@ -26672,8 +26899,8 @@
         "ko": "장막 대문(성견의 방)"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26702,8 +26929,8 @@
         "ko": "펜던트 거주관"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26732,8 +26959,9 @@
         "ko": "아마로 승강장"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "kin-zun",
+        "kin-amaro",
+        "first-hume"
       ],
       "questIds": []
     },
@@ -26762,8 +26990,8 @@
         "ko": "중용의 공예관"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": [
         68775,
@@ -26795,8 +27023,8 @@
         "ko": "박물진열관"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26825,8 +27053,8 @@
         "ko": "원개좌"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26855,8 +27083,8 @@
         "ko": "천개좌"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26885,8 +27113,8 @@
         "ko": "삼학좌"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26915,8 +27143,8 @@
         "ko": "사학좌"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -26943,10 +27171,10 @@
         "ko": "율모어"
       },
       "peoples": [
-        "race-1",
-        "race-2",
-        "race-4",
-        "bt-14"
+        "first-hume",
+        "first-elf",
+        "first-mystel",
+        "first-galdjent"
       ],
       "questIds": [
         69214,
@@ -26996,8 +27224,8 @@
         "ko": "영광의 문"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -27026,8 +27254,8 @@
         "ko": "구린내 화원"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -27056,8 +27284,8 @@
         "ko": "폐선 거리 남동쪽"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -27086,8 +27314,8 @@
         "ko": "폐선 거리"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -27116,8 +27344,8 @@
         "ko": "나무뿌리층"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -27146,8 +27374,8 @@
         "ko": "영광의 길"
       },
       "peoples": [
-        "race-1",
-        "race-2"
+        "first-hume",
+        "first-elf"
       ],
       "questIds": []
     },
@@ -31324,7 +31552,7 @@
       },
       "peoples": [
         "tribe-5",
-        "tribe-6"
+        "alex-milalla"
       ],
       "questIds": [
         70325
@@ -31357,7 +31585,7 @@
       },
       "peoples": [
         "tribe-5",
-        "tribe-6"
+        "alex-milalla"
       ],
       "questIds": []
     }
@@ -35809,8 +36037,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "marchand",
-            "de": "Krämer",
+            "fr": "quincaillière",
+            "de": "Krämerin",
             "ko": "만물상"
           },
           "lines": {
@@ -35827,8 +36055,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "marchand",
-            "de": "Krämer",
+            "fr": "quincaillière",
+            "de": "Krämerin",
             "ko": "만물상"
           },
           "lines": {
@@ -35845,8 +36073,8 @@
             "zh-CN": "杂用商人",
             "en": "merchant & mender",
             "ja": "よろず屋",
-            "fr": "marchand",
-            "de": "Krämer",
+            "fr": "quincaillière",
+            "de": "Krämerin",
             "ko": "만물상"
           },
           "lines": {
@@ -38185,12 +38413,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "匿名的爆弹怪研究者",
-            "en": "Bombardier researcher",
-            "ja": "匿名のボム研究者",
-            "fr": "spécialiste des bombos incognito",
-            "de": "anonym[a] Bombenforscher",
-            "ko": "익명의 봄 연구자"
+            "zh-CN": "发布委托的研究员",
+            "en": "concerned researcher",
+            "ja": "依頼主の研究者",
+            "fr": "chercheuse commanditaire",
+            "de": "auftraggebend[a] Forscherin",
+            "ko": "의뢰인 연구자"
           },
           "lines": {
             "zh-CN": "嘁嘁嘁……人类冒险者啊，你来得正好。不洁三塔的龙族委托我们处理一下栖息在彻悟岩窟的下等眷属。",
@@ -38203,12 +38431,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "匿名的爆弹怪研究者",
-            "en": "Bombardier researcher",
-            "ja": "匿名のボム研究者",
-            "fr": "spécialiste des bombos incognito",
-            "de": "anonym[a] Bombenforscher",
-            "ko": "익명의 봄 연구자"
+            "zh-CN": "发布委托的研究员",
+            "en": "concerned researcher",
+            "ja": "依頼主の研究者",
+            "fr": "chercheuse commanditaire",
+            "de": "auftraggebend[a] Forscherin",
+            "ko": "의뢰인 연구자"
           },
           "lines": {
             "zh-CN": "好像是被邪龙眷属作为士兵召集来的古代野兽暴龙超乎想象地大量繁殖起来了。如果是这样的话，把它们的蛋处理掉应该就可以了……",
@@ -38221,12 +38449,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "匿名的爆弹怪研究者",
-            "en": "Bombardier researcher",
-            "ja": "匿名のボム研究者",
-            "fr": "spécialiste des bombos incognito",
-            "de": "anonym[a] Bombenforscher",
-            "ko": "익명의 봄 연구자"
+            "zh-CN": "发布委托的研究员",
+            "en": "concerned researcher",
+            "ja": "依頼主の研究者",
+            "fr": "chercheuse commanditaire",
+            "de": "auftraggebend[a] Forscherin",
+            "ko": "의뢰인 연구자"
           },
           "lines": {
             "zh-CN": "去完成委托的同胞胆子大现在还没有回来。可能发生了什么不妙的事情。",
@@ -42340,12 +42568,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "新人卫士",
-            "en": "hapless hunter",
-            "ja": "新米の衛士",
-            "fr": "jeune soldat",
-            "de": "Neuling[p] der Wache",
-            "ko": "신입 위병"
+            "zh-CN": "受伤的猎人",
+            "en": "injured hunter",
+            "ja": "負傷した猟師",
+            "fr": "chasseur blessé",
+            "de": "verletzt[a] Jäger",
+            "ko": "부상당한 사냥꾼"
           },
           "lines": {
             "zh-CN": "是能看到伊奇丝玛雅艾禁林的地方吧！那里的话大概能受到古老居民的祝福呢……好，就照你说的做！",
@@ -42358,12 +42586,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "新人卫士",
-            "en": "hapless hunter",
-            "ja": "新米の衛士",
-            "fr": "jeune soldat",
-            "de": "Neuling[p] der Wache",
-            "ko": "신입 위병"
+            "zh-CN": "受伤的猎人",
+            "en": "injured hunter",
+            "ja": "負傷した猟師",
+            "fr": "chasseur blessé",
+            "de": "verletzt[a] Jäger",
+            "ko": "부상당한 사냥꾼"
           },
           "lines": {
             "zh-CN": "是能看到蛇水湖的地方吧！那里悠久的历史说不定能助我一臂之力呢……好，就照你说的做！",
@@ -42523,12 +42751,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "年迈的矿工",
-            "en": "elderly miner",
-            "ja": "年老いた労働者",
-            "fr": "vieux travailleur",
-            "de": "alt[a] Minenarbeiter",
-            "ko": "나이든 노동자"
+            "zh-CN": "害怕的矿工",
+            "en": "wild-eyed miner",
+            "ja": "怯えた様子の労働者",
+            "fr": "travailleur effrayé",
+            "de": "verängstigt[a] Minenarbeiter",
+            "ko": "겁먹은 노동자"
           },
           "lines": {
             "zh-CN": "一般认为其起源是来自于诺弗兰特的原住民，也就是菁灵族的信仰，随着其他民族的迁入，这个信仰就逐渐传播开了。",
@@ -44353,12 +44581,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "联合重建工程的现场监督",
-            "en": "Firmament foreman",
-            "ja": "共同作業の現場監督",
-            "fr": "responsable de l'ouvrage collectif",
-            "de": "Bauleiter",
-            "ko": "공동 작업 현장 감독"
+            "zh-CN": "天穹街的居民",
+            "en": "Firmament resident",
+            "ja": "蒼天街の住人",
+            "fr": "habitante d'Azurée",
+            "de": "Himmelsstadt-Bewohnerin",
+            "ko": "창천 거리 주민"
           },
           "lines": {
             "zh-CN": "风筝猫是本应栖息在阿巴拉提亚云海的魔物。不过有传闻说某些学者认为更应该将它们划分为妖异……",
@@ -44371,12 +44599,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "联合重建工程的现场监督",
-            "en": "Firmament foreman",
-            "ja": "共同作業の現場監督",
-            "fr": "responsable de l'ouvrage collectif",
-            "de": "Bauleiter",
-            "ko": "공동 작업 현장 감독"
+            "zh-CN": "天穹街的居民",
+            "en": "Firmament resident",
+            "ja": "蒼天街の住人",
+            "fr": "habitante d'Azurée",
+            "de": "Himmelsstadt-Bewohnerin",
+            "ko": "창천 거리 주민"
           },
           "lines": {
             "zh-CN": "要是让这样的风筝猫在天穹街肆意繁殖的话，那后果可就严重了！",
@@ -45507,12 +45735,12 @@
       "dialogues": [
         {
           "speaker": {
-            "zh-CN": "勇猛的战士",
-            "en": "stalwart soldier",
-            "ja": "勇猛なる烈士",
-            "fr": "Intrépide vaillant",
-            "de": "tapfer[a] Soldat",
-            "ko": "용맹한 열사"
+            "zh-CN": "担心的战士",
+            "en": "stressed soldier",
+            "ja": "心配そうな闘士",
+            "fr": "résistant inquiet",
+            "de": "besorgt[a] Kämpfer",
+            "ko": "걱정하는 투사"
           },
           "lines": {
             "zh-CN": "谢谢你帮助了他。你真是一位既勇敢又勇猛的冒险者啊。就像是萨维奈传说中登场的阿迦玛一样。",
@@ -45525,12 +45753,12 @@
         },
         {
           "speaker": {
-            "zh-CN": "勇猛的战士",
-            "en": "stalwart soldier",
-            "ja": "勇猛なる烈士",
-            "fr": "Intrépide vaillant",
-            "de": "tapfer[a] Soldat",
-            "ko": "용맹한 열사"
+            "zh-CN": "担心的战士",
+            "en": "stressed soldier",
+            "ja": "心配そうな闘士",
+            "fr": "résistant inquiet",
+            "de": "besorgt[a] Kämpfer",
+            "ko": "걱정하는 투사"
           },
           "lines": {
             "zh-CN": "传说他曾是悌阳象族的一名苦行僧，就在人族来到这座岛引发了战争时，据说是他不分种族拯救了人们。",

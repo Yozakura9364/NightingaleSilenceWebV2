@@ -690,16 +690,38 @@ def main() -> None:
     for bid in sorted(bt_ids, key=int):
         peoples_dict[f"bt-{bid}"] = {"id": f"bt-{bid}", "kind": "kin", "names": bt_i18n[bid]}
 
-    extra_peoples = {
-        "kin-nights-blessed": i18n_lit("夜之民", "The Night's Blessed", "夜の民", "밤의 주민"),
-        "kin-nu-mou": i18n_lit("恩莫族", "Nu Mou", "ン・モゥ族", "은모우족"),
-        "kin-fuath": i18n_lit("水妖族", "Fuath", "フーア族", "푸아족"),
-        "kin-amaro": i18n_lit("阿马罗", "Amaro", "アマロ", "아마로"),
-        "kin-ondos": i18n_lit("昂朵族", "Ondo", "オンド族", "온도족"),
-        "kin-ancients": i18n_lit("古代人", "Ancients", "古代人", "고대인"),
+    extra_peoples: dict[str, tuple[str, dict[str, str]]] = {
+        # === 第一世界（诺弗兰特）同源种族与特有部族（客户端 0a0000 / Adventure / ENpcResident 六语核实） ===
+        "first-hume": ("race", i18n_lit("尘族", "Hume", "ヒュム族", "흄족", "Hume", "Hume")),
+        "first-elf": ("race", i18n_lit("菁灵族", "Elf", "エルフ族", "엘프족", "Elfe", "Elf")),
+        "first-mystel": ("race", i18n_lit("猫秘族", "Mystel", "ミステル族", "미스텔족", "Mystel", "Mystel")),
+        "first-galdjent": ("race", i18n_lit("迦震族", "Galdjent", "ガルジェント族", "갈젠트족", "Galdjent", "Galdjent")),
+        "first-drahn": ("race", i18n_lit("朵龙族", "Drahn", "ドラン族", "드란족", "Drahn", "Drahn")),
+        "first-ronso": ("race", i18n_lit("隆索族", "Ronso", "ロンゾ族", "론조족", "Ronso", "Ronso")),
+        "first-viis": ("race", i18n_lit("维斯族", "Viis", "ヴィース族", "비스족", "Viis", "Viis")),
+        "kin-mord": ("kin", i18n_lit("鼹灵族", "Mord", "モルド族", "모르드족", "Mord", "Mordh")),
+        "kin-zun": ("kin", i18n_lit("勇人族", "Zun", "ズン族", "즌족", "Zun", "Zun")),
+        "kin-nights-blessed": ("kin", i18n_lit("夜之民", "The Night's Blessed", "夜の民", "밤의 주민")),
+        "kin-nu-mou": ("kin", i18n_lit("恩莫族", "Nu Mou", "ン・モゥ族", "은모우족")),
+        "kin-fuath": ("kin", i18n_lit("水妖族", "Fuath", "フーア族", "푸아족")),
+        "kin-amaro": ("kin", i18n_lit("阿马罗", "Amaro", "アマロ", "아마로")),
+        "kin-ondos": ("kin", i18n_lit("昂朵族", "Ondo", "オンド族", "온도족")),
+        # === 图拉尔大陆（尤卡图拉尔 / 萨卡图拉尔）同源种族与原住部族 ===
+        "tural-tonawawta": ("race", i18n_lit("迎曦之民", "Tonawawta", "トナワータ族", "토나와터족", "Tonawawta", "Tonawawta")),
+        "tural-hhetsarro": ("race", i18n_lit("崇灵之民", "Hhetsarro", "ヘイザ・アロ族", "헤이자알로족", "Hhetsarro", "Hhetsarro")),
+        "tural-xbraal": ("race", i18n_lit("灵豹之民", "Xbr'aal", "シュバラール族", "슈발라족", "Xbr'aal", "Xbr'aal")),
+        "tural-shetona": ("race", i18n_lit("众阳之民", "Shetona", "シャトナ族", "셔토나족", "Shetona", "Shetona")),
+        "kin-hanuhanu": ("kin", i18n_lit("哈努族", "Hanuhanu", "ハヌハヌ族", "하누하누족", "Hanu Hanu", "Hanuhanu")),
+        "kin-moblins": ("kin", i18n_lit("莫布林族", "Moblins", "モブリン族", "모블린족", "Mobelins", "Moblins")),
+        # === 亚历山德里亚 / 无失世界（第九世界矿石命名三族） ===
+        "alex-hyune": ("race", i18n_lit("珲族", "Hyune", "ヒューネ族", "휴네족", "Hyune", "Hyune")),
+        "alex-eldite": ("race", i18n_lit("晶灵族", "Eldite", "エレダイト族", "엘레다이트족", "Eldite", "Eldite")),
+        "alex-milalla": ("race", i18n_lit("米拉拉族", "Milalla", "ミララ族", "밀라라족", "Milalla", "Milalla")),
+        # === 太古文明 ===
+        "kin-ancients": ("kin", i18n_lit("古代人", "Ancients", "古代人", "고대인")),
     }
-    for pid, pnames in extra_peoples.items():
-        peoples_dict[pid] = {"id": pid, "kind": "kin", "names": pnames}
+    for pid, (pkind, pnames) in extra_peoples.items():
+        peoples_dict[pid] = {"id": pid, "kind": pkind, "names": pnames}
 
     # 2. 定义 18 大官方 Region（每个 Region 拥有独立 2048x2048 羊皮纸区域总图 region00..region17）
     # (nodeId, parentId, mapRowId, parentMapCrop(y0,y1), parentMarkerRange, peoples)
@@ -723,11 +745,11 @@ def main() -> None:
         ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["tribe-1", "tribe-11", "tribe-5"]),
         ("sea-of-stars", "three-continents", "734", WORLD01_CROP, "137", ["bt-16", "bt-17", "kin-ancients"]),
         # === 海德林（world04）-> 图拉尔大陆 & 无失世界 ===
-        ("yok-tural", "tural", "920", WORLD04_CROP, "605", ["race-1", "race-7", "race-3", "bt-18", "bt-19", "bt-20"]),
-        ("xak-tural", "tural", "921", WORLD04_CROP, "605", ["race-1", "race-8", "race-4", "race-7"]),
-        ("unlost-world", "hydaelyn", "922", WORLD04_CROP, "605", ["race-1", "race-3"]),
+        ("yok-tural", "tural", "920", WORLD04_CROP, "605", ["bt-19", "tural-xbraal", "bt-18", "kin-hanuhanu", "kin-moblins", "bt-20", "tural-tonawawta"]),
+        ("xak-tural", "tural", "921", WORLD04_CROP, "605", ["tural-tonawawta", "tural-hhetsarro", "tural-shetona", "alex-hyune", "alex-eldite", "alex-milalla"]),
+        ("unlost-world", "hydaelyn", "922", WORLD04_CROP, "605", ["alex-hyune", "alex-eldite", "alex-milalla"]),
         # === 第一世界（world02）-> 诺弗兰特 & 古代世界 ===
-        ("norvrandt", "first-world", "543", WORLD02_CROP, "382", ["race-1", "race-2", "race-4", "race-7", "race-8", "bt-12", "bt-13", "bt-14", "kin-nu-mou"]),
+        ("norvrandt", "first-world", "543", WORLD02_CROP, "382", ["first-hume", "first-elf", "bt-14", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis", "bt-12", "kin-nu-mou", "bt-13", "kin-mord"]),
         ("ancient-world", "first-world", "735", WORLD02_CROP, "382", ["kin-ancients"]),
     ]
 
@@ -801,14 +823,22 @@ def main() -> None:
         "bozja": ["tribe-13", "tribe-14", "tribe-1"],
         "zadnor": ["tribe-13", "tribe-14", "tribe-1"],
         "delubrum-reginae": ["tribe-13", "tribe-14", "tribe-1"],
-        "crystarium": ["race-1", "race-2", "race-4", "race-7", "race-8"],
-        "eulmore": ["race-1", "race-2", "race-4", "bt-14"],
-        "lakeland": ["race-2", "race-1"],
-        "kholusia": ["race-1", "bt-14"],
-        "amh-araeng": ["race-1", "race-4", "bt-13"],
+        "crystarium": ["first-hume", "first-elf", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis", "kin-zun"],
+        "eulmore": ["first-hume", "first-elf", "first-mystel", "first-galdjent"],
+        "lakeland": ["first-elf", "first-hume"],
+        "kholusia": ["first-hume", "bt-14", "first-mystel"],
+        "amh-araeng": ["first-hume", "kin-mord", "first-mystel", "first-ronso"],
         "il-mheg": ["bt-12", "kin-nu-mou", "kin-fuath", "kin-amaro"],
-        "raktika": ["race-8", "kin-nights-blessed", "race-7"],
+        "raktika": ["first-viis", "kin-nights-blessed", "bt-13", "first-ronso"],
         "tempest": ["kin-ondos", "kin-ancients"],
+        "zone-y6t1": ["bt-19", "tural-xbraal", "bt-18", "kin-hanuhanu", "kin-moblins", "tural-tonawawta", "tural-hhetsarro", "tural-shetona"],
+        "zone-y6f1": ["bt-18", "bt-20"],
+        "zone-y6f2": ["kin-hanuhanu", "kin-moblins"],
+        "zone-y6f3": ["tural-xbraal", "bt-19"],
+        "zone-x6t1": ["alex-hyune", "alex-eldite", "alex-milalla", "tural-shetona", "tural-tonawawta"],
+        "zone-x6f1": ["tural-tonawawta", "tural-hhetsarro", "tural-shetona"],
+        "zone-x6f2": ["tural-shetona", "alex-hyune", "alex-eldite", "alex-milalla"],
+        "zone-x6f3": ["alex-hyune", "alex-eldite", "alex-milalla"],
         "sinus-ardorum": ["bt-17", "tribe-1", "tribe-5"],
         "phaenna": ["bt-17", "tribe-1", "tribe-5"],
         "oizys": ["bt-17", "tribe-1", "tribe-5"],
@@ -822,11 +852,11 @@ def main() -> None:
         "diadem": ["tribe-3", "bt-6"],
         "sildihn-subterrane": ["tribe-6", "tribe-2", "tribe-1"],
         "mount-rokkon": ["tribe-1", "tribe-11"],
-        "aloalo-island": ["tribe-5", "tribe-6"],
-        "phantom-village": ["race-1", "race-7", "race-3"],
-        "crescent-south": ["race-1", "race-7", "race-3"],
-        "crescent-north": ["race-1", "race-7", "race-3"],
-        "cenote-deepest": ["race-1", "race-7"],
+        "aloalo-island": ["tribe-5", "alex-milalla"],
+        "phantom-village": ["tural-tonawawta", "tribe-1", "tribe-5"],
+        "crescent-south": ["tural-tonawawta", "tribe-1", "tribe-5"],
+        "crescent-north": ["tural-tonawawta", "tribe-1", "tribe-5"],
+        "cenote-deepest": ["bt-20", "bt-19", "tural-xbraal"],
     }
 
     # 注册需要解码的全部地图纹理：(texId, mapRowId, vpath, (cropY0, cropY1))
@@ -1263,6 +1293,35 @@ def main() -> None:
         r[0]: r[1] for r in prows_chs if r and len(r) > 1 and r[1]
     }
 
+    LOCALITY_PEOPLE_OVERRIDES: dict[tuple[str, str], list[str]] = {
+        ("crystarium", "圣林牧场"): ["kin-zun", "kin-amaro", "first-hume"],
+        ("crystarium", "阿马罗栈桥前"): ["kin-zun", "kin-amaro", "first-hume"],
+        ("kholusia", "图姆拉村"): ["bt-14"],
+        ("kholusia", "侏儒山脉"): ["bt-14"],
+        ("kholusia", "滞潮村"): ["first-hume", "first-mystel"],
+        ("kholusia", "工匠村"): ["first-hume", "first-mystel"],
+        ("amh-araeng", "鼹灵集市"): ["kin-mord", "first-hume"],
+        ("amh-araeng", "络尾聚落"): ["first-ronso", "first-mystel"],
+        ("amh-araeng", "废都拿巴示艾兰"): ["first-hume"],
+        ("il-mheg", "孚布特堡"): ["first-drahn", "first-galdjent", "bt-12"],
+        ("il-mheg", "普拉恩尼茸洞"): ["kin-nu-mou"],
+        ("il-mheg", "群花馆"): ["bt-12"],
+        ("raktika", "法诺村"): ["first-viis"],
+        ("raktika", "蛇行枝"): ["kin-nights-blessed", "first-hume", "first-mystel"],
+        ("zone-y6f1", "瓦丘恩佩洛"): ["bt-18"],
+        ("zone-y6f1", "沃拉的回响"): ["bt-20"],
+        ("zone-y6f2", "哈努聚落"): ["kin-hanuhanu"],
+        ("zone-y6f2", "土陶郡"): ["kin-moblins", "tural-hhetsarro"],
+        ("zone-y6f3", "红豹村"): ["tural-xbraal"],
+        ("zone-y6f3", "玛穆克"): ["bt-19"],
+        ("zone-y6f3", "白烬古战场"): ["tural-xbraal", "bt-19"],
+        ("zone-x6f1", "美花黑泽恩"): ["tural-hhetsarro"],
+        ("zone-x6f2", "边郊镇"): ["tural-shetona", "tural-tonawawta"],
+        ("zone-x6f2", "旧亚历山德里亚"): ["alex-hyune", "alex-eldite", "alex-milalla"],
+        ("zone-x6f3", "地场节点·火"): ["alex-milalla", "alex-hyune"],
+        ("zone-x6f3", "火山庇护所"): ["alex-milalla", "alex-hyune"],
+    }
+
     # 5. 提取全部详细区域内部的聚落/大水晶/主城小水晶（L5 locality）与相邻地图过图出入口（mapLinks）
     zone_localities: dict[str, list[dict]] = {}
     zone_exit_links: dict[str, list[dict]] = {}
@@ -1345,6 +1404,8 @@ def main() -> None:
                     continue
                 seen_pids.add(pid)
                 needed_place_ids.add(pid)
+                loc_zh_name = zh_by_place_id.get(pid, "")
+                loc_peoples = LOCALITY_PEOPLE_OVERRIDES.get((node_id, loc_zh_name), zone_peoples[:2])
                 raw_locs.append(
                     (
                         prio,
@@ -1358,7 +1419,7 @@ def main() -> None:
                             "yPct": y_pct,
                             "markerKind": marker_kind,
                             "isSettlement": marker_kind == "aetheryte",
-                            "peoples": zone_peoples[:2],
+                            "peoples": loc_peoples,
                         },
                     )
                 )
@@ -1413,7 +1474,11 @@ def main() -> None:
             "pin": None,
             "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
             "names": place_i18n_or("第一世界", i18n_lit("第一世界", "The First", "第一世界", "제1세계")),
-            "peoples": ["race-1", "race-2", "bt-14", "race-4", "race-7", "race-8", "bt-12", "kin-nu-mou"],
+            "peoples": [
+                "first-hume", "first-elf", "bt-14", "first-mystel",
+                "first-galdjent", "first-drahn", "first-ronso", "first-viis",
+                "bt-12", "kin-nu-mou", "bt-13", "kin-mord",
+            ],
             "questIds": [],
         },
         # === 原初世界下辖：三大洲（点击由 world04 跳转至 world01 详图） ===
@@ -1483,7 +1548,7 @@ def main() -> None:
             "pin": {"xPct": 58.8, "yPct": 84.5},
             "focus": {"xPct": 58.8, "yPct": 84.5, "scale": 3.0},
             "names": i18n_lit("南洋群岛", "South Sea Isles", "南洋諸島", "남양 제도", "Îles des mers du Sud", "Südsee-Inseln"),
-            "peoples": ["tribe-5", "tribe-6"],
+            "peoples": ["tribe-5", "alex-milalla"],
             "questIds": [],
             "jumpNodeId": "south-sea-isles",
         },
@@ -1495,7 +1560,10 @@ def main() -> None:
             "pin": {"xPct": 17.5, "yPct": 49.5},
             "focus": {"xPct": 17.5, "yPct": 49.0, "scale": 2.35},
             "names": place_i18n_or("图拉尔", i18n_lit("图拉尔大陆", "Tural", "トラル大陸", "투랄 대륙")),
-            "peoples": ["race-1", "race-7", "race-4", "race-8", "bt-18", "bt-19", "bt-20"],
+            "peoples": [
+                "tural-tonawawta", "tural-xbraal", "tural-hhetsarro", "tural-shetona",
+                "bt-19", "bt-18", "bt-20", "kin-hanuhanu", "kin-moblins",
+            ],
             "questIds": [],
         },
         {
@@ -1533,7 +1601,7 @@ def main() -> None:
                 "Îles des mers du Sud",
                 "Südsee-Inseln",
             ),
-            "peoples": ["tribe-5", "tribe-6"],
+            "peoples": ["tribe-5", "alex-milalla"],
             "questIds": [],
         },
     ]
@@ -1890,7 +1958,11 @@ def main() -> None:
         "quests": list(quests_dict.values()),
     }
     data_out.parent.mkdir(parents=True, exist_ok=True)
-    data_out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    data_out.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(
         f"[done] maps={len(maps_out)}, peoples={len(peoples_dict)}, "
         f"nodes={len(nodes_out)}, quests={len(quests_dict)} -> {data_out.relative_to(repo_root)}"

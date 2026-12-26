@@ -713,20 +713,101 @@ def main() -> None:
                 add_node_overview(best_loc["id"], bodies_map, max_paras=1)
             add_node_item(best_loc["id"], adv_item, limit=8)
 
-    # 4. 补齐第一世界族群的五语客户端原文（幻卡图鉴 / 随身见闻录 / 探索笔记）
+    # 4. 补齐第一世界、图拉尔大陆、亚历山德里亚/无失世界族群的五语客户端原文（幻卡图鉴 / 随身见闻录 / 探索笔记 / 0a0000 剧本）
     people_overviews: dict[str, dict[str, str]] = {}
-    for pid, ttc_id in (("kin-fuath", "277"), ("kin-amaro", "253")):
+    for pid, ttc_id in (
+        ("kin-fuath", "277"),
+        ("kin-amaro", "253"),
+        ("kin-nu-mou", "276"),
+        ("bt-13", "284"),
+        ("bt-14", "294"),
+        ("bt-18", "406"),
+        ("kin-moblins", "408"),
+    ):
         ttc_map = get_ttc_text(ttc_id)
         if ttc_map:
             people_overviews[pid] = compact_i18n(ttc_map)
     anc_map = get_akatsuki_text("10")
     if anc_map:
         people_overviews["kin-ancients"] = compact_i18n(anc_map)
+
+    def get_adventure_body(adv_id: str) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for loc in CLIENT_LANG_MAP:
+            ar = sheets_cache["Adventure"][loc].get(adv_id)
+            if ar and len(ar) > 16 and ar[16]:
+                out[loc] = clean_ff14_text(ar[16])
+        return compact_i18n(out)
+
+    for pid, adv_id in (
+        ("first-elf", "2162903"),       # 拉克汕城（雷克兰德联邦与菁灵族）
+        ("kin-mord", "2162915"),        # 鼹灵集市
+        ("first-ronso", "2162919"),     # 凯尔克遗迹（隆索族聚落）
+        ("bt-12", "2162920"),           # 群花馆（仙子族）
+        ("first-viis", "2162930"),      # 法诺村（维斯族）
+        ("bt-20", "2162992"),           # 其瓦固盐田（尤卡巨人族）
+        ("kin-hanuhanu", "2162996"),    # 竿网栈桥（哈努族）
+        ("tural-xbraal", "2163000"),    # 红豹村（灵豹之民）
+        ("bt-19", "2163002"),           # 白烬古战场（辉鳞族与灵豹之民）
+        ("tural-hhetsarro", "2163007"), # 美花黑泽恩（崇灵之民）
+        ("tural-shetona", "2163009"),   # 帕耶海帕山丘（众阳之民）
+        ("tural-tonawawta", "2163010"), # 清风低语的山丘（迎曦之民）
+        ("alex-milalla", "2163027"),    # 过去的神子之路（米拉拉族）
+    ):
+        adv_map = get_adventure_body(adv_id)
+        if adv_map:
+            people_overviews[pid] = adv_map
+
     for pid, adv_kw in (("kin-ondos", "昂朵潮池"), ("kin-nights-blessed", "蛇枝")):
         for title_zh, bmap in adv_body_by_zh_title.items():
             if adv_kw in title_zh:
                 people_overviews[pid] = compact_i18n(bmap)
                 break
+
+    # 从本机国服与国际服 0a0000 剧本提取客户端无独立幻卡/探索词条的族群五语官方介绍对白
+    try:
+        import sys as _sys
+        if str(Path(__file__).resolve().parent) not in _sys.path:
+            _sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from importlib.machinery import SourceFileLoader as _Loader
+        _ela = _Loader("_ela_paths", str(Path(__file__).resolve().parent / "extract-local-assets.py")).load_module()
+        from quest_lore_matcher import FastExdSqPack
+        _cn_sq, _gl_sq, _, _ = _ela.discover_paths(repo_root)
+        _cn_exd = FastExdSqPack(_cn_sq)
+        _gl_exd = FastExdSqPack(_gl_sq) if _gl_sq else None
+        try:
+            def get_quest_line_i18n(qcode: str, line_keys: tuple[str, ...]) -> dict[str, str]:
+                out_q: dict[str, str] = {}
+                chs_lines = {k: v for k, v, _ in _cn_exd.read_quest_lines(qcode, "chs")}
+                zh_parts = [chs_lines[lk] for lk in line_keys if lk in chs_lines and chs_lines[lk]]
+                if zh_parts:
+                    out_q["zh-CN"] = "\n".join(zh_parts)
+                if _gl_exd is not None:
+                    for loc, sfx in (("ja", "ja"), ("en", "en"), ("de", "de"), ("fr", "fr")):
+                        lmap = {k: v for k, v, _ in _gl_exd.read_quest_lines(qcode, sfx)}
+                        parts = [lmap[lk] for lk in line_keys if lk in lmap and lmap[lk]]
+                        if parts:
+                            out_q[loc] = "\n".join(parts)
+                return compact_i18n(out_q)
+
+            for pid, qcode, lkeys in (
+                ("first-hume", "LucKza203_03377", ("TEXT_LUCKZA203_03377_JAMIAL_000_076",)),
+                ("first-mystel", "LucKmd108_03613", ("TEXT_LUCKMD108_03613_JERYK_000_108",)),
+                ("first-galdjent", "LucKzc016_03399", ("TEXT_LUCKZC016_03399_BOOKA03399_000_011",)),
+                ("first-drahn", "LucKzc016_03399", ("TEXT_LUCKZC016_03399_BOOKA03399_000_011", "TEXT_LUCKZC016_03399_BOOKA03399_000_012")),
+                ("kin-zun", "LucKma102_03280", ("TEXT_LUCKMA102_03280_BRAGI_000_113",)),
+                ("alex-hyune", "KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",)),
+                ("alex-eldite", "KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",)),
+            ):
+                qmap = get_quest_line_i18n(qcode, lkeys)
+                if qmap:
+                    people_overviews[pid] = qmap
+        finally:
+            _cn_exd.close()
+            if _gl_exd is not None:
+                _gl_exd.close()
+    except Exception as exc:
+        print(f"[warn] 0a0000 people overview extraction skipped: {exc}")
 
     # 5. 融合本地种子 eorzea-atlas-ready.jsonl（客户端主键升级为五语原文，设定集/官网条目打乱重组）
     if seed_jsonl.is_file():
