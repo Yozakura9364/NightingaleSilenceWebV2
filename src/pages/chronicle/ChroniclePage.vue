@@ -44,6 +44,16 @@
           <button
             type="button"
             class="ff14-iconbtn"
+            :title="t(chronicleTextKeys.tabChronology)"
+            :aria-label="t(chronicleTextKeys.tabChronology)"
+            @click="openChronologyIndex"
+          >
+            <img :src="uiUrl('ui/icon-chronology.png')" alt="" draggable="false" />
+          </button>
+
+          <button
+            type="button"
+            class="ff14-iconbtn"
             :title="t(chronicleTextKeys.openIndex)"
             :aria-label="t(chronicleTextKeys.openIndex)"
             @click="openGeneralIndex"
@@ -106,6 +116,7 @@
     <!-- 原生任务日志铜雕框检索窗口 -->
     <ChronicleIndexModal
       :open="indexModalOpen"
+      :initial-tab="initialIndexTab"
       :focused-people-id="focusedPeopleId"
       @close="closeIndex"
       @select-node="selectNode"
@@ -149,6 +160,7 @@ const rootNodes = getRootNodes()
 const activeNodeId = ref<string>(DEFAULT_ROOT_ID)
 const focusedQuestId = ref<number | null>(null)
 const indexModalOpen = ref<boolean>(false)
+const initialIndexTab = ref<'places' | 'peoples' | 'quests' | 'chronology'>('places')
 const focusedPeopleId = ref<string | null>(null)
 
 const mapStageRef = ref<InstanceType<typeof ChronicleMapStage> | null>(null)
@@ -186,6 +198,13 @@ function selectNode(nodeId: string) {
 
 function openGeneralIndex() {
   focusedPeopleId.value = null
+  initialIndexTab.value = 'places'
+  indexModalOpen.value = true
+}
+
+function openChronologyIndex() {
+  focusedPeopleId.value = null
+  initialIndexTab.value = 'chronology'
   indexModalOpen.value = true
 }
 

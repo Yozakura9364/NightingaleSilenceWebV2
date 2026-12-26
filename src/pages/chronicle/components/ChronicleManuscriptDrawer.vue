@@ -146,6 +146,44 @@
         </ul>
       </section>
 
+      <!-- 4.8. 当地历史编年折叠列表（原生纪事簿古籍图标 + 纪年 + 事件名，无说明书式小标题） -->
+      <section v-if="chronologyEntries.length > 0" class="ff14-codex__block">
+        <img
+          class="ff14-codex__divider"
+          :src="uiUrl('ui/codex-flourish-divider.png')"
+          alt=""
+          draggable="false"
+        />
+        <ul class="ff14-codex__quests" :aria-label="t(chronicleTextKeys.tabChronology)">
+          <li
+            v-for="chron in chronologyEntries"
+            :key="chron.id"
+            class="ff14-codex__quest"
+            :class="{ 'ff14-codex__quest--open': expandedChronologyId === chron.id }"
+          >
+            <button
+              type="button"
+              class="ff14-codex__chron-head"
+              :aria-expanded="expandedChronologyId === chron.id"
+              @click="toggleChronology(chron.id)"
+            >
+              <img
+                class="ff14-codex__quest-icon"
+                :src="uiUrl('ui/icon-chronology.png')"
+                alt=""
+                draggable="false"
+              />
+              <span class="ff14-codex__chron-year">{{ chron.year }}</span>
+              <strong class="ff14-codex__quest-title">{{ chron.title }}</strong>
+            </button>
+
+            <div v-if="expandedChronologyId === chron.id" class="ff14-codex__quest-detail">
+              <p class="ff14-codex__lore-body">{{ chron.body }}</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <!-- 5. 纪事任务列表（原生主线流星 / 蓝+ / 支线! 图标自述语义，无「相关任务」标题与内部调试代码） -->
       <section v-if="quests.length > 0" class="ff14-codex__block">
         <img
@@ -223,7 +261,11 @@ import {
   getQuestsForNode,
   pickLocalized
 } from '@/lib/chronicle/catalog'
-import { getNodeLoreItems, getNodeOverviewParagraphs } from '@/lib/chronicle/lore'
+import {
+  getNodeChronologyEntries,
+  getNodeLoreItems,
+  getNodeOverviewParagraphs
+} from '@/lib/chronicle/lore'
 import type {
   GazetteerLoreLocaleItem,
   GazetteerPlaceNode,
@@ -246,6 +288,7 @@ const emit = defineEmits<{
 const { t, current: locale } = useLocale()
 const expandedQuestId = ref<number | null>(null)
 const expandedLoreId = ref<string | null>(null)
+const expandedChronologyId = ref<string | null>(null)
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -272,6 +315,7 @@ watch(
   () => {
     expandedQuestId.value = props.focusedQuestId ?? null
     expandedLoreId.value = null
+    expandedChronologyId.value = null
   }
 )
 
@@ -297,9 +341,16 @@ const authoredParagraphs = computed(() =>
 const loreItems = computed(() =>
   getNodeLoreItems(props.activeNode.id, locale.value)
 )
+const chronologyEntries = computed(() =>
+  getNodeChronologyEntries(props.activeNode.id, locale.value)
+)
 
 function toggleLore(itemId: string) {
   expandedLoreId.value = expandedLoreId.value === itemId ? null : itemId
+}
+
+function toggleChronology(chronId: string) {
+  expandedChronologyId.value = expandedChronologyId.value === chronId ? null : chronId
 }
 
 function formatLevel(level: number): string {
@@ -666,6 +717,38 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .ff14-codex__lore-head:hover {
   background: rgba(112, 72, 26, 0.13);
+}
+
+.ff14-codex__chron-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 20px auto 1fr;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #261608;
+  font-family: var(--ns-font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ff14-codex__chron-head .ff14-codex__quest-icon {
+  align-self: center;
+}
+
+.ff14-codex__chron-head:hover {
+  background: rgba(112, 72, 26, 0.13);
+}
+
+.ff14-codex__chron-year {
+  color: #6b2415;
+  font-family: var(--ns-font-data);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .ff14-codex__lore-lead {

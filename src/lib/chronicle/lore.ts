@@ -1,7 +1,11 @@
 import { shallowRef } from 'vue'
 import type { Locale } from '@/locales/types'
 import { resolveCustomNoteParagraphs } from './catalog'
-import type { GazetteerLoreLocaleItem, GazetteerLoreLocaleShard } from './types'
+import type {
+  GazetteerChronologyLocaleEntry,
+  GazetteerLoreLocaleItem,
+  GazetteerLoreLocaleShard
+} from './types'
 
 type SupportedLoreShardKey = 'zh-CN' | 'ja' | 'en' | 'de' | 'fr'
 
@@ -73,4 +77,21 @@ export function getPeopleOverviewText(peopleId: string, locale: Locale): string 
   const shard = getActiveShard(locale)
   if (!shard) return ''
   return shard.peopleOverviews[peopleId] ?? ''
+}
+
+export function getAllChronologyEntries(locale: Locale): GazetteerChronologyLocaleEntry[] {
+  const shard = getActiveShard(locale)
+  return shard?.chronology ?? []
+}
+
+export function getNodeChronologyEntries(
+  nodeId: string,
+  locale: Locale
+): GazetteerChronologyLocaleEntry[] {
+  const shard = getActiveShard(locale)
+  if (!shard?.chronology || !shard.nodeChronologyIds) return []
+  const ids = shard.nodeChronologyIds[nodeId]
+  if (!ids || ids.length === 0) return []
+  const idSet = new Set(ids)
+  return shard.chronology.filter((entry) => idSet.has(entry.id))
 }

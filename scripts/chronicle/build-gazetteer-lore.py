@@ -940,6 +940,34 @@ def main() -> None:
             return ""
         return m.get(loc) or m.get("zh-CN") or m.get("en") or m.get("ja") or ""
 
+    # 7. 构建星历通史与《第六星历年表》数据及地区双向索引（所有非客户端概述经 restructure_non_client_prose 重组）
+    import sys
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from chronology_seed import CHAPTER_LABELS, CHRONOLOGY_SEEDS
+
+    chronology_raw: list[dict] = []
+    node_chronology_ids: dict[str, list[str]] = {}
+    for idx_ord, (cid, era_grp, chap_key, y_map, t_map, raw_zh, c_nodes) in enumerate(CHRONOLOGY_SEEDS, 1):
+        valid_nodes = [nid for nid in c_nodes if nid in node_by_id]
+        shuf_body_zh = restructure_non_client_prose(f"chron-{cid}", raw_zh)
+        chronology_raw.append(
+            {
+                "id": cid,
+                "order": idx_ord,
+                "eraGroup": era_grp,
+                "chapterMap": CHAPTER_LABELS.get(chap_key, {"zh-CN": chap_key}),
+                "yearMap": y_map,
+                "titleMap": t_map,
+                "bodyMap": {"zh-CN": shuf_body_zh},
+                "nodeIds": valid_nodes,
+            }
+        )
+        for v_nid in valid_nodes:
+            arr_c = node_chronology_ids.setdefault(v_nid, [])
+            if cid not in arr_c:
+                arr_c.append(cid)
+
     shard_sizes: list[str] = []
     for loc in ("zh-CN", "ja", "en", "de", "fr"):
         loc_items: dict[str, dict] = {}
@@ -968,13 +996,28 @@ def main() -> None:
             for pid, pmap in people_overviews.items()
             if pick_loc(pmap, loc)
         }
+        loc_chronology = [
+            {
+                "id": ce["id"],
+                "order": ce["order"],
+                "eraGroup": ce["eraGroup"],
+                "chapter": pick_loc(ce["chapterMap"], loc),
+                "year": pick_loc(ce["yearMap"], loc),
+                "title": pick_loc(ce["titleMap"], loc),
+                "body": pick_loc(ce["bodyMap"], loc),
+                "nodeIds": ce["nodeIds"],
+            }
+            for ce in chronology_raw
+        ]
         shard_payload = {
-            "schemaVersion": 1,
+            "schemaVersion": 2,
             "locale": loc,
             "items": loc_items,
             "nodeOverviews": loc_overviews,
             "nodeItemIds": node_item_ids,
             "peopleOverviews": loc_peoples,
+            "chronology": loc_chronology,
+            "nodeChronologyIds": node_chronology_ids,
         }
         shard_file = lore_dir / f"{loc}.json"
         shard_file.write_text(
@@ -988,6 +1031,7 @@ def main() -> None:
     loc_cov = sum(1 for n in nodes if n["tier"] == "locality" and (n["id"] in node_overviews or n["id"] in node_item_ids))
     print(f"[done] wrote 5 locale shards -> {lore_dir.relative_to(repo_root)} ({', '.join(shard_sizes)})")
     print(f"  Unique normalized items: {len(items_by_id)} (Adventure 5-lang: {adv_mapped_count})")
+    print(f"  Chronology milestones: {len(chronology_raw)} (linked across {len(node_chronology_ids)} map nodes)")
     print(f"  Main nodes (world/continent/region/zone) with overview prose: {non_loc_cov}/{len(non_loc)}")
     print(f"  Locality nodes with prose or sightseeing items: {loc_cov}/{len(nodes) - len(non_loc)}")
     print(f"  Peoples with cultural overview: {len(people_overviews)}/{len(peoples)}")

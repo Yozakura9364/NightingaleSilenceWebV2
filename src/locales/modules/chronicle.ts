@@ -86,6 +86,36 @@ export const chronicleUiMessages: UiMessageMap = {
     ja: 'クエスト',
     ko: '퀘스트'
   }),
+  'chronicle.tabChronology': msg({
+    zh: '纪年',
+    en: 'Chronology',
+    ja: '年表',
+    ko: '연표'
+  }),
+  'chronicle.eraAll': msg({
+    zh: '全部',
+    en: 'All',
+    ja: 'すべて',
+    ko: '전체'
+  }),
+  'chronicle.eraAncient': msg({
+    zh: '创世～第五星历',
+    en: '1st–5th Eras',
+    ja: '創世～第五星暦',
+    ko: '창세~제5성력'
+  }),
+  'chronicle.eraSixth': msg({
+    zh: '第六星历',
+    en: '6th Astral Era',
+    ja: '第六星暦',
+    ko: '제6성력'
+  }),
+  'chronicle.eraSeventh': msg({
+    zh: '第七星历',
+    en: '7th Astral Era',
+    ja: '第七星暦',
+    ko: '제7성력'
+  }),
   'chronicle.searchPlaceholder': msg({
     zh: '检索地区、人种、任务…',
     en: 'Search places, peoples, quests…',

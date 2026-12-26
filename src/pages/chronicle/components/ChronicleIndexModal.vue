@@ -61,6 +61,26 @@
         />
       </div>
 
+      <!-- 纪年页签专属时代筛选胶囊条（全部 | 创世～第五星历 | 第六星历 | 第七星历） -->
+      <div
+        v-if="activeTab === 'chronology'"
+        class="ff14-modal__eras"
+        role="group"
+        :aria-label="t(chronicleTextKeys.tabChronology)"
+      >
+        <button
+          v-for="era in eraOptions"
+          :key="era.id"
+          type="button"
+          class="ff14-modal__era"
+          :class="{ 'ff14-modal__era--active': eraFilter === era.id }"
+          :aria-pressed="eraFilter === era.id"
+          @click="eraFilter = era.id"
+        >
+          {{ era.label }}
+        </button>
+      </div>
+
       <div class="ff14-modal__body ns-scroll-area--plain">
         <!-- 1. 地域 -->
         <template v-if="activeTab === 'places'">
@@ -152,7 +172,7 @@
         </template>
 
         <!-- 3. 任务 -->
-        <template v-else>
+        <template v-else-if="activeTab === 'quests'">
           <p v-if="results.quests.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
@@ -181,6 +201,61 @@
             </li>
           </ul>
         </template>
+
+        <!-- 4. 星历通史与第六星历年表 -->
+        <template v-else>
+          <p v-if="chronologyGroups.length === 0" class="ff14-modal__empty">
+            {{ t(chronicleTextKeys.noMatches) }}
+          </p>
+          <div v-else class="ff14-modal__timeline">
+            <section
+              v-for="group in chronologyGroups"
+              :key="group.chapter"
+              class="ff14-modal__chapter"
+            >
+              <div class="ff14-modal__chapter-head">
+                <span>{{ group.chapter }}</span>
+              </div>
+
+              <ul class="ff14-modal__chron-list">
+                <li
+                  v-for="item in group.entries"
+                  :key="item.id"
+                  class="ff14-modal__chron-item"
+                >
+                  <div class="ff14-modal__chron-top">
+                    <img
+                      class="ff14-modal__chron-icon"
+                      :src="uiUrl('ui/icon-chronology.png')"
+                      alt=""
+                      draggable="false"
+                    />
+                    <span class="ff14-modal__chron-year">{{ item.year }}</span>
+                    <strong class="ff14-modal__chron-title">{{ item.title }}</strong>
+                  </div>
+
+                  <p class="ff14-modal__chron-body">{{ item.body }}</p>
+
+                  <div
+                    v-if="nodesOfChronology(item.nodeIds).length > 0"
+                    class="ff14-modal__chron-places"
+                  >
+                    <button
+                      v-for="place in nodesOfChronology(item.nodeIds)"
+                      :key="`${item.id}-${place.id}`"
+                      type="button"
+                      class="ff14-modal__habitat"
+                      @click="onPickPlace(place)"
+                    >
+                      <img :src="placeIconOf(place)" alt="" draggable="false" />
+                      <span>{{ pickLocalized(place.names, locale) }}</span>
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </template>
       </div>
     </section>
   </div>
@@ -199,13 +274,23 @@ import {
   pickLocalized,
   searchGazetteer
 } from '@/lib/chronicle/catalog'
-import { getPeopleOverviewText } from '@/lib/chronicle/lore'
-import type { GazetteerPlaceNode, GazetteerQuestEntry } from '@/lib/chronicle/types'
+import {
+  getAllChronologyEntries,
+  getPeopleOverviewText
+} from '@/lib/chronicle/lore'
+import type {
+  GazetteerChronologyEraGroup,
+  GazetteerChronologyLocaleEntry,
+  GazetteerPlaceNode,
+  GazetteerQuestEntry
+} from '@/lib/chronicle/types'
 
-type IndexTabId = 'places' | 'peoples' | 'quests'
+type IndexTabId = 'places' | 'peoples' | 'quests' | 'chronology'
+type EraFilterId = 'all' | GazetteerChronologyEraGroup
 
 const props = defineProps<{
   open: boolean
+  initialTab?: IndexTabId
   focusedPeopleId?: string | null
 }>()
 
@@ -218,6 +303,7 @@ const emit = defineEmits<{
 const { t, current: locale } = useLocale()
 const query = ref('')
 const activeTab = ref<IndexTabId>('places')
+const eraFilter = ref<EraFilterId>('all')
 const expandedPeopleId = ref<string | null>(null)
 
 function uiUrl(relPath: string): string {
@@ -235,13 +321,17 @@ function questIconOf(quest: GazetteerQuestEntry): string {
 }
 
 watch(
-  () => [props.open, props.focusedPeopleId] as const,
-  ([isOpen, peopleId]) => {
+  () => [props.open, props.focusedPeopleId, props.initialTab] as const,
+  ([isOpen, peopleId, initTab]) => {
     if (!isOpen) return
     if (peopleId) {
       query.value = ''
       activeTab.value = 'peoples'
       expandedPeopleId.value = peopleId
+      return
+    }
+    if (initTab) {
+      activeTab.value = initTab
     }
   },
   { immediate: true }
@@ -264,8 +354,67 @@ const tabs = computed(() => [
     id: 'quests' as const,
     label: t(chronicleTextKeys.tabQuests),
     icon: uiUrl('ui/icon-quest-msq.png')
+  },
+  {
+    id: 'chronology' as const,
+    label: t(chronicleTextKeys.tabChronology),
+    icon: uiUrl('ui/icon-chronology.png')
   }
 ])
+
+const eraOptions = computed<{ id: EraFilterId; label: string }[]>(() => [
+  { id: 'all', label: t(chronicleTextKeys.eraAll) },
+  { id: 'ancient', label: t(chronicleTextKeys.eraAncient) },
+  { id: 'sixth-astral', label: t(chronicleTextKeys.eraSixth) },
+  { id: 'seventh-era', label: t(chronicleTextKeys.eraSeventh) }
+])
+
+function nodesOfChronology(nodeIds: string[]): GazetteerPlaceNode[] {
+  const out: GazetteerPlaceNode[] = []
+  for (const nid of nodeIds) {
+    const node = getNodeById(nid)
+    if (node) out.push(node)
+  }
+  return out
+}
+
+const chronologyGroups = computed(() => {
+  const allEntries = getAllChronologyEntries(locale.value)
+  const term = query.value.trim().toLowerCase()
+  const filtered = allEntries.filter((entry) => {
+    if (eraFilter.value !== 'all' && entry.eraGroup !== eraFilter.value) {
+      return false
+    }
+    if (!term) return true
+    if (
+      entry.year.toLowerCase().includes(term) ||
+      entry.title.toLowerCase().includes(term) ||
+      entry.body.toLowerCase().includes(term) ||
+      entry.chapter.toLowerCase().includes(term)
+    ) {
+      return true
+    }
+    return entry.nodeIds.some((nid) => {
+      const node = getNodeById(nid)
+      return node
+        ? Object.values(node.names).some((v) => v.toLowerCase().includes(term))
+        : false
+    })
+  })
+
+  const groups: { chapter: string; entries: GazetteerChronologyLocaleEntry[] }[] = []
+  const byChap = new Map<string, GazetteerChronologyLocaleEntry[]>()
+  for (const item of filtered) {
+    let arr = byChap.get(item.chapter)
+    if (!arr) {
+      arr = []
+      byChap.set(item.chapter, arr)
+      groups.push({ chapter: item.chapter, entries: arr })
+    }
+    arr.push(item)
+  }
+  return groups
+})
 
 function parentTrailOf(node: GazetteerPlaceNode): string {
   const chain = getAncestorChain(node.id)
@@ -642,9 +791,155 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   color: #5a1409;
 }
 
+/* 纪年页签时代筛选胶囊与分期时间轴 */
+.ff14-modal__eras {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 18px 6px;
+  z-index: 3;
+}
+
+.ff14-modal__era {
+  height: 25px;
+  padding: 0 10px;
+  border: 1px solid rgba(108, 70, 28, 0.45);
+  border-radius: 3px;
+  background: rgba(248, 238, 214, 0.42);
+  color: #3a220e;
+  font-family: var(--ns-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ff14-modal__era:hover:not(.ff14-modal__era--active) {
+  border-color: #7e2214;
+  background: rgba(252, 244, 224, 0.72);
+}
+
+.ff14-modal__era--active,
+.ff14-modal__era--active:hover {
+  border-color: #7a2616;
+  background: linear-gradient(180deg, #692919 0%, #4b1b10 100%);
+  color: #fff4dc;
+  box-shadow: 0 1px 3px rgba(32, 12, 4, 0.35);
+}
+
+.ff14-modal__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ff14-modal__chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ff14-modal__chapter-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  color: #6b2415;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.ff14-modal__chapter-head::before,
+.ff14-modal__chapter-head::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(114, 68, 26, 0.45), transparent);
+}
+
+.ff14-modal__chron-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ff14-modal__chron-item {
+  padding: 8px 11px;
+  border: 1px solid rgba(108, 72, 30, 0.28);
+  border-left: 3px solid rgba(118, 42, 22, 0.72);
+  border-radius: 4px;
+  background: rgba(250, 240, 218, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ff14-modal__chron-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.ff14-modal__chron-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-self: center;
+  object-fit: contain;
+}
+
+.ff14-modal__chron-year {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(96, 60, 22, 0.14);
+  color: #5c2012;
+  font-family: var(--ns-font-data);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ff14-modal__chron-title {
+  color: #231306;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.ff14-modal__chron-body {
+  margin: 0;
+  color: #2c1a0b;
+  font-size: 12.5px;
+  line-height: 1.72;
+}
+
+.ff14-modal__chron-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
 @media (max-width: 600px) {
   .ff14-modal-mask {
     padding: 10px;
+  }
+
+  .ff14-modal__tabs {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .ff14-modal__tab {
+    height: 26px;
+    padding: 0 8px 0 6px;
+    font-size: 11.5px;
   }
 
   .ff14-modal__row {

@@ -118,6 +118,19 @@ export interface GazetteerLoreLocaleItem {
   yPct?: number | null
 }
 
+export type GazetteerChronologyEraGroup = 'ancient' | 'sixth-astral' | 'seventh-era'
+
+export interface GazetteerChronologyLocaleEntry {
+  id: string
+  order: number
+  eraGroup: GazetteerChronologyEraGroup
+  chapter: string
+  year: string
+  title: string
+  body: string
+  nodeIds: string[]
+}
+
 export interface GazetteerLoreLocaleShard {
   schemaVersion: number
   locale: string
@@ -125,6 +138,8 @@ export interface GazetteerLoreLocaleShard {
   nodeOverviews: Record<string, string[]>
   nodeItemIds: Record<string, string[]>
   peopleOverviews: Record<string, string>
+  chronology?: GazetteerChronologyLocaleEntry[]
+  nodeChronologyIds?: Record<string, string[]>
 }
 
 export interface GazetteerDataset {
