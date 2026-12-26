@@ -8,7 +8,7 @@
     @click.self="emit('close')"
   >
     <section class="ff14-modal">
-      <!-- 《无尽古籍》同系墨线藤蔓压角暗纹，不遮挡列表文字 -->
+      <!-- 《随身见闻录》同系墨线藤蔓压角暗纹，不遮挡列表文字 -->
       <img
         class="ff14-modal__vine ff14-modal__vine--br"
         :src="uiUrl('ui/codex-corner-br.png')"
@@ -125,6 +125,12 @@
                 class="ff14-modal__habitats"
               >
                 <p
+                  v-if="peopleOverviewOf(person.id)"
+                  class="ff14-modal__people-bio"
+                >
+                  {{ peopleOverviewOf(person.id) }}
+                </p>
+                <p
                   v-if="placesOfPeople(person.id).length === 0"
                   class="ff14-modal__habitat-empty"
                 >
@@ -192,6 +198,7 @@ import {
   pickLocalized,
   searchGazetteer
 } from '@/lib/chronicle/catalog'
+import { getPeopleOverviewText } from '@/lib/chronicle/lore'
 import type { GazetteerPlaceNode, GazetteerQuestEntry } from '@/lib/chronicle/types'
 
 type IndexTabId = 'places' | 'peoples' | 'quests'
@@ -272,6 +279,10 @@ function parentTrailOf(node: GazetteerPlaceNode): string {
 
 function placesOfPeople(peopleId: string): GazetteerPlaceNode[] {
   return getPlacesForPeople(peopleId)
+}
+
+function peopleOverviewOf(peopleId: string): string {
+  return getPeopleOverviewText(peopleId, locale.value)
 }
 
 function isPeopleExpanded(peopleId: string): boolean {
@@ -589,6 +600,15 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   flex-wrap: wrap;
   gap: 6px;
   padding: 6px 10px 10px 34px;
+}
+
+.ff14-modal__people-bio {
+  flex: 1 0 100%;
+  margin: 0 0 4px;
+  color: #2b190a;
+  font-size: 12.5px;
+  line-height: 1.72;
+  white-space: pre-line;
 }
 
 .ff14-modal__habitat-empty {

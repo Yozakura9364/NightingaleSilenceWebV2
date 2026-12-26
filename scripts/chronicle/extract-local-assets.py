@@ -396,6 +396,8 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
         "ui/icon/060000/060442_hr1.tex": [("icon-pin-link.png", None)],
         "ui/icon/060000/060453_hr1.tex": [("icon-aetheryte.png", None)],
         "ui/icon/060000/060454_hr1.tex": [("icon-settlement.png", None)],
+        "ui/icon/060000/060465_hr1.tex": [("icon-fish-lore.png", None)],
+        "ui/icon/061000/061838_hr1.tex": [("icon-sightseeing.png", None)],
         "ui/icon/071000/071201_hr1.tex": [("icon-quest-msq.png", None)],
         "ui/icon/071000/071341_hr1.tex": [("icon-quest-plus.png", None)],
         "ui/icon/071000/071221_hr1.tex": [("icon-quest-side.png", None)],

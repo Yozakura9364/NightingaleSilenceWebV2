@@ -1,0 +1,76 @@
+import { shallowRef } from 'vue'
+import type { Locale } from '@/locales/types'
+import { resolveCustomNoteParagraphs } from './catalog'
+import type { GazetteerLoreLocaleItem, GazetteerLoreLocaleShard } from './types'
+
+type SupportedLoreShardKey = 'zh-CN' | 'ja' | 'en' | 'de' | 'fr'
+
+const LORE_LOADERS: Record<SupportedLoreShardKey, () => Promise<{ default: unknown }>> = {
+  'zh-CN': () => import('./data/lore/zh-CN.json'),
+  ja: () => import('./data/lore/ja.json'),
+  en: () => import('./data/lore/en.json'),
+  de: () => import('./data/lore/de.json'),
+  fr: () => import('./data/lore/fr.json')
+}
+
+const loadedShards = shallowRef<Partial<Record<SupportedLoreShardKey, GazetteerLoreLocaleShard>>>({})
+const inflight = new Map<SupportedLoreShardKey, Promise<void>>()
+
+function resolveShardKey(locale: Locale): SupportedLoreShardKey {
+  if (locale === 'ja' || locale === 'en' || locale === 'de' || locale === 'fr') {
+    return locale
+  }
+  return 'zh-CN'
+}
+
+export async function ensureGazetteerLoreLoaded(locale: Locale): Promise<void> {
+  const key = resolveShardKey(locale)
+  if (loadedShards.value[key]) return
+  const existing = inflight.get(key)
+  if (existing) return existing
+
+  const task = LORE_LOADERS[key]()
+    .then((mod) => {
+      loadedShards.value = {
+        ...loadedShards.value,
+        [key]: mod.default as GazetteerLoreLocaleShard
+      }
+    })
+    .finally(() => {
+      inflight.delete(key)
+    })
+
+  inflight.set(key, task)
+  return task
+}
+
+function getActiveShard(locale: Locale): GazetteerLoreLocaleShard | undefined {
+  const key = resolveShardKey(locale)
+  return loadedShards.value[key] ?? loadedShards.value['zh-CN']
+}
+
+export function getNodeOverviewParagraphs(nodeId: string, locale: Locale): string[] {
+  const manual = resolveCustomNoteParagraphs(nodeId, locale)
+  if (manual.length > 0) return manual
+  const shard = getActiveShard(locale)
+  if (!shard) return []
+  return shard.nodeOverviews[nodeId] ?? []
+}
+
+export function getNodeLoreItems(nodeId: string, locale: Locale): GazetteerLoreLocaleItem[] {
+  const shard = getActiveShard(locale)
+  if (!shard) return []
+  const ids = shard.nodeItemIds[nodeId] ?? []
+  const out: GazetteerLoreLocaleItem[] = []
+  for (const id of ids) {
+    const item = shard.items[id]
+    if (item) out.push(item)
+  }
+  return out
+}
+
+export function getPeopleOverviewText(peopleId: string, locale: Locale): string {
+  const shard = getActiveShard(locale)
+  if (!shard) return ''
+  return shard.peopleOverviews[peopleId] ?? ''
+}

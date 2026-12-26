@@ -92,13 +92,14 @@
       <div class="ff14-mapwin__bezel" aria-hidden="true"></div>
     </section>
 
-    <!-- 右侧：FF14 原生《无尽古籍》（characternote_hr1）实体羊皮书卷 -->
+    <!-- 右侧：FF14 原生《随身见闻录》（characternote_hr1）实体羊皮书卷 -->
     <ChronicleManuscriptDrawer
       :active-node="activeNode"
       :focused-quest-id="focusedQuestId"
       @select-node="selectNode"
       @inspect-people="inspectPeople"
       @locate-quest="locateQuest"
+      @locate-point="locatePoint"
     />
 
     <!-- 原生任务日志铜雕框检索窗口 -->
@@ -130,6 +131,7 @@ import {
   getRootOfNode,
   pickLocalized
 } from '@/lib/chronicle/catalog'
+import { ensureGazetteerLoreLoaded } from '@/lib/chronicle/lore'
 import type { GazetteerQuestEntry } from '@/lib/chronicle/types'
 import ChronicleIndexModal from './components/ChronicleIndexModal.vue'
 import ChronicleManuscriptDrawer from './components/ChronicleManuscriptDrawer.vue'
@@ -206,6 +208,22 @@ async function locateQuest(quest: GazetteerQuestEntry) {
     mapStageRef.value?.focusCustomPoint(quest.xPct, quest.yPct, 2.1)
   }
 }
+
+async function locatePoint(zoneId: string, xPct: number, yPct: number) {
+  if (zoneId && getNodeById(zoneId) && activeNodeId.value !== zoneId) {
+    activeNodeId.value = zoneId
+    await nextTick()
+  }
+  mapStageRef.value?.focusCustomPoint(xPct, yPct, 2.15)
+}
+
+watch(
+  locale,
+  (loc) => {
+    void ensureGazetteerLoreLoaded(loc)
+  },
+  { immediate: true }
+)
 
 function onLocaleChange(event: Event) {
   setLocale((event.target as HTMLSelectElement).value as Locale)

@@ -3,12 +3,12 @@
     class="ff14-codex"
     :aria-label="pickLocalized(activeNode.names, locale)"
   >
-    <!-- 《无尽古籍》右上角原生红丝流苏书签与右下角藤蔓角花 -->
+    <!-- 《随身见闻录》右上角原生红丝流苏书签与右下角藤蔓角花 -->
     <div class="ff14-codex__tassel" aria-hidden="true"></div>
     <div class="ff14-codex__vine-corner" aria-hidden="true"></div>
 
     <div class="ff14-codex__scroll ns-scroll-area--plain">
-      <!-- 1. 地域纹章 + 题名 + 《无尽古籍》原生藤蔓水晶卷首花纹 -->
+      <!-- 1. 地域纹章 + 题名 + 《随身见闻录》原生藤蔓水晶卷首花纹 -->
       <header class="ff14-codex__head">
         <div class="ff14-codex__titleline">
           <img
@@ -97,6 +97,55 @@
         </ul>
       </section>
 
+      <!-- 4.5. 风物与探索词条折叠列表（原生随身见闻录书卷 / 探索笔记星盘 / 鱼类民俗图标，无多余文字标题） -->
+      <section v-if="loreItems.length > 0" class="ff14-codex__block">
+        <img
+          class="ff14-codex__divider"
+          :src="uiUrl('ui/codex-flourish-divider.png')"
+          alt=""
+          draggable="false"
+        />
+        <ul class="ff14-codex__quests" :aria-label="t(chronicleTextKeys.title)">
+          <li
+            v-for="item in loreItems"
+            :key="item.id"
+            class="ff14-codex__quest"
+            :class="{ 'ff14-codex__quest--open': expandedLoreId === item.id }"
+          >
+            <button
+              type="button"
+              class="ff14-codex__lore-head"
+              :aria-expanded="expandedLoreId === item.id"
+              @click="toggleLore(item.id)"
+            >
+              <img
+                class="ff14-codex__quest-icon"
+                :src="loreIconOf(item)"
+                alt=""
+                draggable="false"
+              />
+              <strong class="ff14-codex__quest-title">{{ item.name }}</strong>
+            </button>
+
+            <div v-if="expandedLoreId === item.id" class="ff14-codex__quest-detail">
+              <button
+                v-if="item.zoneId && item.xPct != null && item.yPct != null"
+                type="button"
+                class="ff14-codex__locate"
+                :title="t(chronicleTextKeys.locateOnMap)"
+                @click="emit('locatePoint', item.zoneId, item.xPct, item.yPct)"
+              >
+                <img :src="uiUrl('ui/icon-pin-link.png')" alt="" draggable="false" />
+                <span>{{ zoneLabel(item.zoneId) }}</span>
+              </button>
+
+              <p v-if="item.lead" class="ff14-codex__lore-lead">{{ item.lead }}</p>
+              <p class="ff14-codex__lore-body">{{ item.body }}</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <!-- 5. 纪事任务列表（原生主线流星 / 蓝+ / 支线! 图标自述语义，无「相关任务」标题与内部调试代码） -->
       <section v-if="quests.length > 0" class="ff14-codex__block">
         <img
@@ -171,10 +220,14 @@ import {
   getNodeById,
   getPeoplesForNode,
   getQuestsForNode,
-  pickLocalized,
-  resolveCustomNoteParagraphs
+  pickLocalized
 } from '@/lib/chronicle/catalog'
-import type { GazetteerPlaceNode, GazetteerQuestEntry } from '@/lib/chronicle/types'
+import { getNodeLoreItems, getNodeOverviewParagraphs } from '@/lib/chronicle/lore'
+import type {
+  GazetteerLoreLocaleItem,
+  GazetteerPlaceNode,
+  GazetteerQuestEntry
+} from '@/lib/chronicle/types'
 
 const props = defineProps<{
   activeNode: GazetteerPlaceNode
@@ -185,10 +238,12 @@ const emit = defineEmits<{
   selectNode: [nodeId: string]
   inspectPeople: [peopleId: string]
   locateQuest: [quest: GazetteerQuestEntry]
+  locatePoint: [zoneId: string, xPct: number, yPct: number]
 }>()
 
 const { t, current: locale } = useLocale()
 const expandedQuestId = ref<number | null>(null)
+const expandedLoreId = ref<string | null>(null)
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -206,10 +261,17 @@ function questIconOf(quest: GazetteerQuestEntry): string {
   return uiUrl('ui/icon-quest-side.png')
 }
 
+function loreIconOf(item: GazetteerLoreLocaleItem): string {
+  if (item.kind === 'sightseeing') return uiUrl('ui/icon-sightseeing.png')
+  if (item.kind === 'fish') return uiUrl('ui/icon-fish-lore.png')
+  return uiUrl('ui/codex-tab-lore.png')
+}
+
 watch(
   () => props.activeNode.id,
   () => {
     expandedQuestId.value = props.focusedQuestId ?? null
+    expandedLoreId.value = null
   }
 )
 
@@ -230,8 +292,15 @@ const quests = computed(() => getQuestsForNode(props.activeNode))
 
 const placeholderText = computed(() => t(chronicleTextKeys.pendingNote))
 const authoredParagraphs = computed(() =>
-  resolveCustomNoteParagraphs(props.activeNode.id, locale.value)
+  getNodeOverviewParagraphs(props.activeNode.id, locale.value)
 )
+const loreItems = computed(() =>
+  getNodeLoreItems(props.activeNode.id, locale.value)
+)
+
+function toggleLore(itemId: string) {
+  expandedLoreId.value = expandedLoreId.value === itemId ? null : itemId
+}
 
 function formatLevel(level: number): string {
   return t(chronicleTextKeys.levelPrefix).replace('{level}', String(level))
@@ -248,7 +317,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 </script>
 
 <style scoped>
-/* 右侧：复原 FF14《无尽古籍》（characternote_hr1）实体装帧羊皮书册 */
+/* 右侧：复原 FF14《随身见闻录》（characternote_hr1）实体装帧羊皮书册 */
 .ff14-codex {
   position: relative;
   width: 396px;
@@ -418,6 +487,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   color: #2c1b0d;
   font-size: 13px;
   line-height: 1.78;
+  white-space: pre-line;
 }
 
 .ff14-codex__prose--pending {
@@ -536,6 +606,44 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .ff14-codex__quest-head:hover {
   background: rgba(112, 72, 26, 0.13);
+}
+
+.ff14-codex__lore-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #261608;
+  font-family: var(--ns-font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ff14-codex__lore-head:hover {
+  background: rgba(112, 72, 26, 0.13);
+}
+
+.ff14-codex__lore-lead {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 2px solid rgba(116, 78, 34, 0.45);
+  color: #5b3c1b;
+  font-size: 12px;
+  line-height: 1.66;
+  white-space: pre-line;
+}
+
+.ff14-codex__lore-body {
+  margin: 0;
+  color: #271608;
+  font-size: 12.5px;
+  line-height: 1.74;
+  white-space: pre-line;
 }
 
 .ff14-codex__quest-icon {

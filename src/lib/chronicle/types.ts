@@ -73,6 +73,28 @@ export interface GazetteerCustomNotesFile {
   entries: Record<string, GazetteerCustomNote>
 }
 
+export type GazetteerLoreIconKind = 'codex' | 'sightseeing' | 'fish'
+
+export interface GazetteerLoreLocaleItem {
+  id: string
+  kind: GazetteerLoreIconKind
+  name: string
+  lead?: string
+  body: string
+  zoneId?: string | null
+  xPct?: number | null
+  yPct?: number | null
+}
+
+export interface GazetteerLoreLocaleShard {
+  schemaVersion: number
+  locale: string
+  items: Record<string, GazetteerLoreLocaleItem>
+  nodeOverviews: Record<string, string[]>
+  nodeItemIds: Record<string, string[]>
+  peopleOverviews: Record<string, string>
+}
+
 export interface GazetteerDataset {
   schemaVersion: number
   rootIds: string[]
