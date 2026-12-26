@@ -29,6 +29,26 @@ export interface GazetteerCameraFocus {
   scale: number
 }
 
+export type GazetteerLocalityMarkerKind = 'aetheryte' | 'aethernet' | 'pin'
+
+export type GazetteerExitIconKind =
+  | 'door'
+  | 'dot'
+  | 'up'
+  | 'down'
+  | 'ferry'
+  | 'boat'
+  | 'airship'
+
+export interface GazetteerMapExitLink {
+  id: string
+  targetNodeId: string
+  iconKind: GazetteerExitIconKind
+  xPct: number
+  yPct: number
+  names: LocalizedText
+}
+
 export interface GazetteerPlaceNode {
   id: string
   parentId: string | null
@@ -36,11 +56,13 @@ export interface GazetteerPlaceNode {
   mapId: string
   pin: GazetteerPinCoord | null
   focus: GazetteerCameraFocus
+  markerKind?: GazetteerLocalityMarkerKind
   isSettlement?: boolean
   jumpNodeId?: string
   names: LocalizedText
   peoples: string[]
   questIds: number[]
+  mapLinks?: GazetteerMapExitLink[]
 }
 
 export interface GazetteerQuestDialogue {

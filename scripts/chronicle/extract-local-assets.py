@@ -393,10 +393,17 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
             ("crest-north.png", (342, 150, 406, 214)),
             ("crest-mordhona.png", (478, 150, 542, 214)),
         ],
+        "ui/icon/060000/060339_hr1.tex": [("icon-exit-ferry.png", None)],
+        "ui/icon/060000/060352_hr1.tex": [("icon-exit-airship.png", None)],
+        "ui/icon/060000/060430_hr1.tex": [("icon-aethernet.png", None)],
+        "ui/icon/060000/060441_hr1.tex": [("icon-exit-dot.png", None)],
         "ui/icon/060000/060442_hr1.tex": [("icon-pin-link.png", None)],
+        "ui/icon/060000/060446_hr1.tex": [("icon-exit-up.png", None)],
+        "ui/icon/060000/060447_hr1.tex": [("icon-exit-down.png", None)],
         "ui/icon/060000/060453_hr1.tex": [("icon-aetheryte.png", None)],
-        "ui/icon/060000/060454_hr1.tex": [("icon-settlement.png", None)],
+        "ui/icon/060000/060456_hr1.tex": [("icon-exit-boat.png", None)],
         "ui/icon/060000/060465_hr1.tex": [("icon-fish-lore.png", None)],
+        "ui/icon/060000/060467_hr1.tex": [("icon-exit-door.png", None)],
         "ui/icon/061000/061838_hr1.tex": [("icon-sightseeing.png", None)],
         "ui/icon/071000/071201_hr1.tex": [("icon-quest-msq.png", None)],
         "ui/icon/071000/071341_hr1.tex": [("icon-quest-plus.png", None)],
@@ -606,6 +613,10 @@ def main() -> None:
     lv_headers, lv_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Level.csv")
     lv_idx = {h: i for i, h in enumerate(lv_headers) if h}
     level_by_id: dict[str, list[str]] = {r[0]: r for r in lv_rows_raw if r}
+
+    ae_headers, ae_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Aetheryte.csv")
+    ae_idx = {h: i for i, h in enumerate(ae_headers) if h}
+    aetheryte_by_id: dict[str, list[str]] = {r[0]: r for r in ae_rows_raw if r}
 
     # 1. 提取官方八大种族 + 十六部族 + 二十友好部族六语词典
     race_ids = {str(i) for i in range(1, 9)}
@@ -971,6 +982,19 @@ def main() -> None:
                 )
 
     map_row_to_zone_node: dict[str, str] = {cfg[3]: cfg[0] for cfg in zone_configs}
+    folder_to_zone_node: dict[str, str] = {}
+    for z_nid, _z_pid, _z_tid, z_mrow_id, _z_pin, _z_peo in zone_configs:
+        z_mcode = map_by_row[z_mrow_id][m_idx["Id"]]
+        if "/" in z_mcode:
+            folder_to_zone_node.setdefault(z_mcode.split("/")[0], z_nid)
+    for m_rid, m_r in map_by_row.items():
+        if m_rid in map_row_to_zone_node or len(m_r) <= m_idx["Id"]:
+            continue
+        m_c = m_r[m_idx["Id"]]
+        if "/" in m_c and m_c not in SKIP_CHILD_MAP_CODES:
+            f_prefix = m_c.split("/")[0]
+            if f_prefix in folder_to_zone_node:
+                map_row_to_zone_node[m_rid] = folder_to_zone_node[f_prefix]
     extra_map_rows = {
         "423": "rabanastre",
         "424": "rabanastre",
@@ -1003,47 +1027,141 @@ def main() -> None:
         if rmrow[m_idx["PlaceName"]] != "0":
             needed_place_ids.add(rmrow[m_idx["PlaceName"]])
 
-    # 5. 提取全部详细区域内部的聚落、部族驻地与地标（L5 locality）
+    def resolve_exit_icon_kind(icon_num: int) -> str:
+        if icon_num == 60467:
+            return "door"
+        if icon_num == 60446:
+            return "up"
+        if icon_num == 60447:
+            return "down"
+        if icon_num == 60339:
+            return "ferry"
+        if icon_num == 60456:
+            return "boat"
+        if icon_num == 60352:
+            return "airship"
+        return "dot"
+
+    zh_by_place_id: dict[str, str] = {
+        r[0]: r[1] for r in prows_chs if r and len(r) > 1 and r[1]
+    }
+
+    # 5. 提取全部详细区域内部的聚落/大水晶/主城小水晶（L5 locality）与相邻地图过图出入口（mapLinks）
     zone_localities: dict[str, list[dict]] = {}
+    zone_exit_links: dict[str, list[dict]] = {}
     for node_id, _parent_id, tex_id, mrow_id, _pin, zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         if mrow[m_idx["PlaceName"]] != "0":
             needed_place_ids.add(mrow[m_idx["PlaceName"]])
         mr = mrow[m_idx["MapMarkerRange"]]
-        locs: list[dict] = []
+        raw_locs: list[tuple[int, int, dict]] = []
+        exits_by_target: dict[str, tuple[int, dict]] = {}
         seen_pids: set[str] = set()
         if mr and mr != "0":
-            for mm in markers_by_range.get(mr, []):
+            for order_idx, mm in enumerate(markers_by_range.get(mr, [])):
                 x = int(mm[mm_idx["X"]])
                 y = int(mm[mm_idx["Y"]])
+                if x == 0 and y == 0:
+                    continue
                 pid = mm[mm_idx["PlaceName{Subtext}"]]
                 dtype = mm[mm_idx["Data{Type}"]]
+                dkey = mm[mm_idx["Data{Key}"]]
                 icon = int(mm[mm_idx["Icon"]] or "0")
-                if (x == 0 and y == 0) or not pid or pid == "0" or pid in seen_pids:
-                    continue
-                if dtype == "1":
-                    continue
-                if icon not in (0, 60453):
-                    continue
                 x_pct = round((x / 2048.0) * 100.0, 2)
                 y_pct = round((y / 2048.0) * 100.0, 2)
-                if not (4.0 <= x_pct <= 96.0 and 4.0 <= y_pct <= 96.0):
+
+                # A. 相邻地图过图连接（Data{Type} == 1 -> 目标 Map 行号；每个相邻目标地图仅保留最具代表性的 1 处主出入口，杜绝主城多层楼梯重复叠字）
+                if dtype == "1":
+                    target_znode = map_row_to_zone_node.get(dkey)
+                    if not target_znode or target_znode == node_id:
+                        continue
+                    if not (1.2 <= x_pct <= 98.8 and 1.2 <= y_pct <= 98.8):
+                        continue
+                    ikind = resolve_exit_icon_kind(icon)
+                    # 优先保留具象出口图标（门/楼梯/渡轮/飞空艇），其次为边界过渡点
+                    exit_prio = 0 if ikind != "dot" else (1 if icon == 60441 else 2)
+                    prev = exits_by_target.get(target_znode)
+                    if prev is not None and prev[0] <= exit_prio:
+                        continue
+                    exit_pid = pid if (pid and pid != "0") else ""
+                    if exit_pid:
+                        needed_place_ids.add(exit_pid)
+                    exits_by_target[target_znode] = (
+                        exit_prio,
+                        {
+                            "id": f"exit-{node_id}-{target_znode}",
+                            "targetNodeId": target_znode,
+                            "iconKind": ikind,
+                            "placeId": exit_pid,
+                            "pin": {
+                                "xPct": max(2.8, min(97.2, x_pct)),
+                                "yPct": max(2.8, min(97.2, y_pct)),
+                            },
+                        },
+                    )
+                    continue
+
+                # B. 区内大以太之光(60453) / 主城小水晶传送网(60430) / 主要分区地标(icon=0 -> 琥珀图钉 60442)
+                marker_kind = ""
+                prio = 9
+                if dtype == "3" or icon == 60453:
+                    marker_kind = "aetheryte"
+                    prio = 0
+                    if (not pid or pid == "0") and dkey in aetheryte_by_id:
+                        ae_row = aetheryte_by_id[dkey]
+                        if len(ae_row) > ae_idx["PlaceName"]:
+                            pid = ae_row[ae_idx["PlaceName"]]
+                elif dtype == "4" and icon == 60430:
+                    marker_kind = "aethernet"
+                    prio = 1
+                    if not pid or pid == "0":
+                        pid = dkey
+                elif icon == 0:
+                    marker_kind = "pin"
+                    prio = 2
+                else:
+                    continue
+
+                if not pid or pid == "0" or pid in seen_pids:
+                    continue
+                if not (3.5 <= x_pct <= 96.5 and 3.5 <= y_pct <= 96.5):
                     continue
                 seen_pids.add(pid)
                 needed_place_ids.add(pid)
-                locs.append(
-                    {
-                        "id": f"loc-{node_id}-{pid}",
-                        "parentId": node_id,
-                        "mapId": tex_id,
-                        "placeId": pid,
-                        "xPct": x_pct,
-                        "yPct": y_pct,
-                        "isSettlement": icon == 60453,
-                        "peoples": zone_peoples[:2],
-                    }
+                raw_locs.append(
+                    (
+                        prio,
+                        order_idx,
+                        {
+                            "id": f"loc-{node_id}-{pid}",
+                            "parentId": node_id,
+                            "mapId": tex_id,
+                            "placeId": pid,
+                            "xPct": x_pct,
+                            "yPct": y_pct,
+                            "markerKind": marker_kind,
+                            "isSettlement": marker_kind == "aetheryte",
+                            "peoples": zone_peoples[:2],
+                        },
+                    )
                 )
-        zone_localities[node_id] = locs[:12]
+
+        raw_locs.sort(key=lambda item: (item[0], item[1]))
+        # 按优先级去重同名标签（例如主城既有「萨雷安魔法大学」小水晶又有同名大区文字时，仅保留小水晶）
+        deduped_locs: list[dict] = []
+        seen_zh_labels: set[str] = set()
+        for prio, _oidx, loc_item in raw_locs:
+            zh_lbl = zh_by_place_id.get(loc_item["placeId"], "")
+            if zh_lbl and zh_lbl in seen_zh_labels:
+                continue
+            if prio > 1 and len(deduped_locs) >= 16:
+                continue
+            if zh_lbl:
+                seen_zh_labels.add(zh_lbl)
+            deduped_locs.append(loc_item)
+
+        zone_localities[node_id] = deduped_locs
+        zone_exit_links[node_id] = [v[1] for v in exits_by_target.values()]
 
     place_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "PlaceName", "Name", needed_place_ids)
 
@@ -1278,10 +1396,71 @@ def main() -> None:
     )
 
     # 追加全部详细区域地图节点（zone）与其内部聚落节点（locality）
+    zone_place_id_by_node = {
+        cfg[0]: map_by_row[cfg[3]][m_idx["PlaceName"]]
+        for cfg in zone_configs
+    }
     for node_id, parent_id, tex_id, mrow_id, pin_dict, zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         pid = mrow[m_idx["PlaceName"]]
         z_qids = [qid for qid in node_quest_ids.get(node_id, []) if qid in quests_dict]
+        z_exits_raw = zone_exit_links.get(node_id, [])
+        z_exits_built: list[dict] = []
+        for ex in z_exits_raw:
+            t_pid = ex["placeId"] or zone_place_id_by_node.get(ex["targetNodeId"], "")
+            ex_names = place_names_i18n.get(t_pid) or place_names_i18n.get(
+                zone_place_id_by_node.get(ex["targetNodeId"], ""),
+                i18n_lit("", "", "", ""),
+            )
+            z_exits_built.append(
+                {
+                    "id": ex["id"],
+                    "targetNodeId": ex["targetNodeId"],
+                    "iconKind": ex["iconKind"],
+                    "pin": ex["pin"],
+                    "names": ex_names,
+                }
+            )
+
+        loc_nodes_for_zone: list[dict] = []
+        for loc in zone_localities.get(node_id, []):
+            l_qids = [qid for qid in node_quest_ids.get(loc["id"], []) if qid in quests_dict]
+            loc_nodes_for_zone.append(
+                {
+                    "id": loc["id"],
+                    "parentId": node_id,
+                    "tier": "locality",
+                    "mapId": tex_id,
+                    "pin": {"xPct": loc["xPct"], "yPct": loc["yPct"]},
+                    "focus": {"xPct": loc["xPct"], "yPct": loc["yPct"], "scale": 2.15},
+                    "markerKind": loc["markerKind"],
+                    "isSettlement": loc["isSettlement"],
+                    "names": place_names_i18n[loc["placeId"]],
+                    "peoples": loc["peoples"],
+                    "questIds": l_qids,
+                }
+            )
+
+        # 同一张区域详图内的区内锚点与边缘跨图出入口联合做二维包围盒防重叠松弛
+        combined_pins = loc_nodes_for_zone + z_exits_built
+        combined_labels = {
+            it["id"]: it["names"].get("zh-CN", "")
+            for it in combined_pins
+        }
+        nudge_overlapping_pins(combined_pins, combined_labels)
+
+        map_links_out = [
+            {
+                "id": ex["id"],
+                "targetNodeId": ex["targetNodeId"],
+                "iconKind": ex["iconKind"],
+                "xPct": ex["pin"]["xPct"],
+                "yPct": ex["pin"]["yPct"],
+                "names": ex["names"],
+            }
+            for ex in z_exits_built
+        ]
+
         nodes_out.append(
             {
                 "id": node_id,
@@ -1293,33 +1472,22 @@ def main() -> None:
                 "names": place_names_i18n[pid],
                 "peoples": zone_peoples,
                 "questIds": z_qids,
+                "mapLinks": map_links_out,
             }
         )
-        for loc in zone_localities.get(node_id, []):
-            l_qids = [qid for qid in node_quest_ids.get(loc["id"], []) if qid in quests_dict]
-            nodes_out.append(
-                {
-                    "id": loc["id"],
-                    "parentId": node_id,
-                    "tier": "locality",
-                    "mapId": tex_id,
-                    "pin": {"xPct": loc["xPct"], "yPct": loc["yPct"]},
-                    "focus": {"xPct": loc["xPct"], "yPct": loc["yPct"], "scale": 2.15},
-                    "isSettlement": loc["isSettlement"],
-                    "names": place_names_i18n[loc["placeId"]],
-                    "peoples": loc["peoples"],
-                    "questIds": l_qids,
-                }
-            )
+        for ln in loc_nodes_for_zone:
+            ln["focus"]["xPct"] = ln["pin"]["xPct"]
+            ln["focus"]["yPct"] = ln["pin"]["yPct"]
+            nodes_out.append(ln)
 
     for nd in nodes_out:
         nd["questIds"] = [int(q) for q in nd["questIds"] if str(q) in quests_dict]
 
-    # 对同一父节点、同一底图下的所有兄弟地名签统一做二维防重叠松弛
+    # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（zone 内聚落已与过图锚点联合松弛）
     zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}
     children_by_parent: dict[str, list[dict]] = {}
     for nd in nodes_out:
-        if nd["parentId"] and nd.get("pin"):
+        if nd["parentId"] and nd.get("pin") and nd["tier"] != "locality":
             children_by_parent.setdefault(nd["parentId"], []).append(nd)
     for sibs in children_by_parent.values():
         nudge_overlapping_pins(sibs, zh_label_by_id)

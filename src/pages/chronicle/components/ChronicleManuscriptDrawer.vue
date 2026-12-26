@@ -219,6 +219,7 @@ import {
   getCrestUrlForNode,
   getNodeById,
   getPeoplesForNode,
+  getPlaceMarkerIconUrl,
   getQuestsForNode,
   pickLocalized
 } from '@/lib/chronicle/catalog'
@@ -250,9 +251,7 @@ function uiUrl(relPath: string): string {
 }
 
 function placeIconOf(node: GazetteerPlaceNode): string {
-  if (node.isSettlement) return uiUrl('ui/icon-aetheryte.png')
-  if (node.tier === 'locality') return uiUrl('ui/icon-settlement.png')
-  return uiUrl('ui/icon-pin-link.png')
+  return getPlaceMarkerIconUrl(node)
 }
 
 function questIconOf(quest: GazetteerQuestEntry): string {

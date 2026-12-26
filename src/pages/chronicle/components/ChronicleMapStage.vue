@@ -30,7 +30,7 @@
         @error="imageError = true"
       />
 
-      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（橙色图钉 / 以太水晶 / 聚落屋顶 + 描边浮字，无遮图大白框、无冗余数量尾巴） -->
+      <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（大水晶 060453 / 主城小水晶 060430 / 琥珀图钉 060442 + 跨图出入口，无遮图大白框） -->
       <template v-if="showLabels">
         <button
           v-for="item in pins"
@@ -39,7 +39,8 @@
           class="ff14-marker"
           :class="{
             'ff14-marker--locality': item.node.tier === 'locality',
-            'ff14-marker--aetheryte': item.node.isSettlement,
+            'ff14-marker--aetheryte': item.node.markerKind === 'aetheryte' || item.node.isSettlement,
+            'ff14-marker--aethernet': item.node.markerKind === 'aethernet',
             'ff14-marker--muted': !item.isPrimary,
             'ff14-marker--selected': item.isSelected
           }"
@@ -52,11 +53,31 @@
         >
           <img
             class="ff14-marker__icon"
-            :src="markerIconOf(item.node)"
+            :src="getPlaceMarkerIconUrl(item.node)"
             alt=""
             draggable="false"
           />
           <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
+        </button>
+
+        <button
+          v-for="exit in exitLinks"
+          :key="exit.id"
+          type="button"
+          class="ff14-marker ff14-marker--exit"
+          :style="{ left: `${exit.xPct}%`, top: `${exit.yPct}%` }"
+          :title="pickLocalized(exit.names, locale)"
+          :aria-label="pickLocalized(exit.names, locale)"
+          @pointerdown.stop
+          @click.stop="emit('selectNode', exit.targetNodeId)"
+        >
+          <img
+            class="ff14-marker__icon"
+            :src="getExitLinkIconUrl(exit.iconKind)"
+            alt=""
+            draggable="false"
+          />
+          <span class="ff14-marker__text">{{ pickLocalized(exit.names, locale) }}</span>
         </button>
       </template>
     </div>
@@ -127,10 +148,16 @@ import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
   getChronicleAssetUrl,
+  getExitLinkIconUrl,
+  getPlaceMarkerIconUrl,
   pickLocalized,
   type MapPinRenderItem
 } from '@/lib/chronicle/catalog'
-import type { GazetteerMapTexture, GazetteerPlaceNode } from '@/lib/chronicle/types'
+import type {
+  GazetteerMapExitLink,
+  GazetteerMapTexture,
+  GazetteerPlaceNode
+} from '@/lib/chronicle/types'
 import {
   CHRONICLE_MAX_SCALE,
   CHRONICLE_MIN_SCALE,
@@ -145,6 +172,7 @@ const props = defineProps<{
   mapTexture: GazetteerMapTexture
   activeNode: GazetteerPlaceNode
   pins: MapPinRenderItem[]
+  exitLinks?: GazetteerMapExitLink[]
 }>()
 
 const emit = defineEmits<{
@@ -168,12 +196,6 @@ let resizeObserver: ResizeObserver | null = null
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
-}
-
-function markerIconOf(node: GazetteerPlaceNode): string {
-  if (node.isSettlement) return uiUrl('ui/icon-aetheryte.png')
-  if (node.tier === 'locality') return uiUrl('ui/icon-settlement.png')
-  return uiUrl('ui/icon-pin-link.png')
 }
 
 const nodeTitle = computed(() => pickLocalized(props.activeNode.names, locale.value))
@@ -477,12 +499,37 @@ onBeforeUnmount(() => {
 
 .ff14-marker--aetheryte {
   color: #e9fbff;
+  z-index: 7;
 }
 
 .ff14-marker--aetheryte .ff14-marker__icon {
   width: 23px;
   height: 23px;
   flex-basis: 23px;
+}
+
+.ff14-marker--aethernet {
+  color: #dff7ff;
+  z-index: 6;
+}
+
+.ff14-marker--aethernet .ff14-marker__icon {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
+}
+
+/* 相邻地图跨图出入口（红箭头 / 楼梯 / 渡轮码头 / 飞空艇坪） */
+.ff14-marker--exit {
+  font-size: 12.5px;
+  color: #ffe29c;
+  z-index: 6;
+}
+
+.ff14-marker--exit .ff14-marker__icon {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
 }
 
 .ff14-marker--muted {

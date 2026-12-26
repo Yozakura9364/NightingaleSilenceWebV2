@@ -5,6 +5,8 @@ import type {
   GazetteerCustomNote,
   GazetteerCustomNotesFile,
   GazetteerDataset,
+  GazetteerExitIconKind,
+  GazetteerMapExitLink,
   GazetteerMapTexture,
   GazetteerPeopleEntry,
   GazetteerPlaceNode,
@@ -40,6 +42,50 @@ export function getChronicleAssetUrl(relativePath: string | null | undefined): s
   if (!relativePath) return ''
   const base = (import.meta.env.VITE_LOCAL_ASSET_BASE as string | undefined) || '/local-assets'
   return `${base.replace(/\/$/, '')}/chronicle/${relativePath.replace(/^\//, '')}`
+}
+
+export function getPlaceMarkerIconUrl(node: GazetteerPlaceNode): string {
+  if (node.markerKind === 'aetheryte' || node.isSettlement) {
+    return getChronicleAssetUrl('ui/icon-aetheryte.png')
+  }
+  if (node.markerKind === 'aethernet') {
+    return getChronicleAssetUrl('ui/icon-aethernet.png')
+  }
+  return getChronicleAssetUrl('ui/icon-pin-link.png')
+}
+
+export function getExitLinkIconUrl(kind: GazetteerExitIconKind): string {
+  switch (kind) {
+    case 'door':
+      return getChronicleAssetUrl('ui/icon-exit-door.png')
+    case 'up':
+      return getChronicleAssetUrl('ui/icon-exit-up.png')
+    case 'down':
+      return getChronicleAssetUrl('ui/icon-exit-down.png')
+    case 'ferry':
+      return getChronicleAssetUrl('ui/icon-exit-ferry.png')
+    case 'boat':
+      return getChronicleAssetUrl('ui/icon-exit-boat.png')
+    case 'airship':
+      return getChronicleAssetUrl('ui/icon-exit-airship.png')
+    default:
+      return getChronicleAssetUrl('ui/icon-exit-dot.png')
+  }
+}
+
+export function getExitLinksForActiveNode(
+  activeNode: GazetteerPlaceNode
+): GazetteerMapExitLink[] {
+  if (activeNode.tier === 'zone') {
+    return activeNode.mapLinks ?? []
+  }
+  if (activeNode.tier === 'locality' && activeNode.parentId) {
+    const parent = nodeById.get(activeNode.parentId)
+    if (parent && parent.mapId === activeNode.mapId) {
+      return parent.mapLinks ?? []
+    }
+  }
+  return []
 }
 
 export function pickLocalized(text: LocalizedText | undefined, locale: Locale): string {

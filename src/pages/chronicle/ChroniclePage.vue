@@ -84,6 +84,7 @@
           :map-texture="activeMapTexture"
           :active-node="activeNode"
           :pins="activePins"
+          :exit-links="activeExitLinks"
           @select-node="selectNode"
         />
       </div>
@@ -124,6 +125,7 @@ import {
   gazetteerDataset,
   getAncestorChain,
   getChronicleAssetUrl,
+  getExitLinksForActiveNode,
   getMapTextureById,
   getNodeById,
   getPinsForActiveNode,
@@ -174,6 +176,7 @@ const activeMapTexture = computed(
 )
 
 const activePins = computed(() => getPinsForActiveNode(activeNode.value))
+const activeExitLinks = computed(() => getExitLinksForActiveNode(activeNode.value))
 
 function selectNode(nodeId: string) {
   if (!getNodeById(nodeId)) return
