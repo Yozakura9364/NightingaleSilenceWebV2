@@ -439,12 +439,24 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 .ff14-codex__title {
   margin: 0;
   color: #241407;
-  font-family: var(--ns-font-ui);
-  font-size: 22px;
+  font-family:
+    'Palatino Linotype', 'Book Antiqua', Georgia, 'Source Han Serif SC',
+    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 23px;
   font-weight: 700;
-  line-height: 1.28;
-  letter-spacing: 0.03em;
-  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.45);
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 0 rgba(255, 245, 222, 0.48);
+}
+
+:global(:root:lang(ja)) .ff14-codex__title {
+  font-family:
+    'Palatino Linotype', Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
+}
+
+:global(:root:lang(ko)) .ff14-codex__title {
+  font-family:
+    'Palatino Linotype', Georgia, 'Noto Serif KR', 'AppleMyungjo', Batang, serif;
 }
 
 .ff14-codex__flourish {
