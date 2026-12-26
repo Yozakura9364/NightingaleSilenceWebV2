@@ -468,7 +468,8 @@ def load_multilang_by_col(
             col_idx = headers.index(col_selector) if col_selector in headers else 1
         for row in rows:
             if row and row[0] in target_ids and len(row) > col_idx and row[col_idx]:
-                val = row[col_idx].replace("\r\n", " ").replace("\n", " ").strip()
+                val = re.sub(r"[\ue000-\uf8ff]", "", row[col_idx])
+                val = val.replace("\r\n", " ").replace("\n", " ").strip()
                 result[row[0]][loc] = val
 
     for _tid, names in result.items():
@@ -479,7 +480,7 @@ def load_multilang_by_col(
     return result
 
 
-def discover_paths(repo_root: Path) -> tuple[Path, Path, Path, Path]:
+def discover_paths(repo_root: Path) -> tuple[Path, Path | None, Path, Path]:
     candidates_parent = [repo_root.parent, Path("H:/NightingaleSilenceWeb")]
     wb_root = None
     android_root = None
@@ -494,11 +495,14 @@ def discover_paths(repo_root: Path) -> tuple[Path, Path, Path, Path]:
     sources_cfg = json.loads((wb_root / "sources.json").read_text(encoding="utf-8"))
     cn_src = next(s for s in sources_cfg["sources"] if s["id"] == "cn")
     sqpack_dir = Path(cn_src["game"]) / "sqpack"
+    gl_src = next((s for s in sources_cfg["sources"] if s["id"] == "global"), None)
+    gl_sqpack_dir = (Path(gl_src["game"]) / "sqpack") if gl_src else None
+    if gl_sqpack_dir and not gl_sqpack_dir.is_dir():
+        gl_sqpack_dir = None
     cur_snap = json.loads((wb_root / "data" / "current.json").read_text(encoding="utf-8"))["snapshot"]
     wb_csv_root = wb_root / "data" / "snapshots" / cur_snap / "csv"
     dm_root = android_root / "data" / "imports" / "datamining"
-    voice_lib_root = android_root / "data" / "generated" / "voice-library"
-    return sqpack_dir, wb_csv_root, dm_root, voice_lib_root
+    return sqpack_dir, gl_sqpack_dir, wb_csv_root, dm_root
 
 
 def i18n_lit(zh: str, en: str, ja: str, ko: str, fr: str | None = None, de: str | None = None) -> dict[str, str]:
@@ -584,7 +588,7 @@ def main() -> None:
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
-    sqpack_dir, wb_csv_root, dm_root, voice_lib_root = discover_paths(repo_root)
+    sqpack_dir, gl_sqpack_dir, wb_csv_root, dm_root = discover_paths(repo_root)
     local_out = repo_root / "local-assets" / "chronicle"
     data_out = repo_root / "src" / "lib" / "chronicle" / "data" / "gazetteer.json"
 
@@ -944,43 +948,6 @@ def main() -> None:
         for (tex_id, _mrow_id, _vp, (y0, y1)) in texture_registry.values()
     ]
 
-    # 4. 读取 ff14android 已校对六语过场剧本
-    reader_path = voice_lib_root / "wiki-publication" / "reader.json"
-    quest_dialogues: dict[str, list[dict]] = {}
-    if reader_path.is_file():
-        reader_data = json.loads(reader_path.read_text(encoding="utf-8"))
-        for _zh_char, char_cats in reader_data.get("rows", {}).items():
-            for line in char_cats.get("story", []):
-                scenes = line.get("scenes") or []
-                if not scenes or len(scenes[0]) < 2:
-                    continue
-                q_zh = scenes[0][0]
-                texts = line.get("text") or []
-                if len(texts) < 6:
-                    continue
-                norm = [
-                    (t[0] if isinstance(t, list) and t else (t if isinstance(t, str) else "")).replace("\r\n", "\n").strip()
-                    for t in texts[:6]
-                ]
-                if not norm[0] or len(norm[0]) > 130:
-                    continue
-                arr = quest_dialogues.setdefault(q_zh, [])
-                if len(arr) >= 4:
-                    continue
-                arr.append(
-                    {
-                        "speaker": line.get("actor") or _zh_char,
-                        "lines": {
-                            "zh-CN": norm[0],
-                            "ja": norm[1] or norm[0],
-                            "en": norm[2] or norm[0],
-                            "de": norm[3] or norm[2] or norm[0],
-                            "fr": norm[4] or norm[2] or norm[0],
-                            "ko": norm[5] or norm[0],
-                        },
-                    }
-                )
-
     map_row_to_zone_node: dict[str, str] = {cfg[3]: cfg[0] for cfg in zone_configs}
     folder_to_zone_node: dict[str, str] = {}
     for z_nid, _z_pid, _z_tid, z_mrow_id, _z_pin, _z_peo in zone_configs:
@@ -1171,118 +1138,7 @@ def main() -> None:
             return place_names_i18n[pid]
         return fallback
 
-    # 6. 扫描 Quest.csv，将代表性官方任务关联到各区域、上级 Region 及内部聚落
-    q_headers, q_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Quest.csv")
-    q_idx = {h: i for i, h in enumerate(q_headers) if h}
-
-    zone_quest_candidates: dict[str, list[tuple[int, str, str, str, int, float | None, float | None]]] = {}
-    special_dalmasca_quests: dict[str, list[str]] = {
-        "dalmasca": ["68539", "68540", "68625", "68628", "68723", "68724", "68725"],
-        "rabanastre": ["68539", "68540", "68625"],
-        "ridorana": ["68626", "68627", "68628"],
-        "golmore": ["68723", "68724", "68725"],
-        "bozja": ["69370", "69371", "69372"],
-        "zadnor": ["69632"],
-    }
-    special_qids = {qid for qlist in special_dalmasca_quests.values() for qid in qlist}
-
-    raw_quest_meta: dict[str, tuple[str, str, str, int, str | None, float | None, float | None]] = {}
-    for r in q_rows_raw:
-        if len(r) <= q_idx["Issuer{Location}"]:
-            continue
-        qid = r[0]
-        qname = r[q_idx["Name"]]
-        qcode = r[q_idx["Id"]]
-        if not qname:
-            continue
-        eit_val = r[-5] if len(r) >= 6 else "1"
-        if eit_val == "3":
-            qkind = "msq"
-        elif eit_val in ("8", "10"):
-            qkind = "plus"
-        else:
-            qkind = "side"
-        qlvl = int(r[q_idx["ClassJobLevel[0]"]] or "1")
-        loc_id = r[q_idx["Issuer{Location}"]]
-        lv_row = level_by_id.get(loc_id)
-        znode = None
-        xp = None
-        yp = None
-        if lv_row:
-            mrow_id = lv_row[lv_idx["Map"]]
-            znode = map_row_to_zone_node.get(mrow_id)
-            if znode and mrow_id in map_by_row:
-                mrow = map_by_row[mrow_id]
-                sf = float(mrow[m_idx["SizeFactor"]] or "100") / 100.0
-                ox = float(mrow[m_idx["Offset{X}"]] or "0")
-                oy = float(mrow[m_idx["Offset{Y}"]] or "0")
-                wx = float(lv_row[lv_idx["X"]])
-                wz = float(lv_row[lv_idx["Z"]])
-                xp = round(max(2.0, min(98.0, ((1024.0 + (wx + ox) * sf) / 2048.0) * 100.0)), 2)
-                yp = round(max(2.0, min(98.0, ((1024.0 + (wz + oy) * sf) / 2048.0) * 100.0)), 2)
-
-        if qid in special_qids or znode:
-            raw_quest_meta[qid] = (qname, qcode, qkind, qlvl, znode, xp, yp)
-            if znode:
-                has_dlg = 1 if qname in quest_dialogues else 0
-                is_msq = 1 if qkind == "msq" else 0
-                is_plus = 1 if qkind == "plus" else 0
-                priority = has_dlg * 120 + is_msq * 80 + is_plus * 45 + qlvl
-                zone_quest_candidates.setdefault(znode, []).append((priority, qid, qname, qcode, qlvl, xp, yp))
-
-    selected_quest_ids: set[str] = set(special_qids & set(raw_quest_meta.keys()))
-    node_quest_ids: dict[str, list[str]] = {
-        k: [qid for qid in v if qid in raw_quest_meta] for k, v in special_dalmasca_quests.items()
-    }
-
-    for znode, cands in zone_quest_candidates.items():
-        cands.sort(key=lambda x: (-x[0], int(x[1])))
-        picked = [item[1] for item in cands[:6]]
-        existing = node_quest_ids.setdefault(znode, [])
-        for qid in picked:
-            if qid not in existing:
-                existing.append(qid)
-            selected_quest_ids.add(qid)
-
-        locs = zone_localities.get(znode, [])
-        for item in cands[:20]:
-            _prio, qid, _qn, _qc, _ql, qx, qy = item
-            if qx is None or qy is None or not locs:
-                continue
-            nearest = min(locs, key=lambda lc: math.hypot(lc["xPct"] - qx, lc["yPct"] - qy))
-            if math.hypot(nearest["xPct"] - qx, nearest["yPct"] - qy) <= 18.0:
-                l_arr = node_quest_ids.setdefault(nearest["id"], [])
-                if len(l_arr) < 4 and qid not in l_arr:
-                    l_arr.append(qid)
-                    selected_quest_ids.add(qid)
-
-    # 为每个 Region 汇总其下辖 Zone 的代表任务（最多 5 条）
-    zone_parent_map = {cfg[0]: cfg[1] for cfg in zone_configs}
-    for znode, qlist in list(node_quest_ids.items()):
-        p_id = zone_parent_map.get(znode)
-        if p_id:
-            p_arr = node_quest_ids.setdefault(p_id, [])
-            for qid in qlist[:2]:
-                if len(p_arr) < 5 and qid not in p_arr:
-                    p_arr.append(qid)
-
-    quest_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Quest", "Name", selected_quest_ids)
-    quests_dict: dict[str, dict] = {}
-    for qid in sorted(selected_quest_ids, key=int):
-        qname_zh, qcode, qkind, qlvl, znode, xp, yp = raw_quest_meta[qid]
-        quests_dict[qid] = {
-            "id": int(qid),
-            "code": qcode,
-            "kind": qkind,
-            "level": qlvl,
-            "zoneId": znode,
-            "xPct": xp,
-            "yPct": yp,
-            "names": quest_names_i18n[qid],
-            "dialogues": quest_dialogues.get(qname_zh, []),
-        }
-
-    # 7. 组装统一多级地理树（世界 -> 次大陆[无单独图则同图推镜] -> 地域[切换 regionXX 详图] -> 区域[切换区域详图] -> 聚落[同图推镜]）
+    # 6. 先组装统一多级地理树骨架，再基于全量任务剧本（0a0000 exd/quest/*）风物对白内容反向精确归属任务
     nodes_out: list[dict] = [
         # === 顶层三大图卷根 ===
         {
@@ -1318,7 +1174,6 @@ def main() -> None:
             "peoples": ["race-1", "race-2", "bt-14", "race-4", "race-7", "race-8", "bt-12", "kin-nu-mou"],
             "questIds": [],
         },
-        # === 三大洲 -> 阿尔迪纳德次大陆（无独立次大陆总图，同图推镜放大艾欧泽亚全境并展开 8 大 Region 锚点） ===
         {
             "id": "aldenard",
             "parentId": "three-continents",
@@ -1333,7 +1188,6 @@ def main() -> None:
             ],
             "questIds": [],
         },
-        # === 海德林 -> 图拉尔大陆（同图推镜放大西大陆图拉尔，展开尤卡图拉尔与萨卡图拉尔详图入口） ===
         {
             "id": "tural",
             "parentId": "hydaelyn",
@@ -1359,7 +1213,6 @@ def main() -> None:
         },
     ]
 
-    # 追加全部 18 个拥有独立 2048x2048 羊皮纸区域详图的 Region 节点
     for rn in region_nodes_built:
         rmrow = map_by_row[rn["mapRowId"]]
         r_pid = rmrow[m_idx["PlaceName"]]
@@ -1376,11 +1229,10 @@ def main() -> None:
                 "focus": rn["focus"],
                 "names": r_names,
                 "peoples": rn["peoples"],
-                "questIds": node_quest_ids.get(rn["id"], []),
+                "questIds": [],
             }
         )
 
-    # 追加奥萨德次大陆下辖的达尔马斯卡（在 region08 西南境设入口锚点，点击后在三大洲海图达尔马斯卡城徽处放大展开三张详细区域图）
     nodes_out.append(
         {
             "id": "dalmasca",
@@ -1391,11 +1243,10 @@ def main() -> None:
             "focus": {"xPct": 70.2, "yPct": 75.5, "scale": 3.15},
             "names": place_i18n_or("达尔马斯卡", i18n_lit("达尔马斯卡", "Dalmasca", "ダルマスカ", "달마스카")),
             "peoples": ["tribe-1", "tribe-15", "tribe-16"],
-            "questIds": node_quest_ids.get("dalmasca", []),
+            "questIds": [],
         }
     )
 
-    # 追加全部详细区域地图节点（zone）与其内部聚落节点（locality）
     zone_place_id_by_node = {
         cfg[0]: map_by_row[cfg[3]][m_idx["PlaceName"]]
         for cfg in zone_configs
@@ -1403,7 +1254,6 @@ def main() -> None:
     for node_id, parent_id, tex_id, mrow_id, pin_dict, zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         pid = mrow[m_idx["PlaceName"]]
-        z_qids = [qid for qid in node_quest_ids.get(node_id, []) if qid in quests_dict]
         z_exits_raw = zone_exit_links.get(node_id, [])
         z_exits_built: list[dict] = []
         for ex in z_exits_raw:
@@ -1424,7 +1274,6 @@ def main() -> None:
 
         loc_nodes_for_zone: list[dict] = []
         for loc in zone_localities.get(node_id, []):
-            l_qids = [qid for qid in node_quest_ids.get(loc["id"], []) if qid in quests_dict]
             loc_nodes_for_zone.append(
                 {
                     "id": loc["id"],
@@ -1437,11 +1286,10 @@ def main() -> None:
                     "isSettlement": loc["isSettlement"],
                     "names": place_names_i18n[loc["placeId"]],
                     "peoples": loc["peoples"],
-                    "questIds": l_qids,
+                    "questIds": [],
                 }
             )
 
-        # 同一张区域详图内的区内锚点与边缘跨图出入口联合做二维包围盒防重叠松弛
         combined_pins = loc_nodes_for_zone + z_exits_built
         combined_labels = {
             it["id"]: it["names"].get("zh-CN", "")
@@ -1471,7 +1319,7 @@ def main() -> None:
                 "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
                 "names": place_names_i18n[pid],
                 "peoples": zone_peoples,
-                "questIds": z_qids,
+                "questIds": [],
                 "mapLinks": map_links_out,
             }
         )
@@ -1480,8 +1328,51 @@ def main() -> None:
             ln["focus"]["yPct"] = ln["pin"]["yPct"]
             nodes_out.append(ln)
 
+    # 7. 扫描全量任务剧本（0a0000 exd/quest/*），仅收录真正包含该地地理/历史/风土描述的任务与五语台词
+    from quest_lore_matcher import match_place_descriptive_quests
+
+    q_headers, q_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Quest.csv")
+    q_idx = {h: i for i, h in enumerate(q_headers) if h}
+
+    _eh, erows_chs = read_csv_rows(wb_csv_root / "chs" / "ENpcResident.csv")
+    all_enpc_ids = {r[0] for r in erows_chs if r and len(r) > 1 and r[1]}
+    enpc_i18n = load_multilang_by_col(wb_csv_root, dm_root, "ENpcResident", 1, all_enpc_ids)
+
+    node_quest_ids, final_quest_meta = match_place_descriptive_quests(
+        cn_sqpack_dir=sqpack_dir,
+        global_sqpack_dir=gl_sqpack_dir,
+        q_rows_raw=q_rows_raw,
+        q_idx=q_idx,
+        enpc_i18n=enpc_i18n,
+        level_by_id=level_by_id,
+        lv_idx=lv_idx,
+        map_by_row=map_by_row,
+        m_idx=m_idx,
+        map_row_to_zone_node=map_row_to_zone_node,
+        nodes_meta=nodes_out,
+        locales=LOCALES,
+    )
+
+    selected_quest_ids = set(final_quest_meta.keys())
+    quest_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Quest", "Name", selected_quest_ids)
+    quests_dict: dict[str, dict] = {}
+    for qid in sorted(selected_quest_ids, key=int):
+        item_meta, dlg_blocks = final_quest_meta[qid]
+        _sc, _qid, qcode, qkind, qlvl, znode, xp, yp, _spk_tok, _lkeys, _qenpcs = item_meta
+        quests_dict[qid] = {
+            "id": int(qid),
+            "code": qcode,
+            "kind": qkind,
+            "level": qlvl,
+            "zoneId": znode,
+            "xPct": xp,
+            "yPct": yp,
+            "names": quest_names_i18n[qid],
+            "dialogues": dlg_blocks,
+        }
+
     for nd in nodes_out:
-        nd["questIds"] = [int(q) for q in nd["questIds"] if str(q) in quests_dict]
+        nd["questIds"] = [int(q) for q in node_quest_ids.get(nd["id"], []) if str(q) in quests_dict]
 
     # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（zone 内聚落已与过图锚点联合松弛）
     zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}

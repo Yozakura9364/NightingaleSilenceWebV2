@@ -66,7 +66,7 @@ export interface GazetteerPlaceNode {
 }
 
 export interface GazetteerQuestDialogue {
-  speaker: string
+  speaker: LocalizedText | string
   lines: LocalizedText
 }
 

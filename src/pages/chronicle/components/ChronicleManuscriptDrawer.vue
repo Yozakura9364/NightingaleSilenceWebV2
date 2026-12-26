@@ -197,7 +197,7 @@
                   :key="`${quest.id}-q-${idx}`"
                   class="ff14-codex__quote"
                 >
-                  <cite class="ff14-codex__speaker">{{ dlg.speaker }}</cite>
+                  <cite class="ff14-codex__speaker">{{ formatSpeaker(dlg.speaker) }}</cite>
                   <p class="ff14-codex__line">{{ pickLocalized(dlg.lines, locale) }}</p>
                 </blockquote>
               </div>
@@ -227,7 +227,8 @@ import { getNodeLoreItems, getNodeOverviewParagraphs } from '@/lib/chronicle/lor
 import type {
   GazetteerLoreLocaleItem,
   GazetteerPlaceNode,
-  GazetteerQuestEntry
+  GazetteerQuestEntry,
+  LocalizedText
 } from '@/lib/chronicle/types'
 
 const props = defineProps<{
@@ -303,6 +304,11 @@ function toggleLore(itemId: string) {
 
 function formatLevel(level: number): string {
   return t(chronicleTextKeys.levelPrefix).replace('{level}', String(level))
+}
+
+function formatSpeaker(speaker: LocalizedText | string): string {
+  if (typeof speaker === 'string') return speaker
+  return pickLocalized(speaker, locale.value)
 }
 
 function zoneLabel(zoneId: string): string {
