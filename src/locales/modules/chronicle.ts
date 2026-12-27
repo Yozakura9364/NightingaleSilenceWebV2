@@ -65,14 +65,14 @@ export const chronicleUiMessages: UiMessageMap = {
   'chronicle.sectionPeoples': msg({
     zh: '人种',
     en: 'Peoples',
-    ja: '人種・部族',
-    ko: '인종 · 부족'
+    ja: '人種 | 部族',
+    ko: '인종 | 부족'
   }),
   'chronicle.sectionPolities': msg({
     zh: '信仰与建制',
     en: 'Faiths & Polities',
-    ja: '信仰・体制',
-    ko: '신앙 · 체제'
+    ja: '信仰 | 体制',
+    ko: '신앙 | 체제'
   }),
   'chronicle.sectionWeather': msg({
     zh: '气候天象',
@@ -107,14 +107,14 @@ export const chronicleUiMessages: UiMessageMap = {
   'chronicle.filterProduce': msg({
     zh: '风土物产',
     en: 'Specialties',
-    ja: '特産・食文化',
+    ja: '特産 | 食文化',
     ko: '특산물'
   }),
   'chronicle.filterFish': msg({
     zh: '水系与鱼拓',
     en: 'Waters & Fish',
-    ja: '水系・魚拓',
-    ko: '수계 · 어류'
+    ja: '水系 | 魚拓',
+    ko: '수계 | 어류'
   }),
   'chronicle.filterFolk': msg({
     zh: '理符委托',
@@ -131,8 +131,8 @@ export const chronicleUiMessages: UiMessageMap = {
   'chronicle.filterBestiary': msg({
     zh: '生灵与魔物传闻',
     en: 'Fauna & Hunt Lore',
-    ja: '生態・モブ伝承',
-    ko: '생태 · 마물 전승'
+    ja: '生態 | モブ伝承',
+    ko: '생태 | 마물 전승'
   }),
   'chronicle.tabPlaces': msg({
     zh: '地域',
@@ -185,7 +185,7 @@ export const chronicleUiMessages: UiMessageMap = {
   'chronicle.searchPlaceholder': msg({
     zh: '检索地区、人种、任务…',
     en: 'Search places, peoples, quests…',
-    ja: '地域・人種・クエストを検索…',
+    ja: '地域、人種、クエストを検索…',
     ko: '지역, 인종, 퀘스트 검색…'
   }),
   'chronicle.locateOnMap': msg({

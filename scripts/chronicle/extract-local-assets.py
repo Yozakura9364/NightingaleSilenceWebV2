@@ -935,7 +935,7 @@ def main() -> None:
         peoples_dict[f"race-{rid}"] = {"id": f"race-{rid}", "kind": "race", "names": races_i18n[rid]}
         for tid in (t1, t2):
             combined = {
-                loc: f"{races_i18n[rid][loc]} · {tribes_i18n[tid][loc]}"
+                loc: f"{races_i18n[rid][loc]} | {tribes_i18n[tid][loc]}"
                 for loc in LOCALES
             }
             peoples_dict[f"tribe-{tid}"] = {"id": f"tribe-{tid}", "kind": "clan", "names": combined}

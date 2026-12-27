@@ -135,7 +135,7 @@
           alt=""
           draggable="false"
         />
-        <span class="ff14-codex__bgm-tracks">{{ bgmTracks.join(' · ') }}</span>
+        <span class="ff14-codex__bgm-tracks">{{ bgmTracks.join(' | ') }}</span>
       </section>
 
       <!-- 3. 风物手稿正文（无首段总述时不展示「占位用，待编辑」，仅留标题或紧接下方已有词条/任务） -->
@@ -629,6 +629,10 @@ function toggleChronology(chronId: string) {
 
 function splitChronYearLines(year: string): string[] {
   const s = year.trim()
+  const pipeIdx = s.indexOf(' | ')
+  if (pipeIdx > 0) {
+    return [s.slice(0, pipeIdx), s.slice(pipeIdx + 3)]
+  }
   const arrowIdx = s.indexOf(' → ')
   if (arrowIdx > 0) {
     return [s.slice(0, arrowIdx), `→ ${s.slice(arrowIdx + 3)}`]

@@ -904,8 +904,9 @@ def main() -> None:
         for p in peoples:
             full_zh = p["names"]["zh-CN"]
             people_name_map[full_zh] = p["id"]
-            if " · " in full_zh:
-                people_name_map[full_zh.split(" · ")[-1]] = p["id"]
+            for sep in (" | ", " · "):
+                if sep in full_zh:
+                    people_name_map[full_zh.split(sep)[-1]] = p["id"]
 
         SEED_TERM_FIXES = (
             ("太守府", "总督府"),

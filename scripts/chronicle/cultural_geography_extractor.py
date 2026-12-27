@@ -1330,7 +1330,7 @@ def extract_all_cultural_dimensions(
                 else ""
             )
             if lvl_prefix and loc_lbl:
-                f_leads[loc] = f"{lvl_prefix} · {loc_lbl}"
+                f_leads[loc] = f"{lvl_prefix} | {loc_lbl}"
             elif lvl_prefix:
                 f_leads[loc] = lvl_prefix
             elif loc_lbl:

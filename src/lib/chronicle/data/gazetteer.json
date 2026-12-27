@@ -1758,24 +1758,24 @@
       "id": "tribe-1",
       "kind": "clan",
       "names": {
-        "zh-CN": "人族 · 中原之民",
-        "en": "Hyur · Midlander",
-        "ja": "ヒューラン · ミッドランダー",
-        "ko": "휴런 · 중원 부족",
-        "fr": "Hyur · Hyurois",
-        "de": "Hyuran · Wiesländer"
+        "zh-CN": "人族 | 中原之民",
+        "en": "Hyur | Midlander",
+        "ja": "ヒューラン | ミッドランダー",
+        "ko": "휴런 | 중원 부족",
+        "fr": "Hyur | Hyurois",
+        "de": "Hyuran | Wiesländer"
       }
     },
     {
       "id": "tribe-2",
       "kind": "clan",
       "names": {
-        "zh-CN": "人族 · 高地之民",
-        "en": "Hyur · Highlander",
-        "ja": "ヒューラン · ハイランダー",
-        "ko": "휴런 · 고원 부족",
-        "fr": "Hyur · Hyurgoth",
-        "de": "Hyuran · Hochländer"
+        "zh-CN": "人族 | 高地之民",
+        "en": "Hyur | Highlander",
+        "ja": "ヒューラン | ハイランダー",
+        "ko": "휴런 | 고원 부족",
+        "fr": "Hyur | Hyurgoth",
+        "de": "Hyuran | Hochländer"
       }
     },
     {
@@ -1794,24 +1794,24 @@
       "id": "tribe-3",
       "kind": "clan",
       "names": {
-        "zh-CN": "精灵族 · 森林之民",
-        "en": "Elezen · Wildwood",
-        "ja": "エレゼン · フォレスター",
-        "ko": "엘레젠 · 숲 부족",
-        "fr": "Élézen · Sylvestre",
-        "de": "Elezen · Erlschatten"
+        "zh-CN": "精灵族 | 森林之民",
+        "en": "Elezen | Wildwood",
+        "ja": "エレゼン | フォレスター",
+        "ko": "엘레젠 | 숲 부족",
+        "fr": "Élézen | Sylvestre",
+        "de": "Elezen | Erlschatten"
       }
     },
     {
       "id": "tribe-4",
       "kind": "clan",
       "names": {
-        "zh-CN": "精灵族 · 黑影之民",
-        "en": "Elezen · Duskwight",
-        "ja": "エレゼン · シェーダー",
-        "ko": "엘레젠 · 황혼 부족",
-        "fr": "Élézen · Crépusculaire",
-        "de": "Elezen · Dunkelalb"
+        "zh-CN": "精灵族 | 黑影之民",
+        "en": "Elezen | Duskwight",
+        "ja": "エレゼン | シェーダー",
+        "ko": "엘레젠 | 황혼 부족",
+        "fr": "Élézen | Crépusculaire",
+        "de": "Elezen | Dunkelalb"
       }
     },
     {
@@ -1830,24 +1830,24 @@
       "id": "tribe-5",
       "kind": "clan",
       "names": {
-        "zh-CN": "拉拉菲尔族 · 平原之民",
-        "en": "Lalafell · Plainsfolk",
-        "ja": "ララフェル · プレーンフォーク",
-        "ko": "라라펠 · 평원 부족",
-        "fr": "Lalafell · Peuple des Plaines",
-        "de": "Lalafell · Halmling"
+        "zh-CN": "拉拉菲尔族 | 平原之民",
+        "en": "Lalafell | Plainsfolk",
+        "ja": "ララフェル | プレーンフォーク",
+        "ko": "라라펠 | 평원 부족",
+        "fr": "Lalafell | Peuple des Plaines",
+        "de": "Lalafell | Halmling"
       }
     },
     {
       "id": "tribe-6",
       "kind": "clan",
       "names": {
-        "zh-CN": "拉拉菲尔族 · 沙漠之民",
-        "en": "Lalafell · Dunesfolk",
-        "ja": "ララフェル · デューンフォーク",
-        "ko": "라라펠 · 사막 부족",
-        "fr": "Lalafell · Peuple des Dunes",
-        "de": "Lalafell · Sandling"
+        "zh-CN": "拉拉菲尔族 | 沙漠之民",
+        "en": "Lalafell | Dunesfolk",
+        "ja": "ララフェル | デューンフォーク",
+        "ko": "라라펠 | 사막 부족",
+        "fr": "Lalafell | Peuple des Dunes",
+        "de": "Lalafell | Sandling"
       }
     },
     {
@@ -1866,24 +1866,24 @@
       "id": "tribe-7",
       "kind": "clan",
       "names": {
-        "zh-CN": "猫魅族 · 逐日之民",
-        "en": "Miqo'te · Seeker of the Sun",
-        "ja": "ミコッテ · サンシーカー",
-        "ko": "미코테 · 태양의 추종자",
-        "fr": "Miqo'te · Tribu du Soleil",
-        "de": "Miqo'te · Goldtatze"
+        "zh-CN": "猫魅族 | 逐日之民",
+        "en": "Miqo'te | Seeker of the Sun",
+        "ja": "ミコッテ | サンシーカー",
+        "ko": "미코테 | 태양의 추종자",
+        "fr": "Miqo'te | Tribu du Soleil",
+        "de": "Miqo'te | Goldtatze"
       }
     },
     {
       "id": "tribe-8",
       "kind": "clan",
       "names": {
-        "zh-CN": "猫魅族 · 护月之民",
-        "en": "Miqo'te · Keeper of the Moon",
-        "ja": "ミコッテ · ムーンキーパー",
-        "ko": "미코테 · 달의 수호자",
-        "fr": "Miqo'te · Tribu de la Lune",
-        "de": "Miqo'te · Mondstreuner"
+        "zh-CN": "猫魅族 | 护月之民",
+        "en": "Miqo'te | Keeper of the Moon",
+        "ja": "ミコッテ | ムーンキーパー",
+        "ko": "미코테 | 달의 수호자",
+        "fr": "Miqo'te | Tribu de la Lune",
+        "de": "Miqo'te | Mondstreuner"
       }
     },
     {
@@ -1902,24 +1902,24 @@
       "id": "tribe-9",
       "kind": "clan",
       "names": {
-        "zh-CN": "鲁加族 · 北洋之民",
-        "en": "Roegadyn · Sea Wolf",
-        "ja": "ルガディン · ゼーヴォルフ",
-        "ko": "루가딘 · 바다늑대",
-        "fr": "Roegadyn · Clan de la Mer",
-        "de": "Roegadyn · Seewolf"
+        "zh-CN": "鲁加族 | 北洋之民",
+        "en": "Roegadyn | Sea Wolf",
+        "ja": "ルガディン | ゼーヴォルフ",
+        "ko": "루가딘 | 바다늑대",
+        "fr": "Roegadyn | Clan de la Mer",
+        "de": "Roegadyn | Seewolf"
       }
     },
     {
       "id": "tribe-10",
       "kind": "clan",
       "names": {
-        "zh-CN": "鲁加族 · 红焰之民",
-        "en": "Roegadyn · Hellsguard",
-        "ja": "ルガディン · ローエンガルデ",
-        "ko": "루가딘 · 불꽃지킴이",
-        "fr": "Roegadyn · Clan du Feu",
-        "de": "Roegadyn · Lohengarde"
+        "zh-CN": "鲁加族 | 红焰之民",
+        "en": "Roegadyn | Hellsguard",
+        "ja": "ルガディン | ローエンガルデ",
+        "ko": "루가딘 | 불꽃지킴이",
+        "fr": "Roegadyn | Clan du Feu",
+        "de": "Roegadyn | Lohengarde"
       }
     },
     {
@@ -1938,24 +1938,24 @@
       "id": "tribe-11",
       "kind": "clan",
       "names": {
-        "zh-CN": "敖龙族 · 晨曦之民",
-        "en": "Au Ra · Raen",
-        "ja": "アウラ · アウラ・レン",
-        "ko": "아우라 · 아우라 렌",
-        "fr": "Ao Ra · Raen",
-        "de": "Au Ra · Raen"
+        "zh-CN": "敖龙族 | 晨曦之民",
+        "en": "Au Ra | Raen",
+        "ja": "アウラ | アウラ・レン",
+        "ko": "아우라 | 아우라 렌",
+        "fr": "Ao Ra | Raen",
+        "de": "Au Ra | Raen"
       }
     },
     {
       "id": "tribe-12",
       "kind": "clan",
       "names": {
-        "zh-CN": "敖龙族 · 暮晖之民",
-        "en": "Au Ra · Xaela",
-        "ja": "アウラ · アウラ・ゼラ",
-        "ko": "아우라 · 아우라 젤라",
-        "fr": "Ao Ra · Xaela",
-        "de": "Au Ra · Xaela"
+        "zh-CN": "敖龙族 | 暮晖之民",
+        "en": "Au Ra | Xaela",
+        "ja": "アウラ | アウラ・ゼラ",
+        "ko": "아우라 | 아우라 젤라",
+        "fr": "Ao Ra | Xaela",
+        "de": "Au Ra | Xaela"
       }
     },
     {
@@ -1974,24 +1974,24 @@
       "id": "tribe-13",
       "kind": "clan",
       "names": {
-        "zh-CN": "硌狮族 · 掠日之民",
-        "en": "Hrothgar · Helions",
-        "ja": "ロスガル · ヘリオン",
-        "ko": "로스가르 · 맴도는 별",
-        "fr": "Hrothgar · Hélion",
-        "de": "Hrothgar · Helion"
+        "zh-CN": "硌狮族 | 掠日之民",
+        "en": "Hrothgar | Helions",
+        "ja": "ロスガル | ヘリオン",
+        "ko": "로스가르 | 맴도는 별",
+        "fr": "Hrothgar | Hélion",
+        "de": "Hrothgar | Helion"
       }
     },
     {
       "id": "tribe-14",
       "kind": "clan",
       "names": {
-        "zh-CN": "硌狮族 · 迷踪之民",
-        "en": "Hrothgar · The Lost",
-        "ja": "ロスガル · ロスト",
-        "ko": "로스가르 · 떠도는 별",
-        "fr": "Hrothgar · Éloigné",
-        "de": "Hrothgar · Losgesagter"
+        "zh-CN": "硌狮族 | 迷踪之民",
+        "en": "Hrothgar | The Lost",
+        "ja": "ロスガル | ロスト",
+        "ko": "로스가르 | 떠도는 별",
+        "fr": "Hrothgar | Éloigné",
+        "de": "Hrothgar | Losgesagter"
       }
     },
     {
@@ -2010,24 +2010,24 @@
       "id": "tribe-15",
       "kind": "clan",
       "names": {
-        "zh-CN": "维埃拉族 · 密林之民",
-        "en": "Viera · Rava",
-        "ja": "ヴィエラ · ラヴァ・ヴィエラ",
-        "ko": "비에라 · 라바 비에라",
-        "fr": "Viéra · Rava",
-        "de": "Viera · Rava"
+        "zh-CN": "维埃拉族 | 密林之民",
+        "en": "Viera | Rava",
+        "ja": "ヴィエラ | ラヴァ・ヴィエラ",
+        "ko": "비에라 | 라바 비에라",
+        "fr": "Viéra | Rava",
+        "de": "Viera | Rava"
       }
     },
     {
       "id": "tribe-16",
       "kind": "clan",
       "names": {
-        "zh-CN": "维埃拉族 · 山林之民",
-        "en": "Viera · Veena",
-        "ja": "ヴィエラ · ヴィナ・ヴィエラ",
-        "ko": "비에라 · 비나 비에라",
-        "fr": "Viéra · Veena",
-        "de": "Viera · Veena"
+        "zh-CN": "维埃拉族 | 山林之民",
+        "en": "Viera | Veena",
+        "ja": "ヴィエラ | ヴィナ・ヴィエラ",
+        "ko": "비에라 | 비나 비에라",
+        "fr": "Viéra | Veena",
+        "de": "Viera | Veena"
       }
     },
     {
