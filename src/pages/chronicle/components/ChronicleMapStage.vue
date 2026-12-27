@@ -282,7 +282,7 @@ const fittedPlane = computed(() =>
     props.mapTexture.height,
     stageSize.value.width,
     stageSize.value.height,
-    14
+    0
   )
 )
 
@@ -525,7 +525,9 @@ function stepZoom(factor: number) {
     0,
     0,
     stageSize.value.width,
-    stageSize.value.height
+    stageSize.value.height,
+    fittedPlane.value.width,
+    fittedPlane.value.height
   )
   animateToTransform(next, 240)
   syncViewportTiles()
@@ -556,7 +558,9 @@ function onPointerMove(event: PointerEvent) {
     transform.value.ty + dy,
     transform.value.scale,
     stageSize.value.width,
-    stageSize.value.height
+    stageSize.value.height,
+    fittedPlane.value.width,
+    fittedPlane.value.height
   )
   setTransformImmediate({
     scale: transform.value.scale,
@@ -583,7 +587,9 @@ function onWheel(event: WheelEvent) {
     mx,
     my,
     stageSize.value.width,
-    stageSize.value.height
+    stageSize.value.height,
+    fittedPlane.value.width,
+    fittedPlane.value.height
   )
   setTransformImmediate(next)
   if (factor < 1) {
@@ -634,7 +640,9 @@ onMounted(() => {
         transform.value.ty * scaleY,
         transform.value.scale,
         stageSize.value.width,
-        stageSize.value.height
+        stageSize.value.height,
+        fittedPlane.value.width,
+        fittedPlane.value.height
       )
       setTransformImmediate({
         scale: transform.value.scale,
@@ -674,10 +682,7 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  border: 1px solid rgba(188, 148, 82, 0.55);
-  box-shadow:
-    0 18px 56px rgba(0, 0, 0, 0.82),
-    inset 0 0 36px rgba(48, 28, 10, 0.42);
+  border: 0;
   background: #cbb68e;
 }
 

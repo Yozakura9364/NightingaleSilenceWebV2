@@ -4,10 +4,15 @@
     :style="uiSpriteVars"
     :aria-label="t(chronicleTextKeys.title)"
   >
-    <!-- 左侧：FF14 原生 AreaMap 金框地图窗口 -->
-    <section class="ff14-mapwin" :aria-label="pickLocalized(activeNode.names, locale)">
-      <!-- AreaMap 窗口顶栏：标题 + 层级路径 + 世界图卷切页 + 放大镜检索 + 语言 + 原生 [✕] 关闭回桌面 -->
-      <header class="ff14-mapwin__bar">
+    <!-- 左侧：按当前海图长宽比与可用视口自适应贴合的 FF14 原生 AreaMap 金框地图窗口 -->
+    <div ref="mapSlotRef" class="ff14-mapslot">
+      <section
+        class="ff14-mapwin"
+        :style="mapWinStyle"
+        :aria-label="pickLocalized(activeNode.names, locale)"
+      >
+        <!-- AreaMap 窗口顶栏：标题 + 层级路径 + 世界图卷切页 + 放大镜检索 + 语言 + 原生 [✕] 关闭回桌面 -->
+        <header ref="mapBarRef" class="ff14-mapwin__bar">
         <div class="ff14-mapwin__titlegroup">
           <RouterLink
             to="/"
@@ -126,7 +131,8 @@
 
       <!-- FF14 AreaMap 原生 9-slice 鎏金斜角窗口边框叠层 -->
       <div class="ff14-mapwin__bezel" aria-hidden="true"></div>
-    </section>
+      </section>
+    </div>
 
     <!-- 右侧：FF14 原生《随身见闻录》（characternote_hr1）实体羊皮书卷 -->
     <ChronicleManuscriptDrawer
@@ -160,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { siteLocaleOptions } from '@/config/site'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
@@ -193,7 +199,7 @@ const route = useRoute()
 const router = useRouter()
 const { t, current: locale, setLocale } = useLocale()
 
-const rootNodes = getRootNodes()
+const rootNodes = computed(() => getRootNodes())
 const activeNodeId = ref<string>(DEFAULT_ROOT_ID)
 const focusedQuestId = ref<number | null>(null)
 const indexModalOpen = ref<boolean>(false)
@@ -201,7 +207,28 @@ const initialIndexTab = ref<'places' | 'peoples' | 'quests' | 'chronology'>('pla
 const focusedPeopleId = ref<string | null>(null)
 const artworkModalOpen = ref<boolean>(false)
 
+const mapSlotRef = ref<HTMLElement | null>(null)
+const mapBarRef = ref<HTMLElement | null>(null)
 const mapStageRef = ref<InstanceType<typeof ChronicleMapStage> | null>(null)
+const slotSize = ref({ width: 0, height: 0 })
+const barHeight = ref(41)
+const isMobileLayout = ref(false)
+let layoutObserver: ResizeObserver | null = null
+
+function syncMapSlotMetrics() {
+  if (typeof window !== 'undefined') {
+    isMobileLayout.value = window.innerWidth <= 860
+  }
+  if (mapSlotRef.value) {
+    slotSize.value = {
+      width: mapSlotRef.value.clientWidth,
+      height: mapSlotRef.value.clientHeight
+    }
+  }
+  if (mapBarRef.value && mapBarRef.value.offsetHeight > 0) {
+    barHeight.value = mapBarRef.value.offsetHeight
+  }
+}
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -217,7 +244,7 @@ const uiSpriteVars = computed(() => ({
 }))
 
 const activeNode = computed(
-  () => getNodeById(activeNodeId.value) ?? rootNodes[0]!
+  () => getNodeById(activeNodeId.value) ?? rootNodes.value[0]!
 )
 
 const ancestors = computed(() => getAncestorChain(activeNode.value.id))
@@ -226,6 +253,27 @@ const activeRoot = computed(() => getRootOfNode(activeNode.value.id))
 const activeMapTexture = computed(
   () => getMapTextureById(activeNode.value.mapId) ?? gazetteerDataset.maps[0]!
 )
+
+const mapWinStyle = computed<Record<string, string> | undefined>(() => {
+  if (isMobileLayout.value || slotSize.value.width <= 0 || slotSize.value.height <= 0) {
+    return undefined
+  }
+  const framePad = 8
+  const availW = Math.max(240, slotSize.value.width - framePad)
+  const availH = Math.max(200, slotSize.value.height - barHeight.value - framePad)
+  const aspect =
+    activeMapTexture.value.width / Math.max(1, activeMapTexture.value.height)
+  let canvasW = availW
+  let canvasH = canvasW / aspect
+  if (canvasH > availH) {
+    canvasH = availH
+    canvasW = canvasH * aspect
+  }
+  return {
+    width: `${Math.round(canvasW + framePad)}px`,
+    height: `${Math.round(canvasH + barHeight.value + framePad)}px`
+  }
+})
 
 const activePins = computed(() => getPinsForActiveNode(activeNode.value))
 const activeExitLinks = computed(() => getExitLinksForActiveNode(activeNode.value))
@@ -348,6 +396,24 @@ function applyRouteQuery() {
 
 onMounted(() => {
   applyRouteQuery()
+  syncMapSlotMetrics()
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', syncMapSlotMetrics, { passive: true })
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    layoutObserver = new ResizeObserver(() => {
+      syncMapSlotMetrics()
+    })
+    if (mapSlotRef.value) layoutObserver.observe(mapSlotRef.value)
+    if (mapBarRef.value) layoutObserver.observe(mapBarRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', syncMapSlotMetrics)
+  }
+  layoutObserver?.disconnect()
 })
 
 watch(
@@ -389,33 +455,45 @@ watch(activeNodeId, (nextId) => {
   font-family: var(--ns-font-ui);
 }
 
-/* 左侧 FF14 原生 AreaMap 地图窗口 */
-.ff14-mapwin {
-  position: relative;
+/* 左侧自适应舞台槽位 + FF14 原生 AreaMap 地图窗口 */
+.ff14-mapslot {
   flex: 1;
   min-width: 0;
   min-height: 0;
+  height: 100%;
   display: flex;
-  flex-direction: column;
-  border-radius: 7px;
-  background: #1b140e;
-  box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(0, 0, 0, 0.9);
-  overflow: hidden;
+  align-items: center;
+  justify-content: center;
 }
 
-/* AreaMap 9-slice 原生金边窗口框（areamap_hr1 切片，保留四角圆弧金边与底角双金扣） */
+.ff14-mapwin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background: #1b140e;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.82);
+  overflow: visible;
+}
+
+/* AreaMap 9-slice 原生金边窗口框（270x273 areamap_hr1 精确切片：外扩 3/7/14/7px 原生外阴影，4px 四周金边严丝合缝包裹顶栏与画布，完整保留 24x31px 底角斜金扣零拉伸） */
 .ff14-mapwin__bezel {
   position: absolute;
-  inset: 0;
+  inset: -3px -7px -14px -7px;
   border-style: solid;
-  border-width: 44px 10px 18px 10px;
+  border-width: 56px 28px 36px 28px;
   border-image-source: var(--ff14-map-frame);
-  border-image-slice: 44 10 18 10;
+  border-image-slice: 56 28 36 28;
   border-image-repeat: stretch;
   pointer-events: none;
-  z-index: 22;
+  z-index: 23;
 }
 
 /* FF14 经典烟熏深灰渐变窗口标题栏 */
@@ -429,6 +507,7 @@ watch(activeNodeId, (nextId) => {
   flex-wrap: wrap;
   gap: 6px 12px;
   padding: 5px 12px 5px 16px;
+  border-radius: 4px 4px 0 0;
   background: linear-gradient(180deg, #3a3632 0%, #24211e 58%, #1a1715 100%);
   border-bottom: 1px solid rgba(188, 152, 92, 0.42);
   box-shadow: inset 0 1px 0 rgba(255, 236, 196, 0.14);
@@ -656,6 +735,8 @@ watch(activeNodeId, (nextId) => {
   position: relative;
   flex: 1;
   min-height: 0;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
 }
 
 @media (max-width: 860px) {
@@ -665,7 +746,18 @@ watch(activeNodeId, (nextId) => {
     gap: 0;
   }
 
+  .ff14-mapslot {
+    width: 100%;
+    height: auto;
+  }
+
   .ff14-mapwin {
+    padding: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .ff14-mapwin__canvas {
     border-radius: 0;
   }
 

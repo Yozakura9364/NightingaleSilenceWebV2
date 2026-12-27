@@ -13,20 +13,22 @@ export function clampScale(value: number): number {
 }
 
 /**
- * 约束平移范围，避免海图被彻底拖出视口外空白区域。
+ * 约束平移范围：全览 1x 时锁定居中贴合窗口，放大后允许平移至海图四边且不露出框内空白底色。
  */
 export function clampPan(
   tx: number,
   ty: number,
   scale: number,
   stageWidth: number,
-  stageHeight: number
+  stageHeight: number,
+  planeWidth = stageWidth,
+  planeHeight = stageHeight
 ): { tx: number; ty: number } {
   if (stageWidth <= 0 || stageHeight <= 0) {
     return { tx, ty }
   }
-  const maxOffsetX = Math.max(48, (stageWidth * (scale - 1)) / 2 + stageWidth * 0.22)
-  const maxOffsetY = Math.max(48, (stageHeight * (scale - 1)) / 2 + stageHeight * 0.22)
+  const maxOffsetX = Math.max(0, (planeWidth * scale - stageWidth) / 2)
+  const maxOffsetY = Math.max(0, (planeHeight * scale - stageHeight) / 2)
   return {
     tx: Math.min(maxOffsetX, Math.max(-maxOffsetX, tx)),
     ty: Math.min(maxOffsetY, Math.max(-maxOffsetY, ty))
@@ -42,7 +44,9 @@ export function zoomAroundPoint(
   mx: number,
   my: number,
   stageWidth: number,
-  stageHeight: number
+  stageHeight: number,
+  planeWidth = stageWidth,
+  planeHeight = stageHeight
 ): ViewportTransform {
   const nextScale = clampScale(targetScale)
   if (nextScale === current.scale) {
@@ -51,7 +55,15 @@ export function zoomAroundPoint(
   const ratio = nextScale / current.scale
   const rawTx = mx - (mx - current.tx) * ratio
   const rawTy = my - (my - current.ty) * ratio
-  const clamped = clampPan(rawTx, rawTy, nextScale, stageWidth, stageHeight)
+  const clamped = clampPan(
+    rawTx,
+    rawTy,
+    nextScale,
+    stageWidth,
+    stageHeight,
+    planeWidth,
+    planeHeight
+  )
   return {
     scale: nextScale,
     tx: clamped.tx,
@@ -75,7 +87,15 @@ export function focusPercentPoint(
   const scale = clampScale(targetScale)
   const dxFromCenter = (0.5 - xPct / 100) * mapPixelWidth * scale - drawerOffsetPx / 2
   const dyFromCenter = (0.5 - yPct / 100) * mapPixelHeight * scale
-  const clamped = clampPan(dxFromCenter, dyFromCenter, scale, stageWidth, stageHeight)
+  const clamped = clampPan(
+    dxFromCenter,
+    dyFromCenter,
+    scale,
+    stageWidth,
+    stageHeight,
+    mapPixelWidth,
+    mapPixelHeight
+  )
   return {
     scale,
     tx: clamped.tx,
@@ -91,7 +111,7 @@ export function computeFittedPlaneSize(
   imageHeight: number,
   stageWidth: number,
   stageHeight: number,
-  paddingPx = 28
+  paddingPx = 0
 ): { width: number; height: number } {
   const availW = Math.max(240, stageWidth - paddingPx * 2)
   const availH = Math.max(200, stageHeight - paddingPx * 2)
