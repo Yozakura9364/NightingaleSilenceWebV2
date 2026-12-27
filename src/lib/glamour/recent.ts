@@ -1,12 +1,8 @@
 import { draftToGlamourPayload, getFilledGlamourDraftEntries } from '@/lib/glamour/draft'
-import { GLAMOUR_DEFAULT_LOCALE } from '@/lib/glamour/equipment'
+import { GLAMOUR_DEFAULT_LOCALE, isRecord } from '@/lib/glamour/equipment'
 import type { GlamourDraft, GlamourRecentSnapshot } from '@/lib/glamour/types'
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
-function cloneJson<T>(value: T): T {
+export function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 

@@ -53,11 +53,11 @@ const GLAMOUR_NO_DYE_FALLBACK_LABELS: LocalizedTextMap = {
   de: 'Keine Färbung'
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }
 
-function toNumber(value: unknown): number {
+export function toNumber(value: unknown): number {
   const numberValue = Number(value)
   return Number.isFinite(numberValue) ? numberValue : 0
 }
@@ -433,7 +433,7 @@ export function buildGlamourIconUrl(apiBase: string, iconId: unknown): string {
   return normalizeFfxivItemIconUrl(iconId)
 }
 
-function normalizeLocalizedTextMap(value: unknown): LocalizedTextMap | undefined {
+export function normalizeLocalizedTextMap(value: unknown): LocalizedTextMap | undefined {
   if (!isRecord(value)) {
     return undefined
   }
@@ -457,7 +457,7 @@ function normalizeDyeEntries(value: unknown): GlamourDyeEntry[] {
   }))
 }
 
-function normalizeCandidate(value: unknown): GlamourCandidate | undefined {
+export function normalizeCandidate(value: unknown): GlamourCandidate | undefined {
   if (!isRecord(value)) {
     return undefined
   }
@@ -521,7 +521,7 @@ function normalizeEquipmentEntry(value: unknown): GlamourEquipmentEntry | undefi
   }
 }
 
-function mainHandBlocksOffHand(candidate: GlamourCandidate | undefined): boolean {
+export function mainHandBlocksOffHand(candidate: GlamourCandidate | undefined): boolean {
   return toNumber(candidate?.equip_slot_category) === GLAMOUR_CONTRACT_MAIN_HAND_CATEGORY
 }
 
