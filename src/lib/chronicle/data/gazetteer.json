@@ -2,7 +2,8 @@
   "schemaVersion": 2,
   "rootIds": [
     "hydaelyn",
-    "first-world"
+    "first-world",
+    "ancient-world"
   ],
   "maps": [
     {
@@ -2646,6 +2647,41 @@
       "hasLore": true
     },
     {
+      "id": "ancient-world",
+      "parentId": null,
+      "tier": "world",
+      "mapId": "region14",
+      "pin": null,
+      "focus": {
+        "xPct": 50.0,
+        "yPct": 50.0,
+        "scale": 1.0
+      },
+      "names": {
+        "zh-CN": "古代世界",
+        "en": "The World Unsundered",
+        "ja": "古代世界",
+        "fr": "Ancien monde",
+        "de": "Unzersplitterte Welt",
+        "ko": "고대세계"
+      },
+      "peoples": [
+        "kin-ancients"
+      ],
+      "questIds": [
+        69956,
+        69959,
+        69964,
+        70171,
+        69818,
+        69828,
+        69837,
+        69841
+      ],
+      "loadingImage": "loading/loading-27.webp",
+      "hasLore": true
+    },
+    {
       "id": "aldenard",
       "parentId": "hydaelyn",
       "tier": "continent",
@@ -3517,44 +3553,6 @@
         69038
       ],
       "loadingImage": "loading/loading-19.webp",
-      "hasLore": true
-    },
-    {
-      "id": "ancient-world",
-      "parentId": "first-world",
-      "tier": "region",
-      "mapId": "region14",
-      "pin": {
-        "xPct": 88.5,
-        "yPct": 63.0
-      },
-      "focus": {
-        "xPct": 50.0,
-        "yPct": 50.0,
-        "scale": 1.0
-      },
-      "names": {
-        "zh-CN": "古代世界",
-        "en": "The World Unsundered",
-        "ja": "古代世界",
-        "fr": "Ancien monde",
-        "de": "Unzersplitterte Welt",
-        "ko": "고대세계"
-      },
-      "peoples": [
-        "kin-ancients"
-      ],
-      "questIds": [
-        69956,
-        69959,
-        69964,
-        70171,
-        69818,
-        69828,
-        69837,
-        69841
-      ],
-      "loadingImage": "loading/loading-27.webp",
       "hasLore": true
     },
     {

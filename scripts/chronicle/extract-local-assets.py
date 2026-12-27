@@ -1001,9 +1001,10 @@ def main() -> None:
         ("yok-tural", "tural", "920", WORLD04_CROP, "605", ["bt-19", "tural-xbraal", "bt-18", "kin-hanuhanu", "kin-moblins", "bt-20", "tural-tonawawta"]),
         ("xak-tural", "tural", "921", WORLD04_CROP, "605", ["tural-tonawawta", "tural-hhetsarro", "tural-shetona", "alex-hyune", "alex-eldite", "alex-milalla"]),
         ("unlost-world", "hydaelyn", "922", WORLD04_CROP, "605", ["alex-hyune", "alex-eldite", "alex-milalla"]),
-        # === 第一世界（world02）-> 诺弗兰特 & 古代世界 ===
+        # === 第一世界（world02）-> 诺弗兰特 ===
         ("norvrandt", "first-world", "543", WORLD02_CROP, "382", ["first-hume", "first-elf", "bt-14", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis", "bt-12", "kin-nu-mou", "bt-13", "kin-mord"]),
-        ("ancient-world", "first-world", "735", WORLD02_CROP, "382", ["kin-ancients"]),
+        # === 独立顶层世界图卷：古代世界（region14，未分割世界，与原初世界 / 第一世界并列） ===
+        ("ancient-world", None, "735", (0, 2048), "", ["kin-ancients"]),
     ]
 
     # 跳过主城内部小型指令室与住宅扩建区重复子图（保留 y6e2/00 深空天坑最深处以响应无失世界官方 MapMarker 608.1）
@@ -1154,7 +1155,7 @@ def main() -> None:
         r_mrow = map_by_row[r_mrow_id]
         r_pin = find_marker_on_parent(p_mm_range, r_mrow_id, p_crop)
         if r_node_id == "ancient-world":
-            r_pin = {"xPct": 88.5, "yPct": 63.0}
+            r_pin = None
         elif r_node_id == "norvrandt":
             r_pin = {"xPct": 14.2, "yPct": 17.2}
         elif r_node_id == "unlost-world":
@@ -1541,6 +1542,8 @@ def main() -> None:
             needed_place_ids.add(zh_to_place_id[zh_key])
 
     for rn in region_nodes_built:
+        if rn["id"] == "ancient-world":
+            continue
         rmrow = map_by_row[rn["mapRowId"]]
         if rmrow[m_idx["PlaceName"]] != "0":
             needed_place_ids.add(rmrow[m_idx["PlaceName"]])
@@ -1781,7 +1784,7 @@ def main() -> None:
 
     # 6. 先组装统一多级地理树骨架，再基于全量任务剧本（0a0000 exd/quest/*）风物对白内容反向精确归属任务
     nodes_out: list[dict] = [
-        # === 顶层两大世界图卷根（原初世界 | 第一世界） ===
+        # === 顶层三大独立世界图卷根（原初世界 | 第一世界 | 古代世界） ===
         {
             "id": "hydaelyn",
             "parentId": None,
@@ -1809,6 +1812,27 @@ def main() -> None:
                 "first-galdjent", "first-drahn", "first-ronso", "first-viis",
                 "bt-12", "kin-nu-mou", "bt-13", "kin-mord",
             ],
+            "questIds": [],
+        },
+        {
+            "id": "ancient-world",
+            "parentId": None,
+            "tier": "world",
+            "mapId": "region14",
+            "pin": None,
+            "focus": {"xPct": 50.0, "yPct": 50.0, "scale": 1.0},
+            "names": place_i18n_or(
+                "古代世界",
+                i18n_lit(
+                    "古代世界",
+                    "The World Unsundered",
+                    "古代世界",
+                    "고대세계",
+                    "Ancien monde",
+                    "Unzersplitterte Welt",
+                ),
+            ),
+            "peoples": ["kin-ancients"],
             "questIds": [],
         },
         # === 原初世界下辖：三大洲（落位在 world04 顶中 The Three Great Continents 巨幅金绶带，点击跳转至 world01 详图） ===
@@ -1937,6 +1961,8 @@ def main() -> None:
     ]
 
     for rn in region_nodes_built:
+        if rn["id"] == "ancient-world":
+            continue
         rmrow = map_by_row[rn["mapRowId"]]
         r_pid = rmrow[m_idx["PlaceName"]]
         r_names = place_names_i18n.get(r_pid)
@@ -3043,7 +3069,7 @@ def main() -> None:
 
     payload = {
         "schemaVersion": 2,
-        "rootIds": ["hydaelyn", "first-world"],
+        "rootIds": ["hydaelyn", "first-world", "ancient-world"],
         "maps": maps_out,
         "peoples": list(peoples_dict.values()),
         "nodes": nodes_out,
