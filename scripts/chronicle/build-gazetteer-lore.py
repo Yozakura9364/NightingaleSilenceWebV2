@@ -244,6 +244,8 @@ def main() -> None:
         "MYCWarResultNotebook",
         "VVDNotebookContents",
         "MKDLore",
+        "WKSPlanetSelect",
+        "WKSPioneeringTrailString",
         "TripleTriadCard",
         "FishParameter",
         "Item",
@@ -434,7 +436,7 @@ def main() -> None:
                     },
                 )
 
-    # 2. 伊瓦利斯/达尔马斯卡/博兹雅 任务搜索器与战地笔记五语客户端原文
+    # 2. 伊瓦利斯/达尔马斯卡/博兹雅/云冠群岛/禁地优雷卡/深空天坑 任务搜索器与战地笔记五语客户端原文
     CFC_BINDINGS = [
         ("rabanastre", "281", True),
         ("ridorana", "550", True),
@@ -444,6 +446,12 @@ def main() -> None:
         ("the-burn", "585", True),
         ("xelphatol", "182", True),
         ("paglthan", "777", True),
+        ("diadem", "131", True),
+        ("eureka-anemos", "283", True),
+        ("eureka-pagos", "581", True),
+        ("eureka-pyros", "598", True),
+        ("eureka-hydatos", "639", True),
+        ("cenote-deepest", "829", True),
         ("werlyt", "781", False),
         ("werlyt", "782", False),
     ]
@@ -596,6 +604,42 @@ def main() -> None:
                         "names": compact_i18n(mk_names),
                         "body": compact_i18n(mk_bodies),
                     },
+                )
+
+    # 2.5. 宇宙探索四星域（憧憬湾 / 法恩娜行星 / 俄匊斯行星 / 奥克塞西亚行星）五语客户端 WKSPlanetSelect & WKSPioneeringTrailString 原文
+    WKS_PLANET_ZONES = (
+        ("0", "sinus-ardorum", range(1, 17)),
+        ("1", "phaenna", range(17, 34)),
+        ("2", "oizys", range(34, 51)),
+        ("3", "auxesia", range(51, 68)),
+    )
+    for wks_pid, wks_nid, trail_range in WKS_PLANET_ZONES:
+        p_ov: dict[str, str] = {}
+        for loc in CLIENT_LANG_MAP:
+            prow = (sheets_cache.get("WKSPlanetSelect", {}).get(loc) or {}).get(wks_pid)
+            if prow and len(prow) > 5 and prow[5]:
+                p_ov[loc] = clean_ff14_text(prow[5])
+        if p_ov:
+            add_node_overview(wks_nid, p_ov, max_paras=1)
+        for tid_int in trail_range:
+            tid_s = str(tid_int)
+            t_names: dict[str, str] = {}
+            t_bodies: dict[str, str] = {}
+            for loc in CLIENT_LANG_MAP:
+                trow = (sheets_cache.get("WKSPioneeringTrailString", {}).get(loc) or {}).get(tid_s)
+                if trow and len(trow) > 3 and trow[2] and trow[3]:
+                    t_names[loc] = clean_ff14_text(trow[2])
+                    t_bodies[loc] = clean_ff14_text(trow[3])
+            if t_names and t_bodies:
+                add_node_item(
+                    wks_nid,
+                    {
+                        "id": f"wks-trail-{tid_s}",
+                        "kind": "codex",
+                        "names": compact_i18n(t_names),
+                        "body": compact_i18n(t_bodies),
+                    },
+                    limit=24,
                 )
 
     # 3. 2.0–7.0 全量 340 条《探索笔记》(Adventure.csv) 五语客户端原文 + 精确地图坐标
@@ -773,7 +817,7 @@ def main() -> None:
         if adv_map:
             people_overviews[pid] = adv_map
 
-    for pid, adv_kw in (("kin-ondos", "昂朵潮池"), ("kin-nights-blessed", "蛇枝")):
+    for pid, adv_kw in (("kin-ondos", "鳍人潮池"), ("kin-nights-blessed", "蛇行枝")):
         for title_zh, bmap in adv_body_by_zh_title.items():
             if adv_kw in title_zh:
                 people_overviews[pid] = compact_i18n(bmap)
@@ -817,6 +861,20 @@ def main() -> None:
                 qmap = get_quest_line_i18n(qcode, lkeys)
                 if qmap:
                     people_overviews[pid] = qmap
+
+            # 五大冒险者住宅区、无名岛与狼狱停船场的五语客户端开放任务解说原文
+            for znid_q, qcode, lkeys in (
+                ("zone-s1h1-01", "SubCts805_01214", ("TEXT_SUBCTS805_01214_ROEGANLONA_000_012", "TEXT_SUBCTS805_01214_ROEGANLONA_000_020")),
+                ("zone-f1h1-01", "SubCts803_01212", ("TEXT_SUBCTS803_01212_EMBLYN_000_011", "TEXT_SUBCTS803_01212_EMBLYN_000_012")),
+                ("zone-w1h1-01", "SubCts804_01213", ("TEXT_SUBCTS804_01213_MOMORAJI_000_012", "TEXT_SUBCTS804_01213_MOMORAJI_000_020")),
+                ("zone-r1h1-01", "AktKyr103_04172", ("TEXT_AKTKYR103_04172_GONDELIMBAUD_000_003", "TEXT_AKTKYR103_04172_CARETAKER04172_000_030", "TEXT_AKTKYR103_04172_CARETAKER04172_000_031")),
+                ("zone-e1h1-01", "StmBdy101_02631", ("TEXT_STMBDY101_02631_MAN02631_000_012", "TEXT_STMBDY101_02631_MAN02631_000_013")),
+                ("unnamed-island", "AktKua101_04643", ("TEXT_AKTKUA101_04643_TATARU_000_071", "TEXT_AKTKUA101_04643_TATARU_000_072")),
+                ("zone-s1p1", "ComAll001_02283", ("TEXT_COMALL001_02283_SEQ_01", "TEXT_COMALL001_02283_ALYS_000_002")),
+            ):
+                z_qmap = get_quest_line_i18n(qcode, lkeys)
+                if z_qmap:
+                    add_node_overview(znid_q, z_qmap, max_paras=1)
         finally:
             _cn_exd.close()
             if _gl_exd is not None:
@@ -1080,7 +1138,7 @@ def main() -> None:
             "溺没海盘踞于翠浪海以南、灰海以东的远海深水区，因暗流凶险、沉船无数而得名。海底深处坐落着利米拉拉海沟、石人岛与石造寺院遗迹，是艾欧泽亚部队潜水艇最早开辟的深海勘探海域。",
         ],
         "silvertear-lake": [
-            "银泪湖坐落于阿尔迪纳德中央低地摩杜纳腹地，是一片蕴藏浩瀚原初魔力源泉的内陆圣湖。第六星历 1562 年加雷马帝国旗舰阿格里乌斯号入侵至此，与率群龙迎击的银泪湖守护神“尘世幻龙”同归于尽并坠入湖心，化作今日耸立湖上的默约之塔。",
+            "银泪湖坐落于阿尔迪纳德中央低地摩杜纳腹地，是一片蕴藏浩瀚原初魔力源泉的内陆圣湖。第六星历 1562 年加雷马帝国旗舰阿格里俄斯号入侵至此，与率群龙迎击的银泪湖守护神“尘世幻龙”同归于尽并坠入湖心，化作今日耸立湖上的密约之塔。",
         ],
         "coerthas-river": [
             "库尔札斯河发源于阿巴拉提亚山脉冰川，自库尔札斯高地向东南流经黑衣森林北部水网。清冽寒冷的河水中栖息着长寿樱鳟“圣人标”，伊修加德古传龙骑士圣达奈芬曾常在河畔以游鱼磨砺投枪技艺。",
@@ -1117,6 +1175,38 @@ def main() -> None:
         for p_idx, raw_p in enumerate(raw_paras):
             shuf_p = restructure_non_client_prose(f"unimpl-{l_nid}-{p_idx}", raw_p)
             add_node_overview(l_nid, {"zh-CN": shuf_p}, max_paras=2)
+
+    # 6.2. 接入《艾欧泽亚百科全书 I/II/III》离线考据并打散重组的地区/海系、聚落地标与族群补充种子
+    import sys as _ee_sys
+    if str(Path(__file__).resolve().parent) not in _ee_sys.path:
+        _ee_sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from encyclopaedia_lore_seeds import (
+        ENCYCLOPAEDIA_LOCALITY_SEEDS,
+        ENCYCLOPAEDIA_MAIN_NODE_SEEDS,
+        ENCYCLOPAEDIA_PEOPLE_SEEDS,
+    )
+
+    for ee_nid, ee_paras in ENCYCLOPAEDIA_MAIN_NODE_SEEDS.items():
+        for p_idx, raw_p in enumerate(ee_paras):
+            shuf_p = restructure_non_client_prose(f"ee-main-{ee_nid}-{p_idx}", raw_p)
+            add_node_overview(ee_nid, {"zh-CN": shuf_p}, max_paras=2)
+
+    for ee_loc_id, raw_loc_p in ENCYCLOPAEDIA_LOCALITY_SEEDS.items():
+        if ee_loc_id not in node_overviews:
+            shuf_loc_p = restructure_non_client_prose(f"ee-loc-{ee_loc_id}", raw_loc_p)
+            add_node_overview(ee_loc_id, {"zh-CN": shuf_loc_p}, max_paras=1)
+
+    for ee_pid, raw_peo_p in ENCYCLOPAEDIA_PEOPLE_SEEDS.items():
+        shuf_peo_p = restructure_non_client_prose(f"ee-peo-{ee_pid}", raw_peo_p)
+        existing_peo = people_overviews.get(ee_pid)
+        if existing_peo and len(existing_peo) > 1:
+            # 保留客户端原有的 ja/en/de/fr 多语原文，仅将中文升级为更完整的文化与命名传统概述
+            merged_peo = dict(existing_peo)
+            merged_peo["zh-CN"] = shuf_peo_p
+            people_overviews[ee_pid] = merged_peo
+        else:
+            people_overviews[ee_pid] = {"zh-CN": shuf_peo_p}
+
     if "south-sea-isles" in node_overviews:
         for para in node_overviews["south-sea-isles"]:
             add_node_overview("three-continents-south-sea", para, max_paras=2)

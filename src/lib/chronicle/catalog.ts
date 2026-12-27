@@ -142,9 +142,16 @@ export function isNodeInteractive(node: GazetteerPlaceNode): boolean {
       ? nodeById.get(node.jumpNodeId)!
       : node
   if (!target.parentId) return true
-  const parent = nodeById.get(target.parentId)
-  if (parent && parent.mapId !== target.mapId) return true
-  if ((childrenByParentId.get(target.id)?.length ?? 0) > 0) return true
+  const ancestorMaps = new Set<string>()
+  let anc = nodeById.get(target.parentId)
+  const visitedAnc = new Set<string>()
+  while (anc && !visitedAnc.has(anc.id)) {
+    visitedAnc.add(anc.id)
+    ancestorMaps.add(anc.mapId)
+    anc = anc.parentId ? nodeById.get(anc.parentId) : undefined
+  }
+  if (!ancestorMaps.has(target.mapId)) return true
+  if ((childrenByParentId.get(target.id) ?? []).some((c) => isNodeInteractive(c))) return true
   if (target.hasLore || target.questIds.length > 0) return true
   return hasCustomNoteForNode(target.id)
 }

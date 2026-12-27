@@ -567,7 +567,7 @@ def extract_all_cultural_dimensions(
         (
             "polity-radz-at-han",
             {"zh-CN": "拉札罕总督府与星战士团", "en": "Satrapy of Radz-at-Han", "ja": "ラザハン太守府・星戦士団", "de": "Satrapie von Radz-at-Han", "fr": "Satrapie de Radz-at-Han"},
-            "萨维奈岛传承千年的中立商业与炼金术城邦政体，由七大天龙之一的弗栗多在幕后与总督一族协作守护拉札罕，炼金术师与星战士团共同维系全岛香料织锦贸易与城防。",
+            "萨维奈岛传承千年的中立商业与炼金术城邦政体，由七大天龙之一的弗栗多在幕后与总督一族协作守护拉札罕，炼金术士与星战士团共同维系全岛香料织锦贸易与城防。",
             ["zone-m5t1", "zone-m5f1"],
         ),
         (
@@ -579,8 +579,20 @@ def extract_all_cultural_dimensions(
         (
             "polity-bozja",
             {"zh-CN": "博兹雅义军与女王之刃", "en": "Bozjan Resistance & Gunnhildr's Blades", "ja": "ボズヤ・レジスタンス", "de": "Bozja-Widerstand", "fr": "Résistance bozjienne"},
-            "为驱逐加雷马帝国第四军团并光复博兹雅故土而集结的解放组织，由白沙恩·乌尔嘉失统率，重振古代贡希尔德女王亲卫队“女王之刃”的传承，活跃于南方博兹雅战线与扎杜诺尔高原。",
+            "为驱逐加雷马帝国第四军团并光复博兹雅故土而集结的解放组织，由白沙恩·乌尔嘉失统率并重振古代贡希尔德女王亲卫队“女王之刃”的传承；光复后与各大氏族族长组建“博兹雅临时评议会”，商讨重塑多氏族联邦体制。",
             ["bozja", "zadnor", "delubrum-reginae"],
+        ),
+        (
+            "polity-werlyt",
+            {"zh-CN": "维尔利特临时政府", "en": "Provisional Government of Werlyt", "ja": "ウェルリット臨時政府", "de": "Provisorische Regierung von Werlyt", "fr": "Gouvernement provisoire de Werlyt"},
+            "摆脱加雷马帝国军团统治后由各反帝国抵抗派系联合组建的过渡政权，由临时国民代表塔尔波特·亨特主持。因旧王室血脉断绝，各方已确立迈向共和制的新国策，正致力于弥合本土人族与科尔沃迁入敖龙族间的族群隔阂并重振酪农乳业与矿山经济。",
+            ["werlyt"],
+        ),
+        (
+            "polity-dalmasca",
+            {"zh-CN": "旧达尔马斯卡王国与苍政厅", "en": "Kingdom of Dalmasca", "ja": "旧ダルマスカ王国・蒼政庁", "de": "Königreich Dalmasca", "fr": "Royaume de Dalmasca"},
+            "博纳甘王朝统治达尔马斯卡沙漠绿洲与瓦尔奈海港逾千年的君主政体，以饰有蓝砖的“苍政厅”理政并奉行多民族互不干涉准则；帝国军越过斯卡提山脉攻陷王都设达尔马斯卡管区后，各地义军仍持续为复国而战。",
+            ["dalmasca", "rabanastre", "valnain", "nalbina", "golmore", "ridorana"],
         ),
         (
             "polity-crystarium",

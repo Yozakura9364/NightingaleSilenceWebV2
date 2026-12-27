@@ -956,7 +956,7 @@ def main() -> None:
         "kin-nu-mou": ("kin", i18n_lit("恩莫族", "Nu Mou", "ン・モゥ族", "은모우족")),
         "kin-fuath": ("kin", i18n_lit("水妖族", "Fuath", "フーア族", "푸아족")),
         "kin-amaro": ("kin", i18n_lit("阿马罗", "Amaro", "アマロ", "아마로")),
-        "kin-ondos": ("kin", i18n_lit("昂朵族", "Ondo", "オンド族", "온도족")),
+        "kin-ondos": ("kin", i18n_lit("鳍人族", "Ondo", "オンド族", "온도족", "Ondo", "Ondo")),
         # === 图拉尔大陆（尤卡图拉尔 / 萨卡图拉尔）同源种族与原住部族 ===
         "tural-tonawawta": ("race", i18n_lit("迎曦之民", "Tonawawta", "トナワータ族", "토나와터족", "Tonawawta", "Tonawawta")),
         "tural-hhetsarro": ("race", i18n_lit("崇灵之民", "Hhetsarro", "ヘイザ・アロ族", "헤이자알로족", "Hhetsarro", "Hhetsarro")),
@@ -2041,21 +2041,21 @@ def main() -> None:
         ),
         # === 7.0 原图新增未开放陆地/岛屿/名胜（world04 / world01 / region09） ===
         (
-            "yyasulani", "xak-tural", "region", "world04",
+            "yyasulani", "tural", "region", "world04",
             15.0, 40.5, 3.8,
             i18n_lit("亚斯拉尼荒野", "Yyasulani", "ヤースラニ荒野", "야슬라니 황야", "Yyasulani", "Yyasulani"),
             ["tural-shetona", "tural-tonawawta"],
             False, 1.45,
         ),
         (
-            "loazenikwe", "xak-tural", "region", "world04",
+            "loazenikwe", "tural", "region", "world04",
             20.2, 39.5, 3.8,
             i18n_lit("劳泽尼萧塔", "Loazenikwe", "ロアゼニクウェ", "로아제니크웨", "Loazenikwe", "Loazenikwe"),
             [],
             False, 1.45,
         ),
         (
-            "tyak-tural", "yok-tural", "region", "world04",
+            "tyak-tural", "tural", "region", "world04",
             23.0, 65.2, 3.6,
             i18n_lit("提亚克泰寞", "Tyak Tural", "ティヤク・トラル", "티야크 투랄", "Tyak Tural", "Tyak Tural"),
             [],
@@ -2390,6 +2390,21 @@ def main() -> None:
             i18n_lit("琉璃洋", "The Glass Ocean", "ガラスの海", "유리 대양", "Océan de Verre", "Glasmeer"),
             [],
             True, 1.0,
+        ),
+        # === 第一世界（world02）原图题记海峡与光之泛滥荒原 ===
+        (
+            "see-dhona", "first-world", "region", "world02",
+            36.2, 54.5, 3.4,
+            i18n_lit("隔海峡", "The See Dhona", "隔海峡", "격해협", "Détroit de Dhona", "See Dhona"),
+            [],
+            True, 1.0,
+        ),
+        (
+            "the-empty", "first-world", "region", "world02",
+            45.8, 17.6, 2.85,
+            i18n_lit("空无大地", "The Empty", "無の大地", "무의 대지", "Le Vide", "Die Leere"),
+            [],
+            False, 1.0,
         ),
     ]
     for lore_tup in LORE_ONLY_NODES:
@@ -2875,7 +2890,7 @@ def main() -> None:
             build_dp("world01", "ruby-sea", 80.6, 56.5, 1.35),
         ],
         "world02": [
-            # === 第一世界总海图：按 world02 实际纹理像素网格校准的诺弗兰特八大主城与区域直达 ===
+            # === 第一世界总海图：按 world02 实际纹理像素网格校准的诺弗兰特八大主城、区域与隔海峡直达 ===
             build_dp("world02", "crystarium", 52.5, 58.5, 1.0, "aetheryte"),
             build_dp("world02", "eulmore", 23.5, 74.5, 1.0, "aetheryte"),
             build_dp("world02", "il-mheg", 39.2, 34.0, 1.0),
@@ -2884,6 +2899,7 @@ def main() -> None:
             build_dp("world02", "kholusia", 29.0, 58.2, 1.0),
             build_dp("world02", "amh-araeng", 49.5, 71.2, 1.0),
             build_dp("world02", "tempest", 16.5, 51.0, 1.0),
+            build_dp("world02", "see-dhona", 36.2, 54.5, 1.25),
         ],
     }
     for m_obj in maps_out:
