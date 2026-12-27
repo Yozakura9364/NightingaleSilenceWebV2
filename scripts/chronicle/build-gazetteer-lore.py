@@ -199,6 +199,8 @@ def main() -> None:
         "盲霜海": ["blindfrost"],
         "瓦尔奈": ["valnain"],
         "那尔比纳": ["nalbina"],
+        "葛尔摩大密林": ["golmore-jungle"],
+        "葛尔摩": ["golmore-jungle"],
         "科尔沃": ["corvos"],
         "科尔沃地区": ["corvos"],
         "近东": ["near-east"],
@@ -475,6 +477,7 @@ def main() -> None:
     MYC_NODE_BINDINGS = {
         "dalmasca": ["48", "41", "42", "4", "40", "50"],
         "rabanastre": ["48", "41"],
+        "golmore-jungle": ["48"],
         "golmore": ["48"],
         "bozja": ["1", "2", "5", "7", "14"],
         "zadnor": ["18", "46", "50"],

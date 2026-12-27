@@ -592,7 +592,7 @@ def extract_all_cultural_dimensions(
             "polity-dalmasca",
             {"zh-CN": "旧达尔马斯卡王国与苍政厅", "en": "Kingdom of Dalmasca", "ja": "旧ダルマスカ王国・蒼政庁", "de": "Königreich Dalmasca", "fr": "Royaume de Dalmasca"},
             "博纳甘王朝统治达尔马斯卡沙漠绿洲与瓦尔奈海港逾千年的君主政体，以饰有蓝砖的“苍政厅”理政并奉行多民族互不干涉准则；帝国军越过斯卡提山脉攻陷王都设达尔马斯卡管区后，各地义军仍持续为复国而战。",
-            ["dalmasca", "rabanastre", "valnain", "nalbina", "golmore", "ridorana"],
+            ["dalmasca", "rabanastre", "valnain", "nalbina", "golmore-jungle", "golmore", "ridorana"],
         ),
         (
             "polity-crystarium",
