@@ -376,17 +376,19 @@ def main() -> None:
         arr = node_item_ids.setdefault(nid, [])
         seen_titles = seen_item_titles_per_node.setdefault(nid, set())
         zh_title = item["names"].get("zh-CN", "")
-        # FATE 偶有连环同名不同阶段（如 2 阶段连续 FATE），按 item_id 去重；其余类别按标题去重
+        item_kind = item.get("kind", "codex")
+        dedup_key = f"{item_kind}:{zh_title}" if zh_title else ""
+        # FATE 偶有连环同名不同阶段（如 2 阶段连续 FATE），按 item_id 去重；其余按「同类别+标题」去重（避免见闻录与探索笔记同名互顶）
         if item_id in arr:
             return
-        if item.get("kind") != "fate" and zh_title and zh_title in seen_titles:
+        if item_kind not in ("fate", "sightseeing") and dedup_key and dedup_key in seen_titles:
             return
         if len(arr) >= limit:
             return
         if item_id not in items_by_id:
             items_by_id[item_id] = item
-        if zh_title:
-            seen_titles.add(zh_title)
+        if dedup_key:
+            seen_titles.add(dedup_key)
         arr.append(item_id)
 
     # 1. 《随身见闻录》(AkatsukiNote) 五语客户端原文（严格核对标题行与正文行号）
@@ -659,11 +661,15 @@ def main() -> None:
         n["mapId"]: n for n in nodes if n["tier"] == "zone"
     }
     EXTRA_TEX_TO_ZONE = {
-        "s1t2": "limsa-upper",
+        "s1t1": "limsa-upper",
+        "s1t2": "limsa-lower",
         "f1t1": "zone-f1t1",
         "f1t2": "zone-f1t2",
+        "w1t1": "zone-w1t1-01",
         "w1t1_01": "zone-w1t1-01",
+        "w1t2": "zone-w1t2-01",
         "w1t2_01": "zone-w1t2-01",
+        "n4t2": "eulmore",
         "r2t1": "zone-r2t1",
         "r2t2": "zone-r2t2",
         "r1h4": "zone-r1h1-01",
@@ -753,7 +759,7 @@ def main() -> None:
             "xPct": xp,
             "yPct": yp,
         }
-        add_node_item(zone_nid, adv_item, limit=18)
+        add_node_item(zone_nid, adv_item)
 
         best_loc: dict | None = None
         best_dist = 999.0
@@ -774,7 +780,7 @@ def main() -> None:
         if best_loc is not None:
             if best_dist == 0.0:
                 add_node_overview(best_loc["id"], bodies_map, max_paras=1)
-            add_node_item(best_loc["id"], adv_item, limit=8)
+            add_node_item(best_loc["id"], adv_item)
 
     # 4. 补齐第一世界、图拉尔大陆、亚历山德里亚/无失世界族群的五语客户端原文（幻卡图鉴 / 随身见闻录 / 探索笔记 / 0a0000 剧本）
     people_overviews: dict[str, dict[str, str]] = {}
