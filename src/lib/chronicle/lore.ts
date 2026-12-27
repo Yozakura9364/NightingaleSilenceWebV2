@@ -1,10 +1,12 @@
 import { shallowRef } from 'vue'
 import type { Locale } from '@/locales/types'
-import { resolveCustomNoteParagraphs } from './catalog'
+import { getNodeById, resolveCustomNoteParagraphs } from './catalog'
 import type {
   GazetteerChronologyLocaleEntry,
   GazetteerLoreLocaleItem,
-  GazetteerLoreLocaleShard
+  GazetteerLoreLocaleShard,
+  GazetteerPolityLocaleEntry,
+  GazetteerWeatherLocaleEntry
 } from './types'
 
 type SupportedLoreShardKey = 'zh-CN' | 'ja' | 'en' | 'de' | 'fr'
@@ -94,4 +96,56 @@ export function getNodeChronologyEntries(
   if (!ids || ids.length === 0) return []
   const idSet = new Set(ids)
   return shard.chronology.filter((entry) => idSet.has(entry.id))
+}
+
+function resolveNodeOrParentZoneId(
+  nodeId: string,
+  record: Record<string, unknown> | undefined
+): string {
+  if (!record) return nodeId
+  if (record[nodeId]) return nodeId
+  const nd = getNodeById(nodeId)
+  if (nd?.tier === 'locality' && nd.parentId && record[nd.parentId]) {
+    return nd.parentId
+  }
+  return nodeId
+}
+
+export function getNodePolityEntries(
+  nodeId: string,
+  locale: Locale
+): GazetteerPolityLocaleEntry[] {
+  const shard = getActiveShard(locale)
+  if (!shard?.polities || !shard.nodePolityIds) return []
+  const effId = resolveNodeOrParentZoneId(nodeId, shard.nodePolityIds)
+  const ids = shard.nodePolityIds[effId] ?? []
+  const out: GazetteerPolityLocaleEntry[] = []
+  for (const id of ids) {
+    const entry = shard.polities[id]
+    if (entry) out.push(entry)
+  }
+  return out
+}
+
+export function getNodeWeatherEntries(
+  nodeId: string,
+  locale: Locale
+): GazetteerWeatherLocaleEntry[] {
+  const shard = getActiveShard(locale)
+  if (!shard?.weathers || !shard.nodeWeatherIds) return []
+  const effId = resolveNodeOrParentZoneId(nodeId, shard.nodeWeatherIds)
+  const ids = shard.nodeWeatherIds[effId] ?? []
+  const out: GazetteerWeatherLocaleEntry[] = []
+  for (const id of ids) {
+    const entry = shard.weathers[id]
+    if (entry) out.push(entry)
+  }
+  return out
+}
+
+export function getNodeBgmTracks(nodeId: string, locale: Locale): string[] {
+  const shard = getActiveShard(locale)
+  if (!shard?.nodeBgm) return []
+  const effId = resolveNodeOrParentZoneId(nodeId, shard.nodeBgm)
+  return shard.nodeBgm[effId] ?? []
 }

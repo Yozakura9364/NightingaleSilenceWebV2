@@ -68,11 +68,65 @@ export const chronicleUiMessages: UiMessageMap = {
     ja: '人種・部族',
     ko: '인종 · 부족'
   }),
+  'chronicle.sectionPolities': msg({
+    zh: '信仰与建制',
+    en: 'Faiths & Polities',
+    ja: '信仰・体制',
+    ko: '신앙 · 체제'
+  }),
+  'chronicle.sectionWeather': msg({
+    zh: '气候天象',
+    en: 'Weather',
+    ja: '天候',
+    ko: '기후'
+  }),
+  'chronicle.sectionBgm': msg({
+    zh: '风土曲目',
+    en: 'Themes',
+    ja: '楽曲',
+    ko: '악곡'
+  }),
   'chronicle.sectionQuests': msg({
     zh: '相关任务',
     en: 'Related Quests',
     ja: '関連クエスト',
     ko: '관련 퀘스트'
+  }),
+  'chronicle.filterCodex': msg({
+    zh: '见闻手记',
+    en: 'Chronicles',
+    ja: '見聞録',
+    ko: '견문록'
+  }),
+  'chronicle.filterSightseeing': msg({
+    zh: '探索笔记',
+    en: 'Sightseeing',
+    ja: '探検手帳',
+    ko: '탐험수첩'
+  }),
+  'chronicle.filterProduce': msg({
+    zh: '风土物产',
+    en: 'Specialties',
+    ja: '特産・食文化',
+    ko: '특산물'
+  }),
+  'chronicle.filterFish': msg({
+    zh: '水系与鱼拓',
+    en: 'Waters & Fish',
+    ja: '水系・魚拓',
+    ko: '수계 · 어류'
+  }),
+  'chronicle.filterFolk': msg({
+    zh: '民生与轶事',
+    en: 'Livelihood & Incidents',
+    ja: '暮らし・出来事',
+    ko: '민생 · 일화'
+  }),
+  'chronicle.filterBestiary': msg({
+    zh: '生灵与魔物传闻',
+    en: 'Fauna & Hunt Lore',
+    ja: '生態・モブ伝承',
+    ko: '생태 · 마물 전승'
   }),
   'chronicle.tabPlaces': msg({
     zh: '地域',

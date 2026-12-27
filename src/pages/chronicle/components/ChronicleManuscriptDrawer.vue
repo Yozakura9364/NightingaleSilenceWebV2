@@ -69,6 +69,75 @@
         </button>
       </section>
 
+      <!-- 2.2. 信仰神祇与管辖建制（原生城邦旗徽 + 十二神圣徽胶囊，点击内联展开神话或政体沿革） -->
+      <section
+        v-if="polities.length > 0"
+        class="ff14-codex__polities-wrap"
+        :aria-label="t(chronicleTextKeys.sectionPolities)"
+      >
+        <div class="ff14-codex__peoples">
+          <img
+            class="ff14-codex__people-badge"
+            :src="uiUrl('ui/icon-polity.png')"
+            alt=""
+            draggable="false"
+          />
+          <button
+            v-for="pol in polities"
+            :key="pol.id"
+            type="button"
+            class="ff14-codex__people-chip ff14-codex__polity-chip"
+            :class="{ 'ff14-codex__polity-chip--open': expandedPolityId === pol.id }"
+            :aria-expanded="expandedPolityId === pol.id"
+            @click="togglePolity(pol.id)"
+          >
+            <img
+              v-if="pol.kind === 'deity'"
+              class="ff14-codex__deity-icon"
+              :src="uiUrl(pol.icon)"
+              alt=""
+              draggable="false"
+            />
+            <span>{{ pol.name }}</span>
+          </button>
+        </div>
+
+        <div v-if="activePolity" class="ff14-codex__polity-note">
+          {{ activePolity.body }}
+        </div>
+      </section>
+
+      <!-- 2.4. 气候与天象（客户端原生天气图标 + 天象名，无冗余文字标题） -->
+      <section
+        v-if="weathers.length > 0"
+        class="ff14-codex__weathers"
+        :aria-label="t(chronicleTextKeys.sectionWeather)"
+      >
+        <span
+          v-for="w in weathers"
+          :key="w.id"
+          class="ff14-codex__weather-tag"
+        >
+          <img :src="uiUrl(w.icon)" alt="" draggable="false" />
+          <span>{{ w.name }}</span>
+        </span>
+      </section>
+
+      <!-- 2.6. 风土曲目印象（原生羊皮纸竖琴乐谱图标 + 官方场景曲名，纯文本无音频） -->
+      <section
+        v-if="bgmTracks.length > 0"
+        class="ff14-codex__bgm"
+        :aria-label="t(chronicleTextKeys.sectionBgm)"
+      >
+        <img
+          class="ff14-codex__bgm-icon"
+          :src="uiUrl('ui/icon-bgm-scroll.png')"
+          alt=""
+          draggable="false"
+        />
+        <span class="ff14-codex__bgm-tracks">{{ bgmTracks.join(' · ') }}</span>
+      </section>
+
       <!-- 3. 风物手稿正文（无首段总述时不展示「占位用，待编辑」，仅留标题或紧接下方已有词条/任务） -->
       <section v-if="authoredParagraphs.length > 0" class="ff14-codex__lore">
         <p
@@ -109,7 +178,7 @@
         </ul>
       </section>
 
-      <!-- 4.5. 风物与探索词条折叠列表（原生随身见闻录书卷 / 探索笔记星盘 / 鱼类民俗图标，无多余文字标题） -->
+      <!-- 4.5. 风物档案折叠区（多类别纯原生图标筛选条 + 见闻/探索/物产/水产/民生/生灵词条） -->
       <section v-if="loreItems.length > 0" class="ff14-codex__block">
         <img
           class="ff14-codex__divider"
@@ -117,9 +186,43 @@
           alt=""
           draggable="false"
         />
+
+        <div
+          v-if="availableLoreGroups.length > 1"
+          class="ff14-codex__filters"
+          role="tablist"
+        >
+          <button
+            type="button"
+            role="tab"
+            class="ff14-codex__filter ff14-codex__filter--all"
+            :class="{ 'ff14-codex__filter--active': effectiveLoreGroup === 'all' }"
+            :aria-selected="effectiveLoreGroup === 'all'"
+            @click="selectLoreGroup('all')"
+          >
+            {{ t(chronicleTextKeys.eraAll) }}
+          </button>
+
+          <button
+            v-for="grp in availableLoreGroups"
+            :key="grp.id"
+            type="button"
+            role="tab"
+            class="ff14-codex__filter"
+            :class="{ 'ff14-codex__filter--active': effectiveLoreGroup === grp.id }"
+            :title="grp.label"
+            :aria-label="grp.label"
+            :aria-selected="effectiveLoreGroup === grp.id"
+            @click="selectLoreGroup(grp.id)"
+          >
+            <img :src="grp.icon" alt="" draggable="false" />
+            <small>{{ grp.count }}</small>
+          </button>
+        </div>
+
         <ul class="ff14-codex__quests" :aria-label="t(chronicleTextKeys.title)">
           <li
-            v-for="item in loreItems"
+            v-for="item in filteredLoreItems"
             :key="item.id"
             class="ff14-codex__quest"
             :class="{ 'ff14-codex__quest--open': expandedLoreId === item.id }"
@@ -283,11 +386,15 @@ import {
   pickLocalized
 } from '@/lib/chronicle/catalog'
 import {
+  getNodeBgmTracks,
   getNodeChronologyEntries,
   getNodeLoreItems,
-  getNodeOverviewParagraphs
+  getNodeOverviewParagraphs,
+  getNodePolityEntries,
+  getNodeWeatherEntries
 } from '@/lib/chronicle/lore'
 import type {
+  GazetteerLoreIconKind,
   GazetteerLoreLocaleItem,
   GazetteerPlaceNode,
   GazetteerQuestEntry,
@@ -307,10 +414,21 @@ const emit = defineEmits<{
   openArtwork: []
 }>()
 
+type LoreFilterGroupId =
+  | 'all'
+  | 'codex'
+  | 'sightseeing'
+  | 'produce'
+  | 'fish'
+  | 'folk'
+  | 'bestiary'
+
 const { t, current: locale } = useLocale()
 const expandedQuestId = ref<number | null>(null)
 const expandedLoreId = ref<string | null>(null)
 const expandedChronologyId = ref<string | null>(null)
+const expandedPolityId = ref<string | null>(null)
+const selectedLoreGroup = ref<LoreFilterGroupId | null>(null)
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -327,9 +445,33 @@ function questIconOf(quest: GazetteerQuestEntry): string {
 }
 
 function loreIconOf(item: GazetteerLoreLocaleItem): string {
-  if (item.kind === 'sightseeing') return uiUrl('ui/icon-sightseeing.png')
-  if (item.kind === 'fish') return uiUrl('ui/icon-fish-lore.png')
-  return uiUrl('ui/codex-tab-lore.png')
+  switch (item.kind) {
+    case 'sightseeing':
+      return uiUrl('ui/icon-sightseeing.png')
+    case 'produce':
+      return uiUrl('ui/icon-produce.png')
+    case 'fish':
+      return uiUrl('ui/icon-fish-lore.png')
+    case 'leve':
+      return uiUrl('ui/icon-leve.png')
+    case 'fate':
+      return uiUrl('ui/icon-fate.png')
+    case 'hunt':
+      return uiUrl('ui/icon-hunt.png')
+    case 'fauna':
+      return uiUrl('ui/icon-fauna.png')
+    default:
+      return uiUrl('ui/codex-tab-lore.png')
+  }
+}
+
+function groupOfLoreKind(kind: GazetteerLoreIconKind): Exclude<LoreFilterGroupId, 'all'> {
+  if (kind === 'sightseeing') return 'sightseeing'
+  if (kind === 'produce') return 'produce'
+  if (kind === 'fish') return 'fish'
+  if (kind === 'leve' || kind === 'fate') return 'folk'
+  if (kind === 'hunt' || kind === 'fauna') return 'bestiary'
+  return 'codex'
 }
 
 watch(
@@ -338,6 +480,8 @@ watch(
     expandedQuestId.value = props.focusedQuestId ?? null
     expandedLoreId.value = null
     expandedChronologyId.value = null
+    expandedPolityId.value = null
+    selectedLoreGroup.value = null
   }
 )
 
@@ -360,12 +504,109 @@ const quests = computed(() => getQuestsForNode(props.activeNode))
 const authoredParagraphs = computed(() =>
   getNodeOverviewParagraphs(props.activeNode.id, locale.value)
 )
+const polities = computed(() =>
+  getNodePolityEntries(props.activeNode.id, locale.value)
+)
+const activePolity = computed(
+  () => polities.value.find((p) => p.id === expandedPolityId.value) ?? null
+)
+const weathers = computed(() =>
+  getNodeWeatherEntries(props.activeNode.id, locale.value)
+)
+const bgmTracks = computed(() =>
+  getNodeBgmTracks(props.activeNode.id, locale.value)
+)
 const loreItems = computed(() =>
   getNodeLoreItems(props.activeNode.id, locale.value)
 )
 const chronologyEntries = computed(() =>
   getNodeChronologyEntries(props.activeNode.id, locale.value)
 )
+
+const availableLoreGroups = computed(() => {
+  const counts: Record<Exclude<LoreFilterGroupId, 'all'>, number> = {
+    codex: 0,
+    sightseeing: 0,
+    produce: 0,
+    fish: 0,
+    folk: 0,
+    bestiary: 0
+  }
+  for (const item of loreItems.value) {
+    counts[groupOfLoreKind(item.kind)] += 1
+  }
+  const defs: {
+    id: Exclude<LoreFilterGroupId, 'all'>
+    icon: string
+    label: string
+    count: number
+  }[] = [
+    {
+      id: 'codex',
+      icon: uiUrl('ui/codex-tab-lore.png'),
+      label: t(chronicleTextKeys.filterCodex),
+      count: counts.codex
+    },
+    {
+      id: 'sightseeing',
+      icon: uiUrl('ui/icon-sightseeing.png'),
+      label: t(chronicleTextKeys.filterSightseeing),
+      count: counts.sightseeing
+    },
+    {
+      id: 'produce',
+      icon: uiUrl('ui/icon-produce.png'),
+      label: t(chronicleTextKeys.filterProduce),
+      count: counts.produce
+    },
+    {
+      id: 'fish',
+      icon: uiUrl('ui/icon-fish-lore.png'),
+      label: t(chronicleTextKeys.filterFish),
+      count: counts.fish
+    },
+    {
+      id: 'folk',
+      icon: uiUrl('ui/icon-leve.png'),
+      label: t(chronicleTextKeys.filterFolk),
+      count: counts.folk
+    },
+    {
+      id: 'bestiary',
+      icon: uiUrl('ui/icon-hunt.png'),
+      label: t(chronicleTextKeys.filterBestiary),
+      count: counts.bestiary
+    }
+  ]
+  return defs.filter((d) => d.count > 0)
+})
+
+const effectiveLoreGroup = computed<LoreFilterGroupId>(() => {
+  const groups = availableLoreGroups.value
+  if (groups.length <= 1) return 'all'
+  if (
+    selectedLoreGroup.value === 'all' ||
+    groups.some((g) => g.id === selectedLoreGroup.value)
+  ) {
+    return selectedLoreGroup.value!
+  }
+  return loreItems.value.length > 14 ? groups[0]!.id : 'all'
+})
+
+const filteredLoreItems = computed(() => {
+  const grp = effectiveLoreGroup.value
+  if (grp === 'all') return loreItems.value
+  return loreItems.value.filter((item) => groupOfLoreKind(item.kind) === grp)
+})
+
+function selectLoreGroup(groupId: LoreFilterGroupId) {
+  selectedLoreGroup.value = groupId
+  expandedLoreId.value = null
+}
+
+function togglePolity(polityId: string) {
+  expandedPolityId.value = expandedPolityId.value === polityId ? null : polityId
+}
 
 function toggleLore(itemId: string) {
   expandedLoreId.value = expandedLoreId.value === itemId ? null : itemId
@@ -659,6 +900,157 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   border-color: #7c2516;
   background: rgba(124, 38, 22, 0.14);
   color: #5b1409;
+}
+
+.ff14-codex__polities-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ff14-codex__polity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ff14-codex__polity-chip--open {
+  border-color: #7c2516;
+  background: rgba(124, 38, 22, 0.16);
+  color: #5b1409;
+}
+
+.ff14-codex__deity-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  object-fit: contain;
+}
+
+.ff14-codex__polity-note {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 2px solid rgba(122, 40, 22, 0.68);
+  border-radius: 0 3px 3px 0;
+  background: rgba(248, 238, 216, 0.36);
+  color: #29180a;
+  font-size: 12.2px;
+  line-height: 1.72;
+  white-space: pre-line;
+}
+
+/* 气候与天象标签行 */
+.ff14-codex__weathers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.ff14-codex__weather-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 7px 1.5px 4px;
+  border: 1px solid rgba(102, 70, 34, 0.3);
+  border-radius: 3px;
+  background: rgba(248, 239, 218, 0.28);
+  color: #36210e;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ff14-codex__weather-tag img {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(24, 12, 4, 0.32));
+}
+
+/* 风土曲目印象行 */
+.ff14-codex__bgm {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: #4d2f14;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.ff14-codex__bgm-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(28, 15, 5, 0.38));
+}
+
+.ff14-codex__bgm-tracks {
+  min-width: 0;
+}
+
+/* 风物档案多类别纯图标筛选条 */
+.ff14-codex__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.ff14-codex__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  padding: 0 7px 0 5px;
+  border: 1px solid rgba(102, 68, 30, 0.4);
+  border-radius: 4px;
+  background: rgba(92, 60, 24, 0.08);
+  color: #3a230f;
+  font-family: var(--ns-font-data);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ff14-codex__filter--all {
+  padding: 0 9px;
+  font-family: var(--ns-font-ui);
+  font-size: 11.5px;
+}
+
+.ff14-codex__filter img {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(24, 12, 4, 0.34));
+}
+
+.ff14-codex__filter small {
+  font-size: 11px;
+  opacity: 0.84;
+}
+
+.ff14-codex__filter:hover {
+  border-color: #7c2516;
+  background: rgba(124, 38, 22, 0.12);
+  color: #5b1409;
+}
+
+.ff14-codex__filter--active,
+.ff14-codex__filter--active:hover {
+  border-color: #7c2516;
+  background: rgba(124, 38, 22, 0.19);
+  color: #561207;
+  box-shadow: inset 0 1px 2px rgba(74, 22, 10, 0.16);
 }
 
 /* 风物手稿段落 */

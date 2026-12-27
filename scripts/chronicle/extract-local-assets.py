@@ -529,6 +529,7 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
             ("crest-north.png", (342, 150, 406, 214)),
             ("crest-mordhona.png", (478, 150, 542, 214)),
         ],
+        "ui/icon/025000/025945_hr1.tex": [("icon-bgm-scroll.png", None)],
         "ui/icon/025000/025999_hr1.tex": [("btn-codex-painting.png", None)],
         "ui/icon/060000/060339_hr1.tex": [("icon-exit-ferry.png", None)],
         "ui/icon/060000/060352_hr1.tex": [("icon-exit-airship.png", None)],
@@ -539,18 +540,32 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
         "ui/icon/060000/060447_hr1.tex": [("icon-exit-down.png", None)],
         "ui/icon/060000/060453_hr1.tex": [("icon-aetheryte.png", None)],
         "ui/icon/060000/060456_hr1.tex": [("icon-exit-boat.png", None)],
+        "ui/icon/060000/060462_hr1.tex": [("icon-produce.png", None)],
         "ui/icon/060000/060465_hr1.tex": [("icon-fish-lore.png", None)],
         "ui/icon/060000/060467_hr1.tex": [("icon-exit-door.png", None)],
+        "ui/icon/061000/061809_hr1.tex": [("icon-fate.png", None)],
+        "ui/icon/061000/061811_hr1.tex": [("icon-leve.png", None)],
+        "ui/icon/061000/061812_hr1.tex": [("icon-polity.png", None)],
+        "ui/icon/061000/061813_hr1.tex": [("icon-fauna.png", None)],
         "ui/icon/061000/061825_hr1.tex": [("icon-chronology.png", None)],
+        "ui/icon/061000/061832_hr1.tex": [("icon-hunt.png", None)],
         "ui/icon/061000/061838_hr1.tex": [("icon-sightseeing.png", None)],
         "ui/icon/071000/071201_hr1.tex": [("icon-quest-msq.png", None)],
         "ui/icon/071000/071341_hr1.tex": [("icon-quest-plus.png", None)],
         "ui/icon/071000/071221_hr1.tex": [("icon-quest-side.png", None)],
     }
+    for idx_deity in range(1, 13):
+        ic_deity = 61600 + idx_deity
+        sheet_slices[f"ui/icon/061000/{ic_deity:06d}_hr1.tex"] = [
+            (f"deity-{idx_deity:02d}.png", None)
+        ]
+
     written = 0
     for vpath, targets in sheet_slices.items():
         pending = [t for t in targets if force or not (ui_dir / t[0]).is_file()]
         if not pending:
+            continue
+        if path_hash64(vpath) not in sq.index06:
             continue
         w, h, fmt, raw = sq.read_tex_mip0(vpath)
         rgba = decode_rgba_pixels(w, h, fmt, raw)
@@ -562,10 +577,43 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
                 isolate_corner_component(cw, ch, crop_buf, "bl")
             elif fname == "btn-close.png":
                 backfill_gold_button_plate(cw, ch, crop_buf)
-            elif fname == "btn-codex-painting.png":
+            elif fname in ("btn-codex-painting.png", "icon-bgm-scroll.png"):
                 apply_rounded_corner_mask(cw, ch, crop_buf, radius=14.0)
             write_png_rgba(ui_dir / fname, cw, ch, rgba_to_scanlines(cw, ch, crop_buf))
             written += 1
+    return written
+
+
+def extract_ff14_weather_icons(
+    sq: MinimalSqPack,
+    wb_csv_root: Path,
+    ui_dir: Path,
+    force: bool = False,
+) -> int:
+    """从客户端提取 Weather.csv 涉及的全部原生天气小图标（ui/weather-<iconId>.png）。"""
+    _wh, w_rows = read_csv_rows(wb_csv_root / "chs" / "Weather.csv")
+    icon_ids = sorted(
+        {
+            int(r[1])
+            for r in w_rows
+            if r and len(r) > 2 and r[1].isdigit() and int(r[1]) > 0 and r[2].strip()
+        }
+    )
+    written = 0
+    for ic in icon_ids:
+        dst = ui_dir / f"weather-{ic:06d}.png"
+        if dst.is_file() and not force:
+            continue
+        folder = f"{(ic // 1000) * 1000:06d}"
+        vpath = f"ui/icon/{folder}/{ic:06d}_hr1.tex"
+        if path_hash64(vpath) not in sq.index06:
+            vpath = f"ui/icon/{folder}/{ic:06d}.tex"
+            if path_hash64(vpath) not in sq.index06:
+                continue
+        w, h, fmt, raw = sq.read_tex_mip0(vpath)
+        rgba = decode_rgba_pixels(w, h, fmt, raw)
+        write_png_rgba(dst, w, h, rgba_to_scanlines(w, h, rgba))
+        written += 1
     return written
 
 
@@ -735,12 +783,20 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-images", action="store_true")
     parser.add_argument("--force-images", action="store_true")
+    parser.add_argument("--ui-only", action="store_true")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
     sqpack_dir, gl_sqpack_dir, wb_csv_root, dm_root = discover_paths(repo_root)
     local_out = repo_root / "local-assets" / "chronicle"
     data_out = repo_root / "src" / "lib" / "chronicle" / "data" / "gazetteer.json"
+
+    if args.ui_only:
+        sq = MinimalSqPack(sqpack_dir)
+        ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
+        w_cnt = extract_ff14_weather_icons(sq, wb_csv_root, local_out / "ui", force=args.force_images)
+        print(f"[ui-only] ui_sprites={ui_cnt}, weather_icons={w_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
+        return
 
     map_headers, map_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Map.csv")
     m_idx = {h: i for i, h in enumerate(map_headers) if h}
@@ -1240,7 +1296,8 @@ def main() -> None:
     if not args.skip_images:
         sq = MinimalSqPack(sqpack_dir)
         ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
-        print(f"[ui-sprites] newly extracted={ui_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
+        w_cnt = extract_ff14_weather_icons(sq, wb_csv_root, local_out / "ui", force=args.force_images)
+        print(f"[ui-sprites] newly extracted={ui_cnt}, weather={w_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
         loading_cnt = extract_ff14_loading_images(
             sq, li_rows_raw, local_out / "loading", force=args.force_images
         )
@@ -2124,6 +2181,9 @@ def main() -> None:
             {k for k, v in (zh_shard.get("nodeOverviews") or {}).items() if v}
             | {k for k, v in (zh_shard.get("nodeItemIds") or {}).items() if v}
             | {k for k, v in (zh_shard.get("nodeChronologyIds") or {}).items() if v}
+            | {k for k, v in (zh_shard.get("nodePolityIds") or {}).items() if v}
+            | {k for k, v in (zh_shard.get("nodeWeatherIds") or {}).items() if v}
+            | {k for k, v in (zh_shard.get("nodeBgm") or {}).items() if v}
         )
 
     for nd in nodes_out:

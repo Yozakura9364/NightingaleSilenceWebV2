@@ -1006,7 +1006,11 @@ def main() -> None:
         if nid in node_overviews:
             continue
         item_ids = node_item_ids.get(nid) or []
-        resolved_items = [items_by_id[iid] for iid in item_ids if iid in items_by_id]
+        resolved_items = [
+            items_by_id[iid]
+            for iid in item_ids
+            if iid in items_by_id and items_by_id[iid].get("kind") in ("codex", "sightseeing")
+        ]
         primary_client = next(
             (it for it in resolved_items if "en" in it.get("body", {}) and "ja" in it.get("body", {})),
             None,
@@ -1015,6 +1019,49 @@ def main() -> None:
             add_node_overview(nid, primary_client["body"], max_paras=1)
         elif resolved_items and n["tier"] in ("region", "zone"):
             add_node_overview(nid, resolved_items[0]["body"], max_paras=1)
+
+    # 6.5. 提取六大人文地理补充维度（气候天象、场景曲名、信仰神祇与建制、物产与垂钓/刺鱼水系、理符/FATE 民生轶事、狩猎魔物传闻与产地生灵）
+    import sys
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from cultural_geography_extractor import extract_all_cultural_dimensions
+
+    cultural_extra = extract_all_cultural_dimensions(
+        repo_root=repo_root,
+        wb_csv=wb_csv,
+        nodes=nodes,
+        node_by_id=node_by_id,
+        zone_by_tex=zone_by_tex,
+        extra_tex_to_zone=EXTRA_TEX_TO_ZONE,
+        localities_by_zone=localities_by_zone,
+        city_and_region_aliases=CITY_AND_REGION_ALIASES,
+        zh_to_node_ids=zh_to_node_ids,
+        sheets_cache=sheets_cache,
+        headers_cache=headers_cache,
+        clean_ff14_text=clean_ff14_text,
+        restructure_non_client_prose=restructure_non_client_prose,
+        compact_i18n=compact_i18n,
+        add_node_item=add_node_item,
+        add_node_overview=add_node_overview,
+        get_akatsuki_text=get_akatsuki_text,
+        get_vvd_entry=get_vvd_entry,
+        get_mkd_entry=get_mkd_entry,
+    )
+    raw_node_weathers: dict[str, list[dict]] = cultural_extra["nodeWeathers"]
+    raw_node_bgm: dict[str, list[dict[str, str]]] = cultural_extra["nodeBgm"]
+    raw_polities: dict[str, dict] = cultural_extra["polities"]
+    node_polity_ids: dict[str, list[str]] = cultural_extra["nodePolityIds"]
+
+    all_weathers_by_id: dict[str, dict] = {}
+    node_weather_ids: dict[str, list[str]] = {}
+    for wnid, wlist in raw_node_weathers.items():
+        w_ids: list[str] = []
+        for wobj in wlist:
+            all_weathers_by_id[wobj["id"]] = wobj
+            if wobj["id"] not in w_ids:
+                w_ids.append(wobj["id"])
+        if w_ids:
+            node_weather_ids[wnid] = w_ids
 
     lore_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1092,8 +1139,33 @@ def main() -> None:
             }
             for ce in chronology_raw
         ]
+        loc_polities = {
+            pid: {
+                "id": pid,
+                "kind": pobj["kind"],
+                "icon": pobj["icon"],
+                "name": pick_loc(pobj["names"], loc),
+                "body": pick_loc(pobj["body"], loc),
+            }
+            for pid, pobj in raw_polities.items()
+            if pick_loc(pobj["names"], loc) and pick_loc(pobj["body"], loc)
+        }
+        loc_weathers = {
+            wid: {
+                "id": wid,
+                "icon": wobj["icon"],
+                "name": pick_loc(wobj["names"], loc),
+            }
+            for wid, wobj in all_weathers_by_id.items()
+            if pick_loc(wobj["names"], loc)
+        }
+        loc_node_bgm = {
+            bnid: [pick_loc(tmap, loc) for tmap in tlist if pick_loc(tmap, loc)]
+            for bnid, tlist in raw_node_bgm.items()
+            if any(pick_loc(tmap, loc) for tmap in tlist)
+        }
         shard_payload = {
-            "schemaVersion": 2,
+            "schemaVersion": 3,
             "locale": loc,
             "items": loc_items,
             "nodeOverviews": loc_overviews,
@@ -1101,6 +1173,11 @@ def main() -> None:
             "peopleOverviews": loc_peoples,
             "chronology": loc_chronology,
             "nodeChronologyIds": node_chronology_ids,
+            "polities": loc_polities,
+            "nodePolityIds": node_polity_ids,
+            "weathers": loc_weathers,
+            "nodeWeatherIds": node_weather_ids,
+            "nodeBgm": loc_node_bgm,
         }
         shard_file = lore_dir / f"{loc}.json"
         shard_file.write_text(
@@ -1114,6 +1191,9 @@ def main() -> None:
         {nid for nid, paras in node_overviews.items() if paras}
         | {nid for nid, ids in node_item_ids.items() if ids}
         | {nid for nid, ids in node_chronology_ids.items() if ids}
+        | {nid for nid, ids in node_polity_ids.items() if ids}
+        | {nid for nid, ids in node_weather_ids.items() if ids}
+        | {nid for nid, tracks in raw_node_bgm.items() if tracks}
     )
     lore_flag_changed = False
     for nd in nodes:

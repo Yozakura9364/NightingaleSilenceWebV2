@@ -3607,7 +3607,8 @@
       ],
       "questIds": [
         67985
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-limsa-lower-769",
@@ -3711,7 +3712,8 @@
         68288,
         70397,
         69646
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-limsa-lower-725",
@@ -4102,7 +4104,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-middle-la-noscea-162",
@@ -4132,7 +4135,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-middle-la-noscea-163",
@@ -4192,7 +4196,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-middle-la-noscea-186",
@@ -4447,7 +4452,8 @@
         65682,
         67593,
         65831
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-lower-la-noscea-164",
@@ -4477,7 +4483,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-lower-la-noscea-165",
@@ -4507,7 +4514,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-lower-la-noscea-166",
@@ -4537,7 +4545,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-lower-la-noscea-197",
@@ -4567,7 +4576,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-lower-la-noscea-203",
@@ -4597,7 +4607,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "eastern-la-noscea",
@@ -4729,7 +4740,8 @@
         66388,
         69402,
         66375
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-eastern-la-noscea-216",
@@ -4763,7 +4775,8 @@
         66379,
         66376,
         65748
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-eastern-la-noscea-167",
@@ -4793,7 +4806,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-eastern-la-noscea-168",
@@ -4823,7 +4837,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-eastern-la-noscea-169",
@@ -5018,7 +5033,8 @@
         65781,
         66211,
         66080
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-western-la-noscea-223",
@@ -5084,7 +5100,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-western-la-noscea-171",
@@ -5239,7 +5256,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "upper-la-noscea",
@@ -5382,7 +5400,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-upper-la-noscea-177",
@@ -5415,7 +5434,8 @@
       "questIds": [
         67068,
         66635
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-upper-la-noscea-178",
@@ -5651,7 +5671,8 @@
           }
         }
       ],
-      "loadingImage": "loading/loading-02.webp"
+      "loadingImage": "loading/loading-02.webp",
+      "hasLore": true
     },
     {
       "id": "loc-zone-s1h1-01-1204",
@@ -6071,7 +6092,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-s1h1-01-1121",
@@ -6179,7 +6201,8 @@
           }
         }
       ],
-      "loadingImage": "loading/loading-02.webp"
+      "loadingImage": "loading/loading-02.webp",
+      "hasLore": true
     },
     {
       "id": "loc-zone-s1p1-358",
@@ -6269,7 +6292,8 @@
         "tribe-5"
       ],
       "questIds": [],
-      "mapLinks": []
+      "mapLinks": [],
+      "hasLore": true
     },
     {
       "id": "loc-unnamed-island-4236",
@@ -6329,7 +6353,8 @@
         "tribe-1",
         "tribe-9"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-unnamed-island-4247",
@@ -6652,7 +6677,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1t2-585",
@@ -6712,7 +6738,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1t2-135",
@@ -6845,7 +6872,8 @@
       ],
       "questIds": [
         67985
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1t1-782",
@@ -7200,7 +7228,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f1-70",
@@ -7230,7 +7259,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f1-71",
@@ -7260,7 +7290,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f1-72",
@@ -7320,7 +7351,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f1-157",
@@ -7475,7 +7507,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f2-73",
@@ -7505,7 +7538,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f2-74",
@@ -7535,7 +7569,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f2-75",
@@ -7565,7 +7600,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f2-76",
@@ -7595,7 +7631,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-f1f3",
@@ -7706,7 +7743,8 @@
       ],
       "questIds": [
         66350
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f3-129",
@@ -7798,7 +7836,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f3-79",
@@ -7828,7 +7867,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f3-126",
@@ -7858,7 +7898,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f3-80",
@@ -7918,7 +7959,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f3-82",
@@ -8061,7 +8103,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f4-83",
@@ -8093,7 +8136,8 @@
       ],
       "questIds": [
         66832
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f4-84",
@@ -8184,7 +8228,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1f4-63",
@@ -8278,7 +8323,8 @@
           }
         }
       ],
-      "loadingImage": "loading/loading-03.webp"
+      "loadingImage": "loading/loading-03.webp",
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1h1-01-1226",
@@ -8368,7 +8414,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1h1-01-1224",
@@ -8884,7 +8931,8 @@
       ],
       "questIds": [
         66159
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f1-243",
@@ -8914,7 +8962,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f1-244",
@@ -8944,7 +8993,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f1-245",
@@ -8974,7 +9024,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f1-246",
@@ -9035,7 +9086,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f1-264",
@@ -9096,7 +9148,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-w1f2",
@@ -9317,7 +9370,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f2-249",
@@ -9347,7 +9401,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f2-280",
@@ -9468,7 +9523,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f2-293",
@@ -9498,7 +9554,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-w1f3",
@@ -9607,7 +9664,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f3-250",
@@ -9637,7 +9695,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f3-251",
@@ -9758,7 +9817,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f3-303",
@@ -9818,7 +9878,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-w1f4-01",
@@ -9916,7 +9977,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f4-01-323",
@@ -9948,7 +10010,8 @@
       ],
       "questIds": [
         66360
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f4-01-254",
@@ -9978,7 +10041,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f4-01-255",
@@ -10104,7 +10168,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-w1f5",
@@ -10231,7 +10296,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f5-258",
@@ -10357,7 +10423,8 @@
       ],
       "questIds": [
         70452
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1f5-334",
@@ -10628,7 +10695,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1t1-01-654",
@@ -11065,7 +11133,8 @@
           }
         }
       ],
-      "loadingImage": "loading/loading-04.webp"
+      "loadingImage": "loading/loading-04.webp",
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1h1-01-1213",
@@ -11335,7 +11404,8 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1h1-01-1116",
@@ -11580,7 +11650,8 @@
         65971
       ],
       "mapLinks": [],
-      "loadingImage": "loading/loading-04.webp"
+      "loadingImage": "loading/loading-04.webp",
+      "hasLore": true
     },
     {
       "id": "loc-zone-w1eb-1486",
@@ -12357,7 +12428,8 @@
       ],
       "questIds": [
         67256
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-r1f1-381",
@@ -12451,7 +12523,8 @@
       ],
       "questIds": [
         66653
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-r1f1-384",
@@ -12481,7 +12554,8 @@
         "tribe-3",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-r1f1-405",
@@ -12572,7 +12646,8 @@
         "tribe-3",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-r2f1",
@@ -13097,7 +13172,8 @@
       "questIds": [
         68444,
         67752
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-r2t1-1651",
@@ -14383,7 +14459,8 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-l1f1-01-417",
@@ -14413,7 +14490,8 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-l1f1-01-421",
@@ -14668,7 +14746,8 @@
       ],
       "questIds": [
         67721
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-a2f1-2152",
@@ -14759,7 +14838,8 @@
         "bt-6",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-a2f1-2153",
@@ -14900,7 +14980,8 @@
         "bt-6",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-a2f2-2110",
@@ -14960,7 +15041,8 @@
         "bt-6",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-a2f2-2112",
@@ -14990,7 +15072,8 @@
         "bt-6",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-a2f2-2111",
@@ -15050,7 +15133,8 @@
       ],
       "questIds": [],
       "mapLinks": [],
-      "loadingImage": "loading/loading-07.webp"
+      "loadingImage": "loading/loading-07.webp",
+      "hasLore": true
     },
     {
       "id": "loc-diadem-2241",
@@ -15200,7 +15284,8 @@
         "tribe-3",
         "bt-6"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-d2f1",
@@ -15382,7 +15467,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f1-2004",
@@ -15412,7 +15498,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f1-2006",
@@ -15442,7 +15529,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f1-2008",
@@ -15804,7 +15892,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f2-2011",
@@ -15836,7 +15925,8 @@
       ],
       "questIds": [
         67620
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f2-2068",
@@ -15897,7 +15987,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f2-2074",
@@ -15959,7 +16050,8 @@
       ],
       "questIds": [
         69895
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f2-2040",
@@ -16051,7 +16143,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f2-2073",
@@ -16325,7 +16418,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f3-2013",
@@ -16355,7 +16449,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-d2f3-2012",
@@ -16415,7 +16510,8 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-d2t1",
@@ -16709,7 +16805,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f1-2617",
@@ -16739,7 +16836,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f1-2621",
@@ -16802,7 +16900,8 @@
       ],
       "questIds": [
         68179
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f1-2630",
@@ -16832,7 +16931,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f1-2638",
@@ -16926,7 +17026,8 @@
         68581,
         68179,
         68157
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f1-2601",
@@ -16986,7 +17087,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f1-2603",
@@ -17250,7 +17352,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f2-2607",
@@ -17310,7 +17413,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f2-2647",
@@ -17340,7 +17444,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f2-2650",
@@ -17430,7 +17535,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f2-2667",
@@ -17490,7 +17596,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-g3f3",
@@ -17738,7 +17845,8 @@
         "tribe-2",
         "tribe-7"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-g3f3-2680",
@@ -18312,7 +18420,8 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-k5t1-3809",
@@ -18562,7 +18671,8 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-k5f1-3841",
@@ -18592,7 +18702,8 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-k5f1-3848",
@@ -18622,7 +18733,8 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "kugane",
@@ -19466,7 +19578,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-e1h1-01-1116",
@@ -19835,7 +19948,8 @@
         "bt-16",
         "bt-17"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-u5f1-3958",
@@ -20128,7 +20242,8 @@
         "bt-16",
         "bt-17"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-u5f2-3983",
@@ -20804,7 +20919,8 @@
         71019,
         70985
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "hasLore": true
     },
     {
       "id": "loc-oizys-5456",
@@ -20836,7 +20952,8 @@
       ],
       "questIds": [
         70985
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-oizys-5457",
@@ -21112,7 +21229,8 @@
       ],
       "questIds": [
         70985
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "auxesia",
@@ -21144,7 +21262,8 @@
       "questIds": [
         71019
       ],
-      "mapLinks": []
+      "mapLinks": [],
+      "hasLore": true
     },
     {
       "id": "loc-auxesia-5546",
@@ -21324,7 +21443,8 @@
         "bt-17",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-auxesia-5553",
@@ -22064,7 +22184,8 @@
       "peoples": [
         "bt-20"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f1-4545",
@@ -22094,7 +22215,8 @@
         "bt-18",
         "bt-20"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f1-4546",
@@ -22124,7 +22246,8 @@
         "bt-18",
         "bt-20"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f1-4547",
@@ -22184,7 +22307,8 @@
         "bt-18",
         "bt-20"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f1-4549",
@@ -22214,7 +22338,8 @@
         "bt-18",
         "bt-20"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f1-4561",
@@ -22244,7 +22369,8 @@
         "bt-18",
         "bt-20"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-y6f2",
@@ -22346,7 +22472,8 @@
         70617,
         70403,
         70729
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4598",
@@ -22378,7 +22505,8 @@
       ],
       "questIds": [
         70750
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4603",
@@ -22441,7 +22569,8 @@
       ],
       "questIds": [
         70729
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4575",
@@ -22471,7 +22600,8 @@
         "kin-hanuhanu",
         "kin-moblins"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4577",
@@ -22501,7 +22631,8 @@
         "kin-hanuhanu",
         "kin-moblins"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4578",
@@ -22531,7 +22662,8 @@
         "kin-hanuhanu",
         "kin-moblins"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4579",
@@ -22561,7 +22693,8 @@
         "kin-hanuhanu",
         "kin-moblins"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4580",
@@ -22591,7 +22724,8 @@
         "kin-hanuhanu",
         "kin-moblins"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f2-4581",
@@ -22621,7 +22755,8 @@
         "kin-hanuhanu",
         "kin-moblins"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "zone-y6f3",
@@ -22741,7 +22876,8 @@
         70444,
         70637,
         70643
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f3-4608",
@@ -22773,7 +22909,8 @@
       ],
       "questIds": [
         70443
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-y6f3-4609",
@@ -23456,7 +23593,8 @@
       ],
       "questIds": [
         67209
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-crescent-north-5585",
@@ -24131,7 +24269,8 @@
       ],
       "questIds": [
         70452
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-zone-x6f1-4656",
@@ -24161,7 +24300,8 @@
         "tural-tonawawta",
         "tural-hhetsarro"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-x6f1-4657",
@@ -24191,7 +24331,8 @@
         "tural-tonawawta",
         "tural-hhetsarro"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-x6f1-4658",
@@ -24406,7 +24547,8 @@
         "tural-shetona",
         "alex-hyune"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-x6f2-4675",
@@ -24596,7 +24738,8 @@
         "alex-hyune",
         "alex-eldite"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-x6f3-4695",
@@ -24816,7 +24959,8 @@
           }
         }
       ],
-      "loadingImage": "loading/loading-31.webp"
+      "loadingImage": "loading/loading-31.webp",
+      "hasLore": true
     },
     {
       "id": "lakeland",
@@ -25011,7 +25155,8 @@
         "first-elf",
         "first-hume"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-lakeland-3037",
@@ -25440,7 +25585,8 @@
         "first-hume",
         "bt-14"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-kholusia-3071",
@@ -25531,7 +25677,8 @@
       "peoples": [
         "bt-14"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-kholusia-3100",
@@ -25561,7 +25708,8 @@
         "first-hume",
         "bt-14"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-kholusia-3083",
@@ -25591,7 +25739,8 @@
         "first-hume",
         "bt-14"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-kholusia-3087",
@@ -25681,7 +25830,8 @@
         "first-hume",
         "bt-14"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-kholusia-3106",
@@ -26003,7 +26153,8 @@
         "first-hume",
         "kin-mord"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-amh-araeng-3118",
@@ -26093,7 +26244,8 @@
         "first-hume",
         "kin-mord"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-amh-araeng-3143",
@@ -26327,7 +26479,8 @@
         "bt-12",
         "kin-nu-mou"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-il-mheg-3145",
@@ -26357,7 +26510,8 @@
         "bt-12",
         "kin-nu-mou"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-il-mheg-3146",
@@ -26418,7 +26572,8 @@
         "bt-12",
         "kin-nu-mou"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-il-mheg-3356",
@@ -26479,7 +26634,8 @@
         "bt-12",
         "kin-nu-mou"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-il-mheg-3358",
@@ -26509,7 +26665,8 @@
         "bt-12",
         "kin-nu-mou"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "raktika",
@@ -26596,7 +26753,8 @@
         "first-hume",
         "first-mystel"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-raktika-3179",
@@ -26692,7 +26850,8 @@
       ],
       "questIds": [
         68989
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-raktika-3167",
@@ -26787,7 +26946,8 @@
         "first-viis",
         "kin-nights-blessed"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-raktika-3364",
@@ -26817,7 +26977,8 @@
         "first-viis",
         "kin-nights-blessed"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-raktika-3373",
@@ -26988,7 +27149,8 @@
         "kin-ondos",
         "kin-ancients"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-tempest-3193",
@@ -27266,7 +27428,8 @@
         "first-hume",
         "first-elf"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-crystarium-3332",
@@ -27452,7 +27615,8 @@
         "first-hume",
         "first-elf"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-crystarium-3239",
@@ -27482,7 +27646,8 @@
         "first-hume",
         "first-elf"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "eulmore",
@@ -27811,7 +27976,8 @@
       "peoples": [
         "kin-ancients"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-n5f1-3938",
@@ -27898,7 +28064,8 @@
       "peoples": [
         "kin-ancients"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-n5f1-3940",
@@ -27927,7 +28094,8 @@
       "peoples": [
         "kin-ancients"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-n5f1-3941",
@@ -28147,7 +28315,8 @@
       "peoples": [
         "tribe-12"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2756",
@@ -28209,7 +28378,8 @@
       ],
       "questIds": [
         68647
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2758",
@@ -28267,7 +28437,8 @@
       "peoples": [
         "tribe-12"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2817",
@@ -28296,7 +28467,8 @@
       "peoples": [
         "tribe-12"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2818",
@@ -28354,7 +28526,8 @@
       "peoples": [
         "tribe-12"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2823",
@@ -28385,7 +28558,8 @@
       ],
       "questIds": [
         68645
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2825",
@@ -28443,7 +28617,8 @@
       "peoples": [
         "tribe-12"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-azim-steppe-2830",
@@ -28693,7 +28868,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-yanxia-2753",
@@ -28725,7 +28901,8 @@
       ],
       "questIds": [
         68434
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-yanxia-2754",
@@ -28755,7 +28932,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-yanxia-2755",
@@ -28820,7 +28998,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-yanxia-2794",
@@ -28850,7 +29029,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-yanxia-2795",
@@ -29096,7 +29276,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-ruby-sea-2751",
@@ -29157,7 +29338,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-ruby-sea-2778",
@@ -29490,7 +29672,8 @@
         "tribe-1",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-m5f2-3915",
@@ -29613,7 +29796,8 @@
         "tribe-1",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-m5f2-3916",
@@ -29643,7 +29827,8 @@
         "tribe-1",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-m5f2-3917",
@@ -30126,7 +30311,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-m5t1-3869",
@@ -30486,7 +30672,8 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-m5f1-3901",
@@ -31249,7 +31436,8 @@
         "tribe-5"
       ],
       "questIds": [],
-      "mapLinks": []
+      "mapLinks": [],
+      "hasLore": true
     },
     {
       "id": "loc-eureka-pagos-2463",
@@ -31519,7 +31707,8 @@
         "tribe-5"
       ],
       "questIds": [],
-      "mapLinks": []
+      "mapLinks": [],
+      "hasLore": true
     },
     {
       "id": "loc-eureka-pyros-2531",

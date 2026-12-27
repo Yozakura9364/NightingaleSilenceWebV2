@@ -107,7 +107,15 @@ export interface GazetteerCustomNotesFile {
   entries: Record<string, GazetteerCustomNote>
 }
 
-export type GazetteerLoreIconKind = 'codex' | 'sightseeing' | 'fish'
+export type GazetteerLoreIconKind =
+  | 'codex'
+  | 'sightseeing'
+  | 'produce'
+  | 'fish'
+  | 'leve'
+  | 'fate'
+  | 'hunt'
+  | 'fauna'
 
 export interface GazetteerLoreLocaleItem {
   id: string
@@ -118,6 +126,20 @@ export interface GazetteerLoreLocaleItem {
   zoneId?: string | null
   xPct?: number | null
   yPct?: number | null
+}
+
+export interface GazetteerPolityLocaleEntry {
+  id: string
+  kind: 'deity' | 'polity'
+  icon: string
+  name: string
+  body: string
+}
+
+export interface GazetteerWeatherLocaleEntry {
+  id: string
+  icon: string
+  name: string
 }
 
 export type GazetteerChronologyEraGroup = 'ancient' | 'sixth-astral' | 'seventh-era'
@@ -142,6 +164,11 @@ export interface GazetteerLoreLocaleShard {
   peopleOverviews: Record<string, string>
   chronology?: GazetteerChronologyLocaleEntry[]
   nodeChronologyIds?: Record<string, string[]>
+  polities?: Record<string, GazetteerPolityLocaleEntry>
+  nodePolityIds?: Record<string, string[]>
+  weathers?: Record<string, GazetteerWeatherLocaleEntry>
+  nodeWeatherIds?: Record<string, string[]>
+  nodeBgm?: Record<string, string[]>
 }
 
 export interface GazetteerDataset {
