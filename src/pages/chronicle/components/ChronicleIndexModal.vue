@@ -81,7 +81,7 @@
         </button>
       </div>
 
-      <div class="ff14-modal__body ns-scroll-area--plain">
+      <div class="ff14-modal__body ns-scroll-area--plain" @scroll.passive="onBodyScroll">
         <!-- 1. 地域 -->
         <template v-if="activeTab === 'places'">
           <p v-if="results.places.length === 0" class="ff14-modal__empty">
@@ -177,7 +177,7 @@
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
           <ul v-else class="ff14-modal__list">
-            <li v-for="quest in results.quests" :key="quest.id">
+            <li v-for="quest in visibleQuests" :key="quest.id">
               <button
                 type="button"
                 class="ff14-modal__quest-row"
@@ -276,7 +276,8 @@ import {
 } from '@/lib/chronicle/catalog'
 import {
   getAllChronologyEntries,
-  getPeopleOverviewText
+  getPeopleOverviewText,
+  questDialogueMatchesQuery
 } from '@/lib/chronicle/lore'
 import type {
   GazetteerChronologyEraGroup,
@@ -337,7 +338,23 @@ watch(
   { immediate: true }
 )
 
-const results = computed(() => searchGazetteer(query.value))
+const results = computed(() => searchGazetteer(query.value, questDialogueMatchesQuery))
+const questRenderLimit = ref(150)
+const visibleQuests = computed(() => results.value.quests.slice(0, questRenderLimit.value))
+
+watch([query, activeTab, () => props.open], () => {
+  questRenderLimit.value = 150
+})
+
+function onBodyScroll(event: Event) {
+  if (activeTab.value !== 'quests') return
+  if (questRenderLimit.value >= results.value.quests.length) return
+  const el = event.target as HTMLElement | null
+  if (!el) return
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
+    questRenderLimit.value += 150
+  }
+}
 
 const tabs = computed(() => [
   {

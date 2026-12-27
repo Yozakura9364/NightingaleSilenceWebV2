@@ -380,7 +380,10 @@ export interface GazetteerSearchResults {
   quests: GazetteerQuestEntry[]
 }
 
-export function searchGazetteer(rawQuery: string): GazetteerSearchResults {
+export function searchGazetteer(
+  rawQuery: string,
+  extraQuestMatch?: (questId: number, term: string) => boolean
+): GazetteerSearchResults {
   const term = rawQuery.trim().toLowerCase()
   if (!term) {
     return {
@@ -404,7 +407,12 @@ export function searchGazetteer(rawQuery: string): GazetteerSearchResults {
   const quests = gazetteerDataset.quests.filter(
     (q) =>
       Object.values(q.names).some((v) => v.toLowerCase().includes(term)) ||
-      q.dialogues.some((d) => Object.values(d.lines).some((l) => l.toLowerCase().includes(term)))
+      Boolean(
+        q.dialogues?.some((d) =>
+          Object.values(d.lines).some((l) => l.toLowerCase().includes(term))
+        )
+      ) ||
+      Boolean(extraQuestMatch?.(q.id, term))
   )
   return { places, peoples, quests }
 }

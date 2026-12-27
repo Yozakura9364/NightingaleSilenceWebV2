@@ -6,6 +6,8 @@ import type {
   GazetteerLoreLocaleItem,
   GazetteerLoreLocaleShard,
   GazetteerPolityLocaleEntry,
+  GazetteerQuestLocaleDialogue,
+  GazetteerQuestLocaleShard,
   GazetteerWeatherLocaleEntry
 } from './types'
 
@@ -19,7 +21,18 @@ const LORE_LOADERS: Record<SupportedLoreShardKey, () => Promise<{ default: unkno
   fr: () => import('./data/lore/fr.json')
 }
 
+const QUEST_LOADERS: Record<SupportedLoreShardKey, () => Promise<{ default: unknown }>> = {
+  'zh-CN': () => import('./data/quests/zh-CN.json'),
+  ja: () => import('./data/quests/ja.json'),
+  en: () => import('./data/quests/en.json'),
+  de: () => import('./data/quests/de.json'),
+  fr: () => import('./data/quests/fr.json')
+}
+
 const loadedShards = shallowRef<Partial<Record<SupportedLoreShardKey, GazetteerLoreLocaleShard>>>({})
+const loadedQuestShards = shallowRef<
+  Partial<Record<SupportedLoreShardKey, GazetteerQuestLocaleShard>>
+>({})
 const inflight = new Map<SupportedLoreShardKey, Promise<void>>()
 
 function resolveShardKey(locale: Locale): SupportedLoreShardKey {
@@ -31,15 +44,19 @@ function resolveShardKey(locale: Locale): SupportedLoreShardKey {
 
 export async function ensureGazetteerLoreLoaded(locale: Locale): Promise<void> {
   const key = resolveShardKey(locale)
-  if (loadedShards.value[key]) return
+  if (loadedShards.value[key] && loadedQuestShards.value[key]) return
   const existing = inflight.get(key)
   if (existing) return existing
 
-  const task = LORE_LOADERS[key]()
-    .then((mod) => {
+  const task = Promise.all([LORE_LOADERS[key](), QUEST_LOADERS[key]()])
+    .then(([loreMod, questMod]) => {
       loadedShards.value = {
         ...loadedShards.value,
-        [key]: mod.default as GazetteerLoreLocaleShard
+        [key]: loreMod.default as GazetteerLoreLocaleShard
+      }
+      loadedQuestShards.value = {
+        ...loadedQuestShards.value,
+        [key]: questMod.default as GazetteerQuestLocaleShard
       }
     })
     .finally(() => {
@@ -148,4 +165,30 @@ export function getNodeBgmTracks(nodeId: string, locale: Locale): string[] {
   if (!shard?.nodeBgm) return []
   const effId = resolveNodeOrParentZoneId(nodeId, shard.nodeBgm)
   return shard.nodeBgm[effId] ?? []
+}
+
+export function getQuestDialogues(
+  questId: number,
+  locale: Locale
+): GazetteerQuestLocaleDialogue[] {
+  const key = resolveShardKey(locale)
+  const shard = loadedQuestShards.value[key] ?? loadedQuestShards.value['zh-CN']
+  return shard?.dialogues?.[String(questId)] ?? []
+}
+
+export function questDialogueMatchesQuery(questId: number, term: string): boolean {
+  const qkey = String(questId)
+  for (const shard of Object.values(loadedQuestShards.value)) {
+    const dlgs = shard?.dialogues?.[qkey]
+    if (!dlgs) continue
+    if (
+      dlgs.some(
+        (d) =>
+          d.line.toLowerCase().includes(term) || d.speaker.toLowerCase().includes(term)
+      )
+    ) {
+      return true
+    }
+  }
+  return false
 }

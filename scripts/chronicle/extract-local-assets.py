@@ -2143,6 +2143,8 @@ def main() -> None:
     node_quest_ids, final_quest_meta = match_place_descriptive_quests(
         cn_sqpack_dir=sqpack_dir,
         global_sqpack_dir=gl_sqpack_dir,
+        wb_csv_root=wb_csv_root,
+        dm_root=dm_root,
         q_rows_raw=q_rows_raw,
         q_idx=q_idx,
         enpc_i18n=enpc_i18n,
@@ -2158,9 +2160,17 @@ def main() -> None:
     selected_quest_ids = set(final_quest_meta.keys())
     quest_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Quest", "Name", selected_quest_ids)
     quests_dict: dict[str, dict] = {}
+    quest_shard_locales = ("zh-CN", "ja", "en", "de", "fr")
+    quest_dialogues_by_locale: dict[str, dict[str, list[dict[str, str]]]] = {
+        loc: {} for loc in quest_shard_locales
+    }
     for qid in sorted(selected_quest_ids, key=int):
         item_meta, dlg_blocks = final_quest_meta[qid]
         _sc, _qid, qcode, qkind, qlvl, znode, xp, yp, _spk_tok, _lkeys, _qenpcs = item_meta
+        cleaned_names = {
+            loc: re.sub(r"[\ue000-\uf8ff]\s*", "", val).strip()
+            for loc, val in quest_names_i18n[qid].items()
+        }
         quests_dict[qid] = {
             "id": int(qid),
             "code": qcode,
@@ -2169,9 +2179,42 @@ def main() -> None:
             "zoneId": znode,
             "xPct": xp,
             "yPct": yp,
-            "names": quest_names_i18n[qid],
-            "dialogues": dlg_blocks,
+            "names": cleaned_names,
         }
+        for loc in quest_shard_locales:
+            loc_dlgs: list[dict[str, str]] = []
+            for blk in dlg_blocks:
+                spk_obj = blk.get("speaker", "")
+                spk_str = (
+                    (spk_obj.get(loc) or spk_obj.get("en") or spk_obj.get("zh-CN") or "")
+                    if isinstance(spk_obj, dict)
+                    else str(spk_obj)
+                )
+                lines_obj = blk.get("lines", {})
+                line_str = (
+                    lines_obj.get(loc)
+                    or lines_obj.get("en")
+                    or lines_obj.get("zh-CN")
+                    or ""
+                )
+                if line_str:
+                    loc_dlgs.append({"speaker": spk_str, "line": line_str})
+            if loc_dlgs:
+                quest_dialogues_by_locale[loc][qid] = loc_dlgs
+
+    quests_shard_dir = data_out.parent / "quests"
+    quests_shard_dir.mkdir(parents=True, exist_ok=True)
+    for loc in quest_shard_locales:
+        shard_payload = {
+            "schemaVersion": 1,
+            "locale": loc,
+            "dialogues": quest_dialogues_by_locale[loc],
+        }
+        (quests_shard_dir / f"{loc}.json").write_text(
+            json.dumps(shard_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
 
     zh_lore_path = repo_root / "src" / "lib" / "chronicle" / "data" / "lore" / "zh-CN.json"
     existing_has_lore_ids: set[str] = set()

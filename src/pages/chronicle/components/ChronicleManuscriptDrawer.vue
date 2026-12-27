@@ -352,14 +352,14 @@
                 <span>{{ zoneLabel(quest.zoneId) }}</span>
               </button>
 
-              <div v-if="quest.dialogues.length > 0" class="ff14-codex__quotes">
+              <div v-if="questDialoguesOf(quest).length > 0" class="ff14-codex__quotes">
                 <blockquote
-                  v-for="(dlg, idx) in quest.dialogues"
+                  v-for="(dlg, idx) in questDialoguesOf(quest)"
                   :key="`${quest.id}-q-${idx}`"
                   class="ff14-codex__quote"
                 >
-                  <cite class="ff14-codex__speaker">{{ formatSpeaker(dlg.speaker) }}</cite>
-                  <p class="ff14-codex__line">{{ pickLocalized(dlg.lines, locale) }}</p>
+                  <cite v-if="dlg.speaker" class="ff14-codex__speaker">{{ dlg.speaker }}</cite>
+                  <p class="ff14-codex__line">{{ dlg.line }}</p>
                 </blockquote>
               </div>
             </div>
@@ -391,13 +391,15 @@ import {
   getNodeLoreItems,
   getNodeOverviewParagraphs,
   getNodePolityEntries,
-  getNodeWeatherEntries
+  getNodeWeatherEntries,
+  getQuestDialogues
 } from '@/lib/chronicle/lore'
 import type {
   GazetteerLoreIconKind,
   GazetteerLoreLocaleItem,
   GazetteerPlaceNode,
   GazetteerQuestEntry,
+  GazetteerQuestLocaleDialogue,
   LocalizedText
 } from '@/lib/chronicle/types'
 
@@ -657,6 +659,15 @@ function formatLevel(level: number): string {
 function formatSpeaker(speaker: LocalizedText | string): string {
   if (typeof speaker === 'string') return speaker
   return pickLocalized(speaker, locale.value)
+}
+
+function questDialoguesOf(quest: GazetteerQuestEntry): GazetteerQuestLocaleDialogue[] {
+  const fromShard = getQuestDialogues(quest.id, locale.value)
+  if (fromShard.length > 0) return fromShard
+  return (quest.dialogues ?? []).map((d) => ({
+    speaker: formatSpeaker(d.speaker),
+    line: pickLocalized(d.lines, locale.value)
+  }))
 }
 
 function zoneLabel(zoneId: string): string {

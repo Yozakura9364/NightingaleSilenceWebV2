@@ -93,7 +93,18 @@ export interface GazetteerQuestEntry {
   xPct: number | null
   yPct: number | null
   names: LocalizedText
-  dialogues: GazetteerQuestDialogue[]
+  dialogues?: GazetteerQuestDialogue[]
+}
+
+export interface GazetteerQuestLocaleDialogue {
+  speaker: string
+  line: string
+}
+
+export interface GazetteerQuestLocaleShard {
+  schemaVersion: number
+  locale: string
+  dialogues: Record<string, GazetteerQuestLocaleDialogue[]>
 }
 
 export interface GazetteerCustomNote {
