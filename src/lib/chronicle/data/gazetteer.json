@@ -4015,6 +4015,7 @@
         "tribe-7"
       ],
       "questIds": [
+        66001,
         66003,
         65938,
         66007,
@@ -4117,7 +4118,7 @@
         "tribe-1"
       ],
       "questIds": [
-        65998,
+        66001,
         66003,
         66007,
         66008,
@@ -20387,7 +20388,7 @@
         71010,
         70218,
         70219,
-        70222,
+        70221,
         69777,
         69789,
         70052,
@@ -24356,8 +24357,8 @@
         70837,
         70839,
         70904,
+        70496,
         70497,
-        70501,
         70541,
         70550,
         70705,
@@ -34432,6 +34433,23 @@
         "fr": "Aux vergers d'Estival",
         "de": "Ackerpiraten",
         "ko": "여름여울 농장으로"
+      }
+    },
+    {
+      "id": 66001,
+      "code": "SubSea053_00465",
+      "kind": "msq",
+      "level": 5,
+      "zoneId": "middle-la-noscea",
+      "xPct": 60.12,
+      "yPct": 39.14,
+      "names": {
+        "zh-CN": "海盗登陆",
+        "en": "Washed Up",
+        "ja": "陸にあがった海賊",
+        "fr": "Les pirates des vergers",
+        "de": "An die Arbeit!",
+        "ko": "육지로 올라온 해적"
       }
     },
     {
@@ -46709,20 +46727,20 @@
       }
     },
     {
-      "id": 70222,
-      "code": "BanLop006_04686",
+      "id": 70221,
+      "code": "BanLop005_04685",
       "kind": "plus",
       "level": 80,
       "zoneId": "zone-u5f1",
       "xPct": 40.53,
       "yPct": 37.2,
       "names": {
-        "zh-CN": "梦想永不会完结！",
-        "en": "Dreams Come True",
-        "ja": "終わらない、ドリーミング！",
-        "fr": "Rêves sans fin !",
-        "de": "Hör niemals auf zu träumen",
-        "ko": "끝나지 않아, 꿈은!"
+        "zh-CN": "开设播音电台吧！",
+        "en": "A Million Malms Away",
+        "ja": "レッツ、ブロードキャスティング！",
+        "fr": "Rêves radiophoniques !",
+        "de": "Radiowellen mit Herz",
+        "ko": "다 같이, 방송!"
       }
     },
     {
@@ -47576,6 +47594,23 @@
       }
     },
     {
+      "id": 70496,
+      "code": "KinGra101_04960",
+      "kind": "plus",
+      "level": 100,
+      "zoneId": "zone-x6t1",
+      "xPct": 79.9,
+      "yPct": 78.25,
+      "names": {
+        "zh-CN": "阿卡狄亚的挑战者",
+        "en": "A New Challenger Appears",
+        "ja": "アルカディアの挑戦者",
+        "fr": "Le nouveau challenger de l'Arcadion",
+        "de": "Das Arkadion ruft!",
+        "ko": "아르카디아의 도전자"
+      }
+    },
+    {
       "id": 70497,
       "code": "KinGra102_04961",
       "kind": "plus",
@@ -47590,23 +47625,6 @@
         "fr": "La combattante féline aux griffes acérées",
         "de": "Die Klaue der Dunkelheit",
         "ko": "발톱 세운 고양이 영혼"
-      }
-    },
-    {
-      "id": 70501,
-      "code": "KinGra106_04965",
-      "kind": "plus",
-      "level": 100,
-      "zoneId": "zone-x6t1",
-      "xPct": null,
-      "yPct": null,
-      "names": {
-        "zh-CN": "新时代魔女",
-        "en": "The Neoteric Witch",
-        "ja": "次世代魔女",
-        "fr": "L'Enchanteresse électrique",
-        "de": "Die Hybrid-Hexe",
-        "ko": "차세대 마녀"
       }
     },
     {

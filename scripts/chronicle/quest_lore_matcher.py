@@ -563,7 +563,9 @@ def extract_speaker_token(line_key: str) -> str:
     if len(parts) < 5:
         return ""
     tok = parts[3]
-    if tok in ("SEQ", "TODO", "SYSTEM", "QIB", "BALLOON", "POP", "ACCESS"):
+    if tok in ("SEQ", "TODO", "SYSTEM", "QIB", "BALLOON", "POP", "ACCESS") or re.fullmatch(
+        r"[QA]\d+", tok
+    ):
         return ""
     return tok
 
@@ -856,11 +858,12 @@ def match_place_descriptive_quests(
                 if (0 <= target_end_col < len(r) and r[target_end_col] in enpc_i18n)
                 else ""
             )
-            quest_tok_to_enpc: dict[str, str] = {}
-            if offer_spk_tok and issuer_enpc:
-                quest_tok_to_enpc[offer_spk_tok] = issuer_enpc
-            if last_spk_tok and target_enpc and last_spk_tok not in quest_tok_to_enpc:
-                quest_tok_to_enpc[last_spk_tok] = target_enpc
+            quest_enpcs: list[str] = []
+            for col_i in (issuer_start_col, target_end_col, *script_arg_cols):
+                if 0 <= col_i < len(r):
+                    val = r[col_i]
+                    if val in enpc_i18n and val not in quest_enpcs:
+                        quest_enpcs.append(val)
 
             ordered_actor_enpcs: list[str] = []
             for inst_col, arg_col in script_actor_pairs:
@@ -869,16 +872,63 @@ def match_place_descriptive_quests(
                     val = r[arg_col]
                     if inst.startswith("ACTOR") and val in enpc_i18n and val not in ordered_actor_enpcs:
                         ordered_actor_enpcs.append(val)
-            for idx_tok, stok in enumerate(ordered_spk_toks):
-                if stok not in quest_tok_to_enpc and idx_tok < len(ordered_actor_enpcs):
-                    quest_tok_to_enpc[stok] = ordered_actor_enpcs[idx_tok]
 
-            quest_enpcs: list[str] = []
-            for col_i in (issuer_start_col, target_end_col, *script_arg_cols):
-                if 0 <= col_i < len(r):
-                    val = r[col_i]
-                    if val in enpc_i18n and val not in quest_enpcs:
-                        quest_enpcs.append(val)
+            # 第一轮：先锁定在当前任务演员表或标志性角色表中按名字精确命中的说话人，绝不允许位置启发式覆盖具名角色（如 METEION 被误覆盖为 赫尔墨斯）
+            quest_tok_to_enpc: dict[str, str] = {}
+            claimed_enpcs: set[str] = set()
+            named_toks: set[str] = set()
+            for stok in ordered_spk_toks:
+                clean_s = re.sub(r"\d+$", "", stok)
+                matched_eid = ""
+                for cand_s in (stok, clean_s):
+                    if not cand_s:
+                        continue
+                    for eid in quest_enpcs:
+                        en_n = normalize_ascii_token(enpc_i18n[eid].get("en", ""))
+                        if en_n and (
+                            en_n == cand_s
+                            or (len(cand_s) >= 4 and (en_n.startswith(cand_s) or cand_s in en_n))
+                        ):
+                            matched_eid = eid
+                            break
+                    if matched_eid:
+                        break
+                if matched_eid:
+                    quest_tok_to_enpc[stok] = matched_eid
+                    claimed_enpcs.add(matched_eid)
+                    named_toks.add(stok)
+                elif stok in ICONIC_SPEAKER_FALLBACK or clean_s in ICONIC_SPEAKER_FALLBACK:
+                    named_toks.add(stok)
+                elif (
+                    stok in global_token_to_enpc
+                    or clean_s in global_token_to_enpc
+                    or stok in suffix_token_to_enpc
+                    or clean_s in suffix_token_to_enpc
+                ):
+                    named_toks.add(stok)
+
+            # 第二轮：仅对未按名字命中的通用开发占位 Token（如 ELPISCREATOR / GRADUATESTUDENT / NPCA），从未被占用的任务演员中就近匹配
+            if offer_spk_tok and offer_spk_tok not in named_toks and issuer_enpc and issuer_enpc not in claimed_enpcs:
+                quest_tok_to_enpc[offer_spk_tok] = issuer_enpc
+                claimed_enpcs.add(issuer_enpc)
+            if (
+                last_spk_tok
+                and last_spk_tok not in named_toks
+                and last_spk_tok not in quest_tok_to_enpc
+                and target_enpc
+                and target_enpc not in claimed_enpcs
+            ):
+                quest_tok_to_enpc[last_spk_tok] = target_enpc
+                claimed_enpcs.add(target_enpc)
+
+            unclaimed_actors = [eid for eid in ordered_actor_enpcs if eid not in claimed_enpcs]
+            unclaimed_idx = 0
+            for stok in ordered_spk_toks:
+                if stok in named_toks or stok in quest_tok_to_enpc:
+                    continue
+                if unclaimed_idx < len(unclaimed_actors):
+                    quest_tok_to_enpc[stok] = unclaimed_actors[unclaimed_idx]
+                    unclaimed_idx += 1
 
             # 扫描整篇剧本，挑出：(a) 该任务最具风物/叙事代表性的 1~3 句台词；(b) 显式提及特定地名的跨区/聚落风物段落
             best_general_sc = -999
@@ -1190,17 +1240,17 @@ def match_place_descriptive_quests(
         ) -> dict[str, str]:
             if spk_tok == "JOURNAL":
                 return {loc: journal_speaker_i18n.get(loc, "Journal") for loc in locales}
-            if spk_tok in tok_to_enpc and tok_to_enpc[spk_tok] in enpc_i18n:
-                return clean_enpc_dict(enpc_i18n[tok_to_enpc[spk_tok]])
             clean_tok = re.sub(r"\d+$", "", spk_tok)
+            # 1. 优先按名字匹配本任务演员表、标志性角色表与全局具名 ENpc 表
             for cand_tok in (spk_tok, clean_tok):
                 if not cand_tok:
                     continue
-                if cand_tok in tok_to_enpc and tok_to_enpc[cand_tok] in enpc_i18n:
-                    return clean_enpc_dict(enpc_i18n[tok_to_enpc[cand_tok]])
                 for eid in quest_enpcs:
                     en_n = normalize_ascii_token(enpc_i18n[eid].get("en", ""))
-                    if en_n and (en_n == cand_tok or en_n.startswith(cand_tok) or cand_tok in en_n):
+                    if en_n and (
+                        en_n == cand_tok
+                        or (len(cand_tok) >= 4 and (en_n.startswith(cand_tok) or cand_tok in en_n))
+                    ):
                         return clean_enpc_dict(enpc_i18n[eid])
                 if cand_tok in ICONIC_SPEAKER_FALLBACK:
                     base = ICONIC_SPEAKER_FALLBACK[cand_tok]
@@ -1209,8 +1259,13 @@ def match_place_descriptive_quests(
                     return clean_enpc_dict(enpc_i18n[global_token_to_enpc[cand_tok]])
                 if cand_tok in suffix_token_to_enpc:
                     return clean_enpc_dict(enpc_i18n[suffix_token_to_enpc[cand_tok]])
-            if quest_enpcs and quest_enpcs[0] in enpc_i18n:
-                return clean_enpc_dict(enpc_i18n[quest_enpcs[0]])
+            # 2. 仅通用占位 Token 回退到未被具名角色占用的任务演员映射
+            for cand_tok in (spk_tok, clean_tok):
+                if cand_tok and cand_tok in tok_to_enpc and tok_to_enpc[cand_tok] in enpc_i18n:
+                    return clean_enpc_dict(enpc_i18n[tok_to_enpc[cand_tok]])
+            unclaimed = [eid for eid in quest_enpcs if eid in enpc_i18n]
+            if unclaimed:
+                return clean_enpc_dict(enpc_i18n[unclaimed[0]])
             return {loc: "" for loc in locales}
 
         inline_spk_re = re.compile(r"^\(-([^-]{1,48})-\)\s*")
