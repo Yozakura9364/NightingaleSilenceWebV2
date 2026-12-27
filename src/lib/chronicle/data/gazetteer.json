@@ -3963,12 +3963,12 @@
       "tier": "zone",
       "mapId": "region09",
       "pin": {
-        "xPct": 62.45,
-        "yPct": 54.32
+        "xPct": 58.5,
+        "yPct": 60.5
       },
       "focus": {
-        "xPct": 62.45,
-        "yPct": 54.32,
+        "xPct": 58.5,
+        "yPct": 60.5,
         "scale": 2.45
       },
       "markerKind": "pin",
@@ -3994,11 +3994,11 @@
       "mapId": "region09",
       "pin": {
         "xPct": 72.5,
-        "yPct": 57.98
+        "yPct": 57.8
       },
       "focus": {
         "xPct": 72.5,
-        "yPct": 57.98,
+        "yPct": 57.8,
         "scale": 3.0
       },
       "markerKind": "pin",
@@ -4904,12 +4904,12 @@
       "tier": "zone",
       "mapId": "region09",
       "pin": {
-        "xPct": 61.5,
-        "yPct": 45.5
+        "xPct": 62.93,
+        "yPct": 51.8
       },
       "focus": {
-        "xPct": 61.5,
-        "yPct": 45.5,
+        "xPct": 62.93,
+        "yPct": 51.8,
         "scale": 3.2
       },
       "markerKind": "pin",
@@ -5661,11 +5661,11 @@
       "mapId": "region09",
       "pin": {
         "xPct": 42.5,
-        "yPct": 62.0
+        "yPct": 65.5
       },
       "focus": {
         "xPct": 42.5,
-        "yPct": 62.0,
+        "yPct": 65.5,
         "scale": 3.0
       },
       "markerKind": "pin",
@@ -23858,7 +23858,7 @@
       "tier": "zone",
       "mapId": "e1h1_01",
       "pin": {
-        "xPct": 48.51,
+        "xPct": 49.03,
         "yPct": 53.66
       },
       "focus": {

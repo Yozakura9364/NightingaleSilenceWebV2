@@ -2046,7 +2046,7 @@ def main() -> None:
         # === 远东之国列岛（region09 8K） ===
         (
             "koshu", "hingashi", "zone", "region09",
-            61.5, 54.5, 2.45,
+            58.5, 60.5, 2.45,
             i18n_lit("红州", "Koshu", "紅州", "홍주", "Koshu", "Koshu"),
             ["tribe-1", "tribe-11"],
         ),
@@ -2257,7 +2257,7 @@ def main() -> None:
         ),
         (
             "daitenzan", "hingashi", "zone", "region09",
-            61.5, 45.5, 3.2,
+            62.5, 51.8, 3.2,
             i18n_lit("大天山", "Daitenzan", "大天山", "대천산", "Mont Daitenzan", "Daitenzan"),
             ["tribe-1", "tribe-11"],
             False, 1.0,
@@ -2440,7 +2440,7 @@ def main() -> None:
         ),
         (
             "rasen-kaikyo", "hingashi", "zone", "region09",
-            42.5, 62.0, 3.0,
+            42.5, 65.5, 3.0,
             place_names_i18n.get("2750") or i18n_lit("螺旋海峡", "Rasen Kaikyo", "螺旋海峡", "나선 해협"),
             [],
             True, 1.0,
