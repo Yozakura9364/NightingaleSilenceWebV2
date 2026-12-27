@@ -56,6 +56,12 @@ export function getPlaceMarkerIconUrl(
   if (kind === 'aethernet') {
     return getChronicleAssetUrl('ui/icon-aethernet.png')
   }
+  if (kind === 'raid') {
+    return getChronicleAssetUrl('ui/icon-raid.png')
+  }
+  if (kind === 'dungeon') {
+    return getChronicleAssetUrl('ui/icon-dungeon.png')
+  }
   return getChronicleAssetUrl('ui/icon-pin-link.png')
 }
 
@@ -156,8 +162,14 @@ export function isNodeInteractive(node: GazetteerPlaceNode): boolean {
   return hasCustomNoteForNode(target.id)
 }
 
+const LEGACY_NODE_ALIASES: Record<string, string> = {
+  'three-continents': 'hydaelyn',
+  'three-continents-south-sea': 'south-sea-isles'
+}
+
 export function resolveInteractiveNodeId(nodeId: string): string | null {
-  let current = nodeById.get(nodeId)
+  const aliased = LEGACY_NODE_ALIASES[nodeId] ?? nodeId
+  let current = nodeById.get(aliased)
   if (!current) return null
   if (current.jumpNodeId && nodeById.get(current.jumpNodeId)) {
     current = nodeById.get(current.jumpNodeId)!
@@ -189,6 +201,61 @@ export function getAncestorChain(nodeId: string): GazetteerPlaceNode[] {
 export function getRootOfNode(nodeId: string): GazetteerPlaceNode {
   const chain = getAncestorChain(nodeId)
   return chain[0] ?? getRootNodes()[0]!
+}
+
+/**
+ * 获取当前节点所属底图（mapId）的整图根节点，以及同底图祖先链（从整图根到当前节点）。
+ * 例如：
+ * - world04: [原初世界(1.0x), 图拉尔大陆(2.35x), 星尘海(3.4x)]
+ * - world01: [三大洲(1.0x), 奥萨德次大陆(2.25x), 达尔马斯卡(3.45x), 瓦尔奈(4.1x)]
+ * - e3t1:    [黄金港(1.0x), 黄金阁(2.2x)]
+ */
+export function getSameMapAncestorChain(nodeId: string): GazetteerPlaceNode[] {
+  const start = nodeById.get(nodeId)
+  if (!start) return []
+  const targetMapId = start.mapId
+  const chain: GazetteerPlaceNode[] = [start]
+  const visited = new Set<string>([start.id])
+  let cur = start.parentId ? nodeById.get(start.parentId) : undefined
+  while (cur && !visited.has(cur.id) && cur.mapId === targetMapId) {
+    visited.add(cur.id)
+    chain.push(cur)
+    cur = cur.parentId ? nodeById.get(cur.parentId) : undefined
+  }
+  return chain.reverse()
+}
+
+/**
+ * 当用户在同一张底图内手动缩小（滚轮 / [-] 按钮）时，计算应自动回退到的同图上级或整图根节点：
+ * - 仅在当前底图内回退，绝不跨底图误跳；
+ * - 按相邻层级的默认观察倍率中点判定，缩回 <= 1.55x 全览视野时自动归位至整张地图根节点。
+ */
+export function getSameMapZoomOutTarget(
+  activeNode: GazetteerPlaceNode,
+  nextScale: number
+): GazetteerPlaceNode | null {
+  const sameMapChain = getSameMapAncestorChain(activeNode.id)
+  if (sameMapChain.length <= 1) return null
+
+  const mapRoot = sameMapChain[0]!
+  if (nextScale <= 1.55) {
+    return mapRoot.id !== activeNode.id ? mapRoot : null
+  }
+
+  let chosen = mapRoot
+  for (let i = 0; i < sameMapChain.length - 1; i += 1) {
+    const anc = sameMapChain[i]!
+    const child = sameMapChain[i + 1]!
+    const ancScale = anc.focus?.scale ?? 1
+    const childScale = Math.max(ancScale + 0.6, child.focus?.scale ?? 2.2)
+    const midpoint = (ancScale + childScale) * 0.5
+    if (nextScale >= midpoint) {
+      chosen = child
+    } else {
+      break
+    }
+  }
+  return chosen.id !== activeNode.id ? chosen : null
 }
 
 /**
@@ -224,35 +291,75 @@ export interface MapPinRenderItem {
 }
 
 function appendMapDirectPins(
-  activeNode: GazetteerPlaceNode,
+  scopeNode: GazetteerPlaceNode,
   items: MapPinRenderItem[],
-  includedIds: Set<string>
+  includedIds: Set<string>,
+  primaryScopeId?: string,
+  activeSelectedId?: string
 ): void {
-  const mapTex = mapById.get(activeNode.mapId)
+  const mapTex = mapById.get(scopeNode.mapId)
   if (!mapTex?.directPins) return
+  const primaryAnchorId = primaryScopeId ?? scopeNode.id
   for (const dp of mapTex.directPins) {
     const target = nodeById.get(dp.targetNodeId)
     if (!target) continue
     const canonicalId = target.jumpNodeId || target.id
     if (includedIds.has(target.id) || includedIds.has(canonicalId)) continue
-    if (!isStrictDescendantOf(target.id, activeNode.id)) continue
+    if (!isStrictDescendantOf(target.id, scopeNode.id)) continue
     includedIds.add(target.id)
     includedIds.add(canonicalId)
+    const inPrimaryBranch =
+      target.id === primaryAnchorId ||
+      canonicalId === primaryAnchorId ||
+      isStrictDescendantOf(target.id, primaryAnchorId)
     items.push({
       key: dp.id,
       node: target,
       xPct: dp.xPct,
       yPct: dp.yPct,
       minScale: dp.minScale ?? 1,
-      isPrimary: true,
+      isPrimary: inPrimaryBranch,
       isDirectJump: true,
       isWaterway: dp.isWaterway ?? target.isWaterway,
       markerKindOverride: dp.markerKind,
       labelOverride: dp.names,
-      isSelected: target.id === activeNode.id,
+      isSelected: target.id === (activeSelectedId ?? scopeNode.id),
       isInteractive: isNodeInteractive(target)
     })
   }
+}
+
+function appendSameMapCrossBranchPins(
+  activeNode: GazetteerPlaceNode,
+  primaryScopeNode: GazetteerPlaceNode,
+  items: MapPinRenderItem[],
+  includedIds: Set<string>
+): void {
+  const sameMapChain = getSameMapAncestorChain(activeNode.id)
+  if (sameMapChain.length <= 1) return
+  const mapRoot = sameMapChain[0]!
+  // 沿同底图祖先链向上补齐其余大陆/大区的直接子节点（如选了星尘海或图拉尔大陆时，仍保留三大洲、南洋群岛、美拉西迪亚等可点击锚点）
+  for (let i = sameMapChain.length - 2; i >= 0; i -= 1) {
+    const anc = sameMapChain[i]!
+    for (const branch of getChildNodes(anc.id)) {
+      const canonicalId = branch.jumpNodeId || branch.id
+      if (includedIds.has(branch.id) || includedIds.has(canonicalId) || !branch.pin) continue
+      includedIds.add(branch.id)
+      includedIds.add(canonicalId)
+      items.push({
+        key: branch.id,
+        node: branch,
+        xPct: branch.pin.xPct,
+        yPct: branch.pin.yPct,
+        minScale: branch.pinMinScale ?? 1,
+        isPrimary: false,
+        isWaterway: branch.isWaterway,
+        isSelected: branch.id === activeNode.id,
+        isInteractive: isNodeInteractive(branch)
+      })
+    }
+  }
+  appendMapDirectPins(mapRoot, items, includedIds, primaryScopeNode.id, activeNode.id)
 }
 
 export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRenderItem[] {
@@ -277,32 +384,12 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
         isInteractive: isNodeInteractive(child)
       })
     }
-    appendMapDirectPins(activeNode, items, includedIds)
-    if (activeNode.parentId) {
-      const parent = nodeById.get(activeNode.parentId)
-      if (parent && parent.mapId === activeNode.mapId) {
-        for (const sibling of getChildNodes(parent.id)) {
-          if (sibling.id === activeNode.id || includedIds.has(sibling.id) || !sibling.pin) continue
-          includedIds.add(sibling.id)
-          if (sibling.jumpNodeId) includedIds.add(sibling.jumpNodeId)
-          items.push({
-            key: sibling.id,
-            node: sibling,
-            xPct: sibling.pin.xPct,
-            yPct: sibling.pin.yPct,
-            minScale: sibling.pinMinScale ?? 1,
-            isPrimary: false,
-            isWaterway: sibling.isWaterway,
-            isSelected: false,
-            isInteractive: isNodeInteractive(sibling)
-          })
-        }
-      }
-    }
+    appendMapDirectPins(activeNode, items, includedIds, activeNode.id, activeNode.id)
+    appendSameMapCrossBranchPins(activeNode, activeNode, items, includedIds)
     return items
   }
 
-  // 叶级节点（例如聚落或未实装设定地区）：若与父节点共底图则显示同区全部兄弟节点并高亮自身；跨底图推镜时按自身 focus 坐标落锚
+  // 叶级节点（例如聚落或未实装设定地区）：若与父节点共底图则显示同区全部兄弟节点并高亮自身，同时保留同张海图其余大陆/区域锚点
   if (activeNode.parentId) {
     const parent = nodeById.get(activeNode.parentId)
     if (parent && parent.mapId === activeNode.mapId) {
@@ -322,7 +409,8 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
           isInteractive: isNodeInteractive(sibling)
         })
       }
-      appendMapDirectPins(parent, items, includedIds)
+      appendMapDirectPins(parent, items, includedIds, parent.id, activeNode.id)
+      appendSameMapCrossBranchPins(activeNode, parent, items, includedIds)
       return items
     }
     if (parent && parent.mapId !== activeNode.mapId && activeNode.focus) {

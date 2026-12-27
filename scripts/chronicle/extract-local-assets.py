@@ -533,6 +533,8 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
         "ui/icon/025000/025999_hr1.tex": [("btn-codex-painting.png", None)],
         "ui/icon/060000/060339_hr1.tex": [("icon-exit-ferry.png", None)],
         "ui/icon/060000/060352_hr1.tex": [("icon-exit-airship.png", None)],
+        "ui/icon/060000/060414_hr1.tex": [("icon-dungeon.png", None)],
+        "ui/icon/060000/060428_hr1.tex": [("icon-raid.png", None)],
         "ui/icon/060000/060430_hr1.tex": [("icon-aethernet.png", None)],
         "ui/icon/060000/060441_hr1.tex": [("icon-exit-dot.png", None)],
         "ui/icon/060000/060442_hr1.tex": [("icon-pin-link.png", None)],
@@ -1641,7 +1643,41 @@ def main() -> None:
                     )
                     continue
 
-                # B. 区内大以太之光(60453) / 主城小水晶传送网(60430) / 主要分区地标(icon=0 -> 琥珀图钉 60442)
+                # B. 区内大以太之光(60453) / 主城小水晶(60430) / 迷宫与团本入口(60414/60428) / 聚落营地(60448) / 主要分区与古迹地标(0/60442)
+                RAID_LANDMARK_NAMES = {
+                    "卫月爪痕",
+                    "阿思珑遗迹",
+                    "帕洛克系留基地",
+                }
+                DUNGEON_LANDMARK_NAMES = {
+                    "希拉狄哈遗迹",
+                    "天之御柱",
+                    "格尔莫拉遗迹",
+                }
+                CURATED_60442_NAMES = {
+                    "尼姆浮游遗迹",
+                    "十二神大圣堂",
+                    "帝国东方堡",
+                    "常影区\n[长老树]",
+                    "沃连牢狱",
+                    "地母神忘迹",
+                    "巴斯卡隆监视所遗址",
+                    "空居",
+                    "妖精暂留地",
+                    "烽火岭灯塔",
+                    "酿酒师灯塔",
+                    "神殿骑士团总部",
+                    "圣雷马诺大圣堂",
+                    "终卫要塞",
+                    "天火要塞群",
+                    "安穆马利克新宫殿",
+                    "朵瓦特里沉没神殿",
+                    "戈恩要塞",
+                    "击木灯塔",
+                    "卡辽扎神殿",
+                    "永护塔",
+                }
+                loc_zh_raw = zh_by_place_id.get(pid, "").strip() if (pid and pid != "0") else ""
                 marker_kind = ""
                 prio = 9
                 if dtype == "3" or icon == 60453:
@@ -1656,17 +1692,37 @@ def main() -> None:
                     prio = 1
                     if not pid or pid == "0":
                         pid = dkey
-                elif icon == 0:
-                    marker_kind = "pin"
+                elif icon == 60428 or (icon == 60442 and loc_zh_raw in RAID_LANDMARK_NAMES):
+                    marker_kind = "raid"
                     prio = 2
+                elif icon == 60414 or (icon == 60442 and loc_zh_raw in DUNGEON_LANDMARK_NAMES):
+                    marker_kind = "dungeon"
+                    prio = 2
+                elif icon == 60448:
+                    marker_kind = "pin"
+                    prio = 3
+                elif icon == 0:
+                    if loc_zh_raw.isdigit():
+                        continue
+                    marker_kind = "pin"
+                    prio = 4
+                elif icon == 60442 and (
+                    loc_zh_raw in CURATED_60442_NAMES
+                    or loc_zh_raw.endswith("遗迹")
+                    or loc_zh_raw.endswith("古迹")
+                ):
+                    marker_kind = "pin"
+                    prio = 5
                 else:
                     continue
 
-                if not pid or pid == "0" or pid in seen_pids:
+                if not pid or pid == "0":
                     continue
-                if not (3.5 <= x_pct <= 96.5 and 3.5 <= y_pct <= 96.5):
+                margin_pct = 1.5 if prio <= 2 else 3.2
+                if not (margin_pct <= x_pct <= (100.0 - margin_pct) and margin_pct <= y_pct <= (100.0 - margin_pct)):
                     continue
-                seen_pids.add(pid)
+                x_pct = max(2.8, min(97.2, x_pct))
+                y_pct = max(2.8, min(97.2, y_pct))
                 needed_place_ids.add(pid)
                 loc_zh_name = zh_by_place_id.get(pid, "")
                 loc_peoples = LOCALITY_PEOPLE_OVERRIDES.get((node_id, loc_zh_name), zone_peoples[:2])
@@ -1689,15 +1745,20 @@ def main() -> None:
                 )
 
         raw_locs.sort(key=lambda item: (item[0], item[1]))
-        # 按优先级去重同名标签（例如主城既有「萨雷安魔法大学」小水晶又有同名大区文字时，仅保留小水晶）
+        # 按优先级去重同 placeId 或同名标签（例如黄金阁同时有 icon=60414 迷宫门与 icon=0 文字时，保留高优的迷宫门图标且维持同一节点 ID）
         deduped_locs: list[dict] = []
         seen_zh_labels: set[str] = set()
+        seen_final_pids: set[str] = set()
         for prio, _oidx, loc_item in raw_locs:
-            zh_lbl = zh_by_place_id.get(loc_item["placeId"], "")
+            f_pid = loc_item["placeId"]
+            if f_pid in seen_final_pids:
+                continue
+            zh_lbl = zh_by_place_id.get(f_pid, "")
             if zh_lbl and zh_lbl in seen_zh_labels:
                 continue
-            if prio > 1 and len(deduped_locs) >= 16:
+            if prio >= 4 and len(deduped_locs) >= 26:
                 continue
+            seen_final_pids.add(f_pid)
             if zh_lbl:
                 seen_zh_labels.add(zh_lbl)
             deduped_locs.append(loc_item)
@@ -2619,6 +2680,134 @@ def main() -> None:
         if nd["id"] in existing_has_lore_ids:
             nd["hasLore"] = True
 
+    # 6.9. 移除冗余的旧版三大洲底图 world01 与交互锚点，将东半球全部大陆/区域/未开放陆地/水系坐标统一归并至 8K 全世界总图 world04
+    maps_out = [m for m in maps_out if m["id"] != "world01"]
+    W4_CALIBRATED_BY_ID: dict[str, tuple[float, float]] = {
+        "northern-empty": (38.5, 23.6),
+        "aldenard": (39.8, 33.4),
+        "ilsabard": (55.8, 31.8),
+        "othard": (72.6, 35.8),
+        "hingashi": (79.2, 28.2),
+        "sea-of-stars": (63.5, 14.8),
+        "sharlayan": (30.7, 29.4),
+        "abalathia": (40.5, 38.9),
+        "dravania": (36.0, 40.8),
+        "coerthas": (38.0, 42.6),
+        "gyr-abania": (46.0, 41.5),
+        "black-shroud": (42.8, 45.4),
+        "mor-dhona": (39.8, 49.4),
+        "la-noscea": (35.4, 50.4),
+        "thanalan": (39.8, 52.8),
+        "zone-m5f2": (51.8, 26.2),
+        "zone-m5t1": (61.2, 48.2),
+        "zone-m5f1": (60.4, 46.2),
+        "bozja": (64.2, 40.1),
+        "zadnor": (65.4, 36.3),
+        "delubrum-reginae": (62.7, 38.2),
+        "dalmasca": (69.2, 45.8),
+        "rabanastre": (69.0, 45.3),
+        "golmore": (67.7, 48.2),
+        "ridorana": (71.4, 53.3),
+        "valnain": (74.8, 50.8),
+        "nalbina": (70.3, 49.4),
+        "doman-enclave": (77.2, 39.2),
+        "yanxia": (77.6, 37.2),
+        "azim-steppe": (75.5, 31.8),
+        "ruby-sea": (79.5, 41.2),
+        "nagxia": (76.0, 46.2),
+        "the-burn": (70.8, 39.5),
+        "nhaama-desert": (70.8, 33.6),
+        "skatay-range": (70.8, 43.2),
+        "tail-mountains": (73.2, 29.2),
+        "blindfrost": (73.8, 23.2),
+        "corvos": (62.4, 40.8),
+        "near-east": (58.2, 43.2),
+        "werlyt": (48.4, 40.4),
+        "landis": (58.7, 35.3),
+        "aerslaent": (39.8, 17.6),
+        "isle-of-val": (39.5, 29.2),
+        "isle-of-haam": (31.6, 23.6),
+        "isle-of-yorn": (31.2, 33.4),
+        "xelphatol": (43.2, 40.4),
+        "paglthan": (42.6, 52.8),
+        "cieldalaes": (36.2, 56.2),
+        "mazlaya": (45.4, 51.6),
+        "the-farreach": (37.0, 37.4),
+        "abalathias-spine": (41.2, 38.0),
+        "oghomoro": (34.3, 47.2),
+        "vylbrand": (34.0, 48.8),
+        "yafaem-saltmoor": (37.5, 46.4),
+        "carteneau-flats": (38.6, 51.4),
+        "pearl-shoals": (45.2, 49.6),
+        "calmwind-cape": (40.3, 58.6),
+        "dreaming-peak": (53.5, 47.4),
+        "isle-of-uznair": (62.2, 52.0),
+        "broken-promise-isle": (66.8, 26.8),
+        "dalvalan-grath": (69.8, 27.6),
+        "onsal-hakair": (72.2, 32.2),
+        "the-tapestry": (76.2, 30.8),
+        "rekkiel-peninsula": (79.6, 32.2),
+        "the-maw": (75.2, 40.8),
+        "glaricks-bend": (71.2, 52.0),
+        "indigo-deep": (26.8, 42.6),
+        "bloodbrine-sea": (32.6, 36.0),
+        "merlthor-strait": (36.8, 49.4),
+        "rhotano-sea": (35.4, 54.4),
+        "dauz-bay": (41.8, 55.2),
+        "rothlyt-sound": (44.8, 48.0),
+        "sea-of-ash": (44.0, 57.4),
+        "sea-of-jade": (48.6, 47.4),
+        "drowning-sea": (49.4, 58.8),
+        "silvertear-lake": (39.8, 47.6),
+        "coerthas-river": (41.0, 41.8),
+        "velodyna-river": (44.6, 45.6),
+        "yugram-river": (43.0, 50.6),
+        "soot-creek": (38.3, 53.6),
+        "hathoeva-river": (42.2, 48.2),
+        "the-bounty": (57.6, 40.8),
+        "corvos-narrow": (63.0, 44.5),
+        "sirensong-sea": (58.6, 58.5),
+        "known-sea": (66.8, 33.4),
+        "yanxia-bay": (77.6, 33.8),
+        "one-river": (75.5, 37.5),
+        "glass-ocean": (87.2, 51.2),
+    }
+    W4_CONTINENT_FOCUSES: dict[str, tuple[float, float, float]] = {
+        "aldenard": (40.0, 46.5, 2.55),
+        "ilsabard": (56.5, 37.5, 2.25),
+        "othard": (74.0, 39.5, 2.35),
+        "northern-empty": (36.5, 27.5, 2.45),
+        "dalmasca": (70.5, 48.0, 3.45),
+    }
+    pre_w1_map_ids = {nd["id"] for nd in nodes_out if nd["mapId"] == "world01"}
+    nodes_out = [nd for nd in nodes_out if nd["id"] not in ("three-continents", "three-continents-south-sea")]
+    for nd in nodes_out:
+        nid_cur = nd["id"]
+        old_parent = nd["parentId"]
+        was_on_w1_parent = old_parent in pre_w1_map_ids
+        if old_parent == "three-continents":
+            nd["parentId"] = "hydaelyn"
+            if nid_cur in ("northern-empty", "sea-of-stars"):
+                nd["pinMinScale"] = 1.35
+        if was_on_w1_parent and nd.get("pin"):
+            if nid_cur in W4_CALIBRATED_BY_ID:
+                wx, wy = W4_CALIBRATED_BY_ID[nid_cur]
+            else:
+                wx = round(0.6688 * nd["pin"]["xPct"] + 25.12, 2)
+                wy = round(0.4882 * nd["pin"]["yPct"] + 12.85, 2)
+            nd["pin"] = {"xPct": wx, "yPct": wy}
+        if nd["mapId"] == "world01":
+            nd["mapId"] = "world04"
+            if nid_cur in W4_CONTINENT_FOCUSES:
+                fx, fy, fsc = W4_CONTINENT_FOCUSES[nid_cur]
+                nd["focus"] = {"xPct": fx, "yPct": fy, "scale": fsc}
+            elif nd.get("pin"):
+                nd["focus"] = {
+                    "xPct": nd["pin"]["xPct"],
+                    "yPct": nd["pin"]["yPct"],
+                    "scale": nd["focus"]["scale"],
+                }
+
     # 对世界/大陆/地域层级的兄弟地名签做二维防重叠松弛（按父节点放大倍率与底图长宽比换算屏幕包围盒，并同步同底图推镜节点的 focus 锚点）
     zh_label_by_id = {nd["id"]: nd["names"].get("zh-CN", "") for nd in nodes_out}
     node_meta_by_id = {nd["id"]: nd for nd in nodes_out}
@@ -2775,6 +2964,10 @@ def main() -> None:
             build_dp("world04", "nagxia", 76.0, 46.2, 1.45),
             build_dp("world04", "glaricks-bend", 71.2, 52.0, 1.55),
             build_dp("world04", "valnain", 74.8, 50.8, 1.45),
+            build_dp("world04", "nalbina", 70.3, 49.4, 1.55),
+            build_dp("world04", "werlyt", 48.4, 40.4, 1.45),
+            build_dp("world04", "landis", 58.7, 35.3, 1.55),
+            build_dp("world04", "abalathia", 40.5, 38.9, 1.55),
             build_dp("world04", "ruby-sea", 79.5, 41.2, 1.45),
             build_dp("world04", "shishu", 81.8, 42.0, 1.45),
             build_dp("world04", "rasen-kaikyo", 83.2, 42.6, 1.55),
@@ -2798,96 +2991,6 @@ def main() -> None:
             build_dp("world04", "soot-creek", 38.3, 53.6, 1.85),
             build_dp("world04", "dauz-bay", 41.8, 55.2, 1.85),
             build_dp("world04", "calmwind-cape", 40.3, 58.6, 1.85),
-        ],
-        "world01": [
-            # === 三大洲总图 1.0x 常驻：按 world01 实际纹理像素网格校准的主城重镇与主要大洋 ===
-            build_dp("world01", "zone-k5t1", 8.3, 33.6, 1.0, "aetheryte"),
-            build_dp("world01", "zone-d2f2", 16.5, 57.6, 1.45, None, ruin_sharlayan_names),
-            build_dp("world01", "zone-r2t1", 20.5, 54.8, 1.0, "aetheryte", city_ishgard_names),
-            build_dp("world01", "limsa-lower", 13.8, 78.8, 1.0, "aetheryte", city_limsa_names),
-            build_dp("world01", "zone-w1t1-01", 22.0, 85.2, 1.0, "aetheryte", city_uldah_names),
-            build_dp("world01", "zone-f1t1", 25.4, 61.8, 1.0, "aetheryte", city_gridania_names),
-            build_dp("world01", "zone-g3t1", 31.2, 65.4, 1.0, "aetheryte", city_alamhigo_names),
-            build_dp("world01", "zone-m5f2", 39.5, 31.2, 1.0, "aetheryte"),
-            build_dp("world01", "zone-m5t1", 54.4, 69.5, 1.0, "aetheryte"),
-            build_dp("world01", "dalmasca", 64.6, 65.0, 1.0),
-            build_dp("world01", "valnain", 73.6, 77.8, 1.25),
-            build_dp("world01", "doman-enclave", 77.2, 54.8, 1.0, "aetheryte"),
-            build_dp("world01", "kugane", 82.8, 61.5, 1.0, "aetheryte"),
-            build_dp("world01", "koshu", 89.0, 49.2, 1.25),
-            build_dp("world01", "daitenzan", 89.5, 53.5, 1.35),
-            build_dp("world01", "bukyo", 89.5, 57.5, 1.25),
-            build_dp("world01", "shishu", 83.8, 57.2, 1.35),
-            build_dp("world01", "rasen-kaikyo", 86.2, 58.2, 1.45),
-            build_dp("world01", "indigo-deep", 7.6, 62.0, 1.0),
-            build_dp("world01", "bloodbrine-sea", 13.2, 44.8, 1.25),
-            build_dp("world01", "rhotano-sea", 15.2, 83.4, 1.25),
-            build_dp("world01", "sea-of-ash", 28.2, 90.8, 1.25),
-            build_dp("world01", "sea-of-jade", 35.8, 72.0, 1.0),
-            build_dp("world01", "drowning-sea", 37.2, 93.2, 1.25),
-            build_dp("world01", "the-bounty", 48.2, 61.5, 1.0),
-            build_dp("world01", "sirensong-sea", 48.5, 92.0, 1.0),
-            build_dp("world01", "blindfrost", 72.5, 24.5, 1.0),
-            build_dp("world01", "glass-ocean", 91.5, 76.0, 1.0),
-            # === 三大洲总图放大至 >= 1.45x 即可跨洲直见各洲下属区域、海峡、河流与未开放陆地 ===
-            build_dp("world01", "aerslaent", 22.3, 17.6, 1.35),
-            build_dp("world01", "isle-of-haam", 9.8, 25.5, 1.45),
-            build_dp("world01", "isle-of-yorn", 8.6, 44.2, 1.45),
-            build_dp("world01", "isle-of-val", 21.2, 34.8, 1.35),
-            build_dp("world01", "abalathia", 22.95, 53.44, 1.35),
-            build_dp("world01", "dravania", 14.11, 55.62, 1.35),
-            build_dp("world01", "coerthas", 20.51, 62.27, 1.45),
-            build_dp("world01", "black-shroud", 25.78, 67.09, 1.45),
-            build_dp("world01", "gyr-abania", 29.69, 60.89, 1.45),
-            build_dp("world01", "mor-dhona", 21.63, 73.05, 1.45),
-            build_dp("world01", "la-noscea", 14.89, 75.34, 1.45),
-            build_dp("world01", "thanalan", 22.24, 82.0, 1.45),
-            build_dp("world01", "xelphatol", 27.6, 57.2, 1.55),
-            build_dp("world01", "paglthan", 26.2, 80.6, 1.55),
-            build_dp("world01", "cieldalaes", 15.6, 86.2, 1.55),
-            build_dp("world01", "mazlaya", 30.2, 80.5, 1.55),
-            build_dp("world01", "the-farreach", 18.6, 48.0, 1.65),
-            build_dp("world01", "abalathias-spine", 18.8, 51.6, 1.65),
-            build_dp("world01", "oghomoro", 14.2, 69.2, 1.55),
-            build_dp("world01", "vylbrand", 13.4, 72.6, 1.55),
-            build_dp("world01", "yafaem-saltmoor", 19.0, 66.8, 1.55),
-            build_dp("world01", "carteneau-flats", 20.2, 76.2, 1.55),
-            build_dp("world01", "pearl-shoals", 29.8, 75.5, 1.75),
-            build_dp("world01", "calmwind-cape", 23.0, 93.2, 1.75),
-            build_dp("world01", "merlthor-strait", 17.6, 71.5, 1.45),
-            build_dp("world01", "rothlyt-sound", 29.2, 72.2, 1.45),
-            build_dp("world01", "dauz-bay", 25.4, 86.2, 1.75),
-            build_dp("world01", "silvertear-lake", 22.1, 69.8, 1.65),
-            build_dp("world01", "coerthas-river", 23.0, 64.2, 1.75),
-            build_dp("world01", "velodyna-river", 28.4, 67.5, 1.75),
-            build_dp("world01", "yugram-river", 26.2, 76.2, 1.75),
-            build_dp("world01", "soot-creek", 20.6, 79.8, 1.75),
-            build_dp("world01", "hathoeva-river", 25.0, 69.5, 1.75),
-            build_dp("world01", "werlyt", 34.8, 56.5, 1.45),
-            build_dp("world01", "near-east", 53.5, 63.2, 1.35),
-            build_dp("world01", "corvos", 55.5, 57.5, 1.45),
-            build_dp("world01", "corvos-narrow", 56.2, 65.2, 1.55),
-            build_dp("world01", "dreaming-peak", 43.0, 72.2, 1.55),
-            build_dp("world01", "zone-m5f1", 53.8, 74.8, 1.35),
-            build_dp("world01", "isle-of-uznair", 55.2, 83.2, 1.55),
-            build_dp("world01", "broken-promise-isle", 62.2, 31.2, 1.45),
-            build_dp("world01", "dalvalan-grath", 66.8, 33.2, 1.45),
-            build_dp("world01", "tail-mountains", 71.2, 36.5, 1.45),
-            build_dp("world01", "the-tapestry", 77.0, 38.5, 1.55),
-            build_dp("world01", "known-sea", 62.8, 45.2, 1.45),
-            build_dp("world01", "onsal-hakair", 71.5, 42.2, 1.55),
-            build_dp("world01", "azim-steppe", 75.7, 42.5, 1.35),
-            build_dp("world01", "nhaama-desert", 69.2, 44.5, 1.45),
-            build_dp("world01", "yanxia-bay", 78.6, 46.2, 1.55),
-            build_dp("world01", "rekkiel-peninsula", 82.0, 44.8, 1.55),
-            build_dp("world01", "one-river", 74.5, 49.5, 1.45),
-            build_dp("world01", "yanxia", 77.8, 50.6, 1.35),
-            build_dp("world01", "the-burn", 67.2, 53.5, 1.45),
-            build_dp("world01", "the-maw", 74.2, 55.8, 1.65),
-            build_dp("world01", "skatay-range", 67.5, 61.5, 1.45),
-            build_dp("world01", "nagxia", 75.6, 68.5, 1.45),
-            build_dp("world01", "glaricks-bend", 70.5, 81.2, 1.55),
-            build_dp("world01", "ruby-sea", 80.6, 56.5, 1.35),
         ],
         "world02": [
             # === 第一世界总海图：按 world02 实际纹理像素网格校准的诺弗兰特八大主城、区域与隔海峡直达 ===

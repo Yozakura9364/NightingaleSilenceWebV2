@@ -51,7 +51,7 @@ export interface GazetteerCameraFocus {
   scale: number
 }
 
-export type GazetteerLocalityMarkerKind = 'aetheryte' | 'aethernet' | 'pin'
+export type GazetteerLocalityMarkerKind = 'aetheryte' | 'aethernet' | 'dungeon' | 'raid' | 'pin'
 
 export type GazetteerExitIconKind =
   | 'door'

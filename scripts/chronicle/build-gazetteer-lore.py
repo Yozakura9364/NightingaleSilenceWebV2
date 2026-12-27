@@ -217,12 +217,13 @@ def main() -> None:
         "美拉西迪亚": ["meracydia"],
         "梅拉西迪亚": ["meracydia"],
         "南方大陆美拉西迪亚": ["meracydia"],
-        "南洋群岛": ["south-sea-isles", "three-continents-south-sea"],
+        "南洋群岛": ["south-sea-isles"],
         "图拉尔": ["tural"],
         "图拉尔大陆": ["tural"],
         "第一世界": ["first-world"],
         "诺弗兰特": ["norvrandt"],
-        "原初世界": ["three-continents", "hydaelyn"],
+        "三大洲": ["hydaelyn"],
+        "原初世界": ["hydaelyn"],
         "月球": ["zone-u5f1"],
         "叹息海": ["zone-u5f1"],
         "天外天垓": ["zone-u5f2"],
@@ -1210,6 +1211,140 @@ def main() -> None:
     if "south-sea-isles" in node_overviews:
         for para in node_overviews["south-sea-isles"]:
             add_node_overview("three-continents-south-sea", para, max_paras=2)
+
+    # 6.3. 「三大洲」仅保留为可展开阅读的风物档案词条（不设地图可交互锚点），挂载于原初世界与东半球三大洲节点
+    three_cont_body_zh = restructure_non_client_prose(
+        "codex-three-continents",
+        "原初世界东半球彼此毗邻的三大陆总称：西侧为城邦林立、以太丰沛的阿尔迪纳德次大陆（与外围岛屿合称艾欧泽亚），北侧及中央为山脉横亘、魔导工业兴起的伊尔萨巴德大陆，东侧为草原、大河与密林交织的奥萨德次大陆。三块大陆隔翠浪海、丰饶海与盲霜海相望，自古在迁徙、通商与战火中交融共生。",
+    )
+    three_cont_item = {
+        "id": "codex-three-continents",
+        "kind": "codex",
+        "names": {
+            "zh-CN": "三大洲",
+            "en": "The Three Great Continents",
+            "ja": "三大州",
+            "de": "Die Drei Großen Kontinente",
+            "fr": "Les Trois Grands Continents",
+        },
+        "body": {"zh-CN": three_cont_body_zh},
+    }
+    items_by_id["codex-three-continents"] = three_cont_item
+    for tc_target in ("hydaelyn", "aldenard", "ilsabard", "othard"):
+        if tc_target in node_by_id:
+            cur_ids = node_item_ids.setdefault(tc_target, [])
+            if "codex-three-continents" in cur_ids:
+                cur_ids.remove("codex-three-continents")
+            cur_ids.insert(0, "codex-three-continents")
+
+    # 6.4. 全量 2.0–7.0 迷宫、8人/24人大型团队副本、深层与多变迷宫入口绑定五语客户端 ContentFinderConditionTransient 官方副本档案
+    cfc_hdr_all = headers_cache["ContentFinderCondition"]
+    cfc_ct_col = cfc_hdr_all.index("ContentType") if "ContentType" in cfc_hdr_all else 5
+    cfc_pvp_col = cfc_hdr_all.index("PvP") if "PvP" in cfc_hdr_all else 6
+    cfc_name_col = cfc_hdr_all.index("Name") if "Name" in cfc_hdr_all else 2
+    SKIP_CFC_DIFF_TAGS = (
+        "零式", "绝境战", "幻巧战", "歼殛战", "诗魂战",
+        "上位狩猎战", "悲惶歼灭战", "假想作战", "活动挑战",
+    )
+    narrative_cfcs: list[tuple[str, str]] = []
+    for cid_k in sorted(
+        sheets_cache["ContentFinderCondition"]["zh-CN"].keys(),
+        key=lambda x: int(x) if x.isdigit() else 999999,
+    ):
+        if not cid_k.isdigit():
+            continue
+        crow_zh = sheets_cache["ContentFinderCondition"]["zh-CN"][cid_k]
+        trow_zh = sheets_cache["ContentFinderConditionTransient"]["zh-CN"].get(cid_k)
+        if not trow_zh or len(trow_zh) <= 1 or len(crow_zh) <= max(cfc_ct_col, cfc_name_col):
+            continue
+        if crow_zh[cfc_ct_col] not in ("2", "4", "5", "21", "26", "29", "30"):
+            continue
+        if len(crow_zh) > cfc_pvp_col and crow_zh[cfc_pvp_col] == "True":
+            continue
+        nm_zh = clean_ff14_text(crow_zh[cfc_name_col])
+        tr_zh = clean_ff14_text(trow_zh[1])
+        if not nm_zh or len(tr_zh) < 25:
+            continue
+        if any(tag in nm_zh for tag in SKIP_CFC_DIFF_TAGS):
+            continue
+        narrative_cfcs.append((cid_k, nm_zh))
+
+    EXPLICIT_NODE_CFC_KEYWORDS: dict[str, list[str]] = {
+        "yafaem-saltmoor": ["禁忌城邦玛哈"],
+        "the-empty": ["伊甸希望乐园 觉醒之章1", "伊甸希望乐园 共鸣之章1", "伊甸希望乐园 再生之章1", "伊甸希望乐园 再生之章4"],
+        "south-sea-isles": ["多变迷宫阿罗阿罗岛", "异闻阿罗阿罗岛"],
+        "loc-outer-la-noscea-236": ["神灵圣域放浪神古神殿", "武装圣域放浪神古神殿"],
+        "loc-zone-d2f1-2007": ["天山绝顶索姆阿尔灵峰"],
+        "loc-lakeland-3050": ["杀戮乡园霍尔敏斯特", "遇袭集落水滩村"],
+        "loc-zone-a2f1-2181": ["魔航船虚无方舟", "禁忌城邦玛哈", "影之国"],
+        "loc-zone-a2f1-1803": ["魔航船虚无方舟", "禁忌城邦玛哈", "影之国"],
+        "loc-zone-w1f5-329": ["巴哈姆特大迷宫 邂逅之章1", "巴哈姆特大迷宫 邂逅之章5", "巴哈姆特大迷宫 入侵之章4", "巴哈姆特大迷宫 真源之章4"],
+        "loc-zone-d2f2-2070": ["亚历山大机神城 启动之章1", "亚历山大机神城 律动之章4", "亚历山大机神城 天动之章4"],
+        "loc-kholusia-3492": ["复制工厂废墟", "人偶军事基地", "希望之炮台：“塔”"],
+        "loc-zone-y6f3-5138": ["朱诺：第一巡行", "桑多利亚：第二巡行", "温达斯：第三巡行"],
+        "loc-zone-f1f4-144": ["死者宫殿"],
+        "loc-zone-f1f3-114": ["死者宫殿"],
+        "loc-ruby-sea-2775": ["天之御柱"],
+        "loc-zone-l1f1-01-416": ["正统优雷卡", "水晶塔 古代人迷宫"],
+        "loc-zone-f1f2-112": ["辉煌神域阿格莱亚", "喜悦神域欧芙洛绪涅", "荣华神域塔利亚"],
+        "loc-zone-w1f2-291": ["多变迷宫希拉狄哈水道", "异闻希拉狄哈水道"],
+        "loc-zone-n5f1-3759": ["创造环境极北造物院", "万魔殿 边境之狱1", "万魔殿 炼净之狱1", "万魔殿 荒天之狱1"],
+        "zone-g3f1": ["欧米茄时空狭缝 德尔塔幻境1", "欧米茄时空狭缝 西格玛幻境1", "欧米茄时空狭缝 阿尔法幻境4"],
+        "zone-x6t1": ["阿卡狄亚登天斗技场 轻量级1", "阿卡狄亚登天斗技场 中量级1", "阿卡狄亚登天斗技场 重量级1"],
+    }
+
+    def attach_cfc_ids_to_node(target_nid: str, matched_cids: list[str], fill_overview: bool) -> None:
+        seen_zh_bodies: set[str] = set()
+        first_five_lang_body: dict[str, str] | None = None
+        for cid_m in matched_cids:
+            c_names, c_bodies = get_cfc_entry(cid_m)
+            if not c_names or not c_bodies:
+                continue
+            zh_b = c_bodies.get("zh-CN", "")
+            if zh_b in seen_zh_bodies:
+                continue
+            seen_zh_bodies.add(zh_b)
+            if first_five_lang_body is None:
+                first_five_lang_body = c_bodies
+            add_node_item(
+                target_nid,
+                {
+                    "id": f"cfc-{cid_m}",
+                    "kind": "codex",
+                    "names": compact_i18n(c_names),
+                    "body": compact_i18n(c_bodies),
+                },
+                limit=36,
+            )
+        if fill_overview and first_five_lang_body and target_nid not in node_overviews:
+            add_node_overview(target_nid, first_five_lang_body, max_paras=1)
+
+    for exp_nid, kw_list in EXPLICIT_NODE_CFC_KEYWORDS.items():
+        if exp_nid not in node_by_id:
+            continue
+        cids_hit = [
+            cid_k for cid_k, nm_zh in narrative_cfcs
+            if any(kw in nm_zh for kw in kw_list)
+        ]
+        if cids_hit:
+            attach_cfc_ids_to_node(exp_nid, cids_hit, fill_overview=True)
+
+    for nd_entry in nodes:
+        if nd_entry.get("markerKind") not in ("dungeon", "raid"):
+            continue
+        nid_d = nd_entry["id"]
+        raw_zh_nm = nd_entry["names"].get("zh-CN", "").replace("\n", " ")
+        core_nm = re.sub(r"（.*?）", "", raw_zh_nm).split("[")[0].strip()
+        if not core_nm:
+            continue
+        exact_hits = [cid_k for cid_k, nm_zh in narrative_cfcs if core_nm in nm_zh]
+        if not exact_hits and len(core_nm) >= 3:
+            exact_hits = [
+                cid_k for cid_k, nm_zh in narrative_cfcs
+                if core_nm[:3] in nm_zh and core_nm[-2:] in nm_zh
+            ]
+        if exact_hits:
+            attach_cfc_ids_to_node(nid_d, exact_hits, fill_overview=True)
 
     for n in nodes:
         nid = n["id"]

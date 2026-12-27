@@ -62,6 +62,8 @@
               'ff14-marker--waterway': item.isWaterway,
               'ff14-marker--aetheryte': isAetheryteMarker(item),
               'ff14-marker--aethernet': effectiveMarkerKind(item) === 'aethernet',
+              'ff14-marker--dungeon': effectiveMarkerKind(item) === 'dungeon',
+              'ff14-marker--raid': effectiveMarkerKind(item) === 'raid',
               'ff14-marker--muted': !item.isPrimary,
               'ff14-marker--selected': item.isSelected
             }"
@@ -90,12 +92,19 @@
               'ff14-marker--waterway': item.isWaterway,
               'ff14-marker--aetheryte': isAetheryteMarker(item),
               'ff14-marker--aethernet': effectiveMarkerKind(item) === 'aethernet',
+              'ff14-marker--dungeon': effectiveMarkerKind(item) === 'dungeon',
+              'ff14-marker--raid': effectiveMarkerKind(item) === 'raid',
               'ff14-marker--muted': !item.isPrimary
             }"
             :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
           >
             <img
-              v-if="isAetheryteMarker(item) || effectiveMarkerKind(item) === 'aethernet'"
+              v-if="
+                isAetheryteMarker(item) ||
+                effectiveMarkerKind(item) === 'aethernet' ||
+                effectiveMarkerKind(item) === 'dungeon' ||
+                effectiveMarkerKind(item) === 'raid'
+              "
               class="ff14-marker__icon"
               :src="getPlaceMarkerIconUrl(item.node, item.markerKindOverride)"
               alt=""
@@ -195,6 +204,7 @@ import {
   getChronicleAssetUrl,
   getExitLinkIconUrl,
   getPlaceMarkerIconUrl,
+  getSameMapZoomOutTarget,
   pickLocalized,
   type MapPinRenderItem
 } from '@/lib/chronicle/catalog'
@@ -249,6 +259,15 @@ let pointerStartX = 0
 let pointerStartY = 0
 let resizeObserver: ResizeObserver | null = null
 let animRafId: number | null = null
+let suppressNextNodeCameraId: string | null = null
+
+function syncZoomOutLevel(nextScale: number) {
+  const outTarget = getSameMapZoomOutTarget(props.activeNode, nextScale)
+  if (outTarget && outTarget.id !== props.activeNode.id) {
+    suppressNextNodeCameraId = outTarget.id
+    emit('selectNode', outTarget.id)
+  }
+}
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -510,6 +529,9 @@ function stepZoom(factor: number) {
   )
   animateToTransform(next, 240)
   syncViewportTiles()
+  if (factor < 1) {
+    syncZoomOutLevel(next.scale)
+  }
 }
 
 function onPointerDown(event: PointerEvent) {
@@ -564,12 +586,20 @@ function onWheel(event: WheelEvent) {
     stageSize.value.height
   )
   setTransformImmediate(next)
+  if (factor < 1) {
+    syncZoomOutLevel(next.scale)
+  }
 }
 
 watch(
   () => [props.activeNode.id, props.mapTexture.id] as const,
-  async ([_newNodeId, newMapId], prev) => {
+  async ([newNodeId, newMapId], prev) => {
     const mapChanged = !prev || prev[1] !== newMapId
+    if (!mapChanged && suppressNextNodeCameraId === newNodeId) {
+      suppressNextNodeCameraId = null
+      return
+    }
+    suppressNextNodeCameraId = null
     if (mapChanged) {
       imageError.value = false
       activatedTileCoords.value = new Set()
@@ -801,6 +831,28 @@ onBeforeUnmount(() => {
   width: 19px;
   height: 19px;
   flex-basis: 19px;
+}
+
+.ff14-marker--dungeon {
+  color: #e8f7ff;
+  z-index: 6;
+}
+
+.ff14-marker--dungeon .ff14-marker__icon {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+
+.ff14-marker--raid {
+  color: #fff0c4;
+  z-index: 7;
+}
+
+.ff14-marker--raid .ff14-marker__icon {
+  width: 21px;
+  height: 21px;
+  flex-basis: 21px;
 }
 
 /* 相邻地图跨图出入口（红箭头 / 楼梯 / 渡轮码头 / 飞空艇坪） */
