@@ -1,0 +1,4 @@
+# 本机路径与运行产物只留在本地
+/config.local.json
+/runs/
+/baselines/

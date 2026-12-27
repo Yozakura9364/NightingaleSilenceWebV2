@@ -1,0 +1,23 @@
+{
+ "python": "Python 3.11 以上，装有 Pillow",
+ "android": "ff14android 仓库",
+ "androidData": "ff14android 的数据目录，内有 pages.sqlite",
+ "shootDelta": "ShootDelta 的 flowshoot_delta.py",
+ "itemDiff": "ff14android/scripts/diff_game_update.py",
+ "hairRules": "ff14android/scripts/import_hairstyle_reference.py",
+ "sqpackReader": "ff14android/scripts/ffxiv_sqpack.py",
+ "flowshootPipeline": "ff14android/tools/flowshoot-pipeline",
+ "batches": "冻结批次目录",
+ "headerSources": ["一份完整 CSV 快照的 csv/chs，用来给客户端的列起名"],
+ "zstd": "libzstd.dll，只有读 .xivsnap 时需要，Git for Windows 自带",
+ "voiceIndex": "语音库的六语索引.sqlite",
+ "voiceQueue": "语音上传队列 queue.sqlite",
+ "voiceReceipts": "语音页发布回执 receipts.jsonl",
+ "npcRoot": "NPC 人形成片目录，内有 参数/国服人形现行索引.csv",
+ "siteAudit": "全站盘点目录，下面按日期分文件夹",
+ "datasets": {
+  "国服客户端": { "path": "客户端的 game 目录" },
+  "某个批次": { "path": "冻结批次或 CSV 快照目录" },
+  "某个归档": { "path": "xxx.xivsnap", "build": "归档里没有构建号时在这里写明" }
+ }
+}
