@@ -1,0 +1,15 @@
+/* 由 npm run build:pixel-font-core 生成，请勿手改。
+   须在 theme.css 之后引入：同名字体后声明者优先，核心用字不再触发完整字体下载。 */
+@font-face {
+  font-family: 'NS Fusion Pixel Trial';
+  src: url('../assets/fonts/fusion-pixel-font/fusion-pixel-12px-proportional-zh_hans-core.otf.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+20-7E, U+2019, U+30A1-30A2, U+30A4, U+30A6-30A8, U+30AA-30AB, U+30AF-30B0, U+30B7-30B9, U+30BC, U+30BF-30C1, U+30C3, U+30C6, U+30C8-30C9, U+30CF, U+30D5-30D7, U+30DF-30E0, U+30E7, U+30E9-30ED, U+30F3, U+30FC, U+4E0D, U+4E66, U+4E8B, U+4E8E, U+4E9A, U+4EBA, U+5099, U+5173, U+5177, U+5316, U+535A, U+5361, U+5386, U+53F7, U+54C1, U+57F7, U+5907, U+591C, U+5B9A, U+5BA2, U+5BA4, U+5BB6, U+5C0F, U+5C1A, U+5C4B, U+5C9B, U+5CF6, U+5DE5, U+5E7B, U+5FAE, U+623F, U+6296, U+65E0, U+65E5, U+65F6, U+673A, U+67DC, U+6B27, U+6CFD, U+7070, U+7121, U+7247, U+724C, U+7269, U+7740, U+7BA1, U+7BB1, U+7EA2, U+7F6E, U+827E, U+83BA, U+8863, U+88C5, U+8A2D, U+8A66, U+8BBE, U+8BD5, U+8BED, U+9102, U+9274, U+94ED, U+95F4, U+97F3;
+}
+
+@font-face {
+  font-family: 'NS Fusion Pixel Korean';
+  src: url('../assets/fonts/fusion-pixel-font/fusion-pixel-12px-proportional-ko-core.otf.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+AC00, U+AD6C, U+ADF8, U+B2EC, U+B3C4, U+B4DC, U+B514, U+B808, U+B825, U+B85C, U+B8F8, U+B974, U+BB34, U+BE14, U+BE44, U+C0AC, U+C0C1, U+C124, U+C158, U+C2A4, U+C544, U+C5D0, U+C601, U+C624, U+C637, U+C6B0, U+C774, U+C778, U+C790, U+C7A5, U+C815, U+C81C, U+C9D1, U+C9D5, U+CCB4, U+CE74, U+D06C, U+D15C, U+D22C, U+D29C, U+D2B8, U+D305, U+D328, U+D50C, U+D53C, U+D558;
+}

@@ -56,6 +56,7 @@
     "build:plate-manifest:no-preview": "node scripts/build-nsplate-manifest.mjs",
     "build:plate-thumbnails": "node scripts/build-nsplate-thumbnails.mjs --format webp --quality 82",
     "build:plate-font-subset": "python scripts/build-plate-font-subset.py",
+    "build:pixel-font-core": "node scripts/fonts/build-pixel-font-core.mjs",
     "refresh:plate-assets": "node scripts/build-nsplate-thumbnails.mjs --format webp --quality 82 --full-size --lossless --verify-exact --next-to-source",
     "check:plate-static": "node scripts/check-nsplate-static-manifest.mjs",
     "check:plate-static:preview": "node scripts/check-nsplate-static-manifest.mjs --expect-preview --check-preview-remote",
