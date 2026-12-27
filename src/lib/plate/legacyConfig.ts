@@ -31,6 +31,7 @@ import type {
   NSPlatePresetSummary
 } from '@/lib/plate/types'
 import { normalizeNSPlateCustomPortraitPopoutLayerAnchor } from '@/lib/plate/types'
+import { isRecord, normalizeFiniteNumber } from '@/lib/plate/configValues'
 
 export type NSPlateLegacyConfigImportErrorCode =
   'empty' | 'unsupported' | 'zip-manifest' | 'custom-portrait'
@@ -770,14 +771,6 @@ function normalizeLegacyBar48States(value: unknown) {
   return states.slice(0, 48)
 }
 
-function normalizeFiniteNumber(value: unknown) {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
 function normalizePath(value: unknown) {
   return normalizeString(value).replace(/\\/g, '/').replace(/^\/+/, '')
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
