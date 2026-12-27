@@ -29,6 +29,7 @@ export const chronicleTextKeys = {
   eraAncient: 'chronicle.eraAncient',
   eraSixth: 'chronicle.eraSixth',
   eraSeventh: 'chronicle.eraSeventh',
+  eraFirstWorld: 'chronicle.eraFirstWorld',
   searchPlaceholder: 'chronicle.searchPlaceholder',
   locateOnMap: 'chronicle.locateOnMap',
   zoomIn: 'chronicle.zoomIn',

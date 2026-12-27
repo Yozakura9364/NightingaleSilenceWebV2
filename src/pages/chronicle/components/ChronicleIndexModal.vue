@@ -383,7 +383,8 @@ const eraOptions = computed<{ id: EraFilterId; label: string }[]>(() => [
   { id: 'all', label: t(chronicleTextKeys.eraAll) },
   { id: 'ancient', label: t(chronicleTextKeys.eraAncient) },
   { id: 'sixth-astral', label: t(chronicleTextKeys.eraSixth) },
-  { id: 'seventh-era', label: t(chronicleTextKeys.eraSeventh) }
+  { id: 'seventh-era', label: t(chronicleTextKeys.eraSeventh) },
+  { id: 'first-world', label: t(chronicleTextKeys.eraFirstWorld) }
 ])
 
 function nodesOfChronology(nodeIds: string[]): GazetteerPlaceNode[] {

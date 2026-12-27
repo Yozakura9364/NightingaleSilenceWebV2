@@ -167,7 +167,11 @@ export interface GazetteerWeatherLocaleEntry {
   name: string
 }
 
-export type GazetteerChronologyEraGroup = 'ancient' | 'sixth-astral' | 'seventh-era'
+export type GazetteerChronologyEraGroup =
+  | 'ancient'
+  | 'sixth-astral'
+  | 'seventh-era'
+  | 'first-world'
 
 export interface GazetteerChronologyLocaleEntry {
   id: string

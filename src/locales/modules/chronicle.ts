@@ -182,6 +182,12 @@ export const chronicleUiMessages: UiMessageMap = {
     ja: '第七星暦',
     ko: '제7성력'
   }),
+  'chronicle.eraFirstWorld': msg({
+    zh: '第一世界',
+    en: 'The First',
+    ja: '第一世界',
+    ko: '제1세계'
+  }),
   'chronicle.searchPlaceholder': msg({
     zh: '检索地区、人种、任务…',
     en: 'Search places, peoples, quests…',
