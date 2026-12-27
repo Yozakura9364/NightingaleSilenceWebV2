@@ -226,38 +226,18 @@ import HousingObservations from './components/HousingObservations.vue'
 import { housingTextKeys } from '@/locales/keys/housing'
 import { coreTextKeys } from '@/locales/keys/core'
 import { useLocale } from '@/stores/locale'
-import { fetchPaissaWorldPlots, fetchPaissaWorlds } from '@/lib/housing/paissaAdapter'
-import { keepFreshDetails } from '@/lib/housing/placardDetails'
-import { fetchCnVacancies } from '@/lib/housing/selkenAdapter'
-import { getHousingCycleStatus, housingCycleProfiles } from '@/lib/ffxiv/time/housingCycle'
-import { selectSelkenRound, SELKEN_WARD_COUNT } from '@/lib/housing/selkenFeed'
 import {
-  clearCachedPlots,
-  loadCachedPlots,
-  loadPreferences,
-  loadSelectedServer,
-  saveCachedPlots,
-  savePreferences,
-  saveSelectedServer
-} from '@/lib/housing/housingCache'
-import type { PlotPreference } from '@/lib/housing/housingCache'
-import {
-  cnServers,
   defaultServerIdByRegion,
-  districtNameKeyBySlug,
   districtOptions,
   getCnServerOrDefault
 } from '@/lib/housing/regions'
-import type { HousingRegionKey, HousingServerData, HousingWorld } from '@/lib/housing/types'
+import type { HousingRegionKey } from '@/lib/housing/types'
+import { useHousingData } from './composables/useHousingData'
+import { useHousingPlotFilters } from './composables/useHousingPlotFilters'
 import HousingRegionSwitch from './components/HousingRegionSwitch.vue'
 import HousingServerPicker from './components/HousingServerPicker.vue'
 import HousingFilterBar from './components/HousingFilterBar.vue'
-import type {
-  HousingAudienceFilter,
-  HousingGroupFilter,
-  HousingSizeFilter
-} from './components/HousingFilterBar.vue'
-import HousingIcon, { type HousingIconName } from './components/HousingIcon.vue'
+import HousingIcon from './components/HousingIcon.vue'
 import HousingPlotList from './components/HousingPlotList.vue'
 import HousingPreferences from './components/HousingPreferences.vue'
 import HousingLotteryClock from './components/HousingLotteryClock.vue'
@@ -270,13 +250,34 @@ import type { HousingPlot } from '@/lib/housing/types'
 const FurniturePage = defineAsyncComponent(() => import('../furniture/FurniturePage.vue'))
 type HousingTab = 'plots' | 'districts' | 'furniture'
 
-interface HousingFilters {
-  group: HousingGroupFilter
-  size: HousingSizeFilter
-  audience: HousingAudienceFilter
-}
-
 const { t } = useLocale()
+const {
+  region,
+  worlds,
+  selectedServerId,
+  serverData,
+  now,
+  cnRound,
+  currentPlots,
+  selkenEmptyTitle,
+  loading,
+  error,
+  initialize,
+  changeRegion,
+  changeServer,
+  retry
+} = useHousingData()
+const {
+  filters,
+  preferences,
+  searchDistrict,
+  searchPlot,
+  baseFilteredPlots,
+  pinnedPlots,
+  plotGroups,
+  isCollapsed,
+  setCollapsed
+} = useHousingPlotFilters({ serverData, cnRound, currentPlots, now })
 
 const filterDrawerBreakpoint = window.matchMedia('(max-width: 860px)')
 const useFilterDrawer = ref(filterDrawerBreakpoint.matches)
@@ -343,31 +344,6 @@ function onShowMap(plot: HousingPlot): void {
   mapModalOpen.value = true
 }
 
-const region = ref<HousingRegionKey>(readStoredRegion())
-const worlds = ref<HousingWorld[]>([])
-const selectedServerId = ref<number>(readInitialServerId())
-const serverData = ref<HousingServerData | null>(null)
-const now = ref(Date.now())
-const cnRound = computed(() => {
-  const data = serverData.value
-  if (!data?.selken) return null
-  return selectSelkenRound(data, now.value, getHousingCycleStatus(now.value, housingCycleProfiles.cn))
-})
-const currentPlots = computed(() => cnRound.value?.current ?? serverData.value?.plots ?? [])
-watch(() => cnRound.value?.nextChange, (at, _, cleanup) => {
-  if (!at) return
-  // 即使页面停在同一份缓存，也在阶段、轮次和时效边界更新。
-  const timer = window.setTimeout(() => { now.value = Date.now() }, Math.max(0, at - Date.now()))
-  cleanup(() => window.clearTimeout(timer))
-})
-const selkenEmptyTitle = computed(() => {
-  const coverage = cnRound.value
-  if (!coverage || coverage.freshWards === SELKEN_WARD_COUNT) return housingTextKeys.emptyTitle
-  if (!serverData.value?.selken?.reportedWards) return housingTextKeys.selkenNoCoverage
-  return coverage.freshWards === 0 ? housingTextKeys.selkenNoFreshCoverage : housingTextKeys.selkenPartialEmpty
-})
-const loading = ref(false)
-const error = ref(false)
 const route = useRoute()
 const router = useRouter()
 const housingTab = computed<HousingTab>(() => {
@@ -423,36 +399,10 @@ function selectObservationWorld(region: HousingRegionKey, worldId: number): void
   void router.push({ query: { ...route.query, source: 'observations', region, worldId } })
 }
 
-// 三个筛选字段通过 defineModel 双向绑定，整体保持 ref 响应性
-const filters = ref<HousingFilters>({
-  group: 'district',
-  size: ['small', 'medium', 'large'],
-  audience: ['individual', 'freeCompany']
-})
-// 心仪地块偏好：命中当前服务器在售地块时自动置顶
-const preferences = ref<PlotPreference[]>(loadPreferences())
-const searchDistrict = ref('')
-const searchPlot = ref('')
-watch(preferences, (value) => savePreferences(value), { deep: true })
-// 大区分组默认折叠（>100 条），用户手动切换覆盖默认值
-const groupCollapseOverrides = ref<Record<string, boolean>>({})
-
-function isCollapsed(groupKey: string): boolean {
-  const override = groupCollapseOverrides.value[groupKey]
-  if (override !== undefined) {
-    return override
-  }
-  const group = plotGroups.value.find((item) => item.key === groupKey)
-  return (group?.plots.length ?? 0) > 100
-}
-
 async function toggleGroup(groupKey: string, event: MouseEvent): Promise<void> {
   const button = event.currentTarget
   const collapse = !isCollapsed(groupKey)
-  groupCollapseOverrides.value = {
-    ...groupCollapseOverrides.value,
-    [groupKey]: collapse
-  }
+  setCollapsed(groupKey, collapse)
 
   // 在长列表中收起吸顶分组时，保留刚才操作的标题，避免跳到下一组中段。
   if (!collapse || !(button instanceof HTMLElement)) return
@@ -471,8 +421,6 @@ watch([activeRegion, activeServerId, () => filters.value.group, searchDistrict, 
   if (panel.getBoundingClientRect().top < 0) window.scrollTo({ top: 0 })
 })
 
-let nowTimer: ReturnType<typeof setInterval> | undefined
-
 watch(showPlots, (showing) => {
   if (!showing) {
     closeFilterDrawer()
@@ -484,9 +432,6 @@ watch(showPlots, (showing) => {
 
 onMounted(() => {
   filterDrawerBreakpoint.addEventListener('change', syncFilterDrawerBreakpoint)
-  nowTimer = setInterval(() => {
-    now.value = Date.now()
-  }, 30_000)
   if (showPlots.value) {
     const navigation = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined
@@ -496,116 +441,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   filterDrawerBreakpoint.removeEventListener('change', syncFilterDrawerBreakpoint)
-  if (nowTimer !== undefined) {
-    clearInterval(nowTimer)
-  }
 })
-
-function readStoredRegion(): HousingRegionKey {
-  try {
-    const raw = localStorage.getItem('ns-housing:region')
-    // 默认国服：与首页时钟卡片的默认区域一致，未存储过才回退国服
-    return raw === 'global' ? 'global' : 'cn'
-  } catch {
-    return 'cn'
-  }
-}
-
-function readInitialServerId(): number {
-  const stored = loadSelectedServer(region.value)
-  if (stored !== null) {
-    return stored
-  }
-  return defaultServerIdByRegion[region.value]
-}
-
-async function initialize(useCache = true): Promise<void> {
-  if (region.value !== 'global') {
-    // CN 服务器列表是静态数据，同步校验后即可发起地块请求
-    alignServerIdToRegion()
-  }
-  // 地块请求只依赖 selectedServerId（localStorage/默认值），与世界列表并行拉取，
-  // 避免 paissa 两个慢请求串行叠加拖慢首屏数据
-  const plotsTask = loadServerData(useCache).catch(() => {})
-  if (region.value === 'global') {
-    await ensureWorlds()
-    const before = selectedServerId.value
-    alignServerIdToRegion()
-    if (selectedServerId.value !== before) {
-      // 记住的服务器在世界列表中不存在：按校正后的服务器重拉地块
-      await loadServerData(useCache)
-    }
-  }
-  await plotsTask
-}
-
-async function ensureWorlds(): Promise<void> {
-  if (worlds.value.length > 0) {
-    return
-  }
-  try {
-    worlds.value = await fetchPaissaWorlds()
-  } catch {
-    // 世界列表失败不阻塞页面：保留当前选择，服务器选择器为空时用户可刷新
-  }
-}
-
-/** 校验记住的服务器 ID 在当前区域真实存在（历史遗留 ID 回退默认值） */
-function alignServerIdToRegion(): void {
-  if (region.value === 'global') {
-    if (worlds.value.length === 0) {
-      return
-    }
-    const exists = worlds.value.some((world) => world.id === selectedServerId.value)
-    if (!exists) {
-      selectedServerId.value = defaultServerIdByRegion.global
-    }
-    return
-  }
-  if (!cnServers.some((server) => server.id === selectedServerId.value)) {
-    selectedServerId.value = defaultServerIdByRegion.cn
-  }
-}
-
-let serverRequest = 0
-async function loadServerData(useCache: boolean): Promise<void> {
-  const request = ++serverRequest
-  const regionKey = region.value
-  const serverId = selectedServerId.value
-  if (useCache) {
-    const cached = loadCachedPlots(regionKey, serverId)
-    if (cached) {
-      serverData.value = cached
-      error.value = false
-      loading.value = false
-      return
-    }
-  }
-  loading.value = true
-  error.value = false
-  try {
-    let data: HousingServerData
-    if (regionKey === 'global') {
-      data = await fetchPaissaWorldPlots(serverId)
-    } else {
-      const server = getCnServerOrDefault(serverId)
-      data = await fetchCnVacancies(server.id, server.name, (native) => {
-        if (request !== serverRequest) return
-        now.value = Date.now()
-        serverData.value = native
-        loading.value = false
-      })
-    }
-    if (request !== serverRequest) return
-    if (regionKey === 'cn') now.value = Date.now()
-    saveCachedPlots(data)
-    serverData.value = data
-  } catch {
-    if (request === serverRequest) error.value = true
-  } finally {
-    if (request === serverRequest) loading.value = false
-  }
-}
 
 function onRegionChange(next: HousingRegionKey): void {
   if (next === activeRegion.value) {
@@ -615,20 +451,7 @@ function onRegionChange(next: HousingRegionKey): void {
     selectObservationWorld(next, defaultServerIdByRegion[next])
     return
   }
-  region.value = next
-  try {
-    localStorage.setItem('ns-housing:region', next)
-  } catch {
-    // ignore
-  }
-  const stored = loadSelectedServer(next)
-  selectedServerId.value = stored ?? defaultServerIdByRegion[next]
-  void alignServerIdToRegion()
-  serverData.value = null
-  if (next === 'global') {
-    void ensureWorlds().then(alignServerIdToRegion)
-  }
-  void loadServerData(true)
+  changeRegion(next)
 }
 
 function onServerChange(serverId: number): void {
@@ -636,145 +459,8 @@ function onServerChange(serverId: number): void {
     selectObservationWorld(activeRegion.value, serverId)
     return
   }
-  if (serverId === selectedServerId.value) {
-    return
-  }
-  selectedServerId.value = serverId
-  // 新服名称立即生效，同步收起旧服地块，避免切服期间误读。
-  serverData.value = null
-  saveSelectedServer(region.value, serverId)
-  void loadServerData(true)
+  changeServer(serverId)
 }
-
-function retry(): void {
-  clearCachedPlots(region.value, selectedServerId.value)
-  void loadServerData(false)
-}
-
-interface PlotGroup {
-  /** 组标识：区域分组用 districtId，尺寸分组用 size 名 */
-  key: string
-  label: string
-  icon: HousingIconName
-  countText: string
-  plots: HousingServerData['plots']
-}
-
-const baseFilteredPlots = computed<HousingServerData['plots']>(() => {
-  const plots = cnRound.value?.current ?? currentPlots.value.map(plot => keepFreshDetails(plot, now.value))
-  const digits = searchPlot.value.normalize('NFKC').replace(/号$/, '')
-  if (searchPlot.value && !/^\d{1,2}$/.test(digits)) return []
-  const plotNumber = digits ? Number(digits) : null
-  return plots.filter((plot) => {
-    const { size, audience } = filters.value
-    const matchesAudience =
-      plot.audience === 'unknown'
-        ? audience.includes('individual') && audience.includes('freeCompany')
-        : plot.audience === 'both' ? audience.length > 0 : audience.includes(plot.audience)
-    return (
-      size.includes(plot.size) &&
-      (!searchDistrict.value || plot.districtNameKey === searchDistrict.value) &&
-      (plotNumber === null || plot.plot === plotNumber) &&
-      matchesAudience &&
-      (serverData.value?.selken || plot.phase === 'entry' || plot.phase === 'results' || plot.phase === 'upcoming')
-    )
-  })
-})
-
-type Plot = HousingServerData['plots'][number]
-
-/** 命中任一偏好即置顶，同时遵守旧收藏的小区限制。 */
-const pinnedPlots = computed<Plot[]>(() =>
-  baseFilteredPlots.value.filter((plot) =>
-    preferences.value.some(
-      (pref) =>
-        plot.districtNameKey === districtNameKeyBySlug[pref.district] &&
-        plot.plot === pref.plot &&
-        (pref.ward === null || plot.ward === pref.ward) &&
-        (pref.audience === 'all' || plot.audience === 'both' || plot.audience === pref.audience)
-    )
-  )
-)
-
-const pinnedKeys = computed(() => new Set(pinnedPlots.value.map((plot) => plot.key)))
-
-const filteredPlots = computed<Plot[]>(() =>
-  baseFilteredPlots.value.filter((plot) => !pinnedKeys.value.has(plot.key))
-)
-
-function byLocation(a: Plot, b: Plot): number {
-  return a.districtId - b.districtId || a.ward - b.ward || a.plot - b.plot
-}
-
-function districtLabelFor(plot: HousingServerData['plots'][number]): string {
-  return plot.districtNameKey ? t(plot.districtNameKey) : plot.districtNameFallback
-}
-
-function sizeLabelFor(plot: HousingServerData['plots'][number]): string {
-  if (plot.size === 'medium') {
-    return t(housingTextKeys.sizeMedium)
-  }
-  if (plot.size === 'large') {
-    return t(housingTextKeys.sizeLarge)
-  }
-  return t(housingTextKeys.sizeSmall)
-}
-
-const districtIcons: Record<string, HousingIconName> = {
-  [districtNameKeyBySlug.mist]: 'waves',
-  [districtNameKeyBySlug.lavender_beds]: 'leaf',
-  [districtNameKeyBySlug.goblet]: 'sun',
-  [districtNameKeyBySlug.shirogane]: 'gate',
-  [districtNameKeyBySlug.empyreum]: 'snow'
-}
-
-const districtGroups = computed<PlotGroup[]>(() => {
-  const groups = new Map<number, HousingServerData['plots']>()
-  for (const plot of filteredPlots.value) {
-    const list = groups.get(plot.districtId) ?? []
-    list.push(plot)
-    groups.set(plot.districtId, list)
-  }
-  return [...groups.entries()]
-    .map(([districtId, plots]) => {
-      plots.sort(byLocation)
-      return {
-        key: String(districtId),
-        label: districtLabelFor(plots[0]),
-        icon: districtIcons[plots[0].districtNameKey ?? ''] ?? 'house',
-        countText: `${plots.length}${t(housingTextKeys.plotCountUnit)}`,
-        plots
-      }
-    })
-    .sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }))
-})
-
-const sizeGroups = computed<PlotGroup[]>(() => {
-  const order: Array<HousingServerData['plots'][number]['size']> = ['large', 'medium', 'small']
-  const groups = new Map<string, HousingServerData['plots']>()
-  for (const plot of filteredPlots.value) {
-    const list = groups.get(plot.size) ?? []
-    list.push(plot)
-    groups.set(plot.size, list)
-  }
-  return order
-    .filter((size) => groups.has(size))
-    .map((size) => {
-      const plots = groups.get(size) ?? []
-      plots.sort(byLocation)
-      return {
-        key: size,
-        label: sizeLabelFor(plots[0]),
-        icon: 'house' as const,
-        countText: `${plots.length}${t(housingTextKeys.plotCountUnit)}`,
-        plots
-      }
-    })
-})
-
-const plotGroups = computed<PlotGroup[]>(() =>
-  filters.value.group === 'size' ? sizeGroups.value : districtGroups.value
-)
 </script>
 
 <style scoped>
