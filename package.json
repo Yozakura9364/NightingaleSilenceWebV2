@@ -36,6 +36,7 @@
     "check:furniture-catalog": "node scripts/check-furniture-catalog.mjs",
     "build:furniture-images": "node scripts/build-furniture-images.mjs",
     "test:housing": "node --test src/lib/ffxiv/time/housingCycle.test.mjs src/lib/housing/selkenFeed.test.mjs src/lib/housing/placardDetails.test.mjs",
+    "test:housing-api": "python server/housing/test_observations.py && python server/housing/test_placard_details.py",
     "test:furniture": "vitest run --config vitest.config.ts tests/content/furniture",
     "build:fashion-check-history": "node scripts/fashion-check/build-history.mjs",
     "check:fashion-check-history": "node scripts/fashion-check/check-history.mjs",

@@ -19,7 +19,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # 房屋测试直接导入 .ts 文件，需要 Node 22.18 以上。
+          node-version: 24
           cache: npm
 
       - name: Setup Python
@@ -30,11 +31,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install NSGlamour API dependencies
-        run: python -m pip install -r server/glamour/requirements.txt
+      - name: Install Python dependencies
+        run: >-
+          python -m pip install
+          -r server/glamour/requirements.txt
+          -r server/shortlinks/requirements.txt
+          -r server/content/requirements.txt
 
       - name: Test NSGlamour API
         run: npm run test:glamour-api
+
+      - name: Test housing data
+        run: npm run test:housing && npm run test:housing-api
+
+      - name: Test short links
+        run: npm run test:shortlinks
+
+      - name: Test content API
+        run: npm run test:content-api
+
+      - name: Test frontend modules
+        run: npm run test:content
 
       - name: Check
         run: npm run check
