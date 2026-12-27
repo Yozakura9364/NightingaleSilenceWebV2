@@ -295,37 +295,45 @@ export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
   )
 }
 
-const REGION_CREST_MAP: Record<string, string> = {
+/**
+ * 客户端 `ui/uld/teleport_hr1.tex` 真实拥有的 12 枚城邦/地域纹章严格映射：
+ * - 仅绑定游戏内确属该纹章的城邦与直接辖区；
+ * - 无专属纹章的地区（如奥萨德次大陆、太阳神草原、达尔马斯卡、摩杜纳、阿巴拉提亚、龙堡、博兹雅、禁地优雷卡、无名岛、厄尔庇斯等）一律留空，绝不混用其他地区标识；
+ * - 值为 `null` 表示在该子节点处显式截断父级继承并留空。
+ */
+const REGION_CREST_MAP: Record<string, string | null> = {
   'la-noscea': 'ui/crest-lanoscea.png',
-  cieldalaes: 'ui/crest-lanoscea.png',
-  mazlaya: 'ui/crest-lanoscea.png',
+  'unnamed-island': null,
   'black-shroud': 'ui/crest-shroud.png',
   thanalan: 'ui/crest-thanalan.png',
-  paglthan: 'ui/crest-thanalan.png',
   coerthas: 'ui/crest-coerthas.png',
-  xelphatol: 'ui/crest-coerthas.png',
-  'mor-dhona': 'ui/crest-mordhona.png',
-  abalathia: 'ui/crest-coerthas.png',
-  dravania: 'ui/crest-coerthas.png',
   'gyr-abania': 'ui/crest-gyrabania.png',
-  othard: 'ui/crest-othard.png',
-  hingashi: 'ui/crest-othard.png',
-  dalmasca: 'ui/crest-othard.png',
-  'northern-empty': 'ui/crest-north.png',
-  ilsabard: 'ui/crest-ilsabard.png',
+  hingashi: 'ui/crest-hingashi.png',
+  sharlayan: 'ui/crest-sharlayan.png',
+  'zone-m5t1': 'ui/crest-radzathan.png',
+  'zone-m5f1': 'ui/crest-radzathan.png',
   'zone-m5f2': 'ui/crest-garlemald.png',
-  tural: 'ui/crest-tural.png',
   'yok-tural': 'ui/crest-tural.png',
-  'xak-tural': 'ui/crest-tural.png',
+  'phantom-village': null,
+  'crescent-south': null,
+  'crescent-north': null,
+  'zone-x6f1': 'ui/crest-tural.png',
+  'zone-x6t1': 'ui/crest-alexandria.png',
+  'zone-x6f2': 'ui/crest-alexandria.png',
+  'zone-x6f3': 'ui/crest-alexandria.png',
   'first-world': 'ui/crest-first.png',
-  norvrandt: 'ui/crest-first.png'
+  norvrandt: 'ui/crest-first.png',
+  'ancient-world': null
 }
 
 export function getCrestUrlForNode(nodeId: string): string {
   const chain = getAncestorChain(nodeId)
   for (let i = chain.length - 1; i >= 0; i -= 1) {
-    const crest = REGION_CREST_MAP[chain[i]!.id]
-    if (crest) return getChronicleAssetUrl(crest)
+    const id = chain[i]!.id
+    if (Object.prototype.hasOwnProperty.call(REGION_CREST_MAP, id)) {
+      const crest = REGION_CREST_MAP[id]
+      return crest ? getChronicleAssetUrl(crest) : ''
+    }
   }
   return ''
 }
