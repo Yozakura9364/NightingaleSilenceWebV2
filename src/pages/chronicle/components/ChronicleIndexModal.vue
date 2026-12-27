@@ -889,7 +889,6 @@ function onPickQuest(quest: GazetteerQuestEntry) {
 .ff14-modal__chron-item {
   padding: 8px 11px;
   border: 1px solid rgba(108, 72, 30, 0.28);
-  border-left: 3px solid rgba(118, 42, 22, 0.72);
   border-radius: 4px;
   background: rgba(250, 240, 218, 0.36);
   display: flex;

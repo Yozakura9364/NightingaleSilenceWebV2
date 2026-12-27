@@ -954,8 +954,8 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 .ff14-codex__polity-note {
   margin: 0;
   padding: 6px 10px;
-  border-left: 2px solid rgba(122, 40, 22, 0.68);
-  border-radius: 0 3px 3px 0;
+  border: 1px solid rgba(108, 72, 30, 0.24);
+  border-radius: 3px;
   background: rgba(248, 238, 216, 0.36);
   color: #29180a;
   font-size: 12.2px;
@@ -1281,8 +1281,6 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 
 .ff14-codex__lore-lead {
   margin: 0;
-  padding-left: 8px;
-  border-left: 2px solid rgba(116, 78, 34, 0.45);
   color: #5b3c1b;
   font-size: 12px;
   line-height: 1.66;
@@ -1360,7 +1358,8 @@ function toggleQuest(quest: GazetteerQuestEntry) {
 .ff14-codex__quote {
   margin: 0;
   padding: 6px 10px;
-  border-left: 2px solid rgba(122, 40, 22, 0.72);
+  border: 1px solid rgba(108, 72, 30, 0.24);
+  border-radius: 3px;
   background: rgba(248, 238, 216, 0.32);
 }
 
