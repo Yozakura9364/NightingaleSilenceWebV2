@@ -17,7 +17,676 @@
         "fullWidth": 8192,
         "fullHeight": 3488,
         "minScale": 1.25
-      }
+      },
+      "directPins": [
+        {
+          "id": "dp-world01-zone-k5t1",
+          "targetNodeId": "zone-k5t1",
+          "xPct": 8.3,
+          "yPct": 33.6,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world01-zone-d2f2",
+          "targetNodeId": "zone-d2f2",
+          "xPct": 16.5,
+          "yPct": 57.6,
+          "minScale": 1.45,
+          "names": {
+            "zh-CN": "萨雷安殖民旧址",
+            "en": "Sharlayan Colony",
+            "ja": "シャーレアン植民都市跡",
+            "ko": "샬레이안 식민도시 터",
+            "fr": "Sharlayan Colony",
+            "de": "Sharlayan Colony"
+          }
+        },
+        {
+          "id": "dp-world01-zone-r2t1",
+          "targetNodeId": "zone-r2t1",
+          "xPct": 20.5,
+          "yPct": 54.8,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "伊修加德",
+            "en": "Ishgard",
+            "ja": "イシュガルド",
+            "fr": "Ishgard",
+            "de": "Ishgard",
+            "ko": "이슈가르드"
+          }
+        },
+        {
+          "id": "dp-world01-limsa-lower",
+          "targetNodeId": "limsa-lower",
+          "xPct": 13.8,
+          "yPct": 78.8,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "利姆萨·罗敏萨",
+            "en": "Limsa Lominsa",
+            "ja": "リムサ・ロミンサ",
+            "fr": "Limsa Lominsa",
+            "de": "Limsa Lominsa",
+            "ko": "림사 로민사"
+          }
+        },
+        {
+          "id": "dp-world01-zone-w1t1-01",
+          "targetNodeId": "zone-w1t1-01",
+          "xPct": 22.0,
+          "yPct": 85.2,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "乌尔达哈",
+            "en": "Ul'dah",
+            "ja": "ウルダハ",
+            "fr": "Ul'dah",
+            "de": "Ul'dah",
+            "ko": "울다하"
+          }
+        },
+        {
+          "id": "dp-world01-zone-f1t1",
+          "targetNodeId": "zone-f1t1",
+          "xPct": 25.4,
+          "yPct": 61.8,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "格里达尼亚",
+            "en": "Gridania",
+            "ja": "グリダニア",
+            "fr": "Gridania",
+            "de": "Gridania",
+            "ko": "그리다니아"
+          }
+        },
+        {
+          "id": "dp-world01-zone-g3t1",
+          "targetNodeId": "zone-g3t1",
+          "xPct": 31.2,
+          "yPct": 65.4,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "阿拉米格",
+            "en": "Ala Mhigo",
+            "ja": "アラミゴ",
+            "fr": "Ala Mhigo",
+            "de": "Ala Mhigo",
+            "ko": "알라미고"
+          }
+        },
+        {
+          "id": "dp-world01-zone-m5f2",
+          "targetNodeId": "zone-m5f2",
+          "xPct": 39.5,
+          "yPct": 31.2,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world01-zone-m5t1",
+          "targetNodeId": "zone-m5t1",
+          "xPct": 54.4,
+          "yPct": 69.5,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world01-dalmasca",
+          "targetNodeId": "dalmasca",
+          "xPct": 64.6,
+          "yPct": 65.0
+        },
+        {
+          "id": "dp-world01-valnain",
+          "targetNodeId": "valnain",
+          "xPct": 73.6,
+          "yPct": 77.8,
+          "minScale": 1.25
+        },
+        {
+          "id": "dp-world01-doman-enclave",
+          "targetNodeId": "doman-enclave",
+          "xPct": 77.2,
+          "yPct": 54.8,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world01-kugane",
+          "targetNodeId": "kugane",
+          "xPct": 82.8,
+          "yPct": 61.5,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world01-koshu",
+          "targetNodeId": "koshu",
+          "xPct": 89.0,
+          "yPct": 49.2,
+          "minScale": 1.25
+        },
+        {
+          "id": "dp-world01-daitenzan",
+          "targetNodeId": "daitenzan",
+          "xPct": 89.5,
+          "yPct": 53.5,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-bukyo",
+          "targetNodeId": "bukyo",
+          "xPct": 89.5,
+          "yPct": 57.5,
+          "minScale": 1.25
+        },
+        {
+          "id": "dp-world01-shishu",
+          "targetNodeId": "shishu",
+          "xPct": 83.8,
+          "yPct": 57.2,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-rasen-kaikyo",
+          "targetNodeId": "rasen-kaikyo",
+          "xPct": 86.2,
+          "yPct": 58.2,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-indigo-deep",
+          "targetNodeId": "indigo-deep",
+          "xPct": 7.6,
+          "yPct": 62.0,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-bloodbrine-sea",
+          "targetNodeId": "bloodbrine-sea",
+          "xPct": 13.2,
+          "yPct": 44.8,
+          "minScale": 1.25,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-rhotano-sea",
+          "targetNodeId": "rhotano-sea",
+          "xPct": 15.2,
+          "yPct": 83.4,
+          "minScale": 1.25,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-sea-of-ash",
+          "targetNodeId": "sea-of-ash",
+          "xPct": 28.2,
+          "yPct": 90.8,
+          "minScale": 1.25,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-sea-of-jade",
+          "targetNodeId": "sea-of-jade",
+          "xPct": 35.8,
+          "yPct": 72.0,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-drowning-sea",
+          "targetNodeId": "drowning-sea",
+          "xPct": 37.2,
+          "yPct": 93.2,
+          "minScale": 1.25,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-the-bounty",
+          "targetNodeId": "the-bounty",
+          "xPct": 48.2,
+          "yPct": 61.5,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-sirensong-sea",
+          "targetNodeId": "sirensong-sea",
+          "xPct": 48.5,
+          "yPct": 92.0,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-blindfrost",
+          "targetNodeId": "blindfrost",
+          "xPct": 72.5,
+          "yPct": 24.5,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-glass-ocean",
+          "targetNodeId": "glass-ocean",
+          "xPct": 91.5,
+          "yPct": 76.0,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-aerslaent",
+          "targetNodeId": "aerslaent",
+          "xPct": 22.3,
+          "yPct": 17.6,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-isle-of-haam",
+          "targetNodeId": "isle-of-haam",
+          "xPct": 9.8,
+          "yPct": 25.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-isle-of-yorn",
+          "targetNodeId": "isle-of-yorn",
+          "xPct": 8.6,
+          "yPct": 44.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-isle-of-val",
+          "targetNodeId": "isle-of-val",
+          "xPct": 21.2,
+          "yPct": 34.8,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-abalathia",
+          "targetNodeId": "abalathia",
+          "xPct": 22.95,
+          "yPct": 53.44,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-dravania",
+          "targetNodeId": "dravania",
+          "xPct": 14.11,
+          "yPct": 55.62,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-coerthas",
+          "targetNodeId": "coerthas",
+          "xPct": 20.51,
+          "yPct": 62.27,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-black-shroud",
+          "targetNodeId": "black-shroud",
+          "xPct": 25.78,
+          "yPct": 67.09,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-gyr-abania",
+          "targetNodeId": "gyr-abania",
+          "xPct": 29.69,
+          "yPct": 60.89,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-mor-dhona",
+          "targetNodeId": "mor-dhona",
+          "xPct": 21.63,
+          "yPct": 73.05,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-la-noscea",
+          "targetNodeId": "la-noscea",
+          "xPct": 14.89,
+          "yPct": 75.34,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-thanalan",
+          "targetNodeId": "thanalan",
+          "xPct": 22.24,
+          "yPct": 82.0,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-xelphatol",
+          "targetNodeId": "xelphatol",
+          "xPct": 27.6,
+          "yPct": 57.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-paglthan",
+          "targetNodeId": "paglthan",
+          "xPct": 26.2,
+          "yPct": 80.6,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-cieldalaes",
+          "targetNodeId": "cieldalaes",
+          "xPct": 15.6,
+          "yPct": 86.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-mazlaya",
+          "targetNodeId": "mazlaya",
+          "xPct": 30.2,
+          "yPct": 80.5,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-the-farreach",
+          "targetNodeId": "the-farreach",
+          "xPct": 18.6,
+          "yPct": 48.0,
+          "minScale": 1.65
+        },
+        {
+          "id": "dp-world01-abalathias-spine",
+          "targetNodeId": "abalathias-spine",
+          "xPct": 18.8,
+          "yPct": 51.6,
+          "minScale": 1.65
+        },
+        {
+          "id": "dp-world01-oghomoro",
+          "targetNodeId": "oghomoro",
+          "xPct": 14.2,
+          "yPct": 69.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-vylbrand",
+          "targetNodeId": "vylbrand",
+          "xPct": 13.4,
+          "yPct": 72.6,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-yafaem-saltmoor",
+          "targetNodeId": "yafaem-saltmoor",
+          "xPct": 19.0,
+          "yPct": 66.8,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-carteneau-flats",
+          "targetNodeId": "carteneau-flats",
+          "xPct": 20.2,
+          "yPct": 76.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-pearl-shoals",
+          "targetNodeId": "pearl-shoals",
+          "xPct": 29.8,
+          "yPct": 75.5,
+          "minScale": 1.75
+        },
+        {
+          "id": "dp-world01-calmwind-cape",
+          "targetNodeId": "calmwind-cape",
+          "xPct": 23.0,
+          "yPct": 93.2,
+          "minScale": 1.75
+        },
+        {
+          "id": "dp-world01-merlthor-strait",
+          "targetNodeId": "merlthor-strait",
+          "xPct": 17.6,
+          "yPct": 71.5,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-rothlyt-sound",
+          "targetNodeId": "rothlyt-sound",
+          "xPct": 29.2,
+          "yPct": 72.2,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-dauz-bay",
+          "targetNodeId": "dauz-bay",
+          "xPct": 25.4,
+          "yPct": 86.2,
+          "minScale": 1.75,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-silvertear-lake",
+          "targetNodeId": "silvertear-lake",
+          "xPct": 22.1,
+          "yPct": 69.8,
+          "minScale": 1.65,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-coerthas-river",
+          "targetNodeId": "coerthas-river",
+          "xPct": 23.0,
+          "yPct": 64.2,
+          "minScale": 1.75,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-velodyna-river",
+          "targetNodeId": "velodyna-river",
+          "xPct": 28.4,
+          "yPct": 67.5,
+          "minScale": 1.75,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-yugram-river",
+          "targetNodeId": "yugram-river",
+          "xPct": 26.2,
+          "yPct": 76.2,
+          "minScale": 1.75,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-soot-creek",
+          "targetNodeId": "soot-creek",
+          "xPct": 20.6,
+          "yPct": 79.8,
+          "minScale": 1.75,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-hathoeva-river",
+          "targetNodeId": "hathoeva-river",
+          "xPct": 25.0,
+          "yPct": 69.5,
+          "minScale": 1.75,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-werlyt",
+          "targetNodeId": "werlyt",
+          "xPct": 34.8,
+          "yPct": 56.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-near-east",
+          "targetNodeId": "near-east",
+          "xPct": 53.5,
+          "yPct": 63.2,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-corvos",
+          "targetNodeId": "corvos",
+          "xPct": 55.5,
+          "yPct": 57.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-corvos-narrow",
+          "targetNodeId": "corvos-narrow",
+          "xPct": 56.2,
+          "yPct": 65.2,
+          "minScale": 1.55,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-dreaming-peak",
+          "targetNodeId": "dreaming-peak",
+          "xPct": 43.0,
+          "yPct": 72.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-zone-m5f1",
+          "targetNodeId": "zone-m5f1",
+          "xPct": 53.8,
+          "yPct": 74.8,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-isle-of-uznair",
+          "targetNodeId": "isle-of-uznair",
+          "xPct": 55.2,
+          "yPct": 83.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-broken-promise-isle",
+          "targetNodeId": "broken-promise-isle",
+          "xPct": 62.2,
+          "yPct": 31.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-dalvalan-grath",
+          "targetNodeId": "dalvalan-grath",
+          "xPct": 66.8,
+          "yPct": 33.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-tail-mountains",
+          "targetNodeId": "tail-mountains",
+          "xPct": 71.2,
+          "yPct": 36.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-the-tapestry",
+          "targetNodeId": "the-tapestry",
+          "xPct": 77.0,
+          "yPct": 38.5,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-known-sea",
+          "targetNodeId": "known-sea",
+          "xPct": 62.8,
+          "yPct": 45.2,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-onsal-hakair",
+          "targetNodeId": "onsal-hakair",
+          "xPct": 71.5,
+          "yPct": 42.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-azim-steppe",
+          "targetNodeId": "azim-steppe",
+          "xPct": 75.7,
+          "yPct": 42.5,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-nhaama-desert",
+          "targetNodeId": "nhaama-desert",
+          "xPct": 69.2,
+          "yPct": 44.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-yanxia-bay",
+          "targetNodeId": "yanxia-bay",
+          "xPct": 78.6,
+          "yPct": 46.2,
+          "minScale": 1.55,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-rekkiel-peninsula",
+          "targetNodeId": "rekkiel-peninsula",
+          "xPct": 82.0,
+          "yPct": 44.8,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-one-river",
+          "targetNodeId": "one-river",
+          "xPct": 74.5,
+          "yPct": 49.5,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world01-yanxia",
+          "targetNodeId": "yanxia",
+          "xPct": 77.8,
+          "yPct": 50.6,
+          "minScale": 1.35
+        },
+        {
+          "id": "dp-world01-the-burn",
+          "targetNodeId": "the-burn",
+          "xPct": 67.2,
+          "yPct": 53.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-the-maw",
+          "targetNodeId": "the-maw",
+          "xPct": 74.2,
+          "yPct": 55.8,
+          "minScale": 1.65
+        },
+        {
+          "id": "dp-world01-skatay-range",
+          "targetNodeId": "skatay-range",
+          "xPct": 67.5,
+          "yPct": 61.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-nagxia",
+          "targetNodeId": "nagxia",
+          "xPct": 75.6,
+          "yPct": 68.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world01-glaricks-bend",
+          "targetNodeId": "glaricks-bend",
+          "xPct": 70.5,
+          "yPct": 81.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world01-ruby-sea",
+          "targetNodeId": "ruby-sea",
+          "xPct": 80.6,
+          "yPct": 56.5,
+          "minScale": 1.35
+        }
+      ]
     },
     {
       "id": "world04",
@@ -31,7 +700,790 @@
         "fullWidth": 8192,
         "fullHeight": 4488,
         "minScale": 1.25
-      }
+      },
+      "directPins": [
+        {
+          "id": "dp-world04-xak-tural",
+          "targetNodeId": "xak-tural",
+          "xPct": 14.5,
+          "yPct": 29.2
+        },
+        {
+          "id": "dp-world04-zone-x6t1",
+          "targetNodeId": "zone-x6t1",
+          "xPct": 14.8,
+          "yPct": 33.8,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-zone-y6t1",
+          "targetNodeId": "zone-y6t1",
+          "xPct": 16.8,
+          "yPct": 47.4,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-yok-tural",
+          "targetNodeId": "yok-tural",
+          "xPct": 15.6,
+          "yPct": 62.2
+        },
+        {
+          "id": "dp-world04-starshower-sea",
+          "targetNodeId": "starshower-sea",
+          "xPct": 22.0,
+          "yPct": 46.2,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-indigo-deep",
+          "targetNodeId": "indigo-deep",
+          "xPct": 26.8,
+          "yPct": 42.6,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-zone-k5t1",
+          "targetNodeId": "zone-k5t1",
+          "xPct": 31.4,
+          "yPct": 27.6,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-northern-empty",
+          "targetNodeId": "northern-empty",
+          "xPct": 38.5,
+          "yPct": 23.6
+        },
+        {
+          "id": "dp-world04-aldenard",
+          "targetNodeId": "aldenard",
+          "xPct": 39.8,
+          "yPct": 33.4
+        },
+        {
+          "id": "dp-world04-limsa-lower",
+          "targetNodeId": "limsa-lower",
+          "xPct": 34.2,
+          "yPct": 52.4,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "利姆萨·罗敏萨",
+            "en": "Limsa Lominsa",
+            "ja": "リムサ・ロミンサ",
+            "fr": "Limsa Lominsa",
+            "de": "Limsa Lominsa",
+            "ko": "림사 로민사"
+          }
+        },
+        {
+          "id": "dp-world04-zone-w1t1-01",
+          "targetNodeId": "zone-w1t1-01",
+          "xPct": 40.3,
+          "yPct": 54.8,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "乌尔达哈",
+            "en": "Ul'dah",
+            "ja": "ウルダハ",
+            "fr": "Ul'dah",
+            "de": "Ul'dah",
+            "ko": "울다하"
+          }
+        },
+        {
+          "id": "dp-world04-zone-f1t1",
+          "targetNodeId": "zone-f1t1",
+          "xPct": 42.8,
+          "yPct": 42.6,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "格里达尼亚",
+            "en": "Gridania",
+            "ja": "グリダニア",
+            "fr": "Gridania",
+            "de": "Gridania",
+            "ko": "그리다니아"
+          }
+        },
+        {
+          "id": "dp-world04-zone-r2t1",
+          "targetNodeId": "zone-r2t1",
+          "xPct": 39.2,
+          "yPct": 38.8,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "伊修加德",
+            "en": "Ishgard",
+            "ja": "イシュガルド",
+            "fr": "Ishgard",
+            "de": "Ishgard",
+            "ko": "이슈가르드"
+          }
+        },
+        {
+          "id": "dp-world04-sea-of-jade",
+          "targetNodeId": "sea-of-jade",
+          "xPct": 48.6,
+          "yPct": 47.4,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-zone-m5f2",
+          "targetNodeId": "zone-m5f2",
+          "xPct": 51.8,
+          "yPct": 26.2,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-ilsabard",
+          "targetNodeId": "ilsabard",
+          "xPct": 55.8,
+          "yPct": 31.8
+        },
+        {
+          "id": "dp-world04-near-east",
+          "targetNodeId": "near-east",
+          "xPct": 58.2,
+          "yPct": 43.2
+        },
+        {
+          "id": "dp-world04-zone-m5t1",
+          "targetNodeId": "zone-m5t1",
+          "xPct": 61.2,
+          "yPct": 48.2,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-sirensong-sea",
+          "targetNodeId": "sirensong-sea",
+          "xPct": 58.6,
+          "yPct": 58.5,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-blindfrost",
+          "targetNodeId": "blindfrost",
+          "xPct": 73.8,
+          "yPct": 23.2,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-othard",
+          "targetNodeId": "othard",
+          "xPct": 72.6,
+          "yPct": 35.8
+        },
+        {
+          "id": "dp-world04-dalmasca",
+          "targetNodeId": "dalmasca",
+          "xPct": 69.2,
+          "yPct": 45.8
+        },
+        {
+          "id": "dp-world04-doman-enclave",
+          "targetNodeId": "doman-enclave",
+          "xPct": 77.2,
+          "yPct": 39.2,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-hingashi",
+          "targetNodeId": "hingashi",
+          "xPct": 79.2,
+          "yPct": 28.2
+        },
+        {
+          "id": "dp-world04-kugane",
+          "targetNodeId": "kugane",
+          "xPct": 81.2,
+          "yPct": 44.2,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world04-koshu",
+          "targetNodeId": "koshu",
+          "xPct": 85.4,
+          "yPct": 35.0
+        },
+        {
+          "id": "dp-world04-glass-ocean",
+          "targetNodeId": "glass-ocean",
+          "xPct": 87.2,
+          "yPct": 51.2,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-yyasulani",
+          "targetNodeId": "yyasulani",
+          "xPct": 15.0,
+          "yPct": 40.6,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-loazenikwe",
+          "targetNodeId": "loazenikwe",
+          "xPct": 20.2,
+          "yPct": 39.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-zone-x6f1",
+          "targetNodeId": "zone-x6f1",
+          "xPct": 15.8,
+          "yPct": 44.0,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-zone-y6f1",
+          "targetNodeId": "zone-y6f1",
+          "xPct": 15.0,
+          "yPct": 51.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-zone-y6f2",
+          "targetNodeId": "zone-y6f2",
+          "xPct": 18.2,
+          "yPct": 52.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-zone-y6f3",
+          "targetNodeId": "zone-y6f3",
+          "xPct": 22.0,
+          "yPct": 56.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-tyak-tural",
+          "targetNodeId": "tyak-tural",
+          "xPct": 22.8,
+          "yPct": 65.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-deep-trench-sea",
+          "targetNodeId": "deep-trench-sea",
+          "xPct": 7.4,
+          "yPct": 51.8,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-great-shallows",
+          "targetNodeId": "great-shallows",
+          "xPct": 26.6,
+          "yPct": 60.5,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-aerslaent",
+          "targetNodeId": "aerslaent",
+          "xPct": 39.8,
+          "yPct": 17.6,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-isle-of-haam",
+          "targetNodeId": "isle-of-haam",
+          "xPct": 31.6,
+          "yPct": 23.6,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-isle-of-yorn",
+          "targetNodeId": "isle-of-yorn",
+          "xPct": 31.2,
+          "yPct": 33.4,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-isle-of-val",
+          "targetNodeId": "isle-of-val",
+          "xPct": 39.5,
+          "yPct": 29.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-bloodbrine-sea",
+          "targetNodeId": "bloodbrine-sea",
+          "xPct": 32.6,
+          "yPct": 36.0,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-dravania",
+          "targetNodeId": "dravania",
+          "xPct": 36.0,
+          "yPct": 40.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-zone-d2f2",
+          "targetNodeId": "zone-d2f2",
+          "xPct": 34.2,
+          "yPct": 42.0,
+          "minScale": 1.65,
+          "names": {
+            "zh-CN": "萨雷安殖民旧址",
+            "en": "Sharlayan Colony",
+            "ja": "シャーレアン植民都市跡",
+            "ko": "샬레이안 식민도시 터",
+            "fr": "Sharlayan Colony",
+            "de": "Sharlayan Colony"
+          }
+        },
+        {
+          "id": "dp-world04-coerthas",
+          "targetNodeId": "coerthas",
+          "xPct": 38.0,
+          "yPct": 42.6,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-xelphatol",
+          "targetNodeId": "xelphatol",
+          "xPct": 43.2,
+          "yPct": 40.4,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-gyr-abania",
+          "targetNodeId": "gyr-abania",
+          "xPct": 46.0,
+          "yPct": 41.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-zone-g3t1",
+          "targetNodeId": "zone-g3t1",
+          "xPct": 46.4,
+          "yPct": 44.2,
+          "minScale": 1.35,
+          "markerKind": "aetheryte",
+          "names": {
+            "zh-CN": "阿拉米格",
+            "en": "Ala Mhigo",
+            "ja": "アラミゴ",
+            "fr": "Ala Mhigo",
+            "de": "Ala Mhigo",
+            "ko": "알라미고"
+          }
+        },
+        {
+          "id": "dp-world04-black-shroud",
+          "targetNodeId": "black-shroud",
+          "xPct": 42.8,
+          "yPct": 45.4,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-mor-dhona",
+          "targetNodeId": "mor-dhona",
+          "xPct": 39.8,
+          "yPct": 49.4,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-la-noscea",
+          "targetNodeId": "la-noscea",
+          "xPct": 35.4,
+          "yPct": 50.4,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-thanalan",
+          "targetNodeId": "thanalan",
+          "xPct": 39.8,
+          "yPct": 52.8,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-paglthan",
+          "targetNodeId": "paglthan",
+          "xPct": 42.6,
+          "yPct": 52.8,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-cieldalaes",
+          "targetNodeId": "cieldalaes",
+          "xPct": 36.2,
+          "yPct": 56.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-mazlaya",
+          "targetNodeId": "mazlaya",
+          "xPct": 45.4,
+          "yPct": 51.6,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-rhotano-sea",
+          "targetNodeId": "rhotano-sea",
+          "xPct": 35.4,
+          "yPct": 54.4,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-sea-of-ash",
+          "targetNodeId": "sea-of-ash",
+          "xPct": 44.0,
+          "yPct": 57.4,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-drowning-sea",
+          "targetNodeId": "drowning-sea",
+          "xPct": 49.4,
+          "yPct": 58.8,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-the-bounty",
+          "targetNodeId": "the-bounty",
+          "xPct": 57.6,
+          "yPct": 40.8,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-corvos",
+          "targetNodeId": "corvos",
+          "xPct": 62.4,
+          "yPct": 40.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-corvos-narrow",
+          "targetNodeId": "corvos-narrow",
+          "xPct": 63.0,
+          "yPct": 44.5,
+          "minScale": 1.55,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-dreaming-peak",
+          "targetNodeId": "dreaming-peak",
+          "xPct": 53.5,
+          "yPct": 47.4,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-zone-m5f1",
+          "targetNodeId": "zone-m5f1",
+          "xPct": 60.4,
+          "yPct": 46.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-isle-of-uznair",
+          "targetNodeId": "isle-of-uznair",
+          "xPct": 62.2,
+          "yPct": 52.0,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-broken-promise-isle",
+          "targetNodeId": "broken-promise-isle",
+          "xPct": 66.8,
+          "yPct": 26.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-dalvalan-grath",
+          "targetNodeId": "dalvalan-grath",
+          "xPct": 69.8,
+          "yPct": 27.6,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-tail-mountains",
+          "targetNodeId": "tail-mountains",
+          "xPct": 73.2,
+          "yPct": 29.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-the-tapestry",
+          "targetNodeId": "the-tapestry",
+          "xPct": 76.2,
+          "yPct": 30.8,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-known-sea",
+          "targetNodeId": "known-sea",
+          "xPct": 66.8,
+          "yPct": 33.4,
+          "minScale": 1.45,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-onsal-hakair",
+          "targetNodeId": "onsal-hakair",
+          "xPct": 72.2,
+          "yPct": 32.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-azim-steppe",
+          "targetNodeId": "azim-steppe",
+          "xPct": 75.5,
+          "yPct": 31.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-nhaama-desert",
+          "targetNodeId": "nhaama-desert",
+          "xPct": 70.8,
+          "yPct": 33.6,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-yanxia-bay",
+          "targetNodeId": "yanxia-bay",
+          "xPct": 77.6,
+          "yPct": 33.8,
+          "minScale": 1.55,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-rekkiel-peninsula",
+          "targetNodeId": "rekkiel-peninsula",
+          "xPct": 79.6,
+          "yPct": 32.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-one-river",
+          "targetNodeId": "one-river",
+          "xPct": 75.5,
+          "yPct": 37.5,
+          "minScale": 1.55,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-yanxia",
+          "targetNodeId": "yanxia",
+          "xPct": 77.6,
+          "yPct": 37.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-the-burn",
+          "targetNodeId": "the-burn",
+          "xPct": 70.8,
+          "yPct": 39.5,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-the-maw",
+          "targetNodeId": "the-maw",
+          "xPct": 75.2,
+          "yPct": 40.8,
+          "minScale": 1.65
+        },
+        {
+          "id": "dp-world04-skatay-range",
+          "targetNodeId": "skatay-range",
+          "xPct": 70.8,
+          "yPct": 43.2,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-nagxia",
+          "targetNodeId": "nagxia",
+          "xPct": 76.0,
+          "yPct": 46.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-glaricks-bend",
+          "targetNodeId": "glaricks-bend",
+          "xPct": 71.2,
+          "yPct": 52.0,
+          "minScale": 1.55
+        },
+        {
+          "id": "dp-world04-valnain",
+          "targetNodeId": "valnain",
+          "xPct": 74.8,
+          "yPct": 50.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-ruby-sea",
+          "targetNodeId": "ruby-sea",
+          "xPct": 79.5,
+          "yPct": 41.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-shishu",
+          "targetNodeId": "shishu",
+          "xPct": 81.8,
+          "yPct": 42.0,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-rasen-kaikyo",
+          "targetNodeId": "rasen-kaikyo",
+          "xPct": 83.2,
+          "yPct": 42.6,
+          "minScale": 1.55,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-daitenzan",
+          "targetNodeId": "daitenzan",
+          "xPct": 85.8,
+          "yPct": 38.8,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-bukyo",
+          "targetNodeId": "bukyo",
+          "xPct": 85.6,
+          "yPct": 43.2,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-the-farreach",
+          "targetNodeId": "the-farreach",
+          "xPct": 37.0,
+          "yPct": 37.4,
+          "minScale": 1.8
+        },
+        {
+          "id": "dp-world04-abalathias-spine",
+          "targetNodeId": "abalathias-spine",
+          "xPct": 41.2,
+          "yPct": 38.0,
+          "minScale": 1.8
+        },
+        {
+          "id": "dp-world04-oghomoro",
+          "targetNodeId": "oghomoro",
+          "xPct": 34.3,
+          "yPct": 47.2,
+          "minScale": 1.8
+        },
+        {
+          "id": "dp-world04-vylbrand",
+          "targetNodeId": "vylbrand",
+          "xPct": 34.0,
+          "yPct": 48.8,
+          "minScale": 1.8
+        },
+        {
+          "id": "dp-world04-merlthor-strait",
+          "targetNodeId": "merlthor-strait",
+          "xPct": 36.8,
+          "yPct": 49.4,
+          "minScale": 1.8,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-yafaem-saltmoor",
+          "targetNodeId": "yafaem-saltmoor",
+          "xPct": 37.5,
+          "yPct": 46.4,
+          "minScale": 1.8
+        },
+        {
+          "id": "dp-world04-silvertear-lake",
+          "targetNodeId": "silvertear-lake",
+          "xPct": 39.8,
+          "yPct": 47.6,
+          "minScale": 1.8,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-coerthas-river",
+          "targetNodeId": "coerthas-river",
+          "xPct": 41.0,
+          "yPct": 41.8,
+          "minScale": 1.85,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-velodyna-river",
+          "targetNodeId": "velodyna-river",
+          "xPct": 44.6,
+          "yPct": 45.6,
+          "minScale": 1.85,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-rothlyt-sound",
+          "targetNodeId": "rothlyt-sound",
+          "xPct": 44.8,
+          "yPct": 48.0,
+          "minScale": 1.8,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-pearl-shoals",
+          "targetNodeId": "pearl-shoals",
+          "xPct": 45.2,
+          "yPct": 49.6,
+          "minScale": 1.85
+        },
+        {
+          "id": "dp-world04-hathoeva-river",
+          "targetNodeId": "hathoeva-river",
+          "xPct": 42.2,
+          "yPct": 48.2,
+          "minScale": 1.85,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-carteneau-flats",
+          "targetNodeId": "carteneau-flats",
+          "xPct": 38.6,
+          "yPct": 51.4,
+          "minScale": 1.8
+        },
+        {
+          "id": "dp-world04-yugram-river",
+          "targetNodeId": "yugram-river",
+          "xPct": 43.0,
+          "yPct": 50.6,
+          "minScale": 1.85,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-soot-creek",
+          "targetNodeId": "soot-creek",
+          "xPct": 38.3,
+          "yPct": 53.6,
+          "minScale": 1.85,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-dauz-bay",
+          "targetNodeId": "dauz-bay",
+          "xPct": 41.8,
+          "yPct": 55.2,
+          "minScale": 1.85,
+          "isWaterway": true
+        },
+        {
+          "id": "dp-world04-calmwind-cape",
+          "targetNodeId": "calmwind-cape",
+          "xPct": 40.3,
+          "yPct": 58.6,
+          "minScale": 1.85
+        }
+      ]
     },
     {
       "id": "world02",
@@ -45,7 +1497,59 @@
         "fullWidth": 8192,
         "fullHeight": 4608,
         "minScale": 1.25
-      }
+      },
+      "directPins": [
+        {
+          "id": "dp-world02-crystarium",
+          "targetNodeId": "crystarium",
+          "xPct": 52.5,
+          "yPct": 58.5,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world02-eulmore",
+          "targetNodeId": "eulmore",
+          "xPct": 23.5,
+          "yPct": 74.5,
+          "markerKind": "aetheryte"
+        },
+        {
+          "id": "dp-world02-il-mheg",
+          "targetNodeId": "il-mheg",
+          "xPct": 39.2,
+          "yPct": 34.0
+        },
+        {
+          "id": "dp-world02-raktika",
+          "targetNodeId": "raktika",
+          "xPct": 59.2,
+          "yPct": 37.8
+        },
+        {
+          "id": "dp-world02-lakeland",
+          "targetNodeId": "lakeland",
+          "xPct": 45.8,
+          "yPct": 47.6
+        },
+        {
+          "id": "dp-world02-kholusia",
+          "targetNodeId": "kholusia",
+          "xPct": 29.0,
+          "yPct": 58.2
+        },
+        {
+          "id": "dp-world02-amh-araeng",
+          "targetNodeId": "amh-araeng",
+          "xPct": 49.5,
+          "yPct": 71.2
+        },
+        {
+          "id": "dp-world02-tempest",
+          "targetNodeId": "tempest",
+          "xPct": 16.5,
+          "yPct": 51.0
+        }
+      ]
     },
     {
       "id": "region08",
@@ -1787,8 +3291,8 @@
       "tier": "continent",
       "mapId": "world01",
       "pin": {
-        "xPct": 57.5,
-        "yPct": 41.5
+        "xPct": 54.0,
+        "yPct": 12.6
       },
       "focus": {
         "xPct": 50.0,
@@ -1824,8 +3328,8 @@
       "tier": "continent",
       "mapId": "world01",
       "pin": {
-        "xPct": 22.0,
-        "yPct": 68.5
+        "xPct": 20.2,
+        "yPct": 50.2
       },
       "focus": {
         "xPct": 22.0,
@@ -1870,8 +3374,8 @@
       "tier": "continent",
       "mapId": "world01",
       "pin": {
-        "xPct": 46.0,
-        "yPct": 42.0
+        "xPct": 48.0,
+        "yPct": 13.03
       },
       "focus": {
         "xPct": 47.8,
@@ -1911,8 +3415,8 @@
       "tier": "continent",
       "mapId": "world01",
       "pin": {
-        "xPct": 73.0,
-        "yPct": 49.65
+        "xPct": 76.8,
+        "yPct": 33.0
       },
       "focus": {
         "xPct": 71.5,
@@ -1947,8 +3451,8 @@
       "tier": "continent",
       "mapId": "world01",
       "pin": {
-        "xPct": 17.8,
-        "yPct": 32.5
+        "xPct": 18.8,
+        "yPct": 32.8
       },
       "focus": {
         "xPct": 18.5,
@@ -2015,8 +3519,8 @@
       "tier": "continent",
       "mapId": "world04",
       "pin": {
-        "xPct": 17.5,
-        "yPct": 49.5
+        "xPct": 16.2,
+        "yPct": 19.5
       },
       "focus": {
         "xPct": 17.5,
@@ -2061,11 +3565,11 @@
       "tier": "continent",
       "mapId": "world04",
       "pin": {
-        "xPct": 63.2,
+        "xPct": 63.8,
         "yPct": 74.2
       },
       "focus": {
-        "xPct": 63.2,
+        "xPct": 63.8,
         "yPct": 73.0,
         "scale": 2.85
       },
@@ -2096,12 +3600,12 @@
       "tier": "region",
       "mapId": "world04",
       "pin": {
-        "xPct": 66.2,
-        "yPct": 55.5
+        "xPct": 65.8,
+        "yPct": 55.2
       },
       "focus": {
-        "xPct": 66.2,
-        "yPct": 55.5,
+        "xPct": 65.8,
+        "yPct": 55.2,
         "scale": 3.25
       },
       "markerKind": "pin",
@@ -2486,7 +3990,7 @@
       "mapId": "region09",
       "pin": {
         "xPct": 84.52,
-        "yPct": 58.2
+        "yPct": 55.85
       },
       "focus": {
         "xPct": 50.0,
@@ -2521,7 +4025,7 @@
       "mapId": "region13",
       "pin": {
         "xPct": 40.82,
-        "yPct": 17.55
+        "yPct": 21.72
       },
       "focus": {
         "xPct": 50.0,
@@ -2641,8 +4145,8 @@
       "tier": "region",
       "mapId": "region17",
       "pin": {
-        "xPct": 12.4,
-        "yPct": 37.88
+        "xPct": 14.6,
+        "yPct": 38.2
       },
       "focus": {
         "xPct": 50.0,
@@ -2681,8 +4185,8 @@
       "tier": "region",
       "mapId": "region10",
       "pin": {
-        "xPct": 50.0,
-        "yPct": 43.58
+        "xPct": 13.8,
+        "yPct": 16.8
       },
       "focus": {
         "xPct": 50.0,
@@ -2974,6 +4478,7 @@
         "tribe-12"
       ],
       "questIds": [],
+      "isWaterway": true,
       "hasLore": true
     },
     {
@@ -3356,11 +4861,11 @@
       "tier": "region",
       "mapId": "world01",
       "pin": {
-        "xPct": 26.2,
+        "xPct": 24.79,
         "yPct": 80.6
       },
       "focus": {
-        "xPct": 26.2,
+        "xPct": 24.79,
         "yPct": 80.6,
         "scale": 3.9
       },
@@ -3419,12 +4924,12 @@
       "tier": "region",
       "mapId": "world01",
       "pin": {
-        "xPct": 24.2,
-        "yPct": 45.2
+        "xPct": 31.61,
+        "yPct": 80.5
       },
       "focus": {
-        "xPct": 24.2,
-        "yPct": 45.2,
+        "xPct": 31.61,
+        "yPct": 80.5,
         "scale": 3.9
       },
       "markerKind": "pin",
@@ -3441,6 +4946,1472 @@
         "tribe-3"
       ],
       "questIds": [],
+      "hasLore": true
+    },
+    {
+      "id": "yyasulani",
+      "parentId": "xak-tural",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 15.0,
+        "yPct": 40.5
+      },
+      "focus": {
+        "xPct": 15.0,
+        "yPct": 40.5,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "亚斯拉尼荒野",
+        "en": "Yyasulani",
+        "ja": "ヤースラニ荒野",
+        "ko": "야슬라니 황야",
+        "fr": "Yyasulani",
+        "de": "Yyasulani"
+      },
+      "peoples": [
+        "tural-shetona",
+        "tural-tonawawta"
+      ],
+      "questIds": [
+        70547,
+        70686,
+        70713
+      ],
+      "pinMinScale": 1.45,
+      "hasLore": true
+    },
+    {
+      "id": "loazenikwe",
+      "parentId": "xak-tural",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 20.2,
+        "yPct": 39.5
+      },
+      "focus": {
+        "xPct": 20.2,
+        "yPct": 39.5,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "劳泽尼萧塔",
+        "en": "Loazenikwe",
+        "ja": "ロアゼニクウェ",
+        "ko": "로아제니크웨",
+        "fr": "Loazenikwe",
+        "de": "Loazenikwe"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "tyak-tural",
+      "parentId": "yok-tural",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 23.0,
+        "yPct": 65.2
+      },
+      "focus": {
+        "xPct": 23.0,
+        "yPct": 65.2,
+        "scale": 3.6
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "提亚克泰寞",
+        "en": "Tyak Tural",
+        "ja": "ティヤク・トラル",
+        "ko": "티야크 투랄",
+        "fr": "Tyak Tural",
+        "de": "Tyak Tural"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "isle-of-haam",
+      "parentId": "northern-empty",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 9.8,
+        "yPct": 25.5
+      },
+      "focus": {
+        "xPct": 9.8,
+        "yPct": 25.5,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "哈姆岛",
+        "en": "Isle of Haam",
+        "ja": "ハーム島",
+        "fr": "Île de Haam",
+        "de": "Haam",
+        "ko": "함 섬"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3",
+        "tribe-9"
+      ],
+      "questIds": [],
+      "pinMinScale": 1.45,
+      "hasLore": true
+    },
+    {
+      "id": "isle-of-yorn",
+      "parentId": "northern-empty",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 8.6,
+        "yPct": 44.2
+      },
+      "focus": {
+        "xPct": 8.6,
+        "yPct": 44.2,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "约恩岛",
+        "en": "Isle of Yorn",
+        "ja": "ヨーン島",
+        "ko": "욘 섬",
+        "fr": "Île de Yorn",
+        "de": "Insel Yorn"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-3"
+      ],
+      "questIds": [],
+      "pinMinScale": 1.45,
+      "hasLore": true
+    },
+    {
+      "id": "the-farreach",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 18.6,
+        "yPct": 48.0
+      },
+      "focus": {
+        "xPct": 18.6,
+        "yPct": 48.0,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "致远海岸",
+        "en": "The Farreach",
+        "ja": "ファーリーチ",
+        "ko": "파리치",
+        "fr": "Confins nordiques",
+        "de": "Fernküste"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.65
+    },
+    {
+      "id": "abalathias-spine",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 18.8,
+        "yPct": 51.6
+      },
+      "focus": {
+        "xPct": 18.8,
+        "yPct": 51.6,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "阿巴拉提亚山脉",
+        "en": "Abalathia's Spine",
+        "ja": "アバラシア山脈",
+        "ko": "아발라시아 산맥",
+        "fr": "Échine d'Abalathia",
+        "de": "Abalathisches Rückgrat"
+      },
+      "peoples": [
+        "tribe-2",
+        "tribe-3",
+        "tribe-10",
+        "bt-2"
+      ],
+      "questIds": [
+        69895
+      ],
+      "pinMinScale": 1.65,
+      "hasLore": true
+    },
+    {
+      "id": "oghomoro",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 14.2,
+        "yPct": 69.2
+      },
+      "focus": {
+        "xPct": 14.2,
+        "yPct": 69.2,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "奥·哥摩罗火山",
+        "en": "O'Ghomoro",
+        "ja": "オ・ゴモロ山",
+        "ko": "오 고모로 산",
+        "fr": "Mont O'Ghomoro",
+        "de": "O'Ghomoro"
+      },
+      "peoples": [
+        "bt-4"
+      ],
+      "questIds": [
+        66393,
+        66015
+      ],
+      "pinMinScale": 1.55,
+      "hasLore": true
+    },
+    {
+      "id": "vylbrand",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 13.4,
+        "yPct": 72.6
+      },
+      "focus": {
+        "xPct": 13.4,
+        "yPct": 72.6,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "威尔布兰德岛",
+        "en": "Vylbrand",
+        "ja": "バイルブランド島",
+        "ko": "바일브랜드 섬",
+        "fr": "Île de Vylbrand",
+        "de": "Vylbrand"
+      },
+      "peoples": [
+        "tribe-9",
+        "tribe-1",
+        "tribe-5",
+        "bt-4",
+        "bt-5"
+      ],
+      "questIds": [
+        70289,
+        65952,
+        66825
+      ],
+      "pinMinScale": 1.55,
+      "hasLore": true
+    },
+    {
+      "id": "yafaem-saltmoor",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 19.0,
+        "yPct": 66.8
+      },
+      "focus": {
+        "xPct": 19.0,
+        "yPct": 66.8,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "亚菲姆湿地",
+        "en": "Yafaem Saltmoor",
+        "ja": "ヤフェーム湿地",
+        "fr": "Lande saline de Yafaem",
+        "de": "Yafaem-Regenmoor",
+        "ko": "야펨 습지"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-6"
+      ],
+      "questIds": [
+        70852
+      ],
+      "pinMinScale": 1.55,
+      "hasLore": true
+    },
+    {
+      "id": "carteneau-flats",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 20.2,
+        "yPct": 76.2
+      },
+      "focus": {
+        "xPct": 20.2,
+        "yPct": 76.2,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "加尔提诺平原",
+        "en": "Carteneau Flats",
+        "ja": "カルテノー平原",
+        "ko": "카르테노 평원",
+        "fr": "Plaines de Carteneau",
+        "de": "Carteneau-Ebene"
+      },
+      "peoples": [
+        "tribe-1"
+      ],
+      "questIds": [
+        66043,
+        66082,
+        66064,
+        70315
+      ],
+      "pinMinScale": 1.55,
+      "hasLore": true
+    },
+    {
+      "id": "pearl-shoals",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 29.8,
+        "yPct": 75.5
+      },
+      "focus": {
+        "xPct": 29.8,
+        "yPct": 75.5,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "沙珠州",
+        "en": "The Pearl",
+        "ja": "パール州",
+        "ko": "진주 사주",
+        "fr": "Banc aux Perles",
+        "de": "Perlenbank"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.75
+    },
+    {
+      "id": "calmwind-cape",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 23.0,
+        "yPct": 93.2
+      },
+      "focus": {
+        "xPct": 23.0,
+        "yPct": 93.2,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "静风角",
+        "en": "Calmwind",
+        "ja": "カームウィンド岬",
+        "ko": "고요바람 곶",
+        "fr": "Cap Calmevent",
+        "de": "Stillwind-Kap"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.75
+    },
+    {
+      "id": "dreaming-peak",
+      "parentId": "ilsabard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 43.0,
+        "yPct": 72.2
+      },
+      "focus": {
+        "xPct": 43.0,
+        "yPct": 72.2,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "梦想峰",
+        "en": "Dreaming Peak",
+        "ja": "ドリーミング峰",
+        "ko": "몽상봉",
+        "fr": "Pic des Songes",
+        "de": "Traumgipfel"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.55
+    },
+    {
+      "id": "isle-of-uznair",
+      "parentId": "ilsabard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 55.2,
+        "yPct": 83.2
+      },
+      "focus": {
+        "xPct": 55.2,
+        "yPct": 83.2,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "乌兹奈岛",
+        "en": "Isle of Uznair",
+        "ja": "ウズネア島",
+        "ko": "우즈네어 섬",
+        "fr": "Île d'Uznair",
+        "de": "Insel Uznair"
+      },
+      "peoples": [
+        "tribe-1",
+        "bt-15"
+      ],
+      "questIds": [],
+      "pinMinScale": 1.55,
+      "hasLore": true
+    },
+    {
+      "id": "broken-promise-isle",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 62.2,
+        "yPct": 31.2
+      },
+      "focus": {
+        "xPct": 62.2,
+        "yPct": 31.2,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "破约岛",
+        "en": "Isle of Broken Promise",
+        "ja": "破約島",
+        "ko": "파약도",
+        "fr": "Île du Serment brisé",
+        "de": "Insel des gebrochenen Eids"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "dalvalan-grath",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 67.8,
+        "yPct": 31.8
+      },
+      "focus": {
+        "xPct": 67.8,
+        "yPct": 31.8,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "达尔瓦兰冻原",
+        "en": "Dalvalan Grath",
+        "ja": "ダルヴァラン凍原",
+        "ko": "달발란 동원",
+        "fr": "Toundra de Dalvalan",
+        "de": "Dalvalan-Tundra"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "onsal-hakair",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 71.5,
+        "yPct": 42.2
+      },
+      "focus": {
+        "xPct": 71.5,
+        "yPct": 42.2,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "昂萨哈凯尔",
+        "en": "Onsal Hakair",
+        "ja": "オンサル・ハカイル",
+        "fr": "Onsal Hakair",
+        "de": "Onsal Hakair",
+        "ko": "온살 하카이르"
+      },
+      "peoples": [
+        "tribe-12"
+      ],
+      "questIds": [],
+      "pinMinScale": 1.55,
+      "hasLore": true
+    },
+    {
+      "id": "the-tapestry",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 77.0,
+        "yPct": 35.5
+      },
+      "focus": {
+        "xPct": 77.0,
+        "yPct": 35.5,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "挂毯断崖",
+        "en": "The Tapestry",
+        "ja": "タペストリー断崖",
+        "ko": "태피스트리 단애",
+        "fr": "Falaises de la Tapisserie",
+        "de": "Wandteppich-Klippen"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.55
+    },
+    {
+      "id": "rekkiel-peninsula",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 82.5,
+        "yPct": 43.8
+      },
+      "focus": {
+        "xPct": 82.5,
+        "yPct": 43.8,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "莱克基尔半岛",
+        "en": "Rekkiel Peninsula",
+        "ja": "レッキエル半島",
+        "ko": "레키엘 반도",
+        "fr": "Péninsule de Rekkiel",
+        "de": "Rekkiel-Halbinsel"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.55
+    },
+    {
+      "id": "the-maw",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 74.2,
+        "yPct": 55.8
+      },
+      "focus": {
+        "xPct": 74.2,
+        "yPct": 55.8,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "蛇口",
+        "en": "The Maw",
+        "ja": "蛇口",
+        "ko": "사구",
+        "fr": "La Gueule",
+        "de": "Schlangenmaul"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.65
+    },
+    {
+      "id": "glaricks-bend",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 70.5,
+        "yPct": 81.2
+      },
+      "focus": {
+        "xPct": 70.5,
+        "yPct": 81.2,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "格雷里克弯角",
+        "en": "Glarick's Bend",
+        "ja": "グレリック湾角",
+        "ko": "글래릭 만각",
+        "fr": "Coude de Glarick",
+        "de": "Glaricks Biegung"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.55
+    },
+    {
+      "id": "daitenzan",
+      "parentId": "hingashi",
+      "tier": "zone",
+      "mapId": "region09",
+      "pin": {
+        "xPct": 61.5,
+        "yPct": 45.5
+      },
+      "focus": {
+        "xPct": 61.5,
+        "yPct": 45.5,
+        "scale": 3.2
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "大天山",
+        "en": "Daitenzan",
+        "ja": "大天山",
+        "ko": "대천산",
+        "fr": "Mont Daitenzan",
+        "de": "Daitenzan"
+      },
+      "peoples": [
+        "tribe-1",
+        "tribe-11"
+      ],
+      "questIds": [],
+      "hasLore": true
+    },
+    {
+      "id": "starshower-sea",
+      "parentId": "tural",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 21.0,
+        "yPct": 45.6
+      },
+      "focus": {
+        "xPct": 21.0,
+        "yPct": 45.6,
+        "scale": 3.4
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "星尘海",
+        "en": "Starshower Sea",
+        "ja": "星屑海",
+        "ko": "별비 바다",
+        "fr": "Mer d'Étoiles",
+        "de": "Sternenschauer-Meer"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "hasLore": true
+    },
+    {
+      "id": "deep-trench-sea",
+      "parentId": "tural",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 7.4,
+        "yPct": 51.8
+      },
+      "focus": {
+        "xPct": 7.4,
+        "yPct": 51.8,
+        "scale": 3.4
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "幽深海",
+        "en": "The Deep",
+        "ja": "幽深海",
+        "ko": "유심해",
+        "fr": "Mer des Abysses",
+        "de": "Tiefsee"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "great-shallows",
+      "parentId": "tural",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 26.6,
+        "yPct": 60.5
+      },
+      "focus": {
+        "xPct": 26.6,
+        "yPct": 60.5,
+        "scale": 3.2
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "大浅滩",
+        "en": "The Great Shallows",
+        "ja": "大浅瀬",
+        "ko": "대천초",
+        "fr": "Grands Hauts-fonds",
+        "de": "Große Untiefen"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "windless-triangle",
+      "parentId": "hydaelyn",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 26.0,
+        "yPct": 48.0
+      },
+      "focus": {
+        "xPct": 26.0,
+        "yPct": 48.0,
+        "scale": 3.2
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "死风三角区",
+        "en": "The Windless Triangle",
+        "ja": "無風三角海域",
+        "ko": "무풍 삼각해역",
+        "fr": "Triangle sans vent",
+        "de": "Windstilles Dreieck"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.35
+    },
+    {
+      "id": "bloodbrine-sea",
+      "parentId": "northern-empty",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 13.2,
+        "yPct": 44.8
+      },
+      "focus": {
+        "xPct": 13.2,
+        "yPct": 44.8,
+        "scale": 3.5
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "绯汐海",
+        "en": "The Bloodbrine Sea",
+        "ja": "緋汐海",
+        "fr": "Mer Pourpre",
+        "de": "Schwerblütiges Meer",
+        "ko": "붉은물결 바다"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.25,
+      "hasLore": true
+    },
+    {
+      "id": "indigo-deep",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 7.6,
+        "yPct": 62.0
+      },
+      "focus": {
+        "xPct": 7.6,
+        "yPct": 62.0,
+        "scale": 3.2
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "苍茫洋",
+        "en": "The Indigo Deep",
+        "ja": "蒼茫洋",
+        "ko": "창망양",
+        "fr": "Abîme indigo",
+        "de": "Indigomeer"
+      },
+      "peoples": [],
+      "questIds": [
+        66911
+      ],
+      "isWaterway": true,
+      "hasLore": true
+    },
+    {
+      "id": "merlthor-strait",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 17.6,
+        "yPct": 71.5
+      },
+      "focus": {
+        "xPct": 17.6,
+        "yPct": 71.5,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "梅尔托尔海峡",
+        "en": "Strait of Merlthor",
+        "ja": "メルトール海峡",
+        "ko": "멜토르 해협",
+        "fr": "Détroit de Merlthor",
+        "de": "Straße von Merlthor"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.45,
+      "hasLore": true
+    },
+    {
+      "id": "rhotano-sea",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 15.2,
+        "yPct": 83.4
+      },
+      "focus": {
+        "xPct": 15.2,
+        "yPct": 83.4,
+        "scale": 3.6
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "罗塔诺海",
+        "en": "Rhotano Sea",
+        "ja": "ロータノ海",
+        "fr": "Mer de Rhotano",
+        "de": "Rhotano-See",
+        "ko": "로타노 해"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.35,
+      "hasLore": true
+    },
+    {
+      "id": "dauz-bay",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 25.4,
+        "yPct": 86.2
+      },
+      "focus": {
+        "xPct": 25.4,
+        "yPct": 86.2,
+        "scale": 3.9
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "达宇兹湾",
+        "en": "Dauz Bay",
+        "ja": "ダウズ湾",
+        "ko": "다우즈 만",
+        "fr": "Baie de Dauz",
+        "de": "Dauz-Bucht"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.75
+    },
+    {
+      "id": "rothlyt-sound",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 29.2,
+        "yPct": 72.2
+      },
+      "focus": {
+        "xPct": 29.2,
+        "yPct": 72.2,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "罗斯利特湾",
+        "en": "The Rothlyt Sound",
+        "ja": "ロズリト湾",
+        "fr": "Golfe de Rothlyt",
+        "de": "Rothlyt-Meerbusen",
+        "ko": "로들리트 만"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.45,
+      "hasLore": true
+    },
+    {
+      "id": "sea-of-ash",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 28.2,
+        "yPct": 90.8
+      },
+      "focus": {
+        "xPct": 28.2,
+        "yPct": 90.8,
+        "scale": 3.5
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "灰海",
+        "en": "Sea of Ash",
+        "ja": "灰海",
+        "ko": "회해",
+        "fr": "Mer des Cendres",
+        "de": "Aschenmeer"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.25,
+      "hasLore": true
+    },
+    {
+      "id": "sea-of-jade",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 35.8,
+        "yPct": 72.0
+      },
+      "focus": {
+        "xPct": 35.8,
+        "yPct": 72.0,
+        "scale": 3.4
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "翠浪海",
+        "en": "Sea of Jade",
+        "ja": "翠浪海",
+        "ko": "취랑해",
+        "fr": "Mer de Jade",
+        "de": "Jademeer"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "hasLore": true
+    },
+    {
+      "id": "drowning-sea",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 37.2,
+        "yPct": 93.2
+      },
+      "focus": {
+        "xPct": 37.2,
+        "yPct": 93.2,
+        "scale": 3.4
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "溺没海",
+        "en": "The Drowning",
+        "ja": "溺没海",
+        "ko": "익몰해",
+        "fr": "Mer des Noyés",
+        "de": " Meer der Versunkenen"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.25,
+      "hasLore": true
+    },
+    {
+      "id": "silvertear-lake",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 22.1,
+        "yPct": 68.2
+      },
+      "focus": {
+        "xPct": 22.1,
+        "yPct": 68.2,
+        "scale": 4.1
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "银泪湖",
+        "en": "Silvertear Falls",
+        "ja": "銀泪湖",
+        "fr": "Lac de Pleurargent",
+        "de": "Silbertränenfälle",
+        "ko": "은빛눈물 호수"
+      },
+      "peoples": [],
+      "questIds": [
+        70072
+      ],
+      "isWaterway": true,
+      "pinMinScale": 1.65,
+      "hasLore": true
+    },
+    {
+      "id": "coerthas-river",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 23.0,
+        "yPct": 64.2
+      },
+      "focus": {
+        "xPct": 23.0,
+        "yPct": 64.2,
+        "scale": 4.1
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "库尔札斯河",
+        "en": "Coerthas River",
+        "ja": "クルザス川",
+        "ko": "커르다스 강",
+        "fr": "Fleuve Coerthas",
+        "de": "Coerthas-Fluss"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.75,
+      "hasLore": true
+    },
+    {
+      "id": "velodyna-river",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 28.4,
+        "yPct": 67.5
+      },
+      "focus": {
+        "xPct": 28.4,
+        "yPct": 67.5,
+        "scale": 4.1
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "威罗迪纳河",
+        "en": "The Velodyna River",
+        "ja": "ベロジナ川",
+        "fr": "Velodyna",
+        "de": "Velodyna",
+        "ko": "벨로디나 강"
+      },
+      "peoples": [],
+      "questIds": [
+        68179
+      ],
+      "isWaterway": true,
+      "pinMinScale": 1.75,
+      "hasLore": true
+    },
+    {
+      "id": "yugram-river",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 26.2,
+        "yPct": 76.2
+      },
+      "focus": {
+        "xPct": 26.2,
+        "yPct": 76.2,
+        "scale": 4.1
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "宇格拉姆河",
+        "en": "Yugr'am River",
+        "ja": "ユグラム川",
+        "fr": "Rivière de Yugr'am",
+        "de": "Der Yugr'am",
+        "ko": "유그람 강"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.75,
+      "hasLore": true
+    },
+    {
+      "id": "soot-creek",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 20.6,
+        "yPct": 79.8
+      },
+      "focus": {
+        "xPct": 20.6,
+        "yPct": 79.8,
+        "scale": 4.1
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "污流",
+        "en": "Soot Creek",
+        "ja": "スートクリーク",
+        "fr": "Suie",
+        "de": "Rußrinne",
+        "ko": "검댕개울"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.75,
+      "hasLore": true
+    },
+    {
+      "id": "hathoeva-river",
+      "parentId": "aldenard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 25.0,
+        "yPct": 69.5
+      },
+      "focus": {
+        "xPct": 25.0,
+        "yPct": 69.5,
+        "scale": 4.1
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "哈希瓦河",
+        "en": "Hathoeva River",
+        "ja": "ハズーバ川",
+        "ko": "하토에바 강",
+        "fr": "Fleuve Hathoeva",
+        "de": "Hathoeva-Fluss"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.75,
+      "hasLore": true
+    },
+    {
+      "id": "the-bounty",
+      "parentId": "ilsabard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 48.2,
+        "yPct": 65.5
+      },
+      "focus": {
+        "xPct": 48.2,
+        "yPct": 65.5,
+        "scale": 3.5
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "丰饶海",
+        "en": "The Bounty",
+        "ja": "豊饒海",
+        "ko": "풍요해",
+        "fr": "Mer d'Abondance",
+        "de": "Meer der Fülle"
+      },
+      "peoples": [],
+      "questIds": [
+        70063
+      ],
+      "isWaterway": true,
+      "hasLore": true
+    },
+    {
+      "id": "corvos-narrow",
+      "parentId": "ilsabard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 56.2,
+        "yPct": 65.8
+      },
+      "focus": {
+        "xPct": 56.2,
+        "yPct": 65.8,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "科尔沃海峡",
+        "en": "The Corvos Narrow",
+        "ja": "コルヴォ海峡",
+        "ko": "코르보 해협",
+        "fr": "Détroit de Corvos",
+        "de": "Straße von Corvos"
+      },
+      "peoples": [],
+      "questIds": [
+        70977
+      ],
+      "isWaterway": true,
+      "pinMinScale": 1.55
+    },
+    {
+      "id": "sirensong-sea",
+      "parentId": "ilsabard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 48.5,
+        "yPct": 92.0
+      },
+      "focus": {
+        "xPct": 48.5,
+        "yPct": 92.0,
+        "scale": 3.5
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "妖歌海",
+        "en": "The Sirensong Sea",
+        "ja": "セイレーン海",
+        "fr": "Mer du Chant des sirènes",
+        "de": "Sirenen-See",
+        "ko": "세이렌 해"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "hasLore": true
+    },
+    {
+      "id": "known-sea",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 63.2,
+        "yPct": 45.2
+      },
+      "focus": {
+        "xPct": 63.2,
+        "yPct": 45.2,
+        "scale": 3.7
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "已知海",
+        "en": "The Known Sea",
+        "ja": "既知海",
+        "ko": "기지해",
+        "fr": "Mer Connue",
+        "de": "Bekanntes Meer"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.45
+    },
+    {
+      "id": "yanxia-bay",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 79.0,
+        "yPct": 44.2
+      },
+      "focus": {
+        "xPct": 79.0,
+        "yPct": 44.2,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "延夏湾",
+        "en": "Yanxia Bay",
+        "ja": "ヤンサ湾",
+        "ko": "얀샤 만",
+        "fr": "Baie de Yanxia",
+        "de": "Yanxia-Bucht"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.55
+    },
+    {
+      "id": "one-river",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 74.5,
+        "yPct": 49.5
+      },
+      "focus": {
+        "xPct": 74.5,
+        "yPct": 49.5,
+        "scale": 3.8
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "无二江",
+        "en": "The One River",
+        "ja": "無二江",
+        "fr": "Muni",
+        "de": "Der Einzig",
+        "ko": "무이강"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "pinMinScale": 1.45,
+      "hasLore": true
+    },
+    {
+      "id": "rasen-kaikyo",
+      "parentId": "hingashi",
+      "tier": "zone",
+      "mapId": "region09",
+      "pin": {
+        "xPct": 42.5,
+        "yPct": 62.0
+      },
+      "focus": {
+        "xPct": 42.5,
+        "yPct": 62.0,
+        "scale": 3.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "螺旋海峡",
+        "en": "Rasen Kaikyo",
+        "ja": "螺旋海峡",
+        "fr": "Rasen Kaikyo",
+        "de": "Rasen Kaikyo",
+        "ko": "나선 해협"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
+      "hasLore": true
+    },
+    {
+      "id": "glass-ocean",
+      "parentId": "othard",
+      "tier": "region",
+      "mapId": "world01",
+      "pin": {
+        "xPct": 91.5,
+        "yPct": 76.0
+      },
+      "focus": {
+        "xPct": 91.5,
+        "yPct": 76.0,
+        "scale": 3.2
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "琉璃洋",
+        "en": "The Glass Ocean",
+        "ja": "ガラスの海",
+        "ko": "유리 대양",
+        "fr": "Océan de Verre",
+        "de": "Glasmeer"
+      },
+      "peoples": [],
+      "questIds": [],
+      "isWaterway": true,
       "hasLore": true
     },
     {

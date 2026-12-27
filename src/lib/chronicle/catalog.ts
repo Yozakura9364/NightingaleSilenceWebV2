@@ -6,6 +6,7 @@ import type {
   GazetteerCustomNotesFile,
   GazetteerDataset,
   GazetteerExitIconKind,
+  GazetteerLocalityMarkerKind,
   GazetteerMapExitLink,
   GazetteerMapTexture,
   GazetteerPeopleEntry,
@@ -44,11 +45,15 @@ export function getChronicleAssetUrl(relativePath: string | null | undefined): s
   return `${base.replace(/\/$/, '')}/chronicle/${relativePath.replace(/^\//, '')}`
 }
 
-export function getPlaceMarkerIconUrl(node: GazetteerPlaceNode): string {
-  if (node.markerKind === 'aetheryte' || node.isSettlement) {
+export function getPlaceMarkerIconUrl(
+  node: GazetteerPlaceNode,
+  markerKindOverride?: GazetteerLocalityMarkerKind
+): string {
+  const kind = markerKindOverride ?? node.markerKind
+  if (kind === 'aetheryte' || (!markerKindOverride && node.isSettlement)) {
     return getChronicleAssetUrl('ui/icon-aetheryte.png')
   }
-  if (node.markerKind === 'aethernet') {
+  if (kind === 'aethernet') {
     return getChronicleAssetUrl('ui/icon-aethernet.png')
   }
   return getChronicleAssetUrl('ui/icon-pin-link.png')
@@ -136,9 +141,11 @@ export function isNodeInteractive(node: GazetteerPlaceNode): boolean {
     node.jumpNodeId && nodeById.get(node.jumpNodeId)
       ? nodeById.get(node.jumpNodeId)!
       : node
-  if (target.tier !== 'locality') return true
-  if (target.hasLore || target.questIds.length > 0) return true
+  if (!target.parentId) return true
+  const parent = nodeById.get(target.parentId)
+  if (parent && parent.mapId !== target.mapId) return true
   if ((childrenByParentId.get(target.id)?.length ?? 0) > 0) return true
+  if (target.hasLore || target.questIds.length > 0) return true
   return hasCustomNoteForNode(target.id)
 }
 
@@ -183,13 +190,62 @@ export function getRootOfNode(nodeId: string): GazetteerPlaceNode {
  *   若在同张父海图上推镜（如选了奥萨德或达尔马斯卡），同时将同图上级兄弟节点以次级弱化态保留，方便横向切区。
  * - 若当前节点已是叶级聚落（locality），保留所属 zone 的全部同级聚落并高亮当前聚落。
  */
+function isStrictDescendantOf(candidateId: string, ancestorId: string): boolean {
+  let current = nodeById.get(candidateId)
+  const visited = new Set<string>()
+  while (current && current.parentId && !visited.has(current.id)) {
+    if (current.parentId === ancestorId) return true
+    visited.add(current.id)
+    current = nodeById.get(current.parentId)
+  }
+  return false
+}
+
 export interface MapPinRenderItem {
+  key: string
   node: GazetteerPlaceNode
   xPct: number
   yPct: number
+  minScale: number
   isPrimary: boolean
+  isDirectJump?: boolean
+  isWaterway?: boolean
+  markerKindOverride?: GazetteerLocalityMarkerKind
+  labelOverride?: LocalizedText
   isSelected: boolean
   isInteractive: boolean
+}
+
+function appendMapDirectPins(
+  activeNode: GazetteerPlaceNode,
+  items: MapPinRenderItem[],
+  includedIds: Set<string>
+): void {
+  const mapTex = mapById.get(activeNode.mapId)
+  if (!mapTex?.directPins) return
+  for (const dp of mapTex.directPins) {
+    const target = nodeById.get(dp.targetNodeId)
+    if (!target) continue
+    const canonicalId = target.jumpNodeId || target.id
+    if (includedIds.has(target.id) || includedIds.has(canonicalId)) continue
+    if (!isStrictDescendantOf(target.id, activeNode.id)) continue
+    includedIds.add(target.id)
+    includedIds.add(canonicalId)
+    items.push({
+      key: dp.id,
+      node: target,
+      xPct: dp.xPct,
+      yPct: dp.yPct,
+      minScale: dp.minScale ?? 1,
+      isPrimary: true,
+      isDirectJump: true,
+      isWaterway: dp.isWaterway ?? target.isWaterway,
+      markerKindOverride: dp.markerKind,
+      labelOverride: dp.names,
+      isSelected: target.id === activeNode.id,
+      isInteractive: isNodeInteractive(target)
+    })
+  }
 }
 
 export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRenderItem[] {
@@ -201,26 +257,35 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
     for (const child of directChildren) {
       if (!child.pin) continue
       includedIds.add(child.id)
+      if (child.jumpNodeId) includedIds.add(child.jumpNodeId)
       items.push({
+        key: child.id,
         node: child,
         xPct: child.pin.xPct,
         yPct: child.pin.yPct,
+        minScale: child.pinMinScale ?? 1,
         isPrimary: true,
+        isWaterway: child.isWaterway,
         isSelected: false,
         isInteractive: isNodeInteractive(child)
       })
     }
+    appendMapDirectPins(activeNode, items, includedIds)
     if (activeNode.parentId) {
       const parent = nodeById.get(activeNode.parentId)
       if (parent && parent.mapId === activeNode.mapId) {
         for (const sibling of getChildNodes(parent.id)) {
           if (sibling.id === activeNode.id || includedIds.has(sibling.id) || !sibling.pin) continue
           includedIds.add(sibling.id)
+          if (sibling.jumpNodeId) includedIds.add(sibling.jumpNodeId)
           items.push({
+            key: sibling.id,
             node: sibling,
             xPct: sibling.pin.xPct,
             yPct: sibling.pin.yPct,
+            minScale: sibling.pinMinScale ?? 1,
             isPrimary: false,
+            isWaterway: sibling.isWaterway,
             isSelected: false,
             isInteractive: isNodeInteractive(sibling)
           })
@@ -236,23 +301,32 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
     if (parent && parent.mapId === activeNode.mapId) {
       for (const sibling of getChildNodes(parent.id)) {
         if (!sibling.pin) continue
+        includedIds.add(sibling.id)
+        if (sibling.jumpNodeId) includedIds.add(sibling.jumpNodeId)
         items.push({
+          key: sibling.id,
           node: sibling,
           xPct: sibling.pin.xPct,
           yPct: sibling.pin.yPct,
+          minScale: sibling.id === activeNode.id ? 1 : (sibling.pinMinScale ?? 1),
           isPrimary: true,
+          isWaterway: sibling.isWaterway,
           isSelected: sibling.id === activeNode.id,
           isInteractive: isNodeInteractive(sibling)
         })
       }
+      appendMapDirectPins(parent, items, includedIds)
       return items
     }
     if (parent && parent.mapId !== activeNode.mapId && activeNode.focus) {
       items.push({
+        key: activeNode.id,
         node: activeNode,
         xPct: activeNode.focus.xPct,
         yPct: activeNode.focus.yPct,
+        minScale: 1,
         isPrimary: true,
+        isWaterway: activeNode.isWaterway,
         isSelected: true,
         isInteractive: isNodeInteractive(activeNode)
       })
@@ -262,10 +336,13 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
 
   if (activeNode.pin) {
     items.push({
+      key: activeNode.id,
       node: activeNode,
       xPct: activeNode.pin.xPct,
       yPct: activeNode.pin.yPct,
+      minScale: 1,
       isPrimary: true,
+      isWaterway: activeNode.isWaterway,
       isSelected: true,
       isInteractive: isNodeInteractive(activeNode)
     })

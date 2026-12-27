@@ -51,32 +51,34 @@
 
       <!-- 1:1 复原 FF14 AreaMap 游戏内原生地图标记（大水晶 060453 / 主城小水晶 060430 / 琥珀图钉 060442 + 无文案静态地名标题 + 跨图出入口） -->
       <template v-if="showLabels">
-        <template v-for="item in pins" :key="item.node.id">
+        <template v-for="item in visiblePins" :key="item.key">
           <button
             v-if="item.isInteractive"
             type="button"
             class="ff14-marker"
             :class="{
               'ff14-marker--locality': item.node.tier === 'locality',
-              'ff14-marker--aetheryte': item.node.markerKind === 'aetheryte' || item.node.isSettlement,
-              'ff14-marker--aethernet': item.node.markerKind === 'aethernet',
+              'ff14-marker--direct': item.isDirectJump,
+              'ff14-marker--waterway': item.isWaterway,
+              'ff14-marker--aetheryte': isAetheryteMarker(item),
+              'ff14-marker--aethernet': effectiveMarkerKind(item) === 'aethernet',
               'ff14-marker--muted': !item.isPrimary,
               'ff14-marker--selected': item.isSelected
             }"
             :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
-            :title="pickLocalized(item.node.names, locale)"
-            :aria-label="pickLocalized(item.node.names, locale)"
+            :title="pinLabelOf(item)"
+            :aria-label="pinLabelOf(item)"
             :aria-pressed="item.isSelected"
             @pointerdown.stop
             @click.stop="emit('selectNode', item.node.jumpNodeId || item.node.id)"
           >
             <img
               class="ff14-marker__icon"
-              :src="getPlaceMarkerIconUrl(item.node)"
+              :src="getPlaceMarkerIconUrl(item.node, item.markerKindOverride)"
               alt=""
               draggable="false"
             />
-            <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
+            <span class="ff14-marker__text">{{ pinLabelOf(item) }}</span>
           </button>
 
           <span
@@ -84,20 +86,22 @@
             class="ff14-marker ff14-marker--static"
             :class="{
               'ff14-marker--locality': item.node.tier === 'locality',
-              'ff14-marker--aetheryte': item.node.markerKind === 'aetheryte' || item.node.isSettlement,
-              'ff14-marker--aethernet': item.node.markerKind === 'aethernet',
+              'ff14-marker--direct': item.isDirectJump,
+              'ff14-marker--waterway': item.isWaterway,
+              'ff14-marker--aetheryte': isAetheryteMarker(item),
+              'ff14-marker--aethernet': effectiveMarkerKind(item) === 'aethernet',
               'ff14-marker--muted': !item.isPrimary
             }"
             :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
           >
             <img
-              v-if="item.node.markerKind === 'aetheryte' || item.node.isSettlement || item.node.markerKind === 'aethernet'"
+              v-if="isAetheryteMarker(item) || effectiveMarkerKind(item) === 'aethernet'"
               class="ff14-marker__icon"
-              :src="getPlaceMarkerIconUrl(item.node)"
+              :src="getPlaceMarkerIconUrl(item.node, item.markerKindOverride)"
               alt=""
               draggable="false"
             />
-            <span class="ff14-marker__text">{{ pickLocalized(item.node.names, locale) }}</span>
+            <span class="ff14-marker__text">{{ pinLabelOf(item) }}</span>
           </span>
         </template>
 
@@ -262,6 +266,34 @@ const fittedPlane = computed(() =>
     14
   )
 )
+
+const effectivePinScale = computed(() => {
+  const rawScale = Math.max(transform.value.scale, targetTransform.value.scale)
+  const densityRatio = Math.min(1, fittedPlane.value.width / 640)
+  return rawScale * densityRatio
+})
+
+const visiblePins = computed(() =>
+  props.pins.filter((item) => {
+    if (item.isSelected) return true
+    const threshold = item.minScale ?? 1
+    if (!item.isDirectJump && threshold <= 1) return true
+    return effectivePinScale.value >= threshold - 0.02
+  })
+)
+
+function effectiveMarkerKind(item: MapPinRenderItem) {
+  return item.markerKindOverride ?? item.node.markerKind
+}
+
+function isAetheryteMarker(item: MapPinRenderItem): boolean {
+  const kind = effectiveMarkerKind(item)
+  return kind === 'aetheryte' || (!item.markerKindOverride && Boolean(item.node.isSettlement))
+}
+
+function pinLabelOf(item: MapPinRenderItem): string {
+  return pickLocalized(item.labelOverride ?? item.node.names, locale.value)
+}
 
 const scaledSize = computed(() => ({
   width: fittedPlane.value.width * transform.value.scale,
@@ -722,6 +754,31 @@ onBeforeUnmount(() => {
   width: 18px;
   height: 18px;
   flex-basis: 18px;
+}
+
+.ff14-marker--direct {
+  font-size: 12px;
+}
+
+.ff14-marker--direct .ff14-marker__icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+
+.ff14-marker--waterway {
+  font-size: 12px;
+  font-style: italic;
+  color: #d6eef8;
+  letter-spacing: 0.04em;
+  z-index: 4;
+}
+
+.ff14-marker--waterway .ff14-marker__icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  opacity: 0.88;
 }
 
 .ff14-marker--aetheryte {

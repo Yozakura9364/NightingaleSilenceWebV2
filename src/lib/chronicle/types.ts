@@ -14,12 +14,24 @@ export interface GazetteerMapTileGrid {
   minScale?: number
 }
 
+export interface GazetteerMapDirectPin {
+  id: string
+  targetNodeId: string
+  xPct: number
+  yPct: number
+  minScale?: number
+  markerKind?: GazetteerLocalityMarkerKind
+  isWaterway?: boolean
+  names?: LocalizedText
+}
+
 export interface GazetteerMapTexture {
   id: string
   file: string
   width: number
   height: number
   tiles?: GazetteerMapTileGrid
+  directPins?: GazetteerMapDirectPin[]
 }
 
 export interface GazetteerPeopleEntry {
@@ -68,6 +80,8 @@ export interface GazetteerPlaceNode {
   focus: GazetteerCameraFocus
   markerKind?: GazetteerLocalityMarkerKind
   isSettlement?: boolean
+  isWaterway?: boolean
+  pinMinScale?: number
   jumpNodeId?: string
   names: LocalizedText
   peoples: string[]
