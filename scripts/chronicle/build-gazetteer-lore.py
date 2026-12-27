@@ -368,8 +368,6 @@ def main() -> None:
         if nid not in node_by_id:
             return
         item_id = item["id"]
-        if item_id not in items_by_id:
-            items_by_id[item_id] = item
         arr = node_item_ids.setdefault(nid, [])
         seen_titles = seen_item_titles_per_node.setdefault(nid, set())
         zh_title = item["names"].get("zh-CN", "")
@@ -380,6 +378,8 @@ def main() -> None:
             return
         if len(arr) >= limit:
             return
+        if item_id not in items_by_id:
+            items_by_id[item_id] = item
         if zh_title:
             seen_titles.add(zh_title)
         arr.append(item_id)

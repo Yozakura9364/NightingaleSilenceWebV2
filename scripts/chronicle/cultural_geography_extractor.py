@@ -737,6 +737,59 @@ def extract_all_cultural_dimensions(
     fs_idx = {h: i for i, h in enumerate(fs_hdr) if h}
     fs_rows = fs_by_loc["zh-CN"]
 
+    def resolve_spot_localities(
+        znid: str,
+        cand_pids: tuple[str, ...],
+        xp: float | None,
+        yp: float | None,
+        max_dist: float,
+    ) -> list[str]:
+        """
+        将钓场 / 刺鱼渔场 / 采集点关联至所属地图地标（河流、湖泊、海湾、聚落）：
+        1. 优先精确匹配同区域 PlaceName ID / 同名 locality；
+        2. 匹配带上下游、方位、沿岸、湖底等后缀的水系子钓场（如「亚特卡勒河上游/下游」→「亚特卡勒河」、
+           「太阳湖底东部」→「太阳湖」、「无二江东/西」→「无二江」、「西永恒川」→「永恒川」）；
+        3. 若无命名水系匹配，再按地图坐标就近吸附 locality。
+        """
+        targets: list[str] = []
+        for cpid in cand_pids:
+            if not cpid or cpid == "0":
+                continue
+            for mn in place_id_to_nodes.get(cpid, []):
+                if node_by_id[mn]["tier"] == "locality" and node_by_id[mn]["parentId"] == znid and mn not in targets:
+                    targets.append(mn)
+        if not targets:
+            for cpid in cand_pids:
+                if not cpid or cpid == "0":
+                    continue
+                prow_zh = sheets_cache["PlaceName"]["zh-CN"].get(cpid)
+                sp_zh = clean_ff14_text(prow_zh[1]) if prow_zh and len(prow_zh) > 1 else ""
+                if not sp_zh:
+                    continue
+                sp_stripped = re.sub(r"^[东西南北上下内外]+", "", sp_zh)
+                cands = [
+                    ln
+                    for ln in localities_by_zone.get(znid, [])
+                    if not ln.get("jumpNodeId")
+                    and len(ln["names"].get("zh-CN", "")) >= 2
+                    and (
+                        sp_zh.startswith(ln["names"]["zh-CN"])
+                        or (len(sp_stripped) >= 2 and sp_stripped.startswith(ln["names"]["zh-CN"]))
+                    )
+                ]
+                if cands:
+                    best_len = max(len(ln["names"]["zh-CN"]) for ln in cands)
+                    for ln in cands:
+                        if len(ln["names"]["zh-CN"]) == best_len and ln["id"] not in targets:
+                            targets.append(ln["id"])
+                    if targets:
+                        break
+        if not targets and xp is not None and yp is not None:
+            near_loc = nearest_locality(znid, xp, yp, max_dist=max_dist)
+            if near_loc:
+                targets.append(near_loc)
+        return targets
+
     # Item -> FishParameter 反查表 + FishingSpot -> FishParameter 反查表
     fp_by_item: dict[str, str] = {}
     fp_by_spot: dict[str, list[str]] = {}
@@ -758,13 +811,6 @@ def extract_all_cultural_dimensions(
         sub_pid = fsrow[fs_idx["PlaceName{Sub}"]]
         spot_lead = get_place_i18n(spot_pid) or get_place_i18n(sub_pid)
 
-        # 精确归属到该钓场对应的河流/海湾/湖泊 locality（按 PlaceName ID 或地图坐标距离）
-        loc_targets: list[str] = []
-        for cand_pid in (spot_pid, sub_pid):
-            for mn in place_id_to_nodes.get(cand_pid, []):
-                if node_by_id[mn]["tier"] == "locality" and node_by_id[mn]["parentId"] == znid and mn not in loc_targets:
-                    loc_targets.append(mn)
-
         spot_xp: float | None = None
         spot_yp: float | None = None
         fx_raw = fsrow[fs_idx["X"]]
@@ -774,22 +820,22 @@ def extract_all_cultural_dimensions(
             if fx > 0 or fz > 0:
                 spot_xp = round(max(2.0, min(98.0, (fx / 2048.0) * 100.0)), 2)
                 spot_yp = round(max(2.0, min(98.0, (fz / 2048.0) * 100.0)), 2)
-                if not loc_targets:
-                    near_loc = nearest_locality(znid, spot_xp, spot_yp, max_dist=6.8)
-                    if near_loc:
-                        loc_targets.append(near_loc)
 
-        cand_fish_ids: list[str] = list(fp_by_spot.get(fsid, []))
+        loc_targets = resolve_spot_localities(znid, (spot_pid, sub_pid), spot_xp, spot_yp, max_dist=6.8)
+
+        cand_fish_ids: list[str] = []
         for col_i in range(fs_idx.get("Item[0]", 14), fs_idx.get("Item[9]", 23) + 1):
             if col_i < len(fsrow):
                 it_id = fsrow[col_i]
                 if it_id in fp_by_item and fp_by_item[it_id] not in cand_fish_ids:
                     cand_fish_ids.append(fp_by_item[it_id])
+        for extra_fid in fp_by_spot.get(fsid, []):
+            if extra_fid not in cand_fish_ids:
+                cand_fish_ids.append(extra_fid)
 
-        added_for_spot = 0
         for fid in cand_fish_ids:
             frow_zh = sheets_cache["FishParameter"]["zh-CN"].get(fid)
-            if not frow_zh or len(frow_zh) <= 5 or len(clean_ff14_text(frow_zh[1])) < 18:
+            if not frow_zh or len(frow_zh) <= 5 or len(clean_ff14_text(frow_zh[1])) < 12:
                 continue
             item_id = frow_zh[5]
             f_names: dict[str, str] = {}
@@ -804,7 +850,7 @@ def extract_all_cultural_dimensions(
             if not f_names or not f_bodies:
                 continue
             fish_obj: dict = {
-                "id": f"fish-{fid}",
+                "id": f"fish-{fsid}-{fid}",
                 "kind": "fish",
                 "names": compact_i18n(f_names),
                 "body": compact_i18n(f_bodies),
@@ -816,13 +862,10 @@ def extract_all_cultural_dimensions(
                 fish_obj["xPct"] = spot_xp
                 fish_obj["yPct"] = spot_yp
 
-            add_node_item(znid, fish_obj, limit=36)
+            add_node_item(znid, fish_obj)
             for l_nid in loc_targets:
-                add_node_item(l_nid, fish_obj, limit=14)
+                add_node_item(l_nid, fish_obj)
             fish_count_added += 1
-            added_for_spot += 1
-            if added_for_spot >= 4:
-                break
 
     # 刺鱼水系（SpearfishingNotebook 64 处 + SpearfishingItem 304 条）
     sn_hdr, sn_by_loc = load_multilang_sheet(wb_csv, "SpearfishingNotebook", zh_only=True)
@@ -851,20 +894,12 @@ def extract_all_cultural_dimensions(
                 sp_xp = round(max(2.0, min(98.0, (sx / 2048.0) * 100.0)), 2)
                 sp_yp = round(max(2.0, min(98.0, (sy / 2048.0) * 100.0)), 2)
 
-        loc_targets = [
-            mn
-            for mn in place_id_to_nodes.get(sp_pid, [])
-            if node_by_id[mn]["tier"] == "locality" and node_by_id[mn]["parentId"] == znid
-        ]
-        if not loc_targets and sp_xp is not None and sp_yp is not None:
-            nl = nearest_locality(znid, sp_xp, sp_yp, max_dist=7.0)
-            if nl:
-                loc_targets.append(nl)
+        loc_targets = resolve_spot_localities(znid, (sp_pid,), sp_xp, sp_yp, max_dist=7.0)
 
         for ci in range(3, min(11, len(gpb))):
             si_id = gpb[ci]
             si_zh = si_by_loc["zh-CN"].get(si_id)
-            if not si_zh or len(si_zh) <= 2 or len(clean_ff14_text(si_zh[1])) < 16:
+            if not si_zh or len(si_zh) <= 2 or len(clean_ff14_text(si_zh[1])) < 12:
                 continue
             item_id = si_zh[2]
             s_names: dict[str, str] = {}
@@ -879,7 +914,7 @@ def extract_all_cultural_dimensions(
             if not s_names or not s_bodies:
                 continue
             sp_obj: dict = {
-                "id": f"spear-{si_id}",
+                "id": f"spear-{sn_id}-{si_id}",
                 "kind": "fish",
                 "names": compact_i18n(s_names),
                 "body": compact_i18n(s_bodies),
@@ -890,9 +925,9 @@ def extract_all_cultural_dimensions(
                 sp_obj["zoneId"] = znid
                 sp_obj["xPct"] = sp_xp
                 sp_obj["yPct"] = sp_yp
-            add_node_item(znid, sp_obj, limit=40)
+            add_node_item(znid, sp_obj)
             for l_nid in loc_targets:
-                add_node_item(l_nid, sp_obj, limit=14)
+                add_node_item(l_nid, sp_obj)
             spear_count_added += 1
 
     # =========================================================================
@@ -943,15 +978,7 @@ def extract_all_cultural_dimensions(
             except ValueError:
                 pass
 
-        loc_targets = [
-            mn
-            for mn in place_id_to_nodes.get(gp_pid, [])
-            if node_by_id[mn]["tier"] == "locality" and node_by_id[mn]["parentId"] == znid
-        ]
-        if not loc_targets and gp_xp is not None and gp_yp is not None:
-            nl = nearest_locality(znid, gp_xp, gp_yp, max_dist=6.2)
-            if nl:
-                loc_targets.append(nl)
+        loc_targets = resolve_spot_localities(znid, (gp_pid,), gp_xp, gp_yp, max_dist=6.2)
         z_seen = seen_zone_produce.setdefault(znid, set())
 
         for ci in range(3, min(11, len(gpb))):
@@ -980,7 +1007,7 @@ def extract_all_cultural_dimensions(
             if not p_names or not p_bodies:
                 continue
             prod_obj: dict = {
-                "id": f"prod-{item_id}",
+                "id": f"prod-{gpb_id}-{item_id}",
                 "kind": "produce",
                 "names": compact_i18n(p_names),
                 "body": compact_i18n(p_bodies),
@@ -992,10 +1019,10 @@ def extract_all_cultural_dimensions(
                 prod_obj["xPct"] = gp_xp
                 prod_obj["yPct"] = gp_yp
             if len(z_seen) <= 10:
-                add_node_item(znid, prod_obj, limit=56)
+                add_node_item(znid, prod_obj)
                 produce_count_added += 1
             for l_nid in loc_targets:
-                add_node_item(l_nid, prod_obj, limit=12)
+                add_node_item(l_nid, prod_obj)
 
     # 地方特色料理与食材（ItemSearchCategory 44=食材, 45=食品料理, 46=水产；描述明确点名地域/城邦风俗）
     CULINARY_PLACE_ANCHORS: list[tuple[str, list[str]]] = [
@@ -1066,7 +1093,7 @@ def extract_all_cultural_dimensions(
                 "body": compact_i18n(c_bodies),
             }
             for hn in hit_nodes:
-                add_node_item(hn, c_obj, limit=48)
+                add_node_item(hn, c_obj)
                 culinary_per_node[hn] += 1
 
     # =========================================================================
@@ -1156,7 +1183,7 @@ def extract_all_cultural_dimensions(
             leve_obj["xPct"] = l_xp
             leve_obj["yPct"] = l_yp
         for tn in eligible_targets:
-            add_node_item(tn, leve_obj, limit=56)
+            add_node_item(tn, leve_obj)
             leve_per_node[tn] += 1
 
     # FATE 临危受命全量接入：直接解包客户端 sqpack 02* 各区域 planevent.lgb / planmap.lgb / planlive.lgb 中的 LGB1 实体层，
@@ -1538,9 +1565,9 @@ def extract_all_cultural_dimensions(
                     }
                     if npc_names:
                         hunt_item["lead"] = compact_i18n(npc_names)
-                    add_node_item(target_zone, hunt_item, limit=64)
+                    add_node_item(target_zone, hunt_item)
                     if npc_loc and npc_zone == target_zone:
-                        add_node_item(npc_loc, hunt_item, limit=18)
+                        add_node_item(npc_loc, hunt_item)
                     hunt_lore_added += 1
         finally:
             cn_exd.close()
@@ -1607,7 +1634,7 @@ def extract_all_cultural_dimensions(
                 if f_leads:
                     f_obj["lead"] = compact_i18n(f_leads)
                 for hn in hit_nids[:2]:
-                    add_node_item(hn, f_obj, limit=64)
+                    add_node_item(hn, f_obj)
                     fauna_per_node[hn] += 1
                 added_f += 1
         return added_f

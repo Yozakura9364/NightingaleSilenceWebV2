@@ -4227,7 +4227,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-middle-la-noscea-189",
@@ -4899,7 +4900,8 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "western-la-noscea",
@@ -5198,7 +5200,8 @@
         66976,
         65781,
         66211
-      ]
+      ],
+      "hasLore": true
     },
     {
       "id": "loc-western-la-noscea-367",
@@ -6680,8 +6683,7 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": [],
-      "hasLore": true
+      "questIds": []
     },
     {
       "id": "loc-zone-f1t2-585",
@@ -6711,7 +6713,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1t2-586",
@@ -6938,7 +6941,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1t1-587",
@@ -6968,7 +6972,8 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-zone-f1t1-54",
@@ -27209,7 +27214,8 @@
         "kin-ondos",
         "kin-ancients"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "loc-tempest-3194",
@@ -28738,7 +28744,8 @@
       "peoples": [
         "tribe-12"
       ],
-      "questIds": []
+      "questIds": [],
+      "hasLore": true
     },
     {
       "id": "yanxia",
@@ -28901,8 +28908,7 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": [],
-      "hasLore": true
+      "questIds": []
     },
     {
       "id": "loc-yanxia-2753",
