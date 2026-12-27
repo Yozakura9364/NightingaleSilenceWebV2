@@ -117,10 +117,16 @@ export const chronicleUiMessages: UiMessageMap = {
     ko: '수계 · 어류'
   }),
   'chronicle.filterFolk': msg({
-    zh: '民生与轶事',
-    en: 'Livelihood & Incidents',
-    ja: '暮らし・出来事',
-    ko: '민생 · 일화'
+    zh: '理符委托',
+    en: 'Guildleves',
+    ja: 'ギルドリーヴ',
+    ko: '길드 의뢰'
+  }),
+  'chronicle.filterFate': msg({
+    zh: '临危受命',
+    en: 'F.A.T.E.',
+    ja: 'F.A.T.E.',
+    ko: '돌발 임무'
   }),
   'chronicle.filterBestiary': msg({
     zh: '生灵与魔物传闻',

@@ -420,7 +420,8 @@ type LoreFilterGroupId =
   | 'sightseeing'
   | 'produce'
   | 'fish'
-  | 'folk'
+  | 'leve'
+  | 'fate'
   | 'bestiary'
 
 const { t, current: locale } = useLocale()
@@ -469,7 +470,8 @@ function groupOfLoreKind(kind: GazetteerLoreIconKind): Exclude<LoreFilterGroupId
   if (kind === 'sightseeing') return 'sightseeing'
   if (kind === 'produce') return 'produce'
   if (kind === 'fish') return 'fish'
-  if (kind === 'leve' || kind === 'fate') return 'folk'
+  if (kind === 'leve') return 'leve'
+  if (kind === 'fate') return 'fate'
   if (kind === 'hunt' || kind === 'fauna') return 'bestiary'
   return 'codex'
 }
@@ -529,7 +531,8 @@ const availableLoreGroups = computed(() => {
     sightseeing: 0,
     produce: 0,
     fish: 0,
-    folk: 0,
+    leve: 0,
+    fate: 0,
     bestiary: 0
   }
   for (const item of loreItems.value) {
@@ -566,10 +569,16 @@ const availableLoreGroups = computed(() => {
       count: counts.fish
     },
     {
-      id: 'folk',
+      id: 'leve',
       icon: uiUrl('ui/icon-leve.png'),
       label: t(chronicleTextKeys.filterFolk),
-      count: counts.folk
+      count: counts.leve
+    },
+    {
+      id: 'fate',
+      icon: uiUrl('ui/icon-fate.png'),
+      label: t(chronicleTextKeys.filterFate),
+      count: counts.fate
     },
     {
       id: 'bestiary',

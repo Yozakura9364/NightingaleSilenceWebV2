@@ -364,7 +364,7 @@ def main() -> None:
         if len(arr) < max_paras:
             arr.append(cleaned)
 
-    def add_node_item(nid: str, item: dict, limit: int = 16) -> None:
+    def add_node_item(nid: str, item: dict, limit: int = 5000) -> None:
         if nid not in node_by_id:
             return
         item_id = item["id"]
@@ -373,7 +373,10 @@ def main() -> None:
         arr = node_item_ids.setdefault(nid, [])
         seen_titles = seen_item_titles_per_node.setdefault(nid, set())
         zh_title = item["names"].get("zh-CN", "")
-        if item_id in arr or (zh_title and zh_title in seen_titles):
+        # FATE 偶有连环同名不同阶段（如 2 阶段连续 FATE），按 item_id 去重；其余类别按标题去重
+        if item_id in arr:
+            return
+        if item.get("kind") != "fate" and zh_title and zh_title in seen_titles:
             return
         if len(arr) >= limit:
             return

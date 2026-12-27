@@ -19,6 +19,7 @@ export const chronicleTextKeys = {
   filterProduce: 'chronicle.filterProduce',
   filterFish: 'chronicle.filterFish',
   filterFolk: 'chronicle.filterFolk',
+  filterFate: 'chronicle.filterFate',
   filterBestiary: 'chronicle.filterBestiary',
   tabPlaces: 'chronicle.tabPlaces',
   tabPeoples: 'chronicle.tabPeoples',

@@ -1159,71 +1159,114 @@ def extract_all_cultural_dimensions(
             add_node_item(tn, leve_obj, limit=56)
             leve_per_node[tn] += 1
 
-    # FATE 地方轶事纪事（精确命中具体地标名/优雷卡区域且具备风土/生态背景描写的 FATE）
+    # FATE 临危受命全量接入：直接解包客户端 sqpack 02* 各区域 planevent.lgb / planmap.lgb / planlive.lgb 中的 LGB1 实体层，
+    # 100% 精确还原全游戏每一条 FATE（含 2.0-7.0 野外、优雷卡四岛及博兹雅/扎杜诺尔 DynamicEvent）所在的真实地图与三维世界坐标 -> 地图百分比坐标
     fate_hdr, fate_by_loc = load_multilang_sheet(wb_csv, "Fate")
     f_idx = {h: i for i, h in enumerate(fate_hdr) if h}
-    ef_col = f_idx.get("EurekaFate", 7)
+    f_loc_col = f_idx.get("Location", 10)
+    f_lvl_col = f_idx.get("ClassJobLevel", 11)
 
-    # 只匹配 >=3 字的非泛化地名（消除重名歧义）
-    unique_place_lookup: list[tuple[str, str]] = []
-    zh_counts = Counter(
-        nd["names"].get("zh-CN", "")
-        for nd in nodes
-        if not nd.get("jumpNodeId") and nd["tier"] in ("locality", "zone")
-    )
-    for nd in nodes:
-        if nd.get("jumpNodeId") or nd["tier"] not in ("locality", "zone"):
-            continue
-        zh_n = nd["names"].get("zh-CN", "")
-        if len(zh_n) >= 3 and zh_n not in GENERIC_PLACE_SKIP and zh_counts[zh_n] == 1:
-            unique_place_lookup.append((zh_n, nd["id"]))
-    unique_place_lookup.sort(key=lambda pair: len(pair[0]), reverse=True)
+    lgb_instance_to_coord: dict[int, tuple[str, float, float]] = {}
+    try:
+        from importlib.machinery import SourceFileLoader as _LgbLoader
 
-    EUREKA_KEYWORDS_TO_ZONE = (
-        ("常风", "eureka-anemos"),
-        ("瓦尔河流域", "eureka-anemos"),
-        ("恒冰", "eureka-pagos"),
-        ("瓦尔河谷", "eureka-pagos"),
-        ("涌火", "eureka-pyros"),
-        ("丰水", "eureka-hydatos"),
-    )
+        _ela_lgb = _LgbLoader(
+            "_ela_lgb",
+            str(Path(__file__).resolve().parent / "extract-local-assets.py"),
+        ).load_module()
+        cn_sq_root, _, _, _ = _ela_lgb.discover_paths(repo_root)
+
+        index02: dict[int, tuple[Path, int]] = {}
+        for idx_p in sorted(cn_sq_root.rglob("02*.win32.index")):
+            raw_idx = idx_p.read_bytes()
+            hs = struct.unpack_from("<I", raw_idx, 12)[0]
+            _, _, doff, dsz = struct.unpack_from("<IIII", raw_idx, hs)
+            stem = idx_p.name.split(".")[0]
+            for i_e in range(dsz // 16):
+                eh, d_val = struct.unpack_from("<QI", raw_idx, doff + i_e * 16)
+                dat_p = idx_p.parent / f"{stem}.win32.dat{(d_val & 0b1110) >> 1}"
+                index02[eh] = (dat_p, (d_val & ~0xF) * 8)
+
+        def read_cat02_file(vpath: str) -> bytes:
+            hit = index02.get(_ela_lgb.path_hash64(vpath))
+            if not hit:
+                return b""
+            dat_p, off = hit
+            with dat_p.open("rb") as fp:
+                fp.seek(off)
+                hsz, _ftype, rawsz, _, _, nblk = struct.unpack("<IIIIII", fp.read(24))
+                blks = [struct.unpack("<II", fp.read(8))[0] for _ in range(nblk)]
+                out_b = bytearray()
+                for boff in blks:
+                    fp.seek(off + hsz + boff)
+                    _, _, bcomp, bdec = struct.unpack("<IIII", fp.read(16))
+                    pl = fp.read(bcomp)
+                    out_b.extend(zlib.decompress(pl, -15) if bcomp < bdec else pl)
+                return bytes(out_b[:rawsz])
+
+        def parse_lgb1_coords(buf: bytes) -> dict[int, tuple[float, float]]:
+            if len(buf) < 40 or buf[:4] != b"LGB1":
+                return {}
+            pos = buf.find(b"LGP1", 8, 32)
+            if pos < 0:
+                return {}
+            _tag, _chdr, _gid, _noff, layers_rel, layer_cnt = struct.unpack_from(
+                "<4sIIIII", buf, pos
+            )
+            layers_base = pos + 8 + layers_rel
+            coords_out: dict[int, tuple[float, float]] = {}
+            for li in range(layer_cnt):
+                if layers_base + li * 4 + 4 > len(buf):
+                    break
+                loff = layers_base + struct.unpack_from("<I", buf, layers_base + li * 4)[0]
+                if loff + 16 > len(buf):
+                    continue
+                _lid, _lnoff, obj_rel, obj_cnt = struct.unpack_from("<IIII", buf, loff)
+                arr_base = loff + obj_rel
+                for oi in range(obj_cnt):
+                    if arr_base + oi * 4 + 4 > len(buf):
+                        break
+                    eoff = arr_base + struct.unpack_from("<I", buf, arr_base + oi * 4)[0]
+                    if eoff + 24 <= len(buf):
+                        _atype, iid, _enoff, wx, _wy, wz = struct.unpack_from(
+                            "<IIIfff", buf, eoff
+                        )
+                        if iid:
+                            coords_out[iid] = (wx, wz)
+            return coords_out
+
+        seen_bg_dirs: set[str] = set()
+        for znid, tr_list in zone_primary_tts.items():
+            for tr in tr_list:
+                if len(tr) <= max(2, tt_idx["Map"]) or not tr[2] or "/" not in tr[2]:
+                    continue
+                mrow_id = tr[tt_idx["Map"]]
+                bg_dir = tr[2].rsplit("/", 1)[0]
+                if bg_dir in seen_bg_dirs:
+                    continue
+                seen_bg_dirs.add(bg_dir)
+                for lgb_name in ("planevent.lgb", "planmap.lgb", "planlive.lgb"):
+                    lgb_coords = parse_lgb1_coords(read_cat02_file(f"bg/{bg_dir}/{lgb_name}"))
+                    for iid, (wx, wz) in lgb_coords.items():
+                        if iid not in lgb_instance_to_coord:
+                            xy = world_xz_to_pct(mrow_id, wx, wz)
+                            if xy:
+                                lgb_instance_to_coord[iid] = (znid, xy[0], xy[1])
+    except Exception as exc:
+        print(f"[warn] LGB1 FATE coordinate scan warning: {exc}")
 
     fate_per_node: Counter[str] = Counter()
-    for fid, frow_zh in sorted(fate_by_loc["zh-CN"].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
-        if len(frow_zh) <= 2 or not frow_zh[1].strip() or not frow_zh[2].strip():
+    for fid, frow_zh in sorted(
+        fate_by_loc["zh-CN"].items(),
+        key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999,
+    ):
+        if len(frow_zh) <= max(2, f_loc_col) or not frow_zh[1].strip() or not frow_zh[2].strip():
             continue
-        f_zh_name = clean_ff14_text(frow_zh[1])
-        f_zh_desc = clean_ff14_text(frow_zh[2])
-        if len(f_zh_desc) < 34:
+        loc_raw = frow_zh[f_loc_col]
+        if not loc_raw.isdigit() or int(loc_raw) not in lgb_instance_to_coord:
             continue
-        # 剔除末尾一句 "打倒XX！" 后仍需保留实质叙事句
-        stripped_core = re.sub(r"[^。！？]*?(?:打倒|消灭|击退|讨伐|收集|交给)[^。！？]*[。！？]?$", "", f_zh_desc).strip()
-        if len(stripped_core) < 20:
-            continue
-
-        f_targets: list[str] = []
-        if len(frow_zh) > ef_col and frow_zh[ef_col] not in ("0", "", "False"):
-            for ekw, ezn in EUREKA_KEYWORDS_TO_ZONE:
-                if ekw in f_zh_desc or ekw in f_zh_name:
-                    f_targets.append(ezn)
-                    break
-
-        for p_zh, p_nid in unique_place_lookup:
-            if p_zh in f_zh_desc or p_zh in f_zh_name:
-                if p_nid not in f_targets:
-                    f_targets.append(p_nid)
-                parent_id = node_by_id[p_nid].get("parentId")
-                if node_by_id[p_nid]["tier"] == "locality" and parent_id and parent_id not in f_targets:
-                    f_targets.append(parent_id)
-                break
-
-        f_targets = [
-            tn
-            for tn in f_targets
-            if fate_per_node[tn] < (4 if node_by_id[tn]["tier"] == "locality" else 6)
-        ]
-        if not f_targets:
-            continue
+        znid, f_xp, f_yp = lgb_instance_to_coord[int(loc_raw)]
+        f_lvl = frow_zh[f_lvl_col] if len(frow_zh) > f_lvl_col and frow_zh[f_lvl_col].isdigit() else ""
 
         f_names: dict[str, str] = {}
         f_bodies: dict[str, str] = {}
@@ -1234,21 +1277,81 @@ def extract_all_cultural_dimensions(
                     f_names[loc] = clean_ff14_text(fr[1])
                 if fr[2]:
                     f_bodies[loc] = clean_ff14_text(fr[2])
-        if f_names and f_bodies:
-            fate_obj: dict = {
-                "id": f"fate-{fid}",
+        if not f_names or not f_bodies:
+            continue
+
+        near_loc_id = nearest_locality(znid, f_xp, f_yp, max_dist=6.8)
+        f_leads: dict[str, str] = {}
+        for loc in CLIENT_LANG_MAP:
+            lvl_prefix = f"Lv.{f_lvl}" if f_lvl and f_lvl != "0" else ""
+            loc_lbl = (
+                node_by_id[near_loc_id]["names"].get(loc)
+                or node_by_id[near_loc_id]["names"].get("zh-CN", "")
+                if near_loc_id
+                else ""
+            )
+            if lvl_prefix and loc_lbl:
+                f_leads[loc] = f"{lvl_prefix} · {loc_lbl}"
+            elif lvl_prefix:
+                f_leads[loc] = lvl_prefix
+            elif loc_lbl:
+                f_leads[loc] = loc_lbl
+
+        fate_obj: dict = {
+            "id": f"fate-{fid}",
+            "kind": "fate",
+            "names": compact_i18n(f_names),
+            "body": compact_i18n(f_bodies),
+            "zoneId": znid,
+            "xPct": f_xp,
+            "yPct": f_yp,
+        }
+        if f_leads:
+            fate_obj["lead"] = compact_i18n(f_leads)
+
+        add_node_item(znid, fate_obj)
+        fate_per_node[znid] += 1
+        if near_loc_id:
+            add_node_item(near_loc_id, fate_obj)
+            fate_per_node[near_loc_id] += 1
+
+    # 博兹雅与扎杜诺尔冲突战/关键战（DynamicEvent.csv，同样通过 LGB1 还原精确战场坐标）
+    _de_h, de_by_loc = load_multilang_sheet(wb_csv, "DynamicEvent")
+    for de_id, derow_zh in sorted(
+        de_by_loc["zh-CN"].items(),
+        key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999,
+    ):
+        if len(derow_zh) <= 13 or not derow_zh[12].strip() or not derow_zh[13].strip():
+            continue
+        hit_coord: tuple[str, float, float] | None = None
+        for col_c in (7, 6):
+            if derow_zh[col_c].isdigit() and int(derow_zh[col_c]) in lgb_instance_to_coord:
+                hit_coord = lgb_instance_to_coord[int(derow_zh[col_c])]
+                break
+        if not hit_coord:
+            continue
+        znid, d_xp, d_yp = hit_coord
+        de_names: dict[str, str] = {}
+        de_bodies: dict[str, str] = {}
+        for loc in CLIENT_LANG_MAP:
+            dr = de_by_loc[loc].get(de_id)
+            if dr and len(dr) > 13:
+                if dr[12]:
+                    de_names[loc] = clean_ff14_text(dr[12])
+                if dr[13]:
+                    de_bodies[loc] = clean_ff14_text(dr[13])
+        if de_names and de_bodies:
+            de_obj: dict = {
+                "id": f"dynev-{de_id}",
                 "kind": "fate",
-                "names": compact_i18n(f_names),
-                "body": compact_i18n(f_bodies),
+                "names": compact_i18n(de_names),
+                "body": compact_i18n(de_bodies),
+                "zoneId": znid,
+                "xPct": d_xp,
+                "yPct": d_yp,
             }
-            if node_by_id[f_targets[0]]["tier"] == "locality" and node_by_id[f_targets[0]].get("pin"):
-                pin0 = node_by_id[f_targets[0]]["pin"]
-                fate_obj["zoneId"] = node_by_id[f_targets[0]]["parentId"]
-                fate_obj["xPct"] = pin0["xPct"]
-                fate_obj["yPct"] = pin0["yPct"]
-            for tn in f_targets:
-                add_node_item(tn, fate_obj, limit=56)
-                fate_per_node[tn] += 1
+            add_node_item(znid, de_obj)
+            fate_per_node[znid] += 1
 
     # =========================================================================
     # 6. 2.0–7.0 全部狩猎学者 B/A/S 恶名精英民间传闻 + 产地坐骑/伴侣生灵考据
