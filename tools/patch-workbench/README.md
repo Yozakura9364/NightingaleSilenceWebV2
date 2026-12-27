@@ -9,15 +9,17 @@
 第一次用时，把 `config.example.json` 复制成 `config.local.json`，填好本机路径。
 
 ```powershell
-.\workbench.ps1 doctor                              # 检查路径、数据集和线上盘点日期
-.\workbench.ps1 baseline                            # 游戏更新前：把当前客户端数据留底
-.\workbench.ps1 run --dry-run                       # 预演：显示结果，不留下任何文件
-.\workbench.ps1 run                                 # 最近一份留底 → 当前客户端
-.\workbench.ps1 run --old 批次0805 --new 批次1125    # 指定两版
-.\workbench.ps1 run --only 装备,家具                 # 只跑部分领域
-.\workbench.ps1 status                              # 各次运行和未完成任务
-.\workbench.ps1 ignore 6f152c1d7e --note 不拍        # 忽略一条，--undo 恢复
+.\workbench.cmd doctor                              # 检查路径、数据集和线上盘点日期
+.\workbench.cmd baseline                            # 游戏更新前：把当前客户端数据留底
+.\workbench.cmd run --dry-run                       # 预演：显示结果，不留下任何文件
+.\workbench.cmd run                                 # 最近一份留底 → 当前客户端
+.\workbench.cmd run --old 批次0805 --new 批次1125    # 指定两版
+.\workbench.cmd run --only "装备,家具"               # 只跑部分领域
+.\workbench.cmd status                              # 各次运行和未完成任务
+.\workbench.cmd ignore 6f152c1d7e --note 不拍        # 忽略一条，--undo 恢复
 ```
+
+双击 `workbench.cmd` 等于 `status`。在 PowerShell 里，带逗号的领域要加引号。
 
 **游戏更新前一定要先留底。** 客户端更新后，旧数据就没有了。
 
