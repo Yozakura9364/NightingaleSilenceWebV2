@@ -83,7 +83,7 @@
 
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { onBeforeUnmount, watch, type CSSProperties } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, type CSSProperties } from 'vue'
 import settingsIcon from '@/assets/icons/pixelarticons/settings-2.svg'
 import yoineArt from '@/assets/home/day-art.webp'
 import yoinArt from '@/assets/home/night-art.webp'
@@ -103,15 +103,26 @@ const settingsIconStyle = {
   '--os-shell-settings-icon-url': `url("${settingsIcon}")`
 } as CSSProperties
 
-const homeDayArtStyle = {
-  '--home-day-art-url': `url("${yoineArt}")`
-} as CSSProperties
+const { current: themeMode, isToggleExpected } = useTheme()
+// 立绘每张 300 KB 以上：先只加载当前主题，用户准备切换或已切换后再加载另一张。
+const initialThemeMode = themeMode.value
+const needsBothArts = ref(isToggleExpected.value)
+const homeDayArtStyle = computed(
+  () =>
+    (needsBothArts.value || initialThemeMode === 'day'
+      ? { '--home-day-art-url': `url("${yoineArt}")` }
+      : {}) as CSSProperties
+)
+const homeNightArtStyle = computed(
+  () =>
+    (needsBothArts.value || initialThemeMode === 'night'
+      ? { '--home-night-art-url': `url("${yoinArt}")` }
+      : {}) as CSSProperties
+)
 
-const homeNightArtStyle = {
-  '--home-night-art-url': `url("${yoinArt}")`
-} as CSSProperties
-
-const { current: themeMode } = useTheme()
+watch([themeMode, isToggleExpected], () => {
+  needsBothArts.value = true
+})
 const {
   homeThemeTransition,
   startHomeThemeTransition,
