@@ -36,8 +36,8 @@ LORE_INDICATORS: tuple[tuple[str, int], ...] = (
     ("增建", 3), ("改筑", 3), ("开垦", 3), ("开辟", 3), ("发源", 3), ("起源", 3),
     ("得名", 4), ("之所以叫", 4), ("被称为", 3), ("被誉为", 3), ("意为", 3),
     ("历史", 3), ("原本是", 3), ("原本只", 3), ("曾经是", 3), ("曾是", 3), ("以前是", 3),
-    ("古时", 3), ("古老", 2), ("先民", 3), ("祖先", 2), ("先祖", 3), ("定居", 3), ("聚居", 3),
-    ("迁徙", 3), ("移民", 3), ("流民", 3), ("难民", 2), ("殖民", 3), ("建国", 3),
+    ("古时", 3), ("自古", 3), ("古老", 2), ("先民", 3), ("祖先", 2), ("先祖", 3), ("定居", 3), ("聚居", 3),
+    ("迁徙", 3), ("移民", 3), ("流民", 3), ("难民", 2), ("殖民", 3), ("建国", 3), ("锁国", 3),
     ("废墟", 2), ("遗迹", 2), ("旧址", 3), ("传说", 2), ("故乡", 2),
     # 地理地形与气候生态
     ("气候", 4), ("温带", 3), ("寒带", 3), ("热带", 3), ("严寒", 3), ("酷暑", 3),
@@ -67,7 +67,7 @@ LORE_INDICATORS: tuple[tuple[str, int], ...] = (
     # 人文风俗、制度与族群生活
     ("风俗", 4), ("习俗", 4), ("传统", 3), ("惯例", 2), ("礼仪", 3), ("节庆", 3),
     ("祭典", 3), ("祭奠", 3), ("葬礼", 3), ("婚礼", 3), ("新娘", 2), ("仪式", 2),
-    ("信仰", 3), ("供奉", 3), ("守护神", 3), ("祠堂", 3), ("圣地", 3), ("巡礼", 3),
+    ("信仰", 3), ("供奉", 3), ("守护神", 3), ("祠堂", 3), ("圣地", 3), ("灵山", 3), ("巡礼", 3),
     ("部族", 3), ("氏族", 3), ("部落", 3), ("民族", 3), ("种族", 2),
     ("生活着", 3), ("居住着", 3), ("世代", 3), ("祖传", 3), ("格言", 3),
     ("哲学家议会", 2), ("最高学府", 3), ("城邦", 2), ("王都", 2), ("首都", 2),
@@ -164,7 +164,7 @@ NODE_DIALOGUE_ALIASES: dict[str, tuple[str, ...]] = {
     "kugane": ("黄金港",),
     "dalmasca": ("达尔马斯卡", "拉巴纳斯塔"),
     "rabanastre": ("拉巴纳斯塔", "勒萨利亚"),
-    "ridorana": ("黎铎拉纳", "大灯塔"),
+    "ridorana": ("黎铎拉纳", "大灯塔", "封闭圣塔"),
     "golmore": ("瓯博讷", "葛尔摩大密林", "戈尔摩"),
     "ilsabard": ("伊尔萨巴德", "加雷马帝国"),
     "zone-m5f2": ("加雷马", "帝都"),
@@ -728,8 +728,51 @@ def match_place_descriptive_quests(
                 s3_chain_ids.add(qid)
                 s3_chain_ids.add(pv)
 
-    # 4. 为跨区域口语提名与子地标显式提及建立关键词倒排索引
-    match_targets: list[tuple[str, str, str | None, tuple[str, ...], bool]] = []
+    # 4. 为跨区域口语提名与子地标显式提及建立关键词倒排索引，并构建各节点的同域家族词表
+    children_by_parent: dict[str, list[str]] = {}
+    for n in nodes_meta:
+        if n.get("parentId"):
+            children_by_parent.setdefault(n["parentId"], []).append(n["id"])
+
+    co_regional_groups: tuple[set[str], ...] = (
+        {"zone-m5t1", "zone-m5f1", "near-east"},
+        {"yanxia", "doman-enclave"},
+        {"dalmasca", "rabanastre", "ridorana", "golmore", "golmore-jungle", "valnain", "nalbina"},
+        {"bozja", "zadnor", "delubrum-reginae"},
+    )
+
+    def get_region_root_id(nid: str) -> str:
+        cur = nid
+        while cur and cur in node_by_id:
+            nd = node_by_id[cur]
+            if nd["tier"] == "region":
+                return cur
+            p = nd.get("parentId")
+            if not p or node_by_id[p]["tier"] in ("world", "continent"):
+                return cur
+            cur = p
+        return nid
+
+    regional_family_ids: dict[str, set[str]] = {}
+    for n in nodes_meta:
+        nid = n["id"]
+        rroot = get_region_root_id(nid)
+        roots = {rroot}
+        for grp in co_regional_groups:
+            if nid in grp or rroot in grp:
+                roots |= grp
+        fam: set[str] = set()
+        stack = list(roots)
+        while stack:
+            c = stack.pop()
+            if c in fam or c not in node_by_id:
+                continue
+            fam.add(c)
+            stack.extend(children_by_parent.get(c, []))
+        regional_family_ids[nid] = fam
+
+    match_targets: list[tuple[str, str, str | None, tuple[str, ...]]] = []
+    node_non_generic_aliases: dict[str, set[str]] = {}
     for n in nodes_meta:
         nid = n["id"]
         tier = n["tier"]
@@ -755,13 +798,27 @@ def match_place_descriptive_quests(
                     clean_aliases.append(base_al)
         if not clean_aliases:
             continue
-        is_generic_short = all(len(a) <= 2 or a in GENERIC_SHORT_NAMES for a in clean_aliases)
+        node_non_generic_aliases[nid] = {
+            a for a in clean_aliases if len(a) > 2 and a not in GENERIC_SHORT_NAMES
+        } | {
+            a for a in clean_aliases if len(a) == 2 and a not in GENERIC_SHORT_NAMES and tier in ("region", "zone")
+        }
         owner_zone = nid if tier == "zone" else (n["parentId"] if tier == "locality" else None)
-        match_targets.append((nid, tier, owner_zone, tuple(clean_aliases), is_generic_short))
+        match_targets.append((nid, tier, owner_zone, tuple(clean_aliases)))
+
+    regional_family_keywords: dict[str, set[str]] = {}
+    for nid, fam_ids in regional_family_ids.items():
+        kws: set[str] = set()
+        for fid in fam_ids:
+            kws |= node_non_generic_aliases.get(fid, set())
+        if "dravania" in fam_ids:
+            kws.add("萨雷安")
+        regional_family_keywords[nid] = kws
 
     kw_to_targets: dict[str, list[tuple[str, str, str | None, bool]]] = {}
-    for nid, tier, owner_zone, aliases, req_same_zone in match_targets:
+    for nid, tier, owner_zone, aliases in match_targets:
         for al in aliases:
+            req_same_zone = len(al) <= 2 and (al in GENERIC_SHORT_NAMES or tier == "locality") or al in GENERIC_SHORT_NAMES
             kw_to_targets.setdefault(al, []).append((nid, tier, owner_zone, req_same_zone))
     all_keywords = tuple(kw_to_targets.keys())
 
@@ -964,7 +1021,7 @@ def match_place_descriptive_quests(
             best_general_keys: list[str] = []
             best_cross_for_node: dict[str, tuple[int, str, list[str]]] = {}
 
-            full_blob = "\n".join(x[2] for x in dlines)
+            full_blob = f"{clean_qname}\n" + "\n".join(x[2] for x in dlines)
             present_kws = [kw for kw in all_keywords if kw in full_blob]
 
             n_dl = len(dlines)
@@ -1024,25 +1081,30 @@ def match_place_descriptive_quests(
                     best_general_spk = spk0
                     best_general_keys = list(trimmed_keys)
 
-                # 跨区域设定地名 & 子聚落显式风物提名（要求双风物词命中、非跑腿指令）
+                # 跨区域设定地名 & 子聚落显式风物提名（要求双风物词命中、非跑腿指令；任务标题直点目标地名时一并纳入匹配）
                 if present_kws and plen >= 28 and lore_distinct >= 2 and lore_pts >= 5 and err_pts < 5 and broken_penalty == 0:
                     base_score = lore_pts - err_pts - macro_cnt * 2 + (2 if 45 <= plen <= 190 else 0)
                     if base_score >= 4:
-                        mentioned_majors = [mp for mp in MAJOR_PLACE_KEYWORDS if mp in passage]
+                        passage_with_title = f"{clean_qname}\n{passage}"
+                        mentioned_majors = [mp for mp in MAJOR_PLACE_KEYWORDS if mp in passage_with_title]
                         for kw in present_kws:
-                            if kw not in passage:
+                            if kw not in passage_with_title:
                                 continue
                             for nid, tier, owner_zone, req_same_zone in kw_to_targets[kw]:
                                 if req_same_zone and owner_zone != quest_zone:
                                     continue
                                 if nid == "zone-k5t1" and kw == "萨雷安" and qlvl < 80 and quest_zone != "zone-k5t1":
                                     continue
+                                # 若关键词仅出现在任务标题而不在当前台词窗口内，仅允许非通用的专属区域/城邦名（如“紫州六根山”“封闭圣塔”）命中
+                                in_body = kw in passage
+                                if not in_body and (tier == "locality" or len(kw) < 2):
+                                    continue
                                 other_major_hits = sum(
-                                    passage.count(mp)
+                                    passage_with_title.count(mp)
                                     for mp in mentioned_majors
-                                    if mp != kw and mp not in passage[:12]
+                                    if mp != kw and mp not in passage_with_title[:12]
                                 )
-                                kw_hits = passage.count(kw)
+                                kw_hits = passage_with_title.count(kw)
                                 if other_major_hits >= kw_hits + 2:
                                     continue
                                 same_zone_bonus = 4 if (owner_zone and owner_zone == quest_zone) else 0
@@ -1080,7 +1142,29 @@ def match_place_descriptive_quests(
             }
 
             if quest_zone:
-                zone_pool.setdefault(quest_zone, []).append(base_entry)
+                # 若任务仅因飞空艇坪/联络据点设在 quest_zone 接取，但标题与入选台词完全在讲述另一处异域地区（无任何本区域家族地名，且命中异域重镇地名与跨区目标），
+                # 则只将其归入所讲述的目标地域（如达尔马斯卡/紫州/南洋群岛/科尔沃等），不再误挂到接取港（如黄金港/远东之国/旧萨雷安）。
+                dline_by_key = {lk: lv for lk, _s, lv, _m in dlines}
+                gen_text_blob = f"{clean_qname}\n" + "\n".join(
+                    dline_by_key.get(k, "") for k in best_general_keys
+                )
+                fam_ids = regional_family_ids.get(quest_zone, {quest_zone})
+                fam_kws = regional_family_keywords.get(quest_zone, set())
+                has_local_mention = any(fk in gen_text_blob for fk in fam_kws)
+                has_foreign_major = any(
+                    mp in gen_text_blob and mp not in fam_kws for mp in MAJOR_PLACE_KEYWORDS
+                )
+                has_outside_cross_target = any(
+                    cid not in fam_ids
+                    and cid in node_by_id
+                    and node_by_id[cid]["tier"] not in ("world", "continent")
+                    for cid in best_cross_for_node
+                )
+                is_foreign_hub_series = quest_zone == "kugane" and jg_name == "重返伊瓦利斯"
+                if not is_foreign_hub_series and not (
+                    not has_local_mention and has_foreign_major and has_outside_cross_target
+                ):
+                    zone_pool.setdefault(quest_zone, []).append(base_entry)
 
             for nid, (csc, cspk, ckeys) in best_cross_for_node.items():
                 cross_entry = dict(base_entry)
@@ -1217,7 +1301,10 @@ def match_place_descriptive_quests(
             sub_pool: list[dict] = []
             for zn in nodes_meta:
                 if zn["parentId"] == rid and zn["id"] in picked_per_node:
-                    sub_sorted = sorted(picked_per_node[zn["id"]], key=lambda x: -x["score"])
+                    sub_sorted = sorted(
+                        [e for e in picked_per_node[zn["id"]] if e["score"] >= 3],
+                        key=lambda x: -x["score"],
+                    )
                     sub_pool.extend(sub_sorted[:2])
             sub_pool.sort(key=lambda x: (-x["score"], int(x["qid"])))
             for e in sub_pool:

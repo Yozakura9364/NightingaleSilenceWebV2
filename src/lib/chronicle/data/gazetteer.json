@@ -2591,10 +2591,10 @@
       ],
       "questIds": [
         69183,
-        70000,
         70790,
         70138,
         69329,
+        70549,
         70950,
         71025,
         70044
@@ -2635,7 +2635,7 @@
         "kin-mord"
       ],
       "questIds": [
-        69185,
+        68816,
         69187,
         69335,
         69061,
@@ -2763,6 +2763,7 @@
         66064,
         69895,
         69900,
+        69918,
         70289,
         69568
       ],
@@ -2879,8 +2880,8 @@
         70413,
         70289,
         70464,
-        70549,
-        70563
+        70729,
+        70549
       ],
       "loadingImage": "loading/loading-35.webp",
       "hasLore": true
@@ -3028,11 +3029,11 @@
         "bt-5"
       ],
       "questIds": [
+        65621,
         65659,
         65660,
         65665,
         65983,
-        66414,
         67155,
         67092,
         65782
@@ -3108,8 +3109,8 @@
         "bt-5"
       ],
       "questIds": [
+        66420,
         67123,
-        65593,
         67265,
         67270,
         69498,
@@ -3148,7 +3149,7 @@
       ],
       "questIds": [
         67930,
-        70074
+        70200
       ],
       "loadingImage": "loading/loading-06.webp",
       "hasLore": true
@@ -3180,10 +3181,8 @@
         "tribe-3"
       ],
       "questIds": [
+        67181,
         67182,
-        69597,
-        69598,
-        69895,
         67701,
         69497
       ],
@@ -3219,12 +3218,12 @@
         "tribe-3"
       ],
       "questIds": [
-        67155,
-        67191,
-        67194,
-        68716,
-        67738,
-        67407
+        69895,
+        67794,
+        70059,
+        70011,
+        67270,
+        67311
       ],
       "loadingImage": "loading/loading-08.webp",
       "hasLore": true
@@ -3338,8 +3337,9 @@
       ],
       "questIds": [
         68003,
-        68628,
-        68723
+        68006,
+        70269,
+        70270
       ],
       "loadingImage": "loading/loading-11.webp",
       "hasLore": true
@@ -3419,7 +3419,7 @@
         70398,
         70399,
         70413,
-        70869,
+        70867,
         70549
       ],
       "loadingImage": "loading/loading-35.webp",
@@ -3457,7 +3457,7 @@
       ],
       "questIds": [
         70397,
-        70464,
+        70453,
         70476,
         71010,
         70549,
@@ -3618,7 +3618,10 @@
         "tribe-11",
         "tribe-9"
       ],
-      "questIds": [],
+      "questIds": [
+        68716,
+        69730
+      ],
       "hasLore": true
     },
     {
@@ -4082,7 +4085,9 @@
         "tribe-11",
         "tribe-5"
       ],
-      "questIds": [],
+      "questIds": [
+        70269
+      ],
       "hasLore": true
     },
     {
@@ -4477,9 +4482,7 @@
         "tribe-10",
         "bt-2"
       ],
-      "questIds": [
-        69895
-      ],
+      "questIds": [],
       "pinMinScale": 1.65,
       "hasLore": true
     },
@@ -4617,6 +4620,7 @@
         66043,
         66082,
         66064,
+        66420,
         70315
       ],
       "pinMinScale": 1.55,
@@ -6002,6 +6006,7 @@
         "tribe-1"
       ],
       "questIds": [
+        69904,
         65643
       ],
       "hasLore": true
@@ -6099,12 +6104,7 @@
         "tribe-9",
         "tribe-1"
       ],
-      "questIds": [
-        67117,
-        68166,
-        70397,
-        68677
-      ],
+      "questIds": [],
       "hasLore": true
     },
     {
@@ -6313,8 +6313,8 @@
       "questIds": [
         66895,
         66856,
-        65657,
         66197,
+        66553,
         69498
       ]
     },
@@ -8814,8 +8814,7 @@
         70181,
         70265,
         70299,
-        70329,
-        70330
+        70329
       ],
       "mapLinks": [],
       "hasLore": true
@@ -8975,7 +8974,6 @@
         66544,
         66545,
         66925,
-        69492,
         67818,
         65567
       ],
@@ -9072,12 +9070,7 @@
         "tribe-3",
         "tribe-4"
       ],
-      "questIds": [
-        67117,
-        68166,
-        70397,
-        68677
-      ],
+      "questIds": [],
       "hasLore": true
     },
     {
@@ -9326,9 +9319,9 @@
         "tribe-8"
       ],
       "questIds": [
+        65621,
         65660,
         66213,
-        69392,
         67022,
         65756,
         67092,
@@ -9407,6 +9400,7 @@
         "tribe-4"
       ],
       "questIds": [
+        69904,
         66338,
         65537
       ],
@@ -10548,7 +10542,6 @@
         "tribe-8"
       ],
       "questIds": [
-        66310,
         66698,
         66548,
         70205,
@@ -10675,11 +10668,11 @@
         "tribe-4"
       ],
       "questIds": [
-        66310,
         66548,
         70205,
         66304,
-        66307
+        66307,
+        67067
       ],
       "hasLore": true
     },
@@ -11795,7 +11788,6 @@
         "tribe-10"
       ],
       "questIds": [
-        66047,
         66728,
         66749,
         66233,
@@ -12867,8 +12859,8 @@
       ],
       "questIds": [
         66414,
+        66160,
         66166,
-        66173,
         66162,
         66163,
         66168,
@@ -12958,6 +12950,7 @@
         "tribe-2"
       ],
       "questIds": [
+        66160,
         66166
       ],
       "hasLore": true
@@ -13302,7 +13295,6 @@
         "tribe-10"
       ],
       "questIds": [
-        66298,
         66754,
         66755,
         66294,
@@ -13382,7 +13374,6 @@
         "tribe-2"
       ],
       "questIds": [
-        66298,
         66294,
         66295
       ],
@@ -14012,7 +14003,6 @@
         66238,
         66753,
         67060,
-        69493,
         66130,
         65686,
         65687,
@@ -14099,7 +14089,9 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [
+        69904
+      ]
     },
     {
       "id": "loc-zone-w1t1-01-773",
@@ -14499,12 +14491,7 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": [
-        67117,
-        68166,
-        70397,
-        68677
-      ]
+      "questIds": []
     },
     {
       "id": "loc-zone-w1t2-01-646",
@@ -14972,7 +14959,9 @@
         "tribe-6",
         "tribe-2"
       ],
-      "questIds": []
+      "questIds": [
+        69904
+      ]
     },
     {
       "id": "loc-zone-w1eb-1518",
@@ -16776,6 +16765,7 @@
         "tribe-1"
       ],
       "questIds": [
+        69904,
         69708
       ]
     },
@@ -17177,10 +17167,7 @@
         "tribe-1"
       ],
       "questIds": [
-        67117,
-        68166,
-        70397,
-        68677
+        67117
       ]
     },
     {
@@ -17923,24 +17910,22 @@
         "tribe-7"
       ],
       "questIds": [
-        65965,
+        66892,
         69893,
-        70063,
         67094,
-        67062,
+        66946,
         65632,
         65966,
         65967,
         67930,
+        67652,
         68623,
         70200,
         70201,
-        70074,
         66533,
         66526,
         66527,
-        65581,
-        68722
+        65581
       ],
       "mapLinks": [
         {
@@ -18006,12 +17991,12 @@
         "tribe-3"
       ],
       "questIds": [
-        67062,
+        66946,
         65632,
         65966,
         65967,
-        66526,
-        68722
+        66533,
+        66526
       ],
       "hasLore": true
     },
@@ -18724,8 +18709,9 @@
         "tribe-3"
       ],
       "questIds": [
+        67181,
+        67182,
         69597,
-        69598,
         67519
       ],
       "mapLinks": [
@@ -19688,7 +19674,6 @@
         "tribe-3"
       ],
       "questIds": [
-        68716,
         67502,
         67874,
         67875,
@@ -20791,9 +20776,9 @@
         67499,
         67626,
         67016,
+        67654,
         67938,
         67479,
-        67493,
         67485,
         67486,
         67489,
@@ -20850,7 +20835,10 @@
         "bt-7",
         "bt-8"
       ],
-      "questIds": []
+      "questIds": [
+        69904,
+        67654
+      ]
     },
     {
       "id": "loc-zone-d2t1-1681",
@@ -20910,7 +20898,6 @@
         "bt-10"
       ],
       "questIds": [
-        68003,
         68065,
         68066,
         68175,
@@ -21039,12 +21026,12 @@
         "tribe-7"
       ],
       "questIds": [
-        68003,
         68175,
         68179,
         68196,
         68407,
-        68408
+        68408,
+        68409
       ],
       "hasLore": true
     },
@@ -22373,9 +22360,9 @@
       ],
       "questIds": [
         67984,
+        68464,
         68690,
         68476,
-        70075,
         68188,
         68406,
         68421,
@@ -22445,6 +22432,8 @@
         "tribe-7"
       ],
       "questIds": [
+        69904,
+        68464,
         68476,
         68566
       ]
@@ -22608,21 +22597,21 @@
         70789,
         70217,
         70059,
+        70060,
         70351,
         69714,
         70011,
-        70269,
-        70325,
-        70977,
+        70072,
         69703,
+        69704,
         69717,
         69718,
         69749,
         69750,
         69855,
         70186,
-        70122,
-        70198
+        70198,
+        70297
       ],
       "mapLinks": [
         {
@@ -23049,11 +23038,10 @@
         69865,
         69856,
         70020,
-        70352,
         70171,
+        69723,
         69728,
         69729,
-        69730,
         70017,
         70018,
         70019,
@@ -23063,7 +23051,8 @@
         69861,
         70021,
         70022,
-        70023
+        70023,
+        70024
       ],
       "mapLinks": [
         {
@@ -23128,7 +23117,9 @@
         "tribe-1",
         "tribe-3"
       ],
-      "questIds": [],
+      "questIds": [
+        69723
+      ],
       "hasLore": true
     },
     {
@@ -23162,7 +23153,7 @@
       "questIds": [
         69865,
         69856,
-        70352,
+        70020,
         69862,
         69866,
         69860
@@ -23390,8 +23381,6 @@
         68472,
         68473,
         68474,
-        68628,
-        68723,
         68475,
         68170,
         68736,
@@ -23478,6 +23467,7 @@
         "tribe-11"
       ],
       "questIds": [
+        69904,
         68736
       ],
       "hasLore": true
@@ -23603,12 +23593,7 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": [
-        67117,
-        68166,
-        70397,
-        68677
-      ],
+      "questIds": [],
       "hasLore": true
     },
     {
@@ -24236,7 +24221,9 @@
         "tribe-1",
         "tribe-11"
       ],
-      "questIds": [],
+      "questIds": [
+        70269
+      ],
       "mapLinks": [],
       "loadingImage": "loading/loading-11.webp",
       "hasLore": true
@@ -24300,8 +24287,8 @@
       ],
       "questIds": [
         69933,
+        69937,
         69939,
-        71010,
         70218,
         70219,
         70221,
@@ -24376,7 +24363,6 @@
         "bt-17"
       ],
       "questIds": [
-        71010,
         69789,
         70052
       ],
@@ -26147,7 +26133,7 @@
         70772,
         70548,
         70549,
-        70555,
+        70553,
         70556,
         70559,
         70561,
@@ -26264,6 +26250,7 @@
         "tural-xbraal"
       ],
       "questIds": [
+        69904,
         70769
       ]
     },
@@ -26712,6 +26699,7 @@
         70593,
         70594,
         70595,
+        70567,
         70568,
         70572,
         70586
@@ -26780,11 +26768,11 @@
       ],
       "questIds": [
         70412,
-        70575,
         70587,
         70588,
         70589,
-        70590
+        70590,
+        70567
       ],
       "hasLore": true
     },
@@ -27510,7 +27498,7 @@
       ],
       "questIds": [
         70435,
-        70441,
+        70440,
         70444,
         70791,
         70795,
@@ -27614,8 +27602,8 @@
         "bt-19"
       ],
       "questIds": [
+        70440,
         70791,
-        70795,
         70652,
         70654,
         70637
@@ -28586,7 +28574,9 @@
         "alex-hyune",
         "alex-eldite"
       ],
-      "questIds": []
+      "questIds": [
+        69904
+      ]
     },
     {
       "id": "loc-zone-x6t1-4733",
@@ -29287,7 +29277,7 @@
         "alex-milalla"
       ],
       "questIds": [
-        70464,
+        70468,
         70476,
         70783,
         70689,
@@ -29633,7 +29623,6 @@
         70714,
         70715,
         70711,
-        70713,
         70716,
         70717
       ],
@@ -33200,6 +33189,7 @@
         "first-elf"
       ],
       "questIds": [
+        69904,
         70251,
         70941
       ]
@@ -33903,9 +33893,9 @@
         "kin-ancients"
       ],
       "questIds": [
+        69958,
         69963,
         70043,
-        69815,
         69830,
         69842
       ],
@@ -35937,6 +35927,7 @@
         "tribe-1"
       ],
       "questIds": [
+        68628,
         68723
       ],
       "mapLinks": [],
@@ -36443,8 +36434,8 @@
       ],
       "questIds": [
         69946,
+        69947,
         70067,
-        70207,
         69709,
         70196,
         70197,
@@ -36499,6 +36490,7 @@
         "tribe-11"
       ],
       "questIds": [
+        69904,
         69709
       ]
     },
@@ -36935,6 +36927,7 @@
       "questIds": [
         69905,
         69907,
+        69952,
         70081,
         70082,
         70083,
@@ -36950,7 +36943,6 @@
         69736,
         69738,
         69742,
-        69792,
         69800,
         69802,
         69796,
@@ -37075,8 +37067,8 @@
       ],
       "questIds": [
         69793,
+        69795,
         70031,
-        69792,
         69800,
         69802,
         69796
@@ -37143,6 +37135,7 @@
         "tribe-11"
       ],
       "questIds": [
+        69945,
         70081,
         70031
       ],
@@ -39083,6 +39076,23 @@
       }
     },
     {
+      "id": 65621,
+      "code": "ManFst002_00085",
+      "kind": "msq",
+      "level": 1,
+      "zoneId": "zone-f1t1",
+      "xPct": 52.32,
+      "yPct": 61.31,
+      "names": {
+        "zh-CN": "冒险者入门",
+        "en": "Close to Home",
+        "ja": "冒険者への手引き",
+        "fr": "Une visite s'impose",
+        "de": "Fast wie zu Hause",
+        "ko": "모험가를 위한 안내"
+      }
+    },
+    {
       "id": 65631,
       "code": "SubFst021_00095",
       "kind": "side",
@@ -40460,23 +40470,6 @@
       }
     },
     {
-      "id": 66047,
-      "code": "ManFst300_00511",
-      "kind": "msq",
-      "level": 20,
-      "zoneId": "zone-w1f1",
-      "xPct": null,
-      "yPct": null,
-      "names": {
-        "zh-CN": "英雄之卵",
-        "en": "A Hero in the Making",
-        "ja": "英雄の卵",
-        "fr": "L'étoffe des héros",
-        "de": "Den Helden zum Gedenken",
-        "ko": "영웅이 될 자"
-      }
-    },
-    {
       "id": 66064,
       "code": "ManWil200_00528",
       "kind": "msq",
@@ -40613,6 +40606,23 @@
       }
     },
     {
+      "id": 66160,
+      "code": "SubWil115_00624",
+      "kind": "side",
+      "level": 17,
+      "zoneId": "zone-w1f3",
+      "xPct": 31.46,
+      "yPct": 54.64,
+      "names": {
+        "zh-CN": "最后的晚餐",
+        "en": "A Dying Wish",
+        "ja": "最後の晩餐",
+        "fr": "Le dernier repas",
+        "de": "Der letzte Wunsch",
+        "ko": "최후의 만찬"
+      }
+    },
+    {
       "id": 66162,
       "code": "SubWil117_00626",
       "kind": "side",
@@ -40729,23 +40739,6 @@
         "fr": "Mettre à terre les élémentaires",
         "de": "Ab zum Steineklopfen",
         "ko": "길을 지키는 칼"
-      }
-    },
-    {
-      "id": 66173,
-      "code": "SubWil127_00637",
-      "kind": "side",
-      "level": 17,
-      "zoneId": "zone-w1f3",
-      "xPct": 45.99,
-      "yPct": 57.94,
-      "names": {
-        "zh-CN": "精心呵护",
-        "en": "Green Thumb",
-        "ja": "手入れはこまめに丁寧に",
-        "fr": "Avoir la main verte",
-        "de": "Grüner Daumen",
-        "ko": "손질은 정성껏 꼼꼼하게"
       }
     },
     {
@@ -41922,6 +41915,23 @@
       }
     },
     {
+      "id": 66420,
+      "code": "GaiUsb602_00884",
+      "kind": "msq",
+      "level": 36,
+      "zoneId": "zone-f1f4",
+      "xPct": 35.3,
+      "yPct": 59.69,
+      "names": {
+        "zh-CN": "越过那座高山",
+        "en": "Cold Reception",
+        "ja": "あの山を越えて",
+        "fr": "En route pour le Coerthas",
+        "de": "Himmelsbeobachter",
+        "ko": "저 산을 넘어서"
+      }
+    },
+    {
       "id": 66428,
       "code": "GaiUsb610_00892",
       "kind": "side",
@@ -43010,6 +43020,23 @@
       }
     },
     {
+      "id": 66892,
+      "code": "GaiUse212_01356",
+      "kind": "msq",
+      "level": 50,
+      "zoneId": "zone-l1f1-01",
+      "xPct": null,
+      "yPct": null,
+      "names": {
+        "zh-CN": "两位领袖",
+        "en": "The Sea Rises",
+        "ja": "ふたりの盟主",
+        "fr": "Avis de tempête",
+        "de": "Eilige Erkundungen",
+        "ko": "두 사람의 맹주"
+      }
+    },
+    {
       "id": 66895,
       "code": "GaiUse215_01359",
       "kind": "msq",
@@ -43109,6 +43136,23 @@
         "fr": "La Cité des enfers perdus",
         "de": "Eine Nacht in Amdapor",
         "ko": "썩어 문드러진 마법 도시"
+      }
+    },
+    {
+      "id": 66946,
+      "code": "SubCts103_01410",
+      "kind": "plus",
+      "level": 50,
+      "zoneId": "zone-l1f1-01",
+      "xPct": 51.33,
+      "yPct": 18.95,
+      "names": {
+        "zh-CN": "挑战日影地修炼所",
+        "en": "This Time's for Fun",
+        "ja": "修練所からの挑戦状",
+        "fr": "L'invitation au carnage",
+        "de": "Morituri te salutant",
+        "ko": "수련장에서 온 도전장"
       }
     },
     {
@@ -43449,23 +43493,6 @@
         "fr": "Les noces funèbres de Tam-Tara",
         "de": "Hochzeit mit Hindernissen",
         "ko": "어슴푸레한 탐타라 지하에서"
-      }
-    },
-    {
-      "id": 67062,
-      "code": "SubCts004_01526",
-      "kind": "plus",
-      "level": 50,
-      "zoneId": "zone-l1f1-01",
-      "xPct": 51.6,
-      "yPct": 18.97,
-      "names": {
-        "zh-CN": "雾过天晴破舰岛",
-        "en": "King of the Hull",
-        "ja": "霧晴れしハルブレーカー",
-        "fr": "Le trésor caché de Crèvecarène",
-        "de": "Rauschebarts Geheimnis",
-        "ko": "안개 걷힌 난파선의 섬"
       }
     },
     {
@@ -44659,23 +44686,6 @@
       }
     },
     {
-      "id": 67493,
-      "code": "HeaVnz827_01957",
-      "kind": "side",
-      "level": 58,
-      "zoneId": "zone-d2t1",
-      "xPct": 58.4,
-      "yPct": 61.04,
-      "names": {
-        "zh-CN": "新人的调查",
-        "en": "Many Hands Make Light Checkwork",
-        "ja": "新米の調査は危険がいっぱい",
-        "fr": "Gobeline en détresse",
-        "de": "Lauschiges Plätzchen",
-        "ko": "신참내기 조사는 위험 천지"
-      }
-    },
-    {
       "id": 67494,
       "code": "HeaVnz828_01958",
       "kind": "side",
@@ -44928,6 +44938,40 @@
         "fr": "Les Dieux d'autrefois",
         "de": "Uralte Götter",
         "ko": "고대의 신"
+      }
+    },
+    {
+      "id": 67652,
+      "code": "HeaVny203_02116",
+      "kind": "plus",
+      "level": 60,
+      "zoneId": "zone-l1f1-01",
+      "xPct": null,
+      "yPct": null,
+      "names": {
+        "zh-CN": "登峰造极的武神罗波那",
+        "en": "Thok Around the Clock",
+        "ja": "極まりし武神ラーヴァナ",
+        "fr": "La colère du Maître des lames",
+        "de": "Eine neue Bedrohung: Ravana",
+        "ko": "궁극의 무신 라바나"
+      }
+    },
+    {
+      "id": 67654,
+      "code": "HeaVny809_02118",
+      "kind": "plus",
+      "level": 60,
+      "zoneId": "zone-d2t1",
+      "xPct": 62.46,
+      "yPct": 49.71,
+      "names": {
+        "zh-CN": "一二三，木头人",
+        "en": "A Striking Opportunity",
+        "ja": "不屈なアイツを討ち倒せ",
+        "fr": "Défilé de mannequins",
+        "de": "Steinharte Trainingspartner",
+        "ko": "튼튼한 그놈들을 쓰러뜨려라"
       }
     },
     {
@@ -46985,6 +47029,23 @@
         "fr": "La pêche au harpon, c'est bon",
         "de": "Wie ein Fischer im Wasser",
         "ko": "작살질을 해보자"
+      }
+    },
+    {
+      "id": 68464,
+      "code": "StmBdr101_02928",
+      "kind": "plus",
+      "level": 70,
+      "zoneId": "zone-g3t1",
+      "xPct": 56.94,
+      "yPct": 55.8,
+      "names": {
+        "zh-CN": "欧米茄的消息",
+        "en": "The Hunt for Omega",
+        "ja": "オメガの消息",
+        "fr": "La résurgence d'Oméga",
+        "de": "Omegas Einladung",
+        "ko": "오메가의 소식"
       }
     },
     {
@@ -49742,23 +49803,6 @@
       }
     },
     {
-      "id": 69392,
-      "code": "XxaUsa002_03856",
-      "kind": "msq",
-      "level": 20,
-      "zoneId": "zone-f1t1",
-      "xPct": 42.63,
-      "yPct": 49.5,
-      "names": {
-        "zh-CN": "花蜜之路",
-        "en": "We Come in Peace",
-        "ja": "蜜の道を辿って",
-        "fr": "Les chevaliers du miel",
-        "de": "Interkulturelle Kompetenz",
-        "ko": "꿀이 흐르는 곳을 찾아서"
-      }
-    },
-    {
       "id": 69402,
       "code": "XxaUsb208_03866",
       "kind": "msq",
@@ -49892,40 +49936,6 @@
         "fr": "Voyage d'affaires à Gridania",
         "de": "Etablierung eines Marktplatzes",
         "ko": "숲의 도시와 무역 교섭"
-      }
-    },
-    {
-      "id": 69492,
-      "code": "LucKha202_03956",
-      "kind": "plus",
-      "level": 60,
-      "zoneId": "zone-f1t2",
-      "xPct": 62.37,
-      "yPct": 39.89,
-      "names": {
-        "zh-CN": "与沙都的贸易交涉",
-        "en": "Dealings in the Desert",
-        "ja": "砂都への交易交渉",
-        "fr": "Voyage d'affaires à Ul'dah",
-        "de": "Verhandlungen in der Wüste",
-        "ko": "사막의 도시와 무역 교섭"
-      }
-    },
-    {
-      "id": 69493,
-      "code": "LucKha203_03957",
-      "kind": "plus",
-      "level": 60,
-      "zoneId": "zone-w1t1-01",
-      "xPct": 51.36,
-      "yPct": 39.79,
-      "names": {
-        "zh-CN": "与海都的贸易交涉",
-        "en": "A Parley with Pirates",
-        "ja": "海都への交易交渉",
-        "fr": "Voyage d'affaires à Limsa Lominsa",
-        "de": "Plaudern mit Piraten",
-        "ko": "바다의 도시와 무역 교섭"
       }
     },
     {
@@ -50252,6 +50262,23 @@
       }
     },
     {
+      "id": 69704,
+      "code": "AktKyx201_04168",
+      "kind": "plus",
+      "level": 90,
+      "zoneId": "zone-k5t1",
+      "xPct": 48.84,
+      "yPct": 62.33,
+      "names": {
+        "zh-CN": "电脑梦境斯提格玛四",
+        "en": "Where No Loporrit Has Gone Before",
+        "ja": "電脳夢想 スティグマ・フォー",
+        "fr": "Les Omicrons rêvent-ils de moutons électriques ?",
+        "de": "Stigma-Holometrie",
+        "ko": "꿈꾸는 전자뇌, 스티그마-4"
+      }
+    },
+    {
       "id": 69708,
       "code": "AktKyr103_04172",
       "kind": "plus",
@@ -50334,6 +50361,23 @@
         "fr": "Une livre de livres à livrer",
         "de": "Bücherexpress",
         "ko": "책 배달"
+      }
+    },
+    {
+      "id": 69723,
+      "code": "AktKza008_04187",
+      "kind": "side",
+      "level": 80,
+      "zoneId": "zone-k5f1",
+      "xPct": 68.17,
+      "yPct": 27.01,
+      "names": {
+        "zh-CN": "神秘的大量订单",
+        "en": "An Ore-ful Lot",
+        "ja": "謎の大量発注",
+        "fr": "Il y a de quoi en faire des caisses",
+        "de": "Ein geheimnisvoller Großauftrag",
+        "ko": "이상한 대량 발주"
       }
     },
     {
@@ -50555,23 +50599,6 @@
         "fr": "Les mystères encore insolubles d'Allag",
         "de": "Ausgrabungen am allagischen Wrack",
         "ko": "알라그에 매혹되어"
-      }
-    },
-    {
-      "id": 69792,
-      "code": "AktKzf001_04256",
-      "kind": "side",
-      "level": 80,
-      "zoneId": "zone-m5f1",
-      "xPct": 68.39,
-      "yPct": 39.23,
-      "names": {
-        "zh-CN": "守护者之证",
-        "en": "The Guardian's Shield",
-        "ja": "受け継がれる守護者の証",
-        "fr": "L'amulette de la gardienne",
-        "de": "Das Amulett einer Wächterin",
-        "ko": "물려줄 수호자의 증표"
       }
     },
     {
@@ -51204,6 +51231,23 @@
       }
     },
     {
+      "id": 69904,
+      "code": "AktKma112_04368",
+      "kind": "msq",
+      "level": 80,
+      "zoneId": "zone-k5t1",
+      "xPct": null,
+      "yPct": null,
+      "names": {
+        "zh-CN": "萨维奈的摇摆之旅",
+        "en": "For Thavnair Bound",
+        "ja": "ぐらりサベネア旅情",
+        "fr": "L'appel de l'exotisme",
+        "de": "Experimentelle Exkursion",
+        "ko": "사베네어 둘러보기"
+      }
+    },
+    {
       "id": 69905,
       "code": "AktKma113_04369",
       "kind": "msq",
@@ -51306,6 +51350,23 @@
       }
     },
     {
+      "id": 69937,
+      "code": "AktKmc103_04401",
+      "kind": "msq",
+      "level": 84,
+      "zoneId": "zone-u5f1",
+      "xPct": 50.13,
+      "yPct": 32.13,
+      "names": {
+        "zh-CN": "兔兔族的世界",
+        "en": "A Harey Situation",
+        "ja": "いろいろレポリット",
+        "fr": "Réveil-lapin",
+        "de": "Begegnung der dritten Art",
+        "ko": "가지각색 레포릿"
+      }
+    },
+    {
       "id": 69939,
       "code": "AktKmc105_04403",
       "kind": "msq",
@@ -51323,6 +51384,23 @@
       }
     },
     {
+      "id": 69945,
+      "code": "AktKmd101_04409",
+      "kind": "msq",
+      "level": 85,
+      "zoneId": "zone-k5t1",
+      "xPct": 39.8,
+      "yPct": 50.69,
+      "names": {
+        "zh-CN": "燃烧的天空",
+        "en": "Skies Aflame",
+        "ja": "燃える空",
+        "fr": "Un ciel en proie aux flammes",
+        "de": "Blut und Asche",
+        "ko": "불타는 하늘"
+      }
+    },
+    {
       "id": 69946,
       "code": "AktKmd102_04410",
       "kind": "msq",
@@ -51337,6 +51415,40 @@
         "fr": "Enquête à Radz-at-Han",
         "de": "Des Schreckens zitternde Zeugen",
         "ko": "위신수의 진상"
+      }
+    },
+    {
+      "id": 69947,
+      "code": "AktKmd103_04411",
+      "kind": "msq",
+      "level": 85,
+      "zoneId": "zone-m5t1",
+      "xPct": 49.6,
+      "yPct": 30.09,
+      "names": {
+        "zh-CN": "灾祸的漩涡中",
+        "en": "Amidst the Apocalypse",
+        "ja": "災厄の渦中で",
+        "fr": "Lendemain apocalyptique",
+        "de": "Zäh ist der Zwirn",
+        "ko": "재앙의 소용돌이 속에서"
+      }
+    },
+    {
+      "id": 69952,
+      "code": "AktKmd108_04416",
+      "kind": "msq",
+      "level": 85,
+      "zoneId": "zone-m5f1",
+      "xPct": 48.14,
+      "yPct": 34.45,
+      "names": {
+        "zh-CN": "微小的日常",
+        "en": "Simple Pleasures",
+        "ja": "ちっぽけな日常",
+        "fr": "Des bienfaits de l'ordinaire",
+        "de": "Warm ist die Seele Thavnairs",
+        "ko": "소소한 일상"
       }
     },
     {
@@ -51371,6 +51483,23 @@
         "fr": "Les révélations du médiateur",
         "de": "Ankunft in Elpis",
         "ko": "목적지는 엘피스"
+      }
+    },
+    {
+      "id": 69958,
+      "code": "AktKme104_04422",
+      "kind": "msq",
+      "level": 86,
+      "zoneId": "zone-n5f1",
+      "xPct": 60.06,
+      "yPct": 80.72,
+      "names": {
+        "zh-CN": "醒悟天测园",
+        "en": "In Search of Hermes",
+        "ja": "アナグノリシス天測園",
+        "fr": "À la recherche du directeur",
+        "de": "Ambystoma ausgebüxt!",
+        "ko": "아나그노리시스 천측원"
       }
     },
     {
@@ -51745,6 +51874,23 @@
         "fr": "Le héros de la Petite Sharlayan",
         "de": "Der Held aus Klein-Sharlayan",
         "ko": "리틀 샬레이안의 영웅"
+      }
+    },
+    {
+      "id": 70024,
+      "code": "AktKzi201_04488",
+      "kind": "side",
+      "level": 80,
+      "zoneId": "zone-k5f1",
+      "xPct": 48.41,
+      "yPct": 48.37,
+      "names": {
+        "zh-CN": "迷津的原石",
+        "en": "Thick as Thieves",
+        "ja": "ラヴィリンソスの原石",
+        "fr": "Les jeunes espoirs du Labyrinthos",
+        "de": "Wissenschaft und Freundschaft",
+        "ko": "라비린토스의 원석"
       }
     },
     {
@@ -52139,6 +52285,23 @@
       }
     },
     {
+      "id": 70060,
+      "code": "SubCts671_04524",
+      "kind": "plus",
+      "level": 80,
+      "zoneId": "zone-k5t1",
+      "xPct": 71.77,
+      "yPct": 30.69,
+      "names": {
+        "zh-CN": "一位母亲的关爱",
+        "en": "A Mother's Love",
+        "ja": "魔法人形は自立する",
+        "fr": "Une poupée magique très autonome",
+        "de": "Das Herz einer Mutter",
+        "ko": "마법인형은 자립한다"
+      }
+    },
+    {
       "id": 70063,
       "code": "AktKmh102_04527",
       "kind": "msq",
@@ -52207,23 +52370,6 @@
       }
     },
     {
-      "id": 70075,
-      "code": "AktKea104_04539",
-      "kind": "plus",
-      "level": 90,
-      "zoneId": "zone-g3t1",
-      "xPct": 49.55,
-      "yPct": 46.14,
-      "names": {
-        "zh-CN": "探险家真实的一面",
-        "en": "The Face of an Explorer",
-        "ja": "探検家の素顔",
-        "fr": "Explorateur Deryk",
-        "de": "Verstärkung für die Gelehrten",
-        "ko": "탐험가의 솔직한 모습"
-      }
-    },
-    {
       "id": 70081,
       "code": "BanArk001_04545",
       "kind": "plus",
@@ -52289,23 +52435,6 @@
         "fr": "Source de conflits",
         "de": "Quelle des Konflikts",
         "ko": "크리스탈라인 컨플릭트"
-      }
-    },
-    {
-      "id": 70122,
-      "code": "StmBdr601_04586",
-      "kind": "side",
-      "level": 90,
-      "zoneId": "zone-k5t1",
-      "xPct": 48.82,
-      "yPct": 65.02,
-      "names": {
-        "zh-CN": "无心机器的疑问",
-        "en": "A Heartless Hypothesis",
-        "ja": "心を持たぬ者は思考する",
-        "fr": "Voyage à cœur ouvert",
-        "de": "Eine herzlose Hypothese",
-        "ko": "마음 없는 자는 사고한다"
       }
     },
     {
@@ -52598,23 +52727,6 @@
       }
     },
     {
-      "id": 70207,
-      "code": "AktKmj102_04671",
-      "kind": "msq",
-      "level": 90,
-      "zoneId": "zone-m5t1",
-      "xPct": 16.21,
-      "yPct": 43.79,
-      "names": {
-        "zh-CN": "北地的重逢",
-        "en": "A Cold Reunion",
-        "ja": "北での再会",
-        "fr": "Rendez-vous gare du Nord",
-        "de": "Hilfe aus der Zapferhöhle",
-        "ko": "북쪽에서 재회하다"
-      }
-    },
-    {
       "id": 70217,
       "code": "BanLop001_04681",
       "kind": "plus",
@@ -52799,6 +52911,23 @@
         "fr": "L'appel de l'aventure",
         "de": "Der Dämmerung entgegen",
         "ko": "내일을 향한 한 걸음"
+      }
+    },
+    {
+      "id": 70297,
+      "code": "AktKsa401_04761",
+      "kind": "side",
+      "level": 90,
+      "zoneId": "zone-k5t1",
+      "xPct": 53.13,
+      "yPct": 43.39,
+      "names": {
+        "zh-CN": "联系漆黑之将的大繁荣之轮",
+        "en": "Aggressive Expansion",
+        "ja": "漆黒の将に繋がれ、大繁盛の輪！",
+        "fr": "Voyageur, représentant et... pilote",
+        "de": "Aggressive Expansion",
+        "ko": "칠흑의 장군을 이어라, 대박 상점!"
       }
     },
     {
@@ -53040,23 +53169,6 @@
       }
     },
     {
-      "id": 70352,
-      "code": "SubCts606_04816",
-      "kind": "plus",
-      "level": 80,
-      "zoneId": "zone-k5f1",
-      "xPct": 47.38,
-      "yPct": 46.82,
-      "names": {
-        "zh-CN": "今日依旧“骚乱”不断",
-        "en": "The Pride of Labyrinthos",
-        "ja": "今日も今日とて騒ぎは続く",
-        "fr": "L'idole du Labyrinthos",
-        "de": "Alltäglicher Trubel der Forschung",
-        "ko": "오늘도 변함없이 소란은 이어진다"
-      }
-    },
-    {
       "id": 70396,
       "code": "KinGma101_04860",
       "kind": "msq",
@@ -53261,20 +53373,20 @@
       }
     },
     {
-      "id": 70441,
-      "code": "KinGmc109_04905",
+      "id": 70440,
+      "code": "KinGmc108_04904",
       "kind": "msq",
       "level": 94,
       "zoneId": "zone-y6f3",
-      "xPct": 61.41,
-      "yPct": 81.3,
+      "xPct": 86.08,
+      "yPct": 75.15,
       "names": {
-        "zh-CN": "双血教",
-        "en": "Blessed Siblings",
-        "ja": "双血の教え",
-        "fr": "Sombres préceptes",
-        "de": "Die Lehren des Zwillingsblutes",
-        "ko": "쌍혈의 가르침"
+        "zh-CN": "树海之民——辉鳞族",
+        "en": "City of Silence",
+        "ja": "樹海の民、マムージャ族",
+        "fr": "Mamook, berceau des Mamool Ja",
+        "de": "Im Schatten der Bäume",
+        "ko": "밀림의 민족, 마무쟈족"
       }
     },
     {
@@ -53363,6 +53475,23 @@
       }
     },
     {
+      "id": 70453,
+      "code": "KinGmd106_04917",
+      "kind": "msq",
+      "level": 95,
+      "zoneId": "zone-x6f1",
+      "xPct": 67.02,
+      "yPct": 71.97,
+      "names": {
+        "zh-CN": "萨卡图拉尔铁路公司",
+        "en": "On Track",
+        "ja": "サカ・トラル・レールロード",
+        "fr": "Le chemin de fer du Xak Tural",
+        "de": "Sonderzug nach Yyasulani",
+        "ko": "사카 투랄 철도"
+      }
+    },
+    {
       "id": 70457,
       "code": "KinGmd110_04921",
       "kind": "msq",
@@ -53394,6 +53523,23 @@
         "fr": "Sphene, la reine de la Raison",
         "de": "Krone der Weisheit, Sphene",
         "ko": "이왕 스펜"
+      }
+    },
+    {
+      "id": 70468,
+      "code": "KinGme101_04932",
+      "kind": "msq",
+      "level": 97,
+      "zoneId": "zone-x6f2",
+      "xPct": 72.11,
+      "yPct": 26.86,
+      "names": {
+        "zh-CN": "携手之路",
+        "en": "Embracing Oblivion",
+        "ja": "手を取り合うという路",
+        "fr": "Main dans la main",
+        "de": "Die Freiheit des Vergessens",
+        "ko": "손을 맞잡는 길"
       }
     },
     {
@@ -53703,20 +53849,20 @@
       }
     },
     {
-      "id": 70555,
-      "code": "KinGza003_05019",
+      "id": 70553,
+      "code": "KinGza001_05017",
       "kind": "side",
       "level": 90,
       "zoneId": "zone-y6t1",
-      "xPct": 65.04,
-      "yPct": 50.36,
+      "xPct": 58.8,
+      "yPct": 14.81,
       "names": {
-        "zh-CN": "夹饼中的异国风味",
-        "en": "Culinary Import",
-        "ja": "タコスに込める異国の風味",
-        "fr": "Tacos exotiques",
-        "de": "Exotische Tacos",
-        "ko": "타코에 담긴 이국의 맛"
+        "zh-CN": "各式各样的辉鳞人",
+        "en": "The Many Multitudes of Mamool Ja",
+        "ja": "とりどりのマムージャ",
+        "fr": "Palette de Mamool Ja",
+        "de": "Die vielen Gesichter der Mamool Ja",
+        "ko": "각양각색 마무쟈"
       }
     },
     {
@@ -53785,6 +53931,23 @@
         "fr": "Les alpagas de la capitale",
         "de": "Angespannte Ausreißer",
         "ko": "왕도의 알파카들"
+      }
+    },
+    {
+      "id": 70567,
+      "code": "KinGzb002_05031",
+      "kind": "side",
+      "level": 90,
+      "zoneId": "zone-y6f1",
+      "xPct": 67.47,
+      "yPct": 31.93,
+      "names": {
+        "zh-CN": "红色衣服的秘密",
+        "en": "The Carmine Secret",
+        "ja": "秘密が気になる、赤い服の",
+        "fr": "Le secret de la teinture",
+        "de": "Die Pelupelu in Rot",
+        "ko": "비밀이 궁금하다, 붉은 옷의"
       }
     },
     {
