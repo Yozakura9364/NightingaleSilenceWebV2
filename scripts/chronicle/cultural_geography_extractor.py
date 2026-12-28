@@ -22,6 +22,31 @@ import zlib
 from pathlib import Path
 from typing import Callable
 
+def is_excluded_gathered_produce(
+    *,
+    item_id: str,
+    zh_name: str,
+    zh_desc: str,
+    search_category: str,
+    is_collectable: bool,
+    always_collectable: bool,
+    excluded_supply_ids: set[str],
+    collectables_shop_ids: set[str],
+) -> bool:
+    """过滤非自然风土物产的玩法系统采集品：伊修加德重建资材、收藏品采集/精选/工具改良素材、老主顾及职能交易素材、非市场任务专用采集物。"""
+    if "伊修加德重建" in zh_desc or "重建用的" in zh_name:
+        return True
+    if item_id in excluded_supply_ids:
+        return True
+    if always_collectable or (is_collectable and search_category == "0"):
+        return True
+    if item_id in collectables_shop_ids and (is_collectable or search_category == "0"):
+        return True
+    if search_category == "0":
+        return True
+    return False
+
+
 CLIENT_LANG_MAP = {
     "zh-CN": "chs",
     "ja": "ja",
@@ -191,6 +216,8 @@ def extract_all_cultural_dimensions(
     item_name_col = item_hdr.index("Name") if "Name" in item_hdr else 10
     item_desc_col = item_hdr.index("Description") if "Description" in item_hdr else 9
     item_cat_col = item_hdr.index("ItemSearchCategory") if "ItemSearchCategory" in item_hdr else 17
+    item_is_coll_col = item_hdr.index("IsCollectable") if "IsCollectable" in item_hdr else 38
+    item_alw_coll_col = item_hdr.index("AlwaysCollectable") if "AlwaysCollectable" in item_hdr else 39
 
     tt_hdr, tt_by_loc = load_multilang_sheet(wb_csv, "TerritoryType", zh_only=True)
     tt_rows = tt_by_loc["zh-CN"]
@@ -950,6 +977,28 @@ def extract_all_cultural_dimensions(
     egp_rows = egp_by_loc["zh-CN"]
     _gi_h, gi_by_loc = load_multilang_sheet(wb_csv, "GatheringItem", zh_only=True)
     gi_rows = gi_by_loc["zh-CN"]
+    _hwd_h, hwd_g_by_loc = load_multilang_sheet(wb_csv, "HWDGathererInspection", zh_only=True)
+    _sat_h, sat_by_loc = load_multilang_sheet(wb_csv, "SatisfactionSupply", zh_only=True)
+    _scw_h, sharlayan_cw_by_loc = load_multilang_sheet(wb_csv, "SharlayanCraftWorksSupply", zh_only=True)
+    _bcw_h, banka_cw_by_loc = load_multilang_sheet(wb_csv, "BankaCraftWorksSupply", zh_only=True)
+    _cs_h, cshop_by_loc = load_multilang_sheet(wb_csv, "CollectablesShopItem", zh_only=True)
+
+    excluded_supply_item_ids: set[str] = set()
+    for r in hwd_g_by_loc["zh-CN"].values():
+        for v in r[1:80]:
+            if v.isdigit() and v != "0":
+                excluded_supply_item_ids.add(v)
+    for r in sat_by_loc["zh-CN"].values():
+        if len(r) > 3 and r[3].isdigit() and r[3] != "0":
+            excluded_supply_item_ids.add(r[3])
+    for cw_rows in (sharlayan_cw_by_loc["zh-CN"], banka_cw_by_loc["zh-CN"]):
+        for r in cw_rows.values():
+            for v in r[5:9]:
+                if v.isdigit() and v != "0":
+                    excluded_supply_item_ids.add(v)
+    collectables_shop_item_ids = {
+        r[1] for r in cshop_by_loc["zh-CN"].values() if len(r) > 1 and r[1].isdigit() and r[1] != "0"
+    }
 
     def is_lore_worthy_item_desc(zh_desc: str) -> bool:
         if len(zh_desc) < 22:
@@ -1001,9 +1050,21 @@ def extract_all_cultural_dimensions(
             if item_id in z_seen or item_id in fp_by_item:
                 continue
             ir_zh = sheets_cache["Item"]["zh-CN"].get(item_id)
-            if not ir_zh or len(ir_zh) <= max(item_name_col, item_desc_col):
+            if not ir_zh or len(ir_zh) <= max(item_name_col, item_desc_col, item_cat_col, item_alw_coll_col):
                 continue
+            zh_name = clean_ff14_text(ir_zh[item_name_col])
             zh_desc = clean_ff14_text(ir_zh[item_desc_col])
+            if is_excluded_gathered_produce(
+                item_id=item_id,
+                zh_name=zh_name,
+                zh_desc=zh_desc,
+                search_category=ir_zh[item_cat_col],
+                is_collectable=ir_zh[item_is_coll_col] == "True",
+                always_collectable=ir_zh[item_alw_coll_col] == "True",
+                excluded_supply_ids=excluded_supply_item_ids,
+                collectables_shop_ids=collectables_shop_item_ids,
+            ):
+                continue
             if not is_lore_worthy_item_desc(zh_desc):
                 continue
             z_seen.add(item_id)
