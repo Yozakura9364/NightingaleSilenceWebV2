@@ -31,12 +31,13 @@ const UNCHANGED = [
 ]
 
 async function get(path, encoding) {
-  const { stdout } = await run(
+  // 不用 curl --retry：输出到标准输出时，中断的半截内容会和重试结果拼在一起。
+  const attempt = () => run(
     'curl',
-    ['-sS', '-i', '--suppress-connect-headers', '--max-time', '40', '--retry', '3', '--retry-all-errors',
-      '-H', `Accept-Encoding: ${encoding}`, base + path],
+    ['-sS', '-i', '--suppress-connect-headers', '--max-time', '40', '-H', `Accept-Encoding: ${encoding}`, base + path],
     { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 }
   )
+  const { stdout } = await attempt().catch(attempt).catch(attempt)
   const split = stdout.indexOf('\r\n\r\n')
   const [statusLine, ...lines] = stdout.subarray(0, split).toString('latin1').split('\r\n')
   const headers = {}
