@@ -1,4 +1,4 @@
-import { access, constants as fsConstants, readdir, readFile, stat } from 'node:fs/promises'
+import { access, constants as fsConstants, open, readdir, readFile, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join, posix, relative, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -9,6 +9,8 @@ const DIST_ASSET_DIR = join(DIST_DIR, 'assets')
 const PUBLIC_GLAMOUR_DIR = join(ROOT, 'public', 'data', 'glamour')
 const DIST_GLAMOUR_DIR = join(DIST_DIR, 'data', 'glamour')
 const LOCAL_ASSET_DIR = join(ROOT, 'local-assets')
+// 被 Git 忽略，干净工作区里不会有，但必须随 server/ 一起打包。缺失时物品卡片搜索返回 503。
+const ITEM_CATALOG_PATH = 'server/glamour/data/item_catalog.sqlite3'
 
 const NSGLAMOUR_BUNDLE_BUDGETS = {
   jsRawBytes: 260 * 1024,
@@ -522,6 +524,28 @@ async function checkNoPublicArmoireData() {
   }
 }
 
+async function checkItemCatalog() {
+  const hint = 'Copy it from the live release or run npm run build:glamour-item-catalog before packaging server/.'
+  let file
+
+  try {
+    file = await open(join(ROOT, ...ITEM_CATALOG_PATH.split('/')))
+  } catch {
+    fail(`Missing ${ITEM_CATALOG_PATH} (git-ignored). ${hint}`)
+    return
+  }
+
+  try {
+    const { buffer } = await file.read(Buffer.alloc(16), 0, 16, 0)
+
+    if (buffer.toString('latin1') !== 'SQLite format 3\0') {
+      fail(`${ITEM_CATALOG_PATH} is not a SQLite database. ${hint}`)
+    }
+  } finally {
+    await file.close()
+  }
+}
+
 async function main() {
   await checkDistShape()
   await checkGlamourAssets(PUBLIC_GLAMOUR_DIR, 'public/data/glamour')
@@ -534,6 +558,7 @@ async function main() {
   await checkNsglamourBundleBudget()
   await checkPublicPlaceholders()
   await checkNoPublicArmoireData()
+  await checkItemCatalog()
 
   for (const message of warnings) {
     console.warn(`[warn] ${message}`)
