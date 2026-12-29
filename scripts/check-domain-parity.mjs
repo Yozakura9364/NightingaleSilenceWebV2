@@ -34,6 +34,12 @@ const CASES = [
   { path: '/s/nope-check', status: 404, type: JSON_TYPE },
   { path: '/api/glamour/health', status: 200, type: JSON_TYPE },
   {
+    // 503 表示 release 漏了 server/glamour/data/item_catalog.sqlite3。
+    path: '/api/glamour/search-catalog-items?q=2&locale=zh&limit=2',
+    status: 200, type: JSON_TYPE, cache: /no-store/,
+    body: (value) => (value.results?.length > 0 ? undefined : '没有搜索结果')
+  },
+  {
     path: '/api/housing/placard-details?worldId=1042&includeSales=1',
     status: 200, type: JSON_TYPE, cache: /no-store/, gzip: true, live: true,
     body(value) {
