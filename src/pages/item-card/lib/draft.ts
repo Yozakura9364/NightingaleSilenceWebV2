@@ -1,7 +1,18 @@
+import { isRecord } from '@/lib/glamour/equipment'
+import {
+  GLAMOUR_LOCALE_ORDER,
+  normalizeLocaleList,
+  orderGlamourLocales,
+  normalizeWarnings,
+  normalizeLocalizedMap,
+  selectDraftLocale,
+  isKnownGlamourSlot,
+  updateEntryDyeIds,
+  getDraftSourceName
+} from '@/lib/glamour/draft'
 import {
   GLAMOUR_DEFAULT_LOCALE,
   ITEM_CARD_EMOTE_SLOT,
-  GLAMOUR_SLOT_DEFINITIONS,
   ITEM_CARD_GENERIC_SLOT,
   createItemCardRowId,
   createDyeEntryFromStain,
@@ -15,74 +26,17 @@ import {
 } from '@/pages/item-card/lib/equipment'
 import type {
   GlamourCandidate,
-  GlamourDyeEntry,
   GlamourDraft,
   GlamourEquipmentEntry,
   GlamourImportPayload,
-  GlamourLocale,
   GlamourStain,
-  GlamourSlotKey,
-  LocalizedTextMap
+  GlamourSlotKey
 } from '@/pages/item-card/lib/types'
+
+export { setGlamourDraftLocale, getFilledGlamourDraftEntries } from '@/lib/glamour/draft'
 
 export const GLAMOUR_CARD_DRAFT_STORAGE_KEY = 'nsitemcard.cardDraft.v2'
 export const GLAMOUR_STORE_EQUIPMENT_STORAGE_KEY = 'nsitemcard.store.equipment'
-const GLAMOUR_LOCALE_ORDER: GlamourLocale[] = ['ja', 'en', 'fr', 'de', 'zh', 'tc', 'ko']
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
-function normalizeLocaleList(payload: GlamourImportPayload | undefined): GlamourLocale[] {
-  const locales = Array.isArray(payload?.locales) ? payload.locales : []
-  const normalized = locales.map(normalizeGlamourLocale).filter(Boolean)
-  const fallback = normalizeGlamourLocale(payload?.source_locale || payload?.default_locale)
-  const values = [...normalized, fallback, GLAMOUR_DEFAULT_LOCALE]
-  return orderGlamourLocales(Array.from(new Set(values)))
-}
-
-function orderGlamourLocales(locales: GlamourLocale[]): GlamourLocale[] {
-  return [...locales].sort((left, right) => {
-    const leftIndex = GLAMOUR_LOCALE_ORDER.indexOf(left)
-    const rightIndex = GLAMOUR_LOCALE_ORDER.indexOf(right)
-    const normalizedLeftIndex = leftIndex === -1 ? GLAMOUR_LOCALE_ORDER.length : leftIndex
-    const normalizedRightIndex = rightIndex === -1 ? GLAMOUR_LOCALE_ORDER.length : rightIndex
-
-    if (normalizedLeftIndex !== normalizedRightIndex) {
-      return normalizedLeftIndex - normalizedRightIndex
-    }
-
-    return left.localeCompare(right)
-  })
-}
-
-function normalizeWarnings(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : []
-}
-
-function normalizeLocalizedMap(value: unknown): LocalizedTextMap {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return {}
-  }
-
-  return Object.fromEntries(
-    Object.entries(value).filter(([, text]) => typeof text === 'string')
-  ) as LocalizedTextMap
-}
-
-function selectDraftLocale(
-  payload: GlamourImportPayload | undefined,
-  preferredLocale: string | undefined
-): GlamourLocale {
-  const locales = normalizeLocaleList(payload)
-  const preferred = normalizeGlamourLocale(
-    preferredLocale || payload?.source_locale || payload?.default_locale || GLAMOUR_DEFAULT_LOCALE
-  )
-
-  return locales.includes(preferred) ? preferred : locales[0] || GLAMOUR_DEFAULT_LOCALE
-}
 
 export function storedGlamourValueToPayload(value: unknown): GlamourImportPayload | undefined {
   if (!isRecord(value) || !Array.isArray(value.resolved_equipment)) {
@@ -161,25 +115,6 @@ export function createGlamourDraftFromPayload(
   }
 }
 
-export function setGlamourDraftLocale(draft: GlamourDraft, locale: string): GlamourDraft {
-  const normalized = normalizeGlamourLocale(locale)
-  const locales = orderGlamourLocales(
-    draft.locales.includes(normalized) ? draft.locales : [...draft.locales, normalized]
-  )
-
-  return {
-    ...draft,
-    locale: normalized,
-    locales
-  }
-}
-
-export function getFilledGlamourDraftEntries(draft: GlamourDraft): GlamourEquipmentEntry[] {
-  return draft.entries.filter(
-    (entry) => !entry.__emptySlot && Array.isArray(entry.candidates) && Boolean(entry.candidates[0])
-  )
-}
-
 export function moveGlamourDraftEntry(
   draft: GlamourDraft,
   sourceRowId: string,
@@ -212,10 +147,6 @@ export function moveGlamourDraftEntry(
     ...draft,
     entries: nextEntries
   }
-}
-
-function isKnownGlamourSlot(slot: string): slot is GlamourSlotKey {
-  return GLAMOUR_SLOT_DEFINITIONS.some((definition) => definition.key === slot)
 }
 
 function createDraftSlotEntry(
@@ -379,22 +310,6 @@ export function addItemCardCatalogItem(
   }
 }
 
-function updateEntryDyeIds(
-  entry: GlamourEquipmentEntry,
-  dyeEntries: GlamourDyeEntry[],
-  userDyeOverride: boolean
-): GlamourEquipmentEntry {
-  return {
-    ...entry,
-    dye_id: dyeEntries[0]?.id ?? 0,
-    dye_id_2: dyeEntries[1]?.id ?? 0,
-    active_dye_entries: dyeEntries,
-    active_dye_id: dyeEntries[0]?.id ?? 0,
-    active_dye_id_2: dyeEntries[1]?.id ?? 0,
-    user_dye_override: userDyeOverride || entry.user_dye_override === true
-  }
-}
-
 export function setGlamourDraftEntryDye(
   draft: GlamourDraft,
   rowId: string,
@@ -484,10 +399,6 @@ export function draftToGlamourPayload(draft: GlamourDraft): GlamourImportPayload
   }
 }
 
-function getDraftSourceName(draft: GlamourDraft): string {
-  return draft.source.name || draft.source.title || '手动编辑'
-}
-
 export function draftToGlamourStoreEquipment(draft: GlamourDraft): GlamourImportPayload {
   return {
     ...draftToGlamourPayload(draft),
@@ -495,8 +406,4 @@ export function draftToGlamourStoreEquipment(draft: GlamourDraft): GlamourImport
     _storeDisplayName: getDraftSourceName(draft),
     _storeTimestamp: Date.now()
   }
-}
-
-export function getGlamourDraftSlotCount(): number {
-  return GLAMOUR_SLOT_DEFINITIONS.length
 }

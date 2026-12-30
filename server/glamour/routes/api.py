@@ -21,14 +21,12 @@ try:
     from .resolve_chara import DEFAULT_LOCALE, resolve_chara
     from .services.mapping import (
         DATA_DIR,
-        SEARCH_SLOT_LABELS,
         SHARED_CONTRACT,
         get_cached_search_results,
         get_item_catalog,
         get_item_card_equipment_records,
         get_mapping,
         get_slot_search_records,
-        item_matches_equipment_slot,
         put_cached_search_results,
     )
     from .services.risingstones import (
@@ -44,14 +42,12 @@ except ImportError:
     from resolve_chara import DEFAULT_LOCALE, resolve_chara
     from services.mapping import (
         DATA_DIR,
-        SEARCH_SLOT_LABELS,
         SHARED_CONTRACT,
         get_cached_search_results,
         get_item_catalog,
         get_item_card_equipment_records,
         get_mapping,
         get_slot_search_records,
-        item_matches_equipment_slot,
         put_cached_search_results,
     )
     from services.risingstones import (
@@ -358,23 +354,6 @@ def search_items():
     results = search_records(records, query, locale, limit)
     put_cached_search_results(cache_key, results)
     return jsonify({"slot": slot, "results": results})
-
-    # NOTE: 以下分支为迁移遗留死代码（return 之后的不可达分支），
-    # 保持原样搬移以便行为比对；后续经确认后可删除。
-    if slot == "FashionAccessory":
-        records = list((mapping.get("ornaments") or {}).values())
-        return jsonify({"slot": slot, "results": search_records(records, query, locale, limit)})
-
-    slot_label = SEARCH_SLOT_LABELS.get(slot)
-    if not slot_label:
-        return jsonify({"slot": slot, "results": []})
-
-    records = [
-        item
-        for item in mapping.get("items", [])
-        if item_matches_equipment_slot(item, slot)
-    ]
-    return jsonify({"slot": slot, "results": search_records(records, query, locale, limit)})
 
 
 @api_bp.get("/api/search-catalog-items")

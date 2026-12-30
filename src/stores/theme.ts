@@ -6,6 +6,8 @@ export type ThemeMode = 'day' | 'night'
 const THEME_KEY = 'ns-theme-mode'
 
 const current = ref<ThemeMode>(loadThemeMode())
+/** 用户即将切换主题（指针移到或聚焦切换按钮），供页面提前加载另一主题的大图。 */
+const isToggleExpected = ref(false)
 let isStorageSyncReady = false
 let nightThemeLoaded = false
 
@@ -68,6 +70,10 @@ function setThemeMode(mode: ThemeMode) {
   applyThemeMode(mode)
 }
 
+function expectThemeToggle() {
+  isToggleExpected.value = true
+}
+
 export function useTheme() {
-  return { current, initThemeMode, setThemeMode }
+  return { current, isToggleExpected, expectThemeToggle, initThemeMode, setThemeMode }
 }

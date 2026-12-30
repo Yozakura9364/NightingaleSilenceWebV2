@@ -32,6 +32,8 @@
       type="button"
       class="app-taskbar__clock"
       :aria-label="t(textKeys.homeDesktopClock)"
+      @pointerenter="expectThemeToggle"
+      @focus="expectThemeToggle"
       @click="toggleTheme"
     >
       <span class="app-taskbar__mode" aria-hidden="true">
@@ -62,7 +64,7 @@ import { useHomeAdventureClock } from '@/pages/home/composables/useHomeAdventure
 loadMessages(homeUiMessages)
 
 const { t } = useLocale()
-const { current: themeMode, setThemeMode } = useTheme()
+const { current: themeMode, expectThemeToggle, setThemeMode } = useTheme()
 
 const { eorzeaTime } = useHomeAdventureClock()
 

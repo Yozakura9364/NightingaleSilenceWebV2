@@ -35,24 +35,6 @@ export interface FashionCheckTagDatabaseSlot {
   itemIds: number[]
 }
 
-export interface FashionCheckTagDatabaseCategory {
-  categoryId: number
-  names: FashionCheckLocalizedNames
-  slots: FashionCheckTagDatabaseSlot[]
-}
-
-export interface FashionCheckTagDatabase {
-  schemaVersion: 'fashion-check.tag-database.v1'
-  generatedAt: string
-  summary: {
-    categories: number
-    categorySlotPairs: number
-    items: number
-  }
-  categories: FashionCheckTagDatabaseCategory[]
-  items: Record<string, FashionCheckTagDatabaseItem>
-}
-
 export interface FashionCheckTagIndexSlot {
   slotId: string
   goldPoints: number

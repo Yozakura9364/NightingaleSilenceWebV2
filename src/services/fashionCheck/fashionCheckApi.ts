@@ -7,7 +7,6 @@ import { resolvePublicDataPath } from '@/services/dataAccess'
 import { buildDyeColorMap, type FfxivDyeCatalog } from '@/lib/fashion-check/dyeCatalog'
 import type {
   FashionCheckLocaleCatalog,
-  FashionCheckTagDatabase,
   FashionCheckTagIndex,
   FashionCheckTagShard,
   FashionCheckWeek
@@ -87,14 +86,6 @@ let tagIndexCache: FashionCheckTagIndex | null = null
 let tagIndexPromise: Promise<FashionCheckTagIndex> | null = null
 const tagShardCache = new Map<string, FashionCheckTagShard>()
 const tagShardPromises = new Map<string, Promise<FashionCheckTagShard>>()
-
-/** 加载金牌查询标签库（no-store + 版本参数，保留给旧调用方）。 */
-export async function loadFashionCheckTagDatabase(): Promise<FashionCheckTagDatabase> {
-  return useFetch().api<FashionCheckTagDatabase>(resolvePublicDataPath('fashion-check/tag-database.json'), {
-    cache: 'no-store',
-    query: { v: Date.now() }
-  })
-}
 
 /** 加载金牌查询轻量索引（会话内复用，允许 HTTP ETag 协商缓存）。 */
 export async function loadFashionCheckTagIndex(): Promise<FashionCheckTagIndex> {

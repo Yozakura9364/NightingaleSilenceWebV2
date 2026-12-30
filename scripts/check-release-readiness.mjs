@@ -2,6 +2,7 @@ import { access, constants as fsConstants, readdir, readFile, stat } from 'node:
 import { createHash } from 'node:crypto'
 import { join, posix, relative, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { findItemCatalogProblem } from './lib/item-catalog.mjs'
 
 const ROOT = process.cwd()
 const DIST_DIR = join(ROOT, 'dist')
@@ -558,6 +559,16 @@ async function checkNoPublicArmoireData() {
   }
 }
 
+function checkItemCatalog() {
+  const problem = findItemCatalogProblem(ROOT)
+
+  if (problem) {
+    fail(
+      `${problem}. Copy it from the live release or run npm run build:glamour-item-catalog before packaging server/.`
+    )
+  }
+}
+
 async function main() {
   await checkDistShape()
   await checkGlamourAssets(PUBLIC_GLAMOUR_DIR, 'public/data/glamour')
@@ -571,6 +582,7 @@ async function main() {
   await checkNsglamourBundleBudget()
   await checkPublicPlaceholders()
   await checkNoPublicArmoireData()
+  checkItemCatalog()
 
   for (const message of warnings) {
     console.warn(`[warn] ${message}`)

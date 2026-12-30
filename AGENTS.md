@@ -29,6 +29,12 @@
 - 该项目必须使用本项目指定的 GitHub 账号进行 `gh` 推送和操作；若当前登录态或提交身份不匹配，必须立即停止。
 - 本网页项目与其他发布项目使用不同账号。两个项目的 GitHub CLI 登录态、Git 远端认证、Git commit 作者和 Git commit 提交者都必须分别对应自己的项目账号，不能混用；具体账号映射仅保留在本地未跟踪说明中。
 
+## 艾欧泽亚百科全书 PDF 识别
+
+- 处理《艾欧泽亚百科全书》三卷扫描版时，直接复用 [低内存 OCR 工具](tools/atlas-ocr/README.md) 和 [批处理脚本](tools/atlas-ocr/batch.py)。按需扩展这个入口及测试，勿在临时目录另写一套识别脚本。
+- 从 V2 根目录运行 `.\tools\atlas-ocr\ocr.cmd 2-012 3` 识别第二卷第 12 页，`.\tools\atlas-ocr\ocr.cmd 8 3` 跑内置 8 页样本，`.\tools\atlas-ocr\ocr.cmd all 3` 跑全部 930 页。第二个参数是目标轮数，重跑相同命令即可续跑。仅在环境缺失时使用 `.\tools\atlas-ocr\ocr.cmd prepare`，回归用 `.\tools\atlas-ocr\ocr.cmd test`。
+- 用 `ATLAS_PDF_DIR` 指定原始 PDF 目录。保留逐轮加载模型、单页处理和原子保存。默认 GPU，`CPU=1` 使用单独缓存。同一缓存只允许一个写入任务，更换输入版本时指定独立 `ATLAS_CACHE`。环境、模型和缓存默认在已忽略的 `local-assets/atlas-ocr/`。PDF、模型和识别结果仅限本地，不加入 Git、前端构建或部署。
+
 ## 任务路由器
 
 - 每次新会话先读 `docs/OWNER_VISION.md` 和 `docs/ai/PROJECT_CONTEXT.md`。

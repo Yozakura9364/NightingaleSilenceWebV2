@@ -8,12 +8,22 @@ import {
 } from '@/services/plate/customPortraitStore'
 import type {
   NSPlateCustomPortraitImage,
-  NSPlateCustomPortraitMode,
-  NSPlateCustomPortraitPopoutLayerAnchor,
   NSPlatePortraitSide,
   NSPlatePresetKind
 } from '@/lib/plate/types'
-import { normalizeNSPlateCustomPortraitPopoutLayerAnchor } from '@/lib/plate/types'
+import {
+  isRecord,
+  normalizeString,
+  normalizeNullableString,
+  normalizeFiniteNumber,
+  normalizePortraitSide,
+  normalizeCustomPortraitMode,
+  normalizeCustomPortraitPopoutLayerAnchor,
+  pickOptionalString,
+  pickOptionalNumber,
+  pickOptionalPopoutLayerAnchor,
+  pickOptionalFreeLayerAnchor
+} from '@/lib/plate/configValues'
 
 export const NSPLATE_DRAFT_STORAGE_KEY = 'nsplate.draft.v1'
 
@@ -245,10 +255,6 @@ function normalizeAssetSelection(value: unknown): NSPlateAssetSelectionMap {
   )
 }
 
-function normalizePortraitSide(value: unknown): NSPlatePortraitSide {
-  return value === 'left' ? 'left' : 'right'
-}
-
 function normalizeCustomPortrait(value: unknown): NSPlateCustomPortraitImage | null {
   if (!isRecord(value)) {
     return null
@@ -318,65 +324,6 @@ function normalizeCustomPortrait(value: unknown): NSPlateCustomPortraitImage | n
   }
 }
 
-function normalizeCustomPortraitMode(value: unknown): NSPlateCustomPortraitMode | null {
-  return value === 'standard' || value === 'popout' || value === 'paired' || value === 'free'
-    ? value
-    : null
-}
-
-function normalizeCustomPortraitPopoutLayerAnchor(
-  value: unknown
-): NSPlateCustomPortraitPopoutLayerAnchor | null {
-  if (value === null || value === undefined || value === '') {
-    return null
-  }
-
-  return normalizeNSPlateCustomPortraitPopoutLayerAnchor(value)
-}
-
-function normalizeNullableString(value: unknown) {
-  if (value === null || value === undefined) {
-    return null
-  }
-
-  return normalizeString(value)
-}
-
-function normalizeString(value: unknown) {
-  return typeof value === 'string' && value.trim() ? value.trim() : null
-}
-
-function normalizeFiniteNumber(value: unknown) {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
-function pickOptionalString(
-  record: Record<string, unknown>,
-  key: keyof NSPlateCustomPortraitImage
-) {
-  const value = normalizeString(record[key])
-  return value ? { [key]: value } : {}
-}
-
-function pickOptionalPopoutLayerAnchor(record: Record<string, unknown>) {
-  const value = normalizeCustomPortraitPopoutLayerAnchor(record.popoutLayerAnchor)
-  return value ? { popoutLayerAnchor: value } : {}
-}
-
-function pickOptionalFreeLayerAnchor(record: Record<string, unknown>) {
-  if (record.freeLayerAnchor === 'portraitBase') return { freeLayerAnchor: 'portraitBase' as const }
-  const value = normalizeCustomPortraitPopoutLayerAnchor(record.freeLayerAnchor)
-  return value ? { freeLayerAnchor: value } : {}
-}
-
-function pickOptionalNumber(
-  record: Record<string, unknown>,
-  key: keyof NSPlateCustomPortraitImage
-) {
-  const value = normalizeFiniteNumber(record[key])
-  return value === null ? {} : { [key]: value }
-}
-
 function createCustomPortraitStorageFallback(
   customPortrait: NSPlateCustomPortraitImage
 ): NSPlateCustomPortraitImage {
@@ -417,10 +364,6 @@ function createCustomPortraitStorageFallback(
         }
       : {})
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function getLocalStorage() {

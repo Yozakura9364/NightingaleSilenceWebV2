@@ -355,6 +355,7 @@ interface NSGlamourCatalogItem extends NSGlamourSearchItem {
 运行时边界：
 
 - 数据来自服务端 `server/glamour/data/item_catalog.sqlite3`，由 `npm run build:glamour-item-catalog` 生成。
+- 该文件被 Git 忽略，必须随 `server/` 一起打包，缺失时接口返回 503。`npm run check:release`（打包前）和 `npm run check:deploy-completeness -- <release 目录>`（解包后）会用 `server/glamour/tools/check_item_catalog.py` 只读打开它，核对完整性、表结构和各分类搜索。
 - 装备、面部配饰和时尚配饰分类复用服务端现有 glamour 映射，不向前端下发完整映射文件；普通物品和坐骑分类查询 SQLite。
 - SQLite 按请求只读连接，不把完整目录加载进 Flask 常驻内存。
 - 索引缺失时返回 `503` 和 `{ error: "item catalog unavailable" }`，不暴露服务器路径。

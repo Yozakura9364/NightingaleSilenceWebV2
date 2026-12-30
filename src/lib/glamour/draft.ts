@@ -8,6 +8,7 @@ import {
   getDisplayDyeEntries,
   getSelectedCandidate,
   getVisibleEquipmentEntries,
+  isRecord,
   makeEmptyEquipmentEntry,
   normalizeGlamourLocale,
   resolveLocalized,
@@ -28,7 +29,7 @@ import type {
 
 export const GLAMOUR_CARD_DRAFT_STORAGE_KEY = 'nsglamour.cardDraft.v2'
 export const GLAMOUR_STORE_EQUIPMENT_STORAGE_KEY = 'nsglamour.store.equipment'
-const GLAMOUR_LOCALE_ORDER: GlamourLocale[] = ['ja', 'en', 'fr', 'de', 'zh', 'tc', 'ko']
+export const GLAMOUR_LOCALE_ORDER: GlamourLocale[] = ['ja', 'en', 'fr', 'de', 'zh', 'tc', 'ko']
 
 export interface GlamourTemplateDraftEntry {
   slot: string
@@ -64,11 +65,7 @@ export interface GlamourTemplateDraft {
   entries: GlamourTemplateDraftEntry[]
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
-function normalizeLocaleList(payload: GlamourImportPayload | undefined): GlamourLocale[] {
+export function normalizeLocaleList(payload: GlamourImportPayload | undefined): GlamourLocale[] {
   const locales = Array.isArray(payload?.locales) ? payload.locales : []
   const normalized = locales.map(normalizeGlamourLocale).filter(Boolean)
   const fallback = normalizeGlamourLocale(payload?.source_locale || payload?.default_locale)
@@ -76,7 +73,7 @@ function normalizeLocaleList(payload: GlamourImportPayload | undefined): Glamour
   return orderGlamourLocales(Array.from(new Set(values)))
 }
 
-function orderGlamourLocales(locales: GlamourLocale[]): GlamourLocale[] {
+export function orderGlamourLocales(locales: GlamourLocale[]): GlamourLocale[] {
   return [...locales].sort((left, right) => {
     const leftIndex = GLAMOUR_LOCALE_ORDER.indexOf(left)
     const rightIndex = GLAMOUR_LOCALE_ORDER.indexOf(right)
@@ -91,11 +88,11 @@ function orderGlamourLocales(locales: GlamourLocale[]): GlamourLocale[] {
   })
 }
 
-function normalizeWarnings(value: unknown): string[] {
+export function normalizeWarnings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 }
 
-function normalizeLocalizedMap(value: unknown): LocalizedTextMap {
+export function normalizeLocalizedMap(value: unknown): LocalizedTextMap {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return {}
   }
@@ -105,7 +102,7 @@ function normalizeLocalizedMap(value: unknown): LocalizedTextMap {
   ) as LocalizedTextMap
 }
 
-function selectDraftLocale(
+export function selectDraftLocale(
   payload: GlamourImportPayload | undefined,
   preferredLocale: string | undefined
 ): GlamourLocale {
@@ -358,7 +355,7 @@ export function getFilledGlamourDraftEntries(draft: GlamourDraft): GlamourEquipm
   )
 }
 
-function isKnownGlamourSlot(slot: string): slot is GlamourSlotKey {
+export function isKnownGlamourSlot(slot: string): slot is GlamourSlotKey {
   return GLAMOUR_SLOT_DEFINITIONS.some((definition) => definition.key === slot)
 }
 
@@ -422,7 +419,7 @@ function getCandidateSwitchDyeEntries(
   return nextDyes.filter(Boolean)
 }
 
-function updateEntryDyeIds(
+export function updateEntryDyeIds(
   entry: GlamourEquipmentEntry,
   dyeEntries: GlamourDyeEntry[],
   userDyeOverride: boolean
@@ -581,7 +578,7 @@ export function draftToGlamourPayload(draft: GlamourDraft): GlamourImportPayload
   }
 }
 
-function getDraftSourceName(draft: GlamourDraft): string {
+export function getDraftSourceName(draft: GlamourDraft): string {
   return draft.source.name || draft.source.title || '手动编辑'
 }
 

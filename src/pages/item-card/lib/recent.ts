@@ -1,18 +1,18 @@
+import { isRecord } from '@/lib/glamour/equipment'
+import { cloneJson, normalizeGlamourConfigName } from '@/lib/glamour/recent'
 import { draftToGlamourPayload, getFilledGlamourDraftEntries } from '@/pages/item-card/lib/draft'
 import { GLAMOUR_DEFAULT_LOCALE } from '@/pages/item-card/lib/equipment'
 import type { GlamourDraft, GlamourRecentSnapshot } from '@/pages/item-card/lib/types'
 import { safeSetLocalItem } from '@/services/browserStorage'
 
+export {
+  normalizeGlamourConfigName,
+  formatGlamourRecentTime,
+  getGlamourRecentSnapshotCount
+} from '@/lib/glamour/recent'
+
 export const GLAMOUR_RECENT_STORAGE_KEY = 'nsitemcard.recentLoadouts'
 export const GLAMOUR_RECENT_LIMIT = 10
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
-function cloneJson<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T
-}
 
 function normalizeRecentSnapshot(value: unknown, index: number): GlamourRecentSnapshot | undefined {
   if (
@@ -46,11 +46,6 @@ function normalizeRecentSnapshot(value: unknown, index: number): GlamourRecentSn
   }
 }
 
-export function normalizeGlamourConfigName(value: unknown): string {
-  const text = String(value || '').trim()
-  return text || '未命名'
-}
-
 export function readGlamourRecentSnapshots(): GlamourRecentSnapshot[] {
   try {
     const data = JSON.parse(localStorage.getItem(GLAMOUR_RECENT_STORAGE_KEY) || '[]')
@@ -72,25 +67,6 @@ export function writeGlamourRecentSnapshots(items: GlamourRecentSnapshot[]) {
     GLAMOUR_RECENT_STORAGE_KEY,
     JSON.stringify((Array.isArray(items) ? items : []).slice(0, GLAMOUR_RECENT_LIMIT))
   )
-}
-
-export function formatGlamourRecentTime(value: string): string {
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-
-  return date.toLocaleString('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-export function getGlamourRecentSnapshotCount(item: GlamourRecentSnapshot): number {
-  return Array.isArray(item.parsed?.resolved_equipment) ? item.parsed.resolved_equipment.length : 0
 }
 
 export function createGlamourRecentSnapshot(

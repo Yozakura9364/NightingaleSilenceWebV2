@@ -1121,9 +1121,9 @@ async function validateSharedContract() {
   )
 
   // 前端主手类别判定必须引用生成常量，不得硬编码 13。
-  const frontendMainHandSources = [glamourEquipmentSource, glamourDraftSource, itemCardEquipmentSource]
+  const frontendMainHandSources = [glamourEquipmentSource, glamourDraftSource]
   assert(
-    !/=== 13\b/.test(frontendMainHandSources.join('\n')),
+    !/=== 13\b/.test([...frontendMainHandSources, itemCardEquipmentSource].join('\n')),
     'frontend must not hardcode main-hand category 13; use GLAMOUR_CONTRACT_MAIN_HAND_CATEGORY'
   )
   for (const source of frontendMainHandSources) {
@@ -1132,6 +1132,12 @@ async function validateSharedContract() {
       'frontend main-hand checks must read GLAMOUR_CONTRACT_MAIN_HAND_CATEGORY'
     )
   }
+  assert(
+    /import \{[^}]*\bmainHandBlocksOffHand\b[^}]*\} from '@\/lib\/glamour\/equipment'/.test(
+      itemCardEquipmentSource
+    ),
+    'item card main-hand check must use the shared mainHandBlocksOffHand'
+  )
 
   // 前端图标 HD 段必须由契约常量构建。
   assert(
