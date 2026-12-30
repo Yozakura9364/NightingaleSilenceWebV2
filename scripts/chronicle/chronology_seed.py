@@ -5,7 +5,7 @@
 
 约定：
 1. 精确年份与“前后/年代”约数严格按设定原貌区分，独立使用数值 order 保证时间轴严格递增，绝不把约数伪造为精确年份。
-2. 所有非客户端直出的中文史实简述在进入分片前均须由 build-gazetteer-lore.py 的 restructure_non_client_prose() 做分句与并列结构重组。
+2. 纪年正文按种子原有的时间与因果顺序写入各语种分片，不作分句重排。
 3. 每条记录均绑定关联的地图节点 ID（nodeIds），实现「纪年检索 -> 地图推镜定位」与「地图选区 -> 右侧书卷展示当地历史年表」双向联动。
 """
 
@@ -115,7 +115,7 @@ CHRONOLOGY_SEEDS: list[tuple[str, str, str, dict[str, str], dict[str, str], str,
         y_i18n("第一灵灾 → 第一星历", "1st Umbral → 1st Astral Era", "第一霊災 → 第一星暦"),
         t_i18n("风之灾厄与石器农耕定居文明", "Calamity of Wind & Dawn of Settlement", "風の災厄と定住農耕の始まり"),
         "被称为风之灾厄的第一灵灾终结了神话时代；风暴平息后的第一星历里，幸存人类掌握火种与打制石器，由迁徙狩猎转向原始农耕、畜牧与制陶青铜工艺。至第一星历末期，兼具武力与威望的聚落首领开始统合邻近村镇，演化出最早的王权雏形。",
-        ["aldenard", "three-continents"],
+        ["aldenard"],
     ),
     (
         "chr-2u-2a",
@@ -189,7 +189,7 @@ CHRONOLOGY_SEEDS: list[tuple[str, str, str, dict[str, str], dict[str, str], str,
         y_i18n("第六星历 元年", "6th Astral Era, Year 1", "第六星暦 元年"),
         t_i18n("大洪水退去，第六星历开启", "Receding Floodwaters & Dawn of the 6th Astral Era", "大洪水収束と第六星暦の幕開け"),
         "肆虐多年的异常豪雨与海啸逐渐平息，气候恢复稳定，史家以此年作为第六星历元年。因高阶魔法被视为引发水灾的元凶而遭封存，劫后余生的零散聚落在倒退的文明废墟上重新开垦求存。",
-        ["three-continents", "aldenard"],
+        ["aldenard"],
     ),
     (
         "chr-6a-0010",
@@ -503,7 +503,7 @@ CHRONOLOGY_SEEDS: list[tuple[str, str, str, dict[str, str], dict[str, str], str,
         y_i18n("第六星历 1505–1506年", "6th Astral Era, Years 1505–1506", "第六星暦 1505～1506年"),
         t_i18n("索鲁斯从军与《艾欧泽亚全景图》绘制完成", "Solus Joins the Republic Army & Completion of Eorzean Map", "ソルスの入隊と『エオルゼア全図』完成"),
         "年仅十六岁的索鲁斯·加尔乌斯于1505年投身北方苦寒小国加雷马共和国军旅；次年1506年，稀世冒险家罗达德·艾恩哈特耗费数十载实地测绘完成《艾欧泽亚全景图》，此后七十年间后继探索者又将地图向东增补至远东沿岸。",
-        ["zone-m5f2", "ilsabard", "aldenard", "three-continents"],
+        ["zone-m5f2", "ilsabard", "aldenard"],
     ),
     (
         "chr-6a-1513",

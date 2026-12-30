@@ -9,6 +9,8 @@ const DIST_ASSET_DIR = join(DIST_DIR, 'assets')
 const PUBLIC_GLAMOUR_DIR = join(ROOT, 'public', 'data', 'glamour')
 const DIST_GLAMOUR_DIR = join(DIST_DIR, 'data', 'glamour')
 const LOCAL_ASSET_DIR = join(ROOT, 'local-assets')
+// Chronicle stays out of public builds unless the build and this check both opt in.
+const CHRONICLE_ENABLED = process.env.VITE_ENABLE_CHRONICLE === 'true'
 
 const NSGLAMOUR_BUNDLE_BUDGETS = {
   jsRawBytes: 260 * 1024,
@@ -303,10 +305,40 @@ async function checkNoInternalChunks() {
       continue
     }
 
+    // A dead route may still leave standalone ?url data files in the output.
+    if (!CHRONICLE_ENABLED && entry.name.endsWith('.json')) {
+      const data = await readFile(join(DIST_ASSET_DIR, entry.name), 'utf8')
+      if (data.includes('"nodeChronologyIds"') || /"dialogues"\s*:\s*\{\s*"\d+"/.test(data)) {
+        fail(`dist/assets/${entry.name} contains private chronicle data.`)
+      }
+    }
     for (const { pattern, label } of FORBIDDEN_PUBLIC_CHUNK_PATTERNS) {
+      if (CHRONICLE_ENABLED && label === 'Chronicle') {
+        continue
+      }
       if (pattern.test(entry.name)) {
         fail(`dist/assets/${entry.name} is a ${label} chunk and must not enter the public build.`)
       }
+    }
+  }
+}
+
+// The site answers unknown paths with index.html, so an unset image base would
+// ship a page whose maps silently never load.
+async function checkChronicleRelease() {
+  if (!CHRONICLE_ENABLED || !await pathExists(DIST_ASSET_DIR)) {
+    return
+  }
+
+  const scripts = (await readdir(DIST_ASSET_DIR)).filter((name) => name.endsWith('.js'))
+
+  if (!scripts.some((name) => name.startsWith('ChroniclePage-'))) {
+    fail('VITE_ENABLE_CHRONICLE is true but dist/assets has no Chronicle page. Build with the same variable.')
+  }
+
+  for (const name of scripts) {
+    if ((await readFile(join(DIST_ASSET_DIR, name), 'utf8')).includes('/atlas-assets')) {
+      fail(`dist/assets/${name} has no Chronicle image address. Build with VITE_CHRONICLE_ASSET_BASE.`)
     }
   }
 }
@@ -532,6 +564,7 @@ async function main() {
   await checkGlamourAssets(DIST_GLAMOUR_DIR, 'dist/data/glamour')
   await checkDistForbiddenFiles()
   await checkNoInternalChunks()
+  await checkChronicleRelease()
   await checkNoIgnoredLocalAssetCopies()
   await checkDistTextLeaks()
   await checkSharedBundleBudget()

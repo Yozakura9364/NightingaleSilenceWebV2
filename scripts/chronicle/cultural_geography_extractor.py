@@ -9,43 +9,24 @@
    GatheringPoint -> Item 风土采集特产与地方料理、MJIItemPouch 无名岛物产、全量 VVD(1..49) & MKD(1..60) 探索手记
 5. 民生百态与地方轶事：Leve + LeveClient 理符委托生计短文、Fate 叙事型地方生态/民俗纪事
 6. 狩猎魔物与栖息生灵：0a0000..0a0500 exd/custom/* 2.0-7.0 全部狩猎学者 B/A/S 恶名精英五语民间传闻、
-   MountTransient + CompanionTransient 产地生灵生态考据
+   MountTransient + CompanionTransient 产地生灵生态考据（只按 source_links.py 核对表挂接，不按正文提到的地名挂接）
 """
 
 from __future__ import annotations
 
 from collections import Counter
-import csv
 import re
 import struct
 import zlib
 from pathlib import Path
 from typing import Callable
 
-def is_excluded_gathered_produce(
-    *,
-    item_id: str,
-    zh_name: str,
-    zh_desc: str,
-    search_category: str,
-    is_collectable: bool,
-    always_collectable: bool,
-    excluded_supply_ids: set[str],
-    collectables_shop_ids: set[str],
-) -> bool:
-    """过滤非自然风土物产的玩法系统采集品：伊修加德重建资材、收藏品采集/精选/工具改良素材、老主顾及职能交易素材、非市场任务专用采集物。"""
-    if "伊修加德重建" in zh_desc or "重建用的" in zh_name:
-        return True
-    if item_id in excluded_supply_ids:
-        return True
-    if always_collectable or (is_collectable and search_category == "0"):
-        return True
-    if item_id in collectables_shop_ids and (is_collectable or search_category == "0"):
-        return True
-    if search_category == "0":
-        return True
-    return False
-
+from check_chronicle_data import is_retired_text, require_clean
+from client_text import ClientText
+from csv_inputs import CsvTables
+from hunt_rumours import HuntSourceError, HuntTables, ScriptPack, read_rumours
+from map_inputs import MapPlaces
+from source_links import DEITY_LINKS, FAUNA_LINKS, MENTION_ONLY_DISHES, shown
 
 CLIENT_LANG_MAP = {
     "zh-CN": "chs",
@@ -89,24 +70,13 @@ PRODUCE_CULTURAL_HINTS = (
 )
 
 
-def read_csv_table(path: Path) -> tuple[list[str], dict[str, list[str]]]:
-    if not path.is_file():
-        return [], {}
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.reader(f)
-        _keys = next(reader, [])
-        hdr = next(reader, [])
-        _types = next(reader, [])
-        return hdr, {row[0]: row for row in reader if row}
-
-
-def load_multilang_sheet(wb_csv: Path, sheet: str, zh_only: bool = False) -> tuple[list[str], dict[str, dict[str, list[str]]]]:
-    hdr_out: list[str] = []
+def load_multilang_sheet(tables: CsvTables, sheet: str, zh_only: bool = False) -> tuple[dict[str, int], dict[str, dict[str, list[str]]]]:
+    hdr_out: dict[str, int] = {}
     by_loc: dict[str, dict[str, list[str]]] = {}
     for loc, sub in CLIENT_LANG_MAP.items():
         if zh_only and loc != "zh-CN":
             continue
-        hdr, rows = read_csv_table(wb_csv / sub / f"{sheet}.csv")
+        hdr, rows = tables.read(sheet, sub)
         if loc == "zh-CN":
             hdr_out = hdr
         by_loc[loc] = rows
@@ -183,10 +153,36 @@ def strip_hunt_option_prefix(text: str, loc: str) -> str:
     return s.strip()
 
 
+def is_excluded_gathered_produce(
+    *,
+    item_id: str,
+    zh_name: str,
+    zh_desc: str,
+    search_category: str,
+    is_collectable: bool,
+    always_collectable: bool,
+    excluded_supply_ids: set[str],
+    collectables_shop_ids: set[str],
+) -> bool:
+    """过滤非自然风土物产的玩法系统采集品：伊修加德重建资材、收藏品采集/精选/工具改良素材、老主顾及职能交易素材、非市场任务专用采集物。"""
+    if "伊修加德重建" in zh_desc or "重建用的" in zh_name:
+        return True
+    if item_id in excluded_supply_ids:
+        return True
+    if always_collectable or (is_collectable and search_category == "0"):
+        return True
+    if item_id in collectables_shop_ids and (is_collectable or search_category == "0"):
+        return True
+    if search_category == "0":
+        return True
+    return False
+
+
 def extract_all_cultural_dimensions(
     *,
     repo_root: Path,
-    wb_csv: Path,
+    tables: CsvTables,
+    client_text: ClientText,
     nodes: list[dict],
     node_by_id: dict[str, dict],
     zone_by_tex: dict[str, dict],
@@ -195,33 +191,28 @@ def extract_all_cultural_dimensions(
     city_and_region_aliases: dict[str, list[str]],
     zh_to_node_ids: dict[str, list[str]],
     sheets_cache: dict[str, dict[str, dict[str, list[str]]]],
-    headers_cache: dict[str, list[str]],
+    headers_cache: dict[str, dict[str, int]],
     clean_ff14_text: Callable[[str], str],
-    restructure_non_client_prose: Callable[[str, str], str],
     compact_i18n: Callable[[dict[str, str]], dict[str, str]],
     add_node_item: Callable[..., None],
-    add_node_overview: Callable[..., None],
     get_akatsuki_text: Callable[[str], dict[str, str]],
     get_vvd_entry: Callable[[str], tuple[dict[str, str], dict[str, str]]],
     get_mkd_entry: Callable[[str], tuple[dict[str, str], dict[str, str]]],
 ) -> dict:
-    """提取六大维度并注入 add_node_item / add_node_overview，同时返回天气、曲目、信仰建制结构。"""
-    m_hdr = headers_cache["Map"]
-    m_idx = {h: i for i, h in enumerate(m_hdr) if h}
+    """提取六大维度并注入 add_node_item，同时返回天气、曲目、信仰建制结构。"""
+    m_idx = headers_cache["Map"]
     map_rows = sheets_cache["Map"]["zh-CN"]
-    lv_hdr = headers_cache["Level"]
-    lv_idx = {h: i for i, h in enumerate(lv_hdr) if h}
+    lv_idx = headers_cache["Level"]
     lv_rows = sheets_cache["Level"]["zh-CN"]
     item_hdr = headers_cache["Item"]
-    item_name_col = item_hdr.index("Name") if "Name" in item_hdr else 10
-    item_desc_col = item_hdr.index("Description") if "Description" in item_hdr else 9
-    item_cat_col = item_hdr.index("ItemSearchCategory") if "ItemSearchCategory" in item_hdr else 17
-    item_is_coll_col = item_hdr.index("IsCollectable") if "IsCollectable" in item_hdr else 38
-    item_alw_coll_col = item_hdr.index("AlwaysCollectable") if "AlwaysCollectable" in item_hdr else 39
+    item_name_col = item_hdr["Name"]
+    item_desc_col = item_hdr["Description"]
+    item_cat_col = item_hdr["ItemSearchCategory"]
+    item_is_coll_col = item_hdr["IsCollectable"]
+    item_alw_coll_col = item_hdr["AlwaysCollectable"]
 
-    tt_hdr, tt_by_loc = load_multilang_sheet(wb_csv, "TerritoryType", zh_only=True)
+    tt_idx, tt_by_loc = load_multilang_sheet(tables, "TerritoryType", zh_only=True)
     tt_rows = tt_by_loc["zh-CN"]
-    tt_idx = {h: i for i, h in enumerate(tt_hdr) if h}
 
     def map_row_to_zone_id(mrow_id: str) -> str | None:
         mrow = map_rows.get(mrow_id)
@@ -243,7 +234,7 @@ def extract_all_cultural_dimensions(
         return None
 
     # 建立 TerritoryType -> zone_node_id 映射（优先主城/野外/住宅区 TerritoryIntendedUse in 0,1,13,47,48,49,60,61）
-    tt_use_col = tt_idx.get("TerritoryIntendedUse", 10)
+    tt_use_col = tt_idx["TerritoryIntendedUse"]
     tt_to_zone: dict[str, str] = {}
     zone_primary_tts: dict[str, list[list[str]]] = {}
     sorted_tts = sorted(
@@ -327,9 +318,9 @@ def extract_all_cultural_dimensions(
     # =========================================================================
     # 1. 气候与天象（WeatherRate + Weather，五语名称 + 原生天气小图标）
     # =========================================================================
-    _wr_h, wr_by_loc = load_multilang_sheet(wb_csv, "WeatherRate", zh_only=True)
+    _wr_h, wr_by_loc = load_multilang_sheet(tables, "WeatherRate", zh_only=True)
     wr_rows = wr_by_loc["zh-CN"]
-    _w_h, weather_by_loc = load_multilang_sheet(wb_csv, "Weather")
+    _w_h, weather_by_loc = load_multilang_sheet(tables, "Weather")
 
     weather_meta: dict[str, dict] = {}
     for wid, wrow_zh in weather_by_loc["zh-CN"].items():
@@ -349,7 +340,7 @@ def extract_all_cultural_dimensions(
             }
 
     node_weathers: dict[str, list[dict]] = {}
-    wr_col = tt_idx.get("WeatherRate", 13)
+    wr_col = tt_idx["WeatherRate"]
     for znid, tr_list in zone_primary_tts.items():
         chosen_wids: list[str] = []
         for tr in tr_list:
@@ -396,8 +387,8 @@ def extract_all_cultural_dimensions(
     # =========================================================================
     # 2. 风土曲目印象（Orchestrion 区域场景曲 + 探索地区主题曲，五语纯文本无音频）
     # =========================================================================
-    _or_h, orch_by_loc = load_multilang_sheet(wb_csv, "Orchestrion")
-    _ou_h, ou_by_loc = load_multilang_sheet(wb_csv, "OrchestrionUiparam", zh_only=True)
+    _or_h, orch_by_loc = load_multilang_sheet(tables, "Orchestrion")
+    _ou_h, ou_by_loc = load_multilang_sheet(tables, "OrchestrionUiparam", zh_only=True)
     ou_rows = ou_by_loc["zh-CN"]
 
     # 构建地名匹配表（按长度降序，优先精确命中具体聚落或区域）
@@ -467,13 +458,13 @@ def extract_all_cultural_dimensions(
     # =========================================================================
     # 3. 信仰神祇与管辖建制（GuardianDeity 十二神五语原文 + 各文化圈城邦/政体驻防建制）
     # =========================================================================
-    _gd_h, gd_by_loc = load_multilang_sheet(wb_csv, "GuardianDeity")
-    _gc_h, gc_by_loc = load_multilang_sheet(wb_csv, "GrandCompany")
+    _gd_h, gd_by_loc = load_multilang_sheet(tables, "GuardianDeity")
+    _gc_h, gc_by_loc = load_multilang_sheet(tables, "GrandCompany")
 
     polities_by_id: dict[str, dict] = {}
     node_polity_ids: dict[str, list[str]] = {}
 
-    def register_polity(pid: str, kind: str, icon: str, names_map: dict[str, str], body_map: dict[str, str], target_nodes: list[str]) -> None:
+    def register_polity(pid: str, kind: str, icon: str, names_map: dict[str, str], body_map: dict[str, str], target_nodes: list[str], source: str) -> None:
         c_names = compact_i18n(names_map)
         c_body = compact_i18n(body_map)
         if not c_names or not c_body:
@@ -484,6 +475,7 @@ def extract_all_cultural_dimensions(
             "icon": icon,
             "names": c_names,
             "body": c_body,
+            "source": source,
         }
         for tn in target_nodes:
             if tn in node_by_id:
@@ -491,20 +483,6 @@ def extract_all_cultural_dimensions(
                 if pid not in arr:
                     arr.append(pid)
 
-    DEITY_TERRITORIES: dict[str, list[str]] = {
-        "1": ["coerthas", "zone-r2t1", "zone-r2t2", "zone-r1f1", "zone-r2f1", "zone-r1h1-01", "firmament"],
-        "2": ["eastern-la-noscea", "coerthas"],
-        "3": ["sharlayan", "zone-k5t1", "zone-k5f1", "zone-d2f2", "isle-of-val"],
-        "4": ["limsa-upper", "limsa-lower", "zone-d2f2"],
-        "5": ["la-noscea", "limsa-upper", "limsa-lower", "middle-la-noscea", "lower-la-noscea", "western-la-noscea", "zone-s1h1-01"],
-        "6": ["abalathia", "upper-la-noscea", "outer-la-noscea", "zone-a2f1"],
-        "7": ["zone-w1t1-01", "limsa-upper"],
-        "8": ["gyr-abania", "zone-g3t1", "zone-g3f1", "zone-g3f2", "zone-g3f3"],
-        "9": ["thanalan", "zone-w1f4", "sildihn-subterrane"],
-        "10": ["thanalan", "zone-w1t1-01", "zone-w1t2-01", "zone-w1f1", "zone-w1f2", "zone-w1f3", "zone-w1h1-01"],
-        "11": ["black-shroud", "zone-f1t1", "zone-f1t2", "zone-f1f1", "zone-f1f2", "zone-f1f3", "zone-f1f4", "zone-f1h1-01"],
-        "12": ["aldenard", "mor-dhona"],
-    }
     for did in [str(i) for i in range(1, 13)]:
         d_names: dict[str, str] = {}
         d_bodies: dict[str, str] = {}
@@ -519,7 +497,8 @@ def extract_all_cultural_dimensions(
             f"ui/deity-{int(did):02d}.png",
             d_names,
             d_bodies,
-            DEITY_TERRITORIES.get(did, []),
+            list(DEITY_LINKS[did]),
+            f"GuardianDeity:{did}",
         )
 
     def gc_names_of(gc_id: str) -> dict[str, str]:
@@ -547,7 +526,7 @@ def extract_all_cultural_dimensions(
             "polity-immortal-flames",
             gc_names_of("3") or {"zh-CN": "恒辉队", "en": "The Immortal Flames", "ja": "不滅隊"},
             "沙漠商业城邦乌尔达哈依托王室与沙蝎众财力重建的大国防联军，由总帅劳班·阿尔丁奠定军制，协同铜刃团、银胄团与自由佣兵驻防萨纳兰各大矿山、商路驿站与青磷水精炼设施。",
-            ["thanalan", "zone-w1t1-01", "zone-w1t2-01", "zone-w1f1", "zone-w1f2", "zone-w1f3", "zone-w1f4", "zone-w1f5"],
+            ["thanalan", "zone-w1t1-01", "zone-w1t2-01", "zone-w1f1", "zone-w1f2", "zone-w1f3", "zone-w1f4-01", "zone-w1f5"],
         ),
         (
             "polity-ishgard-see",
@@ -642,7 +621,7 @@ def extract_all_cultural_dimensions(
                 "de": "Konvokation der Vierzehn",
                 "fr": "Convocation des Quatorze",
             },
-            get_akatsuki_text("10") or "未分割古代世界以亚马乌罗提为中枢的合议体制，由十四人委员会统筹星辰事务，下设审查创造魔法概念的创造管理局与厄尔庇斯极北造物院。",
+            "未分割古代世界以亚马乌罗提为中枢的合议体制，由十四人委员会统筹星辰事务，下设审查创造魔法概念的创造管理局与厄尔庇斯极北造物院。",
             ["ancient-world", "zone-n5f1", "tempest"],
         ),
         (
@@ -654,7 +633,7 @@ def extract_all_cultural_dimensions(
                 "de": "Königreich Tuliyollal",
                 "fr": "Royaume de Tuliyollal",
             },
-            get_akatsuki_text("146") or "初代联王古鲁加加统一图拉尔大陆诸部族建立的多民族联合王国，现由武王与理王共治，维护尤卡图拉尔与萨卡图拉尔各族文化共生。",
+            "初代联王古鲁加加统一图拉尔大陆诸部族建立的多民族联合王国，现由武王与理王共治，维护尤卡图拉尔与萨卡图拉尔各族文化共生。",
             ["tural", "yok-tural", "xak-tural", "zone-y6t1", "zone-y6f1", "zone-y6f2", "zone-y6f3", "zone-x6f1"],
         ),
         (
@@ -666,28 +645,32 @@ def extract_all_cultural_dimensions(
                 "de": "Königreich Alexandria",
                 "fr": "Royaume d'Alexandrie",
             },
-            get_akatsuki_text("152") or "源自镜像世界雷光大战后的摩天雷力文明，在永生终端统治瓦解后，九号解决方案市民、遗产之地聚落与图莱尤拉开启跨次元共存。",
+            "源自镜像世界雷光大战后的摩天雷力文明，九号解决方案市民、遗产之地聚落与图莱尤拉开启跨次元共存。",
             ["zone-x6t1", "zone-x6f2", "unlost-world", "zone-x6f3"],
         ),
     ]
+    # 正文直接取自客户端、且条目标题就是该政体的行号
+    POLITY_CLIENT_ROWS = {"polity-baldesion": "97", "polity-garlemald": "88"}
     for p_id, p_names, p_body_raw, p_targets in POLITY_SEEDS:
         if isinstance(p_body_raw, dict) and p_body_raw:
             p_body_map = p_body_raw
+            p_source = f"AkatsukiNoteString:{POLITY_CLIENT_ROWS[p_id]}"
         else:
+            p_source = f"cultural_geography_extractor.py:{p_id}"
             raw_str = p_body_raw if isinstance(p_body_raw, str) else ""
-            p_body_map = {"zh-CN": restructure_non_client_prose(f"polity-{p_id}", raw_str)}
-        register_polity(p_id, "polity", "ui/icon-polity.png", p_names, p_body_map, p_targets)
+            p_body_map = {"zh-CN": raw_str}
+        register_polity(p_id, "polity", "ui/icon-polity.png", p_names, p_body_map, p_targets, p_source)
 
     # =========================================================================
     # 4A. 补全全量 VVDNotebookContents(1..49) + MKDLore(1..60) + MJI 无名岛物产
     # =========================================================================
     vvd_chs = sheets_cache["VVDNotebookContents"]["zh-CN"]
     for vid in sorted(vvd_chs.keys(), key=lambda x: int(x) if x.isdigit() else 999999):
-        if not vid.isdigit():
+        if not vid.isdigit() or int(vid) == 0:
             continue
         v_num = int(vid)
         v_names, v_bodies = get_vvd_entry(vid)
-        if not v_names or not v_bodies:
+        if not any(v_names.values()) or not any(v_bodies.values()):
             continue
         if 1 <= v_num <= 12:
             v_targets = ["sildihn-subterrane"]
@@ -696,7 +679,8 @@ def extract_all_cultural_dimensions(
         elif 25 <= v_num <= 36:
             v_targets = ["aloalo-island"]
         else:
-            v_targets = ["near-east", "zone-m5f1"]
+            # 商客奇谭是科尔沃地区的寓言，见 VVDNotebookContents:37
+            v_targets = ["corvos"]
         for tn in v_targets:
             add_node_item(
                 tn,
@@ -736,8 +720,11 @@ def extract_all_cultural_dimensions(
                 limit=72,
             )
 
+    def item_body(loc: str, item_id: str, row: list[str]) -> str:
+        return clean_ff14_text(client_text.shown("Item", CLIENT_LANG_MAP[loc], item_id, item_desc_col, row[item_desc_col]))
+
     # 无名岛 (MJIItemPouch -> Item 五语风土物产与开拓手记)
-    _mji_h, mji_by_loc = load_multilang_sheet(wb_csv, "MJIItemPouch", zh_only=True)
+    _mji_h, mji_by_loc = load_multilang_sheet(tables, "MJIItemPouch", zh_only=True)
     for mji_id, mrow in sorted(mji_by_loc["zh-CN"].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
         if len(mrow) <= 1 or not mrow[1].isdigit() or int(mrow[1]) <= 0:
             continue
@@ -745,7 +732,7 @@ def extract_all_cultural_dimensions(
         irow_zh = sheets_cache["Item"]["zh-CN"].get(iid)
         if not irow_zh or len(irow_zh) <= max(item_name_col, item_desc_col):
             continue
-        zh_desc = clean_ff14_text(irow_zh[item_desc_col])
+        zh_desc = item_body("zh-CN", iid, irow_zh)
         if len(zh_desc) < 20:
             continue
         inames: dict[str, str] = {}
@@ -756,7 +743,7 @@ def extract_all_cultural_dimensions(
                 if ir[item_name_col]:
                     inames[loc] = clean_ff14_text(ir[item_name_col])
                 if ir[item_desc_col]:
-                    ibodies[loc] = clean_ff14_text(ir[item_desc_col])
+                    ibodies[loc] = item_body(loc, iid, ir)
         if inames and ibodies:
             add_node_item(
                 "unnamed-island",
@@ -772,8 +759,7 @@ def extract_all_cultural_dimensions(
     # =========================================================================
     # 4B. 垂钓水系（FishingSpot 576 处钓场 + FishParameter）与刺鱼图鉴（SpearfishingItem 304 条）
     # =========================================================================
-    fs_hdr, fs_by_loc = load_multilang_sheet(wb_csv, "FishingSpot", zh_only=True)
-    fs_idx = {h: i for i, h in enumerate(fs_hdr) if h}
+    fs_idx, fs_by_loc = load_multilang_sheet(tables, "FishingSpot", zh_only=True)
     fs_rows = fs_by_loc["zh-CN"]
 
     def resolve_spot_localities(
@@ -840,7 +826,7 @@ def extract_all_cultural_dimensions(
 
     fish_count_added = 0
     for fsid, fsrow in sorted(fs_rows.items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
-        if len(fsrow) <= fs_idx.get("PlaceName", 24):
+        if len(fsrow) <= fs_idx["PlaceName"]:
             continue
         tt_id = fsrow[fs_idx["TerritoryType"]]
         znid = tt_to_zone.get(tt_id)
@@ -863,7 +849,7 @@ def extract_all_cultural_dimensions(
         loc_targets = resolve_spot_localities(znid, (spot_pid, sub_pid), spot_xp, spot_yp, max_dist=6.8)
 
         cand_fish_ids: list[str] = []
-        for col_i in range(fs_idx.get("Item[0]", 14), fs_idx.get("Item[9]", 23) + 1):
+        for col_i in range(fs_idx["Item[0]"], fs_idx["Item[9]"] + 1):
             if col_i < len(fsrow):
                 it_id = fsrow[col_i]
                 if it_id in fp_by_item and fp_by_item[it_id] not in cand_fish_ids:
@@ -907,15 +893,14 @@ def extract_all_cultural_dimensions(
             fish_count_added += 1
 
     # 刺鱼水系（SpearfishingNotebook 64 处 + SpearfishingItem 304 条）
-    sn_hdr, sn_by_loc = load_multilang_sheet(wb_csv, "SpearfishingNotebook", zh_only=True)
-    sn_idx = {h: i for i, h in enumerate(sn_hdr) if h}
-    _si_h, si_by_loc = load_multilang_sheet(wb_csv, "SpearfishingItem")
-    _gpb_h, gpb_by_loc = load_multilang_sheet(wb_csv, "GatheringPointBase", zh_only=True)
+    sn_idx, sn_by_loc = load_multilang_sheet(tables, "SpearfishingNotebook", zh_only=True)
+    _si_h, si_by_loc = load_multilang_sheet(tables, "SpearfishingItem")
+    _gpb_h, gpb_by_loc = load_multilang_sheet(tables, "GatheringPointBase", zh_only=True)
     gpb_rows = gpb_by_loc["zh-CN"]
 
     spear_count_added = 0
     for sn_id, sn_row in sorted(sn_by_loc["zh-CN"].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
-        if len(sn_row) <= sn_idx.get("GatheringPointBase", 10):
+        if len(sn_row) <= sn_idx["GatheringPointBase"]:
             continue
         znid = tt_to_zone.get(sn_row[sn_idx["TerritoryType"]])
         if not znid:
@@ -972,16 +957,16 @@ def extract_all_cultural_dimensions(
     # =========================================================================
     # 4C. 地方采集风土物产与特色料理（GatheringPoint -> Item + 产地饮食特产）
     # =========================================================================
-    _gp_hdr, gp_by_loc = load_multilang_sheet(wb_csv, "GatheringPoint", zh_only=True)
-    _egp_hdr, egp_by_loc = load_multilang_sheet(wb_csv, "ExportedGatheringPoint", zh_only=True)
+    _gp_hdr, gp_by_loc = load_multilang_sheet(tables, "GatheringPoint", zh_only=True)
+    _egp_hdr, egp_by_loc = load_multilang_sheet(tables, "ExportedGatheringPoint", zh_only=True)
     egp_rows = egp_by_loc["zh-CN"]
-    _gi_h, gi_by_loc = load_multilang_sheet(wb_csv, "GatheringItem", zh_only=True)
+    _gi_h, gi_by_loc = load_multilang_sheet(tables, "GatheringItem", zh_only=True)
     gi_rows = gi_by_loc["zh-CN"]
-    _hwd_h, hwd_g_by_loc = load_multilang_sheet(wb_csv, "HWDGathererInspection", zh_only=True)
-    _sat_h, sat_by_loc = load_multilang_sheet(wb_csv, "SatisfactionSupply", zh_only=True)
-    _scw_h, sharlayan_cw_by_loc = load_multilang_sheet(wb_csv, "SharlayanCraftWorksSupply", zh_only=True)
-    _bcw_h, banka_cw_by_loc = load_multilang_sheet(wb_csv, "BankaCraftWorksSupply", zh_only=True)
-    _cs_h, cshop_by_loc = load_multilang_sheet(wb_csv, "CollectablesShopItem", zh_only=True)
+    _hwd_h, hwd_g_by_loc = load_multilang_sheet(tables, "HWDGathererInspection", zh_only=True)
+    _sat_h, sat_by_loc = load_multilang_sheet(tables, "SatisfactionSupply", zh_only=True)
+    _scw_h, sharlayan_cw_by_loc = load_multilang_sheet(tables, "SharlayanCraftWorksSupply", zh_only=True)
+    _bcw_h, banka_cw_by_loc = load_multilang_sheet(tables, "BankaCraftWorksSupply", zh_only=True)
+    _cs_h, cshop_by_loc = load_multilang_sheet(tables, "CollectablesShopItem", zh_only=True)
 
     excluded_supply_item_ids: set[str] = set()
     for r in hwd_g_by_loc["zh-CN"].values():
@@ -1053,7 +1038,7 @@ def extract_all_cultural_dimensions(
             if not ir_zh or len(ir_zh) <= max(item_name_col, item_desc_col, item_cat_col, item_alw_coll_col):
                 continue
             zh_name = clean_ff14_text(ir_zh[item_name_col])
-            zh_desc = clean_ff14_text(ir_zh[item_desc_col])
+            zh_desc = item_body("zh-CN", item_id, ir_zh)
             if is_excluded_gathered_produce(
                 item_id=item_id,
                 zh_name=zh_name,
@@ -1076,7 +1061,7 @@ def extract_all_cultural_dimensions(
                     if ir[item_name_col]:
                         p_names[loc] = clean_ff14_text(ir[item_name_col])
                     if ir[item_desc_col]:
-                        p_bodies[loc] = clean_ff14_text(ir[item_desc_col])
+                        p_bodies[loc] = item_body(loc, item_id, ir)
             if not p_names or not p_bodies:
                 continue
             prod_obj: dict = {
@@ -1131,9 +1116,9 @@ def extract_all_cultural_dimensions(
     for item_id, ir_zh in sheets_cache["Item"]["zh-CN"].items():
         if len(ir_zh) <= max(item_name_col, item_desc_col, item_cat_col):
             continue
-        if ir_zh[item_cat_col] not in ("44", "45"):
+        if ir_zh[item_cat_col] not in ("44", "45") or item_id in MENTION_ONLY_DISHES:
             continue
-        zh_desc = clean_ff14_text(ir_zh[item_desc_col])
+        zh_desc = item_body("zh-CN", item_id, ir_zh)
         # 去除料理属性加成尾部（如 "经验值获得量+3%" 之前的叙事段）
         zh_narr = zh_desc.split("经验值获得量")[0].strip()
         if len(zh_narr) < 28 or not any(k in zh_narr for k in ("传统", "地方", "家常", "名菜", "特产", "风味", "喜爱", "流行", "名产", "饮品", "佳肴")):
@@ -1153,7 +1138,7 @@ def extract_all_cultural_dimensions(
                 if ir[item_name_col]:
                     c_names[loc] = clean_ff14_text(ir[item_name_col])
                 if ir[item_desc_col]:
-                    raw_b = clean_ff14_text(ir[item_desc_col])
+                    raw_b = item_body(loc, item_id, ir)
                     # 仅保留首段饮食风物介绍，剥离末尾食物数值词条
                     paras_b = [ln for ln in raw_b.split("\n") if not re.search(r"EXP|Bonus|\+\d+%|経験値|经验值", ln)]
                     if paras_b:
@@ -1172,17 +1157,16 @@ def extract_all_cultural_dimensions(
     # =========================================================================
     # 5. 理符委托（Leve + LeveClient）与叙事型 FATE 民生轶事
     # =========================================================================
-    lv_sheet_hdr, leve_by_loc = load_multilang_sheet(wb_csv, "Leve")
-    l_idx = {h: i for i, h in enumerate(lv_sheet_hdr) if h}
-    _lc_h, lc_by_loc = load_multilang_sheet(wb_csv, "LeveClient")
+    l_idx, leve_by_loc = load_multilang_sheet(tables, "Leve")
+    _lc_h, lc_by_loc = load_multilang_sheet(tables, "LeveClient")
 
     leve_per_node: Counter[str] = Counter()
     seen_leve_desc: set[str] = set()
     for lid, lrow_zh in sorted(leve_by_loc["zh-CN"].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
-        if len(lrow_zh) <= l_idx.get("PlaceName{StartZone}", 16):
+        if len(lrow_zh) <= l_idx["PlaceName{StartZone}"]:
             continue
         zh_name = clean_ff14_text(lrow_zh[1])
-        zh_desc = clean_ff14_text(lrow_zh[2])
+        zh_desc = clean_ff14_text(client_text.shown("Leve", CLIENT_LANG_MAP["zh-CN"], lid, 2, lrow_zh[2]))
         if len(zh_desc) < 34 or zh_desc in seen_leve_desc:
             continue
         seen_leve_desc.add(zh_desc)
@@ -1201,8 +1185,8 @@ def extract_all_cultural_dimensions(
         l_yp: float | None = None
         l_znid: str | None = None
         for lv_col_name in ("Level{Start}", "Level{Levemete}"):
-            c_pos = l_idx.get(lv_col_name, -1)
-            if 0 <= c_pos < len(lrow_zh) and lrow_zh[c_pos] in lv_rows:
+            c_pos = l_idx[lv_col_name]
+            if c_pos < len(lrow_zh) and lrow_zh[c_pos] in lv_rows:
                 lv_r = lv_rows[lrow_zh[c_pos]]
                 mrow_id = lv_r[lv_idx["Map"]]
                 z_hit = map_row_to_zone_id(mrow_id)
@@ -1236,7 +1220,7 @@ def extract_all_cultural_dimensions(
                 if lr[1]:
                     lv_names[loc] = clean_ff14_text(lr[1])
                 if lr[2]:
-                    lv_bodies[loc] = clean_ff14_text(lr[2])
+                    lv_bodies[loc] = clean_ff14_text(client_text.shown("Leve", CLIENT_LANG_MAP[loc], lid, 2, lr[2]))
             lcr = lc_by_loc[loc].get(lc_id)
             if lcr and len(lcr) > 1 and lcr[1]:
                 lv_leads[loc] = clean_ff14_text(lcr[1])
@@ -1261,123 +1245,46 @@ def extract_all_cultural_dimensions(
 
     # FATE 临危受命全量接入：直接解包客户端 sqpack 02* 各区域 planevent.lgb / planmap.lgb / planlive.lgb 中的 LGB1 实体层，
     # 100% 精确还原全游戏每一条 FATE（含 2.0-7.0 野外、优雷卡四岛及博兹雅/扎杜诺尔 DynamicEvent）所在的真实地图与三维世界坐标 -> 地图百分比坐标
-    fate_hdr, fate_by_loc = load_multilang_sheet(wb_csv, "Fate")
-    f_idx = {h: i for i, h in enumerate(fate_hdr) if h}
-    f_loc_col = f_idx.get("Location", 10)
-    f_lvl_col = f_idx.get("ClassJobLevel", 11)
+    f_idx, fate_by_loc = load_multilang_sheet(tables, "Fate")
+    f_loc_col = f_idx["Location"]
+    f_lvl_col = f_idx["ClassJobLevel"]
 
-    lgb_instance_to_coord: dict[int, tuple[str, float, float]] = {}
-    try:
-        from importlib.machinery import SourceFileLoader as _LgbLoader
+    map_folders: dict[str, tuple[str, str]] = {}
+    for znid, tr_list in zone_primary_tts.items():
+        for tr in tr_list:
+            if len(tr) > max(2, tt_idx["Map"]) and "/" in tr[2]:
+                map_folders.setdefault(tr[2].rsplit("/", 1)[0], (znid, tr[tt_idx["Map"]]))
 
-        _ela_lgb = _LgbLoader(
-            "_ela_lgb",
-            str(Path(__file__).resolve().parent / "extract-local-assets.py"),
-        ).load_module()
-        cn_sq_root, _, _, _ = _ela_lgb.discover_paths(repo_root)
+    from importlib.machinery import SourceFileLoader as _TextLoader
 
-        index02: dict[int, tuple[Path, int]] = {}
-        for idx_p in sorted(cn_sq_root.rglob("02*.win32.index")):
-            raw_idx = idx_p.read_bytes()
-            hs = struct.unpack_from("<I", raw_idx, 12)[0]
-            _, _, doff, dsz = struct.unpack_from("<IIII", raw_idx, hs)
-            stem = idx_p.name.split(".")[0]
-            for i_e in range(dsz // 16):
-                eh, d_val = struct.unpack_from("<QI", raw_idx, doff + i_e * 16)
-                dat_p = idx_p.parent / f"{stem}.win32.dat{(d_val & 0b1110) >> 1}"
-                index02[eh] = (dat_p, (d_val & ~0xF) * 8)
-
-        def read_cat02_file(vpath: str) -> bytes:
-            hit = index02.get(_ela_lgb.path_hash64(vpath))
-            if not hit:
-                return b""
-            dat_p, off = hit
-            with dat_p.open("rb") as fp:
-                fp.seek(off)
-                hsz, _ftype, rawsz, _, _, nblk = struct.unpack("<IIIIII", fp.read(24))
-                blks = [struct.unpack("<II", fp.read(8))[0] for _ in range(nblk)]
-                out_b = bytearray()
-                for boff in blks:
-                    fp.seek(off + hsz + boff)
-                    _, _, bcomp, bdec = struct.unpack("<IIII", fp.read(16))
-                    pl = fp.read(bcomp)
-                    out_b.extend(zlib.decompress(pl, -15) if bcomp < bdec else pl)
-                return bytes(out_b[:rawsz])
-
-        def parse_lgb1_coords(buf: bytes) -> dict[int, tuple[float, float]]:
-            if len(buf) < 40 or buf[:4] != b"LGB1":
-                return {}
-            pos = buf.find(b"LGP1", 8, 32)
-            if pos < 0:
-                return {}
-            _tag, _chdr, _gid, _noff, layers_rel, layer_cnt = struct.unpack_from(
-                "<4sIIIII", buf, pos
-            )
-            layers_base = pos + 8 + layers_rel
-            coords_out: dict[int, tuple[float, float]] = {}
-            for li in range(layer_cnt):
-                if layers_base + li * 4 + 4 > len(buf):
-                    break
-                loff = layers_base + struct.unpack_from("<I", buf, layers_base + li * 4)[0]
-                if loff + 16 > len(buf):
-                    continue
-                _lid, _lnoff, obj_rel, obj_cnt = struct.unpack_from("<IIII", buf, loff)
-                arr_base = loff + obj_rel
-                for oi in range(obj_cnt):
-                    if arr_base + oi * 4 + 4 > len(buf):
-                        break
-                    eoff = arr_base + struct.unpack_from("<I", buf, arr_base + oi * 4)[0]
-                    if eoff + 24 <= len(buf):
-                        _atype, iid, _enoff, wx, _wy, wz = struct.unpack_from(
-                            "<IIIfff", buf, eoff
-                        )
-                        if iid:
-                            coords_out[iid] = (wx, wz)
-            return coords_out
-
-        seen_bg_dirs: set[str] = set()
-        for znid, tr_list in zone_primary_tts.items():
-            for tr in tr_list:
-                if len(tr) <= max(2, tt_idx["Map"]) or not tr[2] or "/" not in tr[2]:
-                    continue
-                mrow_id = tr[tt_idx["Map"]]
-                bg_dir = tr[2].rsplit("/", 1)[0]
-                if bg_dir in seen_bg_dirs:
-                    continue
-                seen_bg_dirs.add(bg_dir)
-                for lgb_name in ("planevent.lgb", "planmap.lgb", "planlive.lgb"):
-                    lgb_coords = parse_lgb1_coords(read_cat02_file(f"bg/{bg_dir}/{lgb_name}"))
-                    for iid, (wx, wz) in lgb_coords.items():
-                        if iid not in lgb_instance_to_coord:
-                            xy = world_xz_to_pct(mrow_id, wx, wz)
-                            if xy:
-                                lgb_instance_to_coord[iid] = (znid, xy[0], xy[1])
-    except Exception as exc:
-        print(f"[warn] LGB1 FATE coordinate scan warning: {exc}")
+    _ela_text = _TextLoader("_ela_text", str(Path(__file__).resolve().parent / "extract-local-assets.py")).load_module()
 
     fate_per_node: Counter[str] = Counter()
+    map_places = MapPlaces(_ela_text.discover_paths(repo_root)[0], map_folders, world_xz_to_pct)
     for fid, frow_zh in sorted(
         fate_by_loc["zh-CN"].items(),
         key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999,
     ):
         if len(frow_zh) <= max(2, f_loc_col) or not frow_zh[1].strip() or not frow_zh[2].strip():
             continue
-        loc_raw = frow_zh[f_loc_col]
-        if not loc_raw.isdigit() or int(loc_raw) not in lgb_instance_to_coord:
+        fate_place = map_places.find(f"fate-{fid}", "Fate", frow_zh, (f_loc_col,))
+        if not fate_place:
             continue
-        znid, f_xp, f_yp = lgb_instance_to_coord[int(loc_raw)]
+        znid, f_xp, f_yp = fate_place
         f_lvl = frow_zh[f_lvl_col] if len(frow_zh) > f_lvl_col and frow_zh[f_lvl_col].isdigit() else ""
 
         f_names: dict[str, str] = {}
         f_bodies: dict[str, str] = {}
-        for loc in CLIENT_LANG_MAP:
+        for loc, lang in CLIENT_LANG_MAP.items():
             fr = fate_by_loc[loc].get(fid)
             if fr and len(fr) > 2:
                 if fr[1]:
-                    f_names[loc] = clean_ff14_text(fr[1])
+                    f_names[loc] = clean_ff14_text(client_text.cell("Fate", lang, fid, 1, fr[1]))
                 if fr[2]:
-                    f_bodies[loc] = clean_ff14_text(fr[2])
+                    f_bodies[loc] = clean_ff14_text(client_text.cell("Fate", lang, fid, 2, fr[2]))
         if not f_names or not f_bodies:
+            continue
+        if any(map(is_retired_text, (*f_names.values(), *f_bodies.values()))):
             continue
 
         near_loc_id = nearest_locality(znid, f_xp, f_yp, max_dist=6.8)
@@ -1416,18 +1323,14 @@ def extract_all_cultural_dimensions(
             fate_per_node[near_loc_id] += 1
 
     # 博兹雅与扎杜诺尔冲突战/关键战（DynamicEvent.csv，同样通过 LGB1 还原精确战场坐标）
-    _de_h, de_by_loc = load_multilang_sheet(wb_csv, "DynamicEvent")
+    _de_h, de_by_loc = load_multilang_sheet(tables, "DynamicEvent")
     for de_id, derow_zh in sorted(
         de_by_loc["zh-CN"].items(),
         key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999,
     ):
         if len(derow_zh) <= 13 or not derow_zh[12].strip() or not derow_zh[13].strip():
             continue
-        hit_coord: tuple[str, float, float] | None = None
-        for col_c in (7, 6):
-            if derow_zh[col_c].isdigit() and int(derow_zh[col_c]) in lgb_instance_to_coord:
-                hit_coord = lgb_instance_to_coord[int(derow_zh[col_c])]
-                break
+        hit_coord = map_places.find(f"dynev-{de_id}", "DynamicEvent", derow_zh, (7, 6))
         if not hit_coord:
             continue
         znid, d_xp, d_yp = hit_coord
@@ -1452,210 +1355,109 @@ def extract_all_cultural_dimensions(
             }
             add_node_item(znid, de_obj)
             fate_per_node[znid] += 1
+    require_clean("地图坐标", map_places.issues)
 
     # =========================================================================
-    # 6. 2.0–7.0 全部狩猎学者 B/A/S 恶名精英民间传闻 + 产地坐骑/伴侣生灵考据
+    # 6. 狩猎传闻（取材规则见 hunt_rumours.py）+ 产地坐骑/伴侣生灵考据
     # =========================================================================
-    hunt_lore_added = 0
+    from importlib.machinery import SourceFileLoader as _Loader
+
+    from quest_lore_matcher import FastExdSqPack, decode_sestring_bytes
+
+    _ela = _Loader("_ela_hunt", str(Path(__file__).resolve().parent / "extract-local-assets.py")).load_module()
+    cn_sq_dir, gl_sq_dir, _, _ = _ela.discover_paths(repo_root)
+    if gl_sq_dir is None:
+        raise HuntSourceError("没有找到国际服客户端，无法核对狩猎传闻的日英德法文")
+
+    _ct_h, ct_by_loc = load_multilang_sheet(tables, "CustomTalk", zh_only=True)
+    _eb_h, eb_by_loc = load_multilang_sheet(tables, "ENpcBase", zh_only=True)
+    _er_h, er_by_loc = load_multilang_sheet(tables, "ENpcResident")
+
+    # CustomTalk rowId -> ENpc ID -> Level (zone_id, locality_id, NPC 5-lang name)
+    enpc_levels: dict[str, tuple[str, str | None]] = {}
+    for lrow in lv_rows.values():
+        if len(lrow) > lv_idx["Map"] and lrow[lv_idx["Type"]] == "8":
+            zn = map_row_to_zone_id(lrow[lv_idx["Map"]])
+            if zn:
+                xy = world_xz_to_pct(lrow[lv_idx["Map"]], float(lrow[lv_idx["X"]]), float(lrow[lv_idx["Z"]]))
+                nl = nearest_locality(zn, xy[0], xy[1], max_dist=6.5) if xy else None
+                enpc_levels.setdefault(lrow[lv_idx["Object"]], (zn, nl))
+
+    ct_to_enpc: dict[str, str] = {}
+    for eid, ebrow in eb_by_loc["zh-CN"].items():
+        for cell in ebrow[2:]:
+            if cell != "0":
+                ct_to_enpc.setdefault(cell, eid)
+
+    # 讲述者对话编号 -> 剧本
+    hunt_talks: list[tuple[str, str]] = []
+    for ctid, ctrow in sorted(ct_by_loc["zh-CN"].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
+        script = next(
+            (c for c in ctrow[1:] if "_" in c and ("NotoriousMonsterHint" in c or c.startswith("CtsHnt"))), ""
+        )
+        if script:
+            hunt_talks.append((ctid, script))
+
+    hunt_sources: dict[str, dict] = {}
+    cn_exd, gl_exd = FastExdSqPack(cn_sq_dir), FastExdSqPack(gl_sq_dir)
     try:
-        from importlib.machinery import SourceFileLoader as _Loader
-        import sys as _sys
-
-        if str(Path(__file__).resolve().parent) not in _sys.path:
-            _sys.path.insert(0, str(Path(__file__).resolve().parent))
-        _ela = _Loader("_ela_hunt", str(Path(__file__).resolve().parent / "extract-local-assets.py")).load_module()
-        from quest_lore_matcher import FastExdSqPack, decode_sestring_bytes
-
-        cn_sq_dir, gl_sq_dir, _, _ = _ela.discover_paths(repo_root)
-        cn_exd = FastExdSqPack(cn_sq_dir)
-        gl_exd = FastExdSqPack(gl_sq_dir) if gl_sq_dir else None
-
-        try:
-            _ct_h, ct_by_loc = load_multilang_sheet(wb_csv, "CustomTalk", zh_only=True)
-            _eb_h, eb_by_loc = load_multilang_sheet(wb_csv, "ENpcBase", zh_only=True)
-            _er_h, er_by_loc = load_multilang_sheet(wb_csv, "ENpcResident")
-
-            # CustomTalk rowId -> ENpc ID -> Level (zone_id, locality_id, NPC 5-lang name)
-            enpc_levels: dict[str, tuple[str, str | None]] = {}
-            for lrow in lv_rows.values():
-                if len(lrow) > lv_idx["Map"] and lrow[lv_idx["Type"]] == "8":
-                    zn = map_row_to_zone_id(lrow[lv_idx["Map"]])
-                    if zn:
-                        xy = world_xz_to_pct(lrow[lv_idx["Map"]], float(lrow[lv_idx["X"]]), float(lrow[lv_idx["Z"]]))
-                        nl = nearest_locality(zn, xy[0], xy[1], max_dist=6.5) if xy else None
-                        enpc_levels.setdefault(lrow[lv_idx["Object"]], (zn, nl))
-
-            ct_to_enpc: dict[str, str] = {}
-            for eid, ebrow in eb_by_loc["zh-CN"].items():
-                for cell in ebrow[2:]:
-                    if cell != "0":
-                        ct_to_enpc.setdefault(cell, eid)
-
-            SCRIPT_ZONE_OVERRIDES: dict[str, str] = {
-                "CtsHnt40CastrumOriens_00425": "zone-g3f1",
-                "CtsHnt40AlaGhiri_00429": "zone-g3f2",
-                "CtsHnt40RhalgrsReach_00430": "zone-g3f3",
-                "CtsHnt40Kugane1_00426": "ruby-sea",
-                "CtsHnt40Kugane2_00428": "yanxia",
-                "CtsHnt40Reunion_00427": "azim-steppe",
-                "CtsHnt50RiskyMobLakeland_00614": "lakeland",
-                "CtsHnt50RiskyMobKholusia_00615": "kholusia",
-                "CtsHnt50RiskyMobAmhAraeng_00616": "amh-araeng",
-                "CtsHnt50RiskyMobIlMheg_00617": "il-mheg",
-                "CtsHnt50RiskyMobRaktika_00618": "raktika",
-                "CtsHnt50RiskyMobTempest_00619": "tempest",
-                "CtsHnt60RiskyMobLabyrinthos_00761": "zone-d2f2",
-                "CtsHnt60RiskyMobThavnair_00762": "zone-m5f1",
-                "CtsHnt60RiskyMobMareLamentorum_00764": "zone-u5f1",
-                "CtsHnt60RiskyMobElpis_00765": "zone-n5f1",
-                "CtsHnt70RiskyMobUrqopacha_00898": "zone-y6f1",
-                "CtsHnt70RiskyMobKozamauka_00899": "zone-y6f2",
-                "CtsHnt70RiskyMobYakTel_00900": "zone-y6f3",
-                "CtsHnt70RiskyMobShaaloani_00901": "zone-x6f1",
-                "CtsHnt70RiskyMobHeritageFound_00902": "zone-x6f2",
-                "CtsHnt70RiskyMobLivingMemory_00903": "zone-x6f3",
-                "RegRoc2NotoriousMonsterHintT1A_00264": "zone-r2f1",
-                "RegRoc2NotoriousMonsterHintT1B_00269": "zone-a2f1",
-                "RegRoc2NotoriousMonsterHintT1C_00270": "zone-a2f2",
-                "RegDra2NotoriousMonsterHintT1_00267": "zone-d2f2",
+        hunt_text = {
+            script: {
+                loc: dict(read_custom_exd_lines(cn_exd if loc == "zh-CN" else gl_exd, decode_sestring_bytes, script, sfx))
+                for loc, sfx in CLIENT_LANG_MAP.items()
             }
-            # 确认 6.0 加雷马 / 天外天垓 狩猎脚本
-            for ctid, ctrow in sorted(ct_by_loc["zh-CN"].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999999):
-                script = next(
-                    (
-                        c
-                        for c in ctrow[1:]
-                        if "_" in c
-                        and (
-                            "NotoriousMonsterHint" in c
-                            or c.startswith("CtsHnt")
-                        )
-                    ),
-                    "",
-                )
-                if not script:
-                    continue
-                chs_lines = read_custom_exd_lines(cn_exd, decode_sestring_bytes, script, "chs")
-                if not chs_lines:
-                    continue
-
-                gl_maps: dict[str, dict[str, str]] = {}
-                if gl_exd is not None:
-                    for loc, sfx in (("ja", "ja"), ("en", "en"), ("de", "de"), ("fr", "fr")):
-                        gl_maps[loc] = dict(read_custom_exd_lines(gl_exd, decode_sestring_bytes, script, sfx))
-
-                eid = ct_to_enpc.get(ctid, "")
-                npc_zone, npc_loc = enpc_levels.get(eid, (None, None))
-                target_zone = SCRIPT_ZONE_OVERRIDES.get(script) or npc_zone
-                if "Garlemald" in script:
-                    target_zone = "zone-m5f2"
-                elif "UltimaThule" in script:
-                    target_zone = "zone-u5f2"
-                if script == "RegDra2NotoriousMonsterHintT1_00267" and "zone-d2f2" in node_by_id:
-                    # 3.0 田园郡猎人讲的是龙堡内陆低地 (d2f2 在 3.0 为 zone-d2f2? 核查 d2f2 编码)
-                    for cand_z in nodes:
-                        if cand_z["tier"] == "zone" and "龙堡内陆低地" in cand_z["names"].get("zh-CN", ""):
-                            target_zone = cand_z["id"]
-                            break
-                if script == "CtsHnt60RiskyMobLabyrinthos_00761":
-                    for cand_z in nodes:
-                        if cand_z["tier"] == "zone" and cand_z["names"].get("zh-CN") == "迷津":
-                            target_zone = cand_z["id"]
-                            break
-                if not target_zone or target_zone not in node_by_id:
-                    continue
-
-                npc_names: dict[str, str] = {}
-                if eid:
-                    for loc in CLIENT_LANG_MAP:
-                        er = er_by_loc[loc].get(eid)
-                        if er and len(er) > 1 and er[1]:
-                            npc_names[loc] = clean_ff14_text(er[1])
-
-                # 解析选项行 (*_A1_000_*) 与按十位分组的正文块 (*_<SPEAKER>_000_<NNN>)
-                option_rows: list[tuple[str, str, str]] = []
-                buckets: dict[int, list[tuple[str, str]]] = {}
-                for rk, rv in chs_lines:
-                    parts = rk.split("_")
-                    if len(parts) < 4 or not parts[-1].isdigit():
-                        continue
-                    num = int(parts[-1])
-                    tag = parts[-3]
-                    if tag in ("A1", "A2"):
-                        if any(k in rv for k in ("级怪物", "恶名精英", "关于")) and "取消" not in rv and "你是做" not in rv:
-                            title_clean = strip_hunt_option_prefix(clean_ff14_text(rv), "zh-CN")
-                            core_mob = title_clean.split("——")[-1].split("：")[-1].strip()
-                            option_rows.append((rk, title_clean, core_mob))
-                    elif tag not in ("Q1", "Q2") and num >= 10:
-                        buckets.setdefault(num // 10, []).append((rk, clean_ff14_text(rv)))
-
-                if not option_rows or not buckets:
-                    continue
-
-                used_buckets: set[int] = set()
-                sorted_bkeys = sorted(buckets.keys())
-                for opt_idx, (opt_key, opt_zh_title, core_mob) in enumerate(option_rows):
-                    matched_b: int | None = None
-                    if core_mob:
-                        for bk in sorted_bkeys:
-                            if bk in used_buckets:
-                                continue
-                            b_text = "\n".join(v for _, v in buckets[bk])
-                            if core_mob in b_text:
-                                matched_b = bk
-                                break
-                    if matched_b is None:
-                        # 跳过猎人自我介绍块后按序配对
-                        remaining = [
-                            bk
-                            for bk in sorted_bkeys
-                            if bk not in used_buckets
-                            and not any("专门追捕扰乱地区治安" in v or "同盟徽章" in v for _, v in buckets[bk])
-                        ]
-                        if remaining:
-                            matched_b = remaining[0]
-                    if matched_b is None:
-                        continue
-                    used_buckets.add(matched_b)
-                    b_line_keys = [lk for lk, _ in buckets[matched_b]]
-
-                    h_names: dict[str, str] = {"zh-CN": opt_zh_title}
-                    h_bodies: dict[str, str] = {
-                        "zh-CN": "\n".join(v for _, v in buckets[matched_b] if v)
-                    }
-                    for loc, lmap in gl_maps.items():
-                        if opt_key in lmap:
-                            h_names[loc] = strip_hunt_option_prefix(clean_ff14_text(lmap[opt_key]), loc)
-                        b_parts = [clean_ff14_text(lmap[lk]) for lk in b_line_keys if lk in lmap and lmap[lk]]
-                        if b_parts:
-                            h_bodies[loc] = "\n".join(b_parts)
-
-                    hunt_item: dict = {
-                        "id": f"hunt-{script.lower()}-{matched_b}",
-                        "kind": "hunt",
-                        "names": compact_i18n(h_names),
-                        "body": compact_i18n(h_bodies),
-                    }
-                    if npc_names:
-                        hunt_item["lead"] = compact_i18n(npc_names)
-                    add_node_item(target_zone, hunt_item)
-                    if npc_loc and npc_zone == target_zone:
-                        add_node_item(npc_loc, hunt_item)
-                    hunt_lore_added += 1
-        finally:
-            cn_exd.close()
-            if gl_exd is not None:
-                gl_exd.close()
-    except Exception as exc:
-        print(f"[warn] Hunt Scholar custom EXD extraction warning: {exc}")
+            for script in dict.fromkeys(script for _, script in hunt_talks)
+        }
+    finally:
+        cn_exd.close()
+        gl_exd.close()
+    rumours = read_rumours(
+        list(hunt_text),
+        ScriptPack(cn_sq_dir),
+        ScriptPack(gl_sq_dir),
+        HuntTables(lambda sheet, loc: tables.read(sheet, CLIENT_LANG_MAP[loc])[1]),
+        lambda script, key: {loc: lines.get(key, "") for loc, lines in hunt_text[script].items()},
+    )
+    for ctid, script in hunt_talks:
+        eid = ct_to_enpc.get(ctid, "")
+        npc_zone, npc_loc = enpc_levels.get(eid, (None, None))
+        npc_names = {
+            loc: clean_ff14_text(rows[eid][1])
+            for loc, rows in er_by_loc.items()
+            if eid and len(rows.get(eid, [])) > 1 and rows[eid][1]
+        }
+        for rumour in rumours[script]:
+            target_zone = map_row_to_zone_id(rumour.map)
+            if not target_zone:
+                raise HuntSourceError(f"{rumour.id}：地图 {rumour.map} 没有对应的地区")
+            h_names: dict[str, str] = {}
+            h_bodies: dict[str, str] = {}
+            for loc, lines in hunt_text[script].items():
+                h_names[loc] = strip_hunt_option_prefix(clean_ff14_text(lines.get(rumour.branch.option, "")), loc)
+                parts = [clean_ff14_text(lines.get(key, "")) for key in rumour.branch.lines]
+                if not h_names[loc] or not all(parts) or any(map(is_retired_text, (h_names[loc], *parts))):
+                    raise HuntSourceError(f"{rumour.id}：{loc} 的标题或正文缺行，或带有停用标记")
+                h_bodies[loc] = "\n".join(parts)
+            hunt_item: dict = {
+                "id": rumour.id,
+                "kind": "hunt",
+                "names": compact_i18n(h_names),
+                "body": compact_i18n(h_bodies),
+            }
+            if npc_names:
+                hunt_item["lead"] = compact_i18n(npc_names)
+            add_node_item(target_zone, hunt_item)
+            if npc_loc and npc_zone == target_zone:
+                add_node_item(npc_loc, hunt_item)
+            hunt_sources[rumour.id] = rumour.record()
 
     # 产地坐骑（MountTransient）与栖息伴侣生灵（CompanionTransient）五语生态考据
-    _m_h, mount_by_loc = load_multilang_sheet(wb_csv, "Mount")
-    _mt_h, mt_by_loc = load_multilang_sheet(wb_csv, "MountTransient")
-    _c_h, comp_by_loc = load_multilang_sheet(wb_csv, "Companion")
-    _ct2_h, ct2_by_loc = load_multilang_sheet(wb_csv, "CompanionTransient")
+    _m_h, mount_by_loc = load_multilang_sheet(tables, "Mount")
+    _mt_h, mt_by_loc = load_multilang_sheet(tables, "MountTransient")
+    _c_h, comp_by_loc = load_multilang_sheet(tables, "Companion")
+    _ct2_h, ct2_by_loc = load_multilang_sheet(tables, "CompanionTransient")
 
-    fauna_per_node: Counter[str] = Counter()
+    unlisted_fauna: list[dict[str, str]] = []
 
     def attach_fauna_entries(
         prefix: str,
@@ -1672,14 +1474,17 @@ def extract_all_cultural_dimensions(
             enh_zh = clean_ff14_text(trow_zh[2])
             if len(enh_zh) < 32:
                 continue
-            hit_nids: list[str] = []
-            for pk, pnids in bgm_place_keys:
-                if len(pk) >= 3 and pk in enh_zh:
-                    for mn in pnids:
-                        if node_by_id[mn]["tier"] in ("region", "zone", "locality") and fauna_per_node[mn] < 5 and mn not in hit_nids:
-                            hit_nids.append(mn)
-                    if hit_nids:
-                        break
+            item_id = f"{prefix}-{rid}"
+            zh_name = clean_ff14_text(nrow_zh[1])
+            if item_id not in FAUNA_LINKS:
+                hinted = next((pk for pk, _ in bgm_place_keys if len(pk) >= 3 and pk in enh_zh), "")
+                if hinted:
+                    unlisted_fauna.append({"id": item_id, "name": zh_name, "place": hinted, "body": enh_zh})
+                continue
+            listed_name, places = FAUNA_LINKS[item_id]
+            if listed_name != zh_name:
+                raise ValueError(f"{item_id} 现名 {zh_name}，核对表写的是 {listed_name}，请重新核对原文")
+            hit_nids = [nid for nid, relation in places.items() if shown(relation)]
             if not hit_nids:
                 continue
             f_names: dict[str, str] = {}
@@ -1699,16 +1504,15 @@ def extract_all_cultural_dimensions(
                             f_leads[loc] = quote_one
             if f_names and f_bodies:
                 f_obj: dict = {
-                    "id": f"{prefix}-{rid}",
+                    "id": item_id,
                     "kind": "fauna",
                     "names": compact_i18n(f_names),
                     "body": compact_i18n(f_bodies),
                 }
                 if f_leads:
                     f_obj["lead"] = compact_i18n(f_leads)
-                for hn in hit_nids[:2]:
+                for hn in hit_nids:
                     add_node_item(hn, f_obj)
-                    fauna_per_node[hn] += 1
                 added_f += 1
         return added_f
 
@@ -1720,7 +1524,7 @@ def extract_all_cultural_dimensions(
         f"polities={len(polities_by_id)} (across {len(node_polity_ids)} nodes), "
         f"fish={fish_count_added}, spear={spear_count_added}, produce={produce_count_added}, "
         f"culinary={sum(culinary_per_node.values())}, leves={sum(leve_per_node.values())}, "
-        f"fates={sum(fate_per_node.values())}, hunt_folklore={hunt_lore_added}, "
+        f"fates={sum(fate_per_node.values())}, hunt_folklore={len(hunt_sources)}, "
         f"fauna={mount_added + comp_added}"
     )
 
@@ -1729,4 +1533,7 @@ def extract_all_cultural_dimensions(
         "nodeBgm": node_bgm,
         "polities": polities_by_id,
         "nodePolityIds": node_polity_ids,
+        "unlistedFauna": unlisted_fauna,
+        "huntSources": hunt_sources,
+        "mapPlaces": map_places,
     }

@@ -1,6 +1,7 @@
 <template>
   <div
     v-if="open"
+    ref="dialogRef"
     class="ff14-modal-mask"
     role="dialog"
     aria-modal="true"
@@ -18,7 +19,7 @@
 
       <!-- 极简顶栏：左侧原生图标分类切页，右侧原生鎏金 [✕] 关闭按钮 -->
       <header class="ff14-modal__bar">
-        <nav class="ff14-modal__tabs" role="tablist">
+        <nav class="ff14-modal__tabs" role="tablist" @keydown="onTabsKeydown">
           <button
             v-for="tab in tabs"
             :key="tab.id"
@@ -84,15 +85,15 @@
       <div class="ff14-modal__body ns-scroll-area--plain" @scroll.passive="onBodyScroll">
         <!-- 1. 地域 -->
         <template v-if="activeTab === 'places'">
-          <p v-if="results.places.length === 0" class="ff14-modal__empty">
+          <p v-if="placeHits.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
           <ul v-else class="ff14-modal__list">
-            <li v-for="place in results.places" :key="place.id">
+            <li v-for="{ node: place, entry } in placeHits.slice(0, renderLimit)" :key="place.id">
               <button
                 type="button"
                 class="ff14-modal__row"
-                @click="onPickPlace(place)"
+                @click="onPickPlace(place, entry)"
               >
                 <img
                   class="ff14-modal__row-icon"
@@ -111,12 +112,12 @@
 
         <!-- 2. 人种与栖息地域 -->
         <template v-else-if="activeTab === 'peoples'">
-          <p v-if="results.peoples.length === 0" class="ff14-modal__empty">
+          <p v-if="peopleHits.rows.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
           <ul v-else class="ff14-modal__list">
             <li
-              v-for="person in results.peoples"
+              v-for="person in peopleHits.rows"
               :key="person.id"
               class="ff14-modal__people"
             >
@@ -173,15 +174,15 @@
 
         <!-- 3. 任务 -->
         <template v-else-if="activeTab === 'quests'">
-          <p v-if="results.quests.length === 0" class="ff14-modal__empty">
+          <p v-if="questHits.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
           <ul v-else class="ff14-modal__list">
-            <li v-for="quest in visibleQuests" :key="quest.id">
+            <li v-for="quest in questHits.slice(0, renderLimit)" :key="quest.id">
               <button
                 type="button"
                 class="ff14-modal__quest-row"
-                :disabled="!quest.zoneId"
+                :disabled="!getQuestReadingNode(quest)"
                 @click="onPickQuest(quest)"
               >
                 <img
@@ -265,23 +266,31 @@
 import { computed, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
+import { useDialogFocus } from '../composables/useDialogFocus'
 import {
   getAncestorChain,
   getChronicleAssetUrl,
   getNodeById,
   getPlaceMarkerIconUrl,
   getPlacesForPeople,
-  pickLocalized,
-  searchGazetteer
+  getQuestReadingNode,
+  pickLocalized
 } from '@/lib/chronicle/catalog'
 import {
-  getAllChronologyEntries,
-  getPeopleOverviewText,
-  questDialogueMatchesQuery
+  ensureGazetteerLoreLoaded,
+  ensureQuestDialoguesLoaded,
+  getPeopleOverviewText
 } from '@/lib/chronicle/lore'
+import {
+  searchChronology,
+  searchPeoples,
+  searchPlaces,
+  searchQuests
+} from '@/lib/chronicle/search'
 import type {
   GazetteerChronologyEraGroup,
   GazetteerChronologyLocaleEntry,
+  GazetteerEntryRef,
   GazetteerPlaceNode,
   GazetteerQuestEntry
 } from '@/lib/chronicle/types'
@@ -297,7 +306,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  selectNode: [nodeId: string]
+  selectNode: [nodeId: string, entry: GazetteerEntryRef | null]
   locateQuest: [quest: GazetteerQuestEntry]
 }>()
 
@@ -306,6 +315,9 @@ const query = ref('')
 const activeTab = ref<IndexTabId>('places')
 const eraFilter = ref<EraFilterId>('all')
 const expandedPeopleId = ref<string | null>(null)
+const dialogRef = ref<HTMLElement | null>(null)
+
+useDialogFocus(dialogRef, () => props.open, () => emit('close'))
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
@@ -338,21 +350,32 @@ watch(
   { immediate: true }
 )
 
-const results = computed(() => searchGazetteer(query.value, questDialogueMatchesQuery))
-const questRenderLimit = ref(150)
-const visibleQuests = computed(() => results.value.quests.slice(0, questRenderLimit.value))
+watch([() => props.open, activeTab], ([open]) => {
+  if (!open) return
+  void ensureGazetteerLoreLoaded(locale.value)
+  if (activeTab.value === 'quests') void ensureQuestDialoguesLoaded(locale.value)
+})
+
+const placeHits = computed(() => searchPlaces(query.value, locale.value))
+const peopleHits = computed(() => searchPeoples(query.value, locale.value))
+const questHits = computed(() => searchQuests(query.value, locale.value))
+
+// 长列表随滚动分批渲染，不加查询时地域可一次显示完
+const renderStep = computed(() => (activeTab.value === 'quests' ? 150 : 200))
+const renderLimit = ref(renderStep.value)
 
 watch([query, activeTab, () => props.open], () => {
-  questRenderLimit.value = 150
+  renderLimit.value = renderStep.value
 })
 
 function onBodyScroll(event: Event) {
-  if (activeTab.value !== 'quests') return
-  if (questRenderLimit.value >= results.value.quests.length) return
+  if (activeTab.value !== 'places' && activeTab.value !== 'quests') return
+  const hits = activeTab.value === 'places' ? placeHits.value : questHits.value
+  if (renderLimit.value >= hits.length) return
   const el = event.target as HTMLElement | null
   if (!el) return
   if (el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
-    questRenderLimit.value += 150
+    renderLimit.value += renderStep.value
   }
 }
 
@@ -379,6 +402,22 @@ const tabs = computed(() => [
   }
 ])
 
+function onTabsKeydown(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const last = tabs.value.length - 1
+  const current = tabs.value.findIndex((tab) => tab.id === activeTab.value)
+  let next: number
+  if (event.key === 'ArrowRight') next = current === last ? 0 : current + 1
+  else if (event.key === 'ArrowLeft') next = current === 0 ? last : current - 1
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = last
+  else return
+  event.preventDefault()
+  activeTab.value = tabs.value[next]!.id
+  const buttons = (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')
+  buttons[next]?.focus()
+}
+
 const eraOptions = computed<{ id: EraFilterId; label: string }[]>(() => [
   { id: 'all', label: t(chronicleTextKeys.eraAll) },
   { id: 'ancient', label: t(chronicleTextKeys.eraAncient) },
@@ -397,28 +436,9 @@ function nodesOfChronology(nodeIds: string[]): GazetteerPlaceNode[] {
 }
 
 const chronologyGroups = computed(() => {
-  const allEntries = getAllChronologyEntries(locale.value)
-  const term = query.value.trim().toLowerCase()
-  const filtered = allEntries.filter((entry) => {
-    if (eraFilter.value !== 'all' && entry.eraGroup !== eraFilter.value) {
-      return false
-    }
-    if (!term) return true
-    if (
-      entry.year.toLowerCase().includes(term) ||
-      entry.title.toLowerCase().includes(term) ||
-      entry.body.toLowerCase().includes(term) ||
-      entry.chapter.toLowerCase().includes(term)
-    ) {
-      return true
-    }
-    return entry.nodeIds.some((nid) => {
-      const node = getNodeById(nid)
-      return node
-        ? Object.values(node.names).some((v) => v.toLowerCase().includes(term))
-        : false
-    })
-  })
+  const filtered = searchChronology(query.value, locale.value).filter(
+    (entry) => eraFilter.value === 'all' || entry.eraGroup === eraFilter.value
+  )
 
   const groups: { chapter: string; entries: GazetteerChronologyLocaleEntry[] }[] = []
   const byChap = new Map<string, GazetteerChronologyLocaleEntry[]>()
@@ -452,7 +472,9 @@ function peopleOverviewOf(peopleId: string): string {
 }
 
 function isPeopleExpanded(peopleId: string): boolean {
-  return expandedPeopleId.value === peopleId || results.value.peoples.length === 1
+  const { rows, nameCount } = peopleHits.value
+  const onlyMatch = rows.length === 1 || nameCount === 1
+  return expandedPeopleId.value === peopleId || (onlyMatch && rows[0]!.id === peopleId)
 }
 
 function togglePeople(peopleId: string) {
@@ -468,8 +490,8 @@ function formatLevel(level: number): string {
   return t(chronicleTextKeys.levelPrefix).replace('{level}', String(level))
 }
 
-function onPickPlace(node: GazetteerPlaceNode) {
-  emit('selectNode', node.jumpNodeId || node.id)
+function onPickPlace(node: GazetteerPlaceNode, entry: GazetteerEntryRef | null = null) {
+  emit('selectNode', node.jumpNodeId || node.id, entry)
   emit('close')
 }
 

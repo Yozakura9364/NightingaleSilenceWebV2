@@ -126,6 +126,7 @@
           :pins="activePins"
           :exit-links="activeExitLinks"
           @select-node="selectNode"
+          @leave-located="locatedId = ''"
         />
       </div>
 
@@ -137,11 +138,13 @@
     <!-- 右侧：FF14 原生《随身见闻录》（characternote_hr1）实体羊皮书卷 -->
     <ChronicleManuscriptDrawer
       :active-node="activeNode"
-      :focused-quest-id="focusedQuestId"
+      :open-entries="openEntries"
+      :reveal="revealEntry"
       @select-node="selectNode"
       @inspect-people="inspectPeople"
       @locate-quest="locateQuest"
-      @locate-point="locatePoint"
+      @locate-item="locateItem"
+      @set-entry="setEntry"
       @open-artwork="openArtwork"
     />
 
@@ -159,14 +162,14 @@
       :initial-tab="initialIndexTab"
       :focused-people-id="focusedPeopleId"
       @close="closeIndex"
-      @select-node="selectNode"
-      @locate-quest="locateQuest"
+      @select-node="selectIndexedPlace"
+      @locate-quest="openQuest"
     />
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { siteLocaleOptions } from '@/config/site'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
@@ -181,13 +184,27 @@ import {
   getMapTextureById,
   getNodeById,
   getPinsForActiveNode,
+  getQuestById,
+  getQuestReadingNode,
   getRootNodes,
   getRootOfNode,
   pickLocalized,
   resolveInteractiveNodeId
 } from '@/lib/chronicle/catalog'
-import { ensureGazetteerLoreLoaded } from '@/lib/chronicle/lore'
-import type { GazetteerQuestEntry } from '@/lib/chronicle/types'
+import {
+  ensureGazetteerLoreLoaded,
+  ensureQuestDialoguesLoaded,
+  findEntryNodeId,
+  getActiveShard,
+  retryFailedShards
+} from '@/lib/chronicle/lore'
+import type {
+  GazetteerEntryKind,
+  GazetteerEntryRef,
+  GazetteerLoreLocaleItem,
+  GazetteerOpenEntries,
+  GazetteerQuestEntry
+} from '@/lib/chronicle/types'
 import ChronicleArtworkModal from './components/ChronicleArtworkModal.vue'
 import ChronicleIndexModal from './components/ChronicleIndexModal.vue'
 import ChronicleManuscriptDrawer from './components/ChronicleManuscriptDrawer.vue'
@@ -201,7 +218,10 @@ const { t, current: locale, setLocale } = useLocale()
 
 const rootNodes = computed(() => getRootNodes())
 const activeNodeId = ref<string>(DEFAULT_ROOT_ID)
-const focusedQuestId = ref<number | null>(null)
+const openEntries = shallowRef<GazetteerOpenEntries>({})
+const revealEntry = shallowRef<GazetteerEntryRef | null>(null)
+/** 地图当前定位到的任务或风物编号 */
+const locatedId = ref('')
 const indexModalOpen = ref<boolean>(false)
 const initialIndexTab = ref<'places' | 'peoples' | 'quests' | 'chronology'>('places')
 const focusedPeopleId = ref<string | null>(null)
@@ -283,9 +303,33 @@ const activeLoadingImageUrl = computed(() =>
 
 function selectNode(nodeId: string) {
   const resolved = resolveInteractiveNodeId(nodeId)
-  if (!resolved) return
-  focusedQuestId.value = null
-  activeNodeId.value = resolved
+  if (resolved && resolved !== activeNodeId.value) showNode(resolved)
+}
+
+function showNode(nodeId: string, entries: GazetteerOpenEntries = {}, located = '') {
+  activeNodeId.value = nodeId
+  openEntries.value = entries
+  locatedId.value = located
+  const [last] = Object.entries(entries).slice(-1) as [GazetteerEntryKind, string][]
+  revealEntry.value = last ? { kind: last[0], id: last[1] } : null
+}
+
+function setEntry(kind: GazetteerEntryKind, id: string | null) {
+  const entries = { ...openEntries.value }
+  delete entries[kind]
+  if (id) entries[kind] = id
+  openEntries.value = entries
+}
+
+function openEntry(nodeId: string, entry: GazetteerEntryRef) {
+  selectNode(nodeId)
+  setEntry(entry.kind, entry.id)
+  revealEntry.value = { ...entry }
+}
+
+function selectIndexedPlace(nodeId: string, entry: GazetteerEntryRef | null) {
+  if (entry) openEntry(nodeId, entry)
+  else selectNode(nodeId)
 }
 
 function openGeneralIndex() {
@@ -319,34 +363,48 @@ function closeArtwork() {
   artworkModalOpen.value = false
 }
 
-async function locateQuest(quest: GazetteerQuestEntry) {
-  if (quest.zoneId && getNodeById(quest.zoneId)) {
-    if (activeNodeId.value !== quest.zoneId) {
-      activeNodeId.value = quest.zoneId
-      await nextTick()
-    }
-  }
-  focusedQuestId.value = quest.id
-  if (quest.xPct !== null && quest.yPct !== null) {
-    mapStageRef.value?.focusCustomPoint(quest.xPct, quest.yPct, 2.1)
-  }
+async function openQuest(quest: GazetteerQuestEntry) {
+  const node = getQuestReadingNode(quest)
+  if (!node) return
+  openEntry(node.id, { kind: 'quest', id: String(quest.id) })
+  await nextTick()
+  if (activeNodeId.value === quest.zoneId) await locateQuest(quest)
 }
 
-async function locatePoint(zoneId: string, xPct: number, yPct: number) {
-  if (zoneId && getNodeById(zoneId) && activeNodeId.value !== zoneId) {
-    activeNodeId.value = zoneId
+async function locate(
+  { id, zoneId, xPct, yPct }: GazetteerQuestEntry | GazetteerLoreLocaleItem,
+  scale: number
+) {
+  if (!zoneId || xPct == null || yPct == null) return
+  if (activeNodeId.value !== zoneId) {
+    selectNode(zoneId)
     await nextTick()
   }
-  mapStageRef.value?.focusCustomPoint(xPct, yPct, 2.15)
+  if (activeNodeId.value !== zoneId) return
+  locatedId.value = String(id)
+  mapStageRef.value?.focusCustomPoint(xPct, yPct, scale)
+}
+
+function locateQuest(quest: GazetteerQuestEntry) {
+  return locate(quest, 2.1)
+}
+
+function locateItem(item: GazetteerLoreLocaleItem) {
+  return locate(item, 2.15)
 }
 
 watch(
-  locale,
-  (loc) => {
-    void ensureGazetteerLoreLoaded(loc)
+  [locale, activeNodeId, () => openEntries.value.quest],
+  () => {
+    void ensureGazetteerLoreLoaded(locale.value)
+    if (openEntries.value.quest) void ensureQuestDialoguesLoaded(locale.value)
   },
   { immediate: true }
 )
+
+function onOnline() {
+  retryFailedShards(locale.value)
+}
 
 function onLocaleChange(event: Event) {
   setLocale((event.target as HTMLSelectElement).value as Locale)
@@ -368,30 +426,58 @@ function resolveNodeFromLegacyMapParam(mapParam: string): string | null {
   return matched ? resolveInteractiveNodeId(matched.id) : null
 }
 
-let syncingFromRoute = false
+const ENTRY_KINDS: GazetteerEntryKind[] = ['item', 'quest', 'chron', 'polity']
+const ownRoute = route.name
+const atlasQuery = computed<Record<string, string>>(() => ({
+  node: activeNodeId.value,
+  ...openEntries.value,
+  ...(locatedId.value && { locate: locatedId.value })
+}))
 
+function isQueryCurrent(): boolean {
+  return JSON.stringify(route.query) === JSON.stringify(atlasQuery.value)
+}
+
+let writingQuery = 0
+let cameraToRestore = ''
+
+/** 按地址恢复地点、展开的条目和地图定位。认不出的编号不起作用。 */
 function applyRouteQuery() {
-  syncingFromRoute = true
-  try {
-    const qNode = typeof route.query.node === 'string' ? route.query.node : ''
-    const resolvedNode = qNode ? resolveInteractiveNodeId(qNode) : null
-    if (resolvedNode) {
-      if (activeNodeId.value !== resolvedNode) {
-        activeNodeId.value = resolvedNode
-      }
-      if (resolvedNode !== qNode) {
-        void router.replace({ query: { node: resolvedNode } })
-      }
-      return
-    }
-    const qLegacyMap = typeof route.query.map === 'string' ? route.query.map : ''
-    const resolvedLegacy = resolveNodeFromLegacyMapParam(qLegacyMap)
-    if (resolvedLegacy && activeNodeId.value !== resolvedLegacy) {
-      activeNodeId.value = resolvedLegacy
-    }
-  } finally {
-    syncingFromRoute = false
+  if (writingQuery > 0 || route.name !== ownRoute || isQueryCurrent()) return
+  const text = (key: string) => {
+    const value = route.query[key]
+    return typeof value === 'string' ? value : ''
   }
+  const entries: GazetteerOpenEntries = {}
+  let entryNodeId: string | undefined
+  for (const key of Object.keys(route.query)) {
+    const kind = ENTRY_KINDS.find((item) => item === key)
+    if (!kind || !text(kind)) continue
+    entries[kind] = text(kind)
+    entryNodeId = findEntryNodeId({ kind, id: text(kind) }, locale.value) ?? entryNodeId
+  }
+  const nodeId =
+    resolveInteractiveNodeId(text('node')) ??
+    resolveInteractiveNodeId(resolveNodeFromLegacyMapParam(text('map')) ?? '') ??
+    entryNodeId
+  if (!nodeId) return
+  showNode(nodeId, entries, text('locate'))
+  cameraToRestore = locatedId.value
+  void restoreCamera()
+}
+
+/** 风物的坐标在正文分片里，正文未到时等它加载完再定位。 */
+async function restoreCamera() {
+  await nextTick()
+  const id = cameraToRestore
+  // 等待期间读者已经离开这个定位，就不再移动地图
+  if (!id || id !== locatedId.value) return
+  const quest = getQuestById(Number(id))
+  const target = quest ?? getActiveShard(locale.value)?.items[id]
+  if (!target) return
+  cameraToRestore = ''
+  if (target.zoneId !== activeNodeId.value) return
+  await (quest ? locateQuest(quest) : locateItem(target as GazetteerLoreLocaleItem))
 }
 
 onMounted(() => {
@@ -399,6 +485,7 @@ onMounted(() => {
   syncMapSlotMetrics()
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', syncMapSlotMetrics, { passive: true })
+    window.addEventListener('online', onOnline)
   }
   if (typeof ResizeObserver !== 'undefined') {
     layoutObserver = new ResizeObserver(() => {
@@ -412,26 +499,26 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', syncMapSlotMetrics)
+    window.removeEventListener('online', onOnline)
   }
   layoutObserver?.disconnect()
 })
 
-watch(
-  () => [route.query.node, route.query.map],
-  () => {
-    if (!syncingFromRoute) {
-      applyRouteQuery()
-    }
-  }
-)
+watch([() => route.query, () => getActiveShard(locale.value)], () => {
+  applyRouteQuery()
+  void restoreCamera()
+})
 
-watch(activeNodeId, (nextId) => {
+watch(activeNodeId, () => {
   artworkModalOpen.value = false
-  if (syncingFromRoute) return
-  const curNode = typeof route.query.node === 'string' ? route.query.node : ''
-  const hasLegacyMap = typeof route.query.map === 'string'
-  if (curNode === nextId && !hasLegacyMap) return
-  void router.replace({ query: { node: nextId } })
+})
+
+watch(atlasQuery, (query) => {
+  if (route.name !== ownRoute || isQueryCurrent()) return
+  writingQuery += 1
+  void router.replace({ query }).finally(() => {
+    writingQuery -= 1
+  })
 })
 </script>
 

@@ -1,8 +1,15 @@
 import { shallowRef } from 'vue'
 import type { Locale } from '@/locales/types'
-import { getNodeById, resolveCustomNoteParagraphs } from './catalog'
+import {
+  getNodeById,
+  getQuestById,
+  getQuestReadingNode,
+  isNodeInteractive,
+  resolveCustomNoteParagraphs
+} from './catalog'
 import type {
   GazetteerChronologyLocaleEntry,
+  GazetteerEntryRef,
   GazetteerLoreLocaleItem,
   GazetteerLoreLocaleShard,
   GazetteerPolityLocaleEntry,
@@ -13,63 +20,128 @@ import type {
 
 type SupportedLoreShardKey = 'zh-CN' | 'ja' | 'en' | 'de' | 'fr'
 
-const LORE_LOADERS: Record<SupportedLoreShardKey, () => Promise<{ default: unknown }>> = {
-  'zh-CN': () => import('./data/lore/zh-CN.json'),
-  ja: () => import('./data/lore/ja.json'),
-  en: () => import('./data/lore/en.json'),
-  de: () => import('./data/lore/de.json'),
-  fr: () => import('./data/lore/fr.json')
-}
-
-const QUEST_LOADERS: Record<SupportedLoreShardKey, () => Promise<{ default: unknown }>> = {
-  'zh-CN': () => import('./data/quests/zh-CN.json'),
-  ja: () => import('./data/quests/ja.json'),
-  en: () => import('./data/quests/en.json'),
-  de: () => import('./data/quests/de.json'),
-  fr: () => import('./data/quests/fr.json')
-}
-
-const loadedShards = shallowRef<Partial<Record<SupportedLoreShardKey, GazetteerLoreLocaleShard>>>({})
-const loadedQuestShards = shallowRef<
-  Partial<Record<SupportedLoreShardKey, GazetteerQuestLocaleShard>>
->({})
-const inflight = new Map<SupportedLoreShardKey, Promise<void>>()
+// 直接获取 JSON，避免动态 import 缓存失败的模块，导致同一页面无法重试。
+const urls = import.meta.glob<string>(['./data/lore/*.json', './data/quests/*.json'], {
+  eager: true, query: '?url', import: 'default'
+})
 
 function resolveShardKey(locale: Locale): SupportedLoreShardKey {
-  if (locale === 'ja' || locale === 'en' || locale === 'de' || locale === 'fr') {
-    return locale
+  return locale === 'ko' ? 'zh-CN' : locale
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function strings(value: unknown): boolean {
+  return Array.isArray(value) && value.every(item => typeof item === 'string')
+}
+
+function stringLists(value: unknown): boolean {
+  return record(value) && Object.values(value).every(strings)
+}
+
+function shardCache<T>(
+  kind: 'lore' | 'quests',
+  version: number,
+  validate: (data: Record<string, unknown>) => boolean
+) {
+  const loaded = shallowRef<Partial<Record<SupportedLoreShardKey, T>>>({})
+  const pending = new Map<SupportedLoreShardKey, Promise<void>>()
+  const requested = new Set<SupportedLoreShardKey>()
+
+  async function load(key: SupportedLoreShardKey): Promise<void> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 20_000)
+    try {
+      const url = urls['./data/' + kind + '/' + key + '.json']
+      if (!url) return
+      const response = await fetch(url, { signal: controller.signal })
+      if (!response.ok) return
+      const data: unknown = await response.json()
+      if (!record(data) || data.locale !== key || data.schemaVersion !== version || !validate(data)) return
+      loaded.value = { ...loaded.value, [key]: data as T }
+    } catch {
+      // 断网、超时或返回非 JSON 时保留其他分片。下次进入、切换或网络恢复时重试。
+    } finally {
+      clearTimeout(timer)
+    }
   }
-  return 'zh-CN'
+
+  function ensure(key: SupportedLoreShardKey): Promise<void> {
+    requested.add(key)
+    if (loaded.value[key]) return Promise.resolve()
+    const existing = pending.get(key)
+    if (existing) return existing
+    const task = load(key).finally(() => pending.delete(key))
+    pending.set(key, task)
+    return task
+  }
+
+  /** 只补取请求过但没成功的分片，从没用到的不会因此下载。 */
+  function retry(key: SupportedLoreShardKey) {
+    if (requested.has(key)) void ensure(key)
+  }
+
+  return { ensure, retry, get: (key: SupportedLoreShardKey) => loaded.value[key] }
 }
 
-export async function ensureGazetteerLoreLoaded(locale: Locale): Promise<void> {
-  const key = resolveShardKey(locale)
-  if (loadedShards.value[key] && loadedQuestShards.value[key]) return
-  const existing = inflight.get(key)
-  if (existing) return existing
+const lore = shardCache<GazetteerLoreLocaleShard>('lore', 3, data =>
+  ['nodeItemIds', 'nodeOverviews', 'nodeChronologyIds', 'nodePolityIds', 'nodeWeatherIds', 'nodeBgm']
+    .every(field => stringLists(data[field]))
+  && record(data.peopleOverviews) && record(data.polities) && record(data.weathers)
+  && record(data.items) && Object.values(data.items).every(item =>
+    record(item) && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.body === 'string')
+  && Array.isArray(data.chronology) && data.chronology.every(entry =>
+    record(entry) && strings(entry.nodeIds) &&
+    ['id', 'title', 'year', 'body', 'chapter'].every(field => typeof entry[field] === 'string'))
+)
+const quests = shardCache<GazetteerQuestLocaleShard>('quests', 1, data =>
+  record(data.dialogues) && Object.values(data.dialogues).every(lines =>
+    Array.isArray(lines) && lines.every(row =>
+      record(row) && typeof row.speaker === 'string' && typeof row.line === 'string'))
+)
 
-  const task = Promise.all([LORE_LOADERS[key](), QUEST_LOADERS[key]()])
-    .then(([loreMod, questMod]) => {
-      loadedShards.value = {
-        ...loadedShards.value,
-        [key]: loreMod.default as GazetteerLoreLocaleShard
-      }
-      loadedQuestShards.value = {
-        ...loadedQuestShards.value,
-        [key]: questMod.default as GazetteerQuestLocaleShard
-      }
-    })
-    .finally(() => {
-      inflight.delete(key)
-    })
-
-  inflight.set(key, task)
-  return task
+export function ensureGazetteerLoreLoaded(locale: Locale): Promise<void> {
+  return lore.ensure(resolveShardKey(locale))
 }
 
-function getActiveShard(locale: Locale): GazetteerLoreLocaleShard | undefined {
+/** 任务对白体积较大，只在打开任务页签或展开任务时加载。 */
+export function ensureQuestDialoguesLoaded(locale: Locale): Promise<void> {
+  return quests.ensure(resolveShardKey(locale))
+}
+
+/** 网络恢复后补取当前语言没取到的正文和对白。 */
+export function retryFailedShards(locale: Locale) {
   const key = resolveShardKey(locale)
-  return loadedShards.value[key] ?? loadedShards.value['zh-CN']
+  lore.retry(key)
+  quests.retry(key)
+}
+
+export function getActiveShard(locale: Locale): GazetteerLoreLocaleShard | undefined {
+  return lore.get(resolveShardKey(locale))
+}
+
+export function getActiveQuestShard(locale: Locale): GazetteerQuestLocaleShard | undefined {
+  return quests.get(resolveShardKey(locale))
+}
+
+/** 只有条目编号、没有地点的链接，据此找到收录它的地点。正文未加载时除任务外都返回 undefined。 */
+export function findEntryNodeId({ kind, id }: GazetteerEntryRef, locale: Locale): string | undefined {
+  if (kind === 'quest') {
+    const quest = getQuestById(Number(id))
+    return quest && getQuestReadingNode(quest)?.id
+  }
+  const shard = getActiveShard(locale)
+  const links = {
+    item: shard?.nodeItemIds,
+    chron: shard?.nodeChronologyIds,
+    polity: shard?.nodePolityIds
+  }[kind]
+  return Object.keys(links ?? {}).find((nodeId) => {
+    const node = getNodeById(nodeId)
+    return node && isNodeInteractive(node) && links![nodeId]!.includes(id)
+  })
 }
 
 export function getNodeOverviewParagraphs(nodeId: string, locale: Locale): string[] {
@@ -171,24 +243,5 @@ export function getQuestDialogues(
   questId: number,
   locale: Locale
 ): GazetteerQuestLocaleDialogue[] {
-  const key = resolveShardKey(locale)
-  const shard = loadedQuestShards.value[key] ?? loadedQuestShards.value['zh-CN']
-  return shard?.dialogues?.[String(questId)] ?? []
-}
-
-export function questDialogueMatchesQuery(questId: number, term: string): boolean {
-  const qkey = String(questId)
-  for (const shard of Object.values(loadedQuestShards.value)) {
-    const dlgs = shard?.dialogues?.[qkey]
-    if (!dlgs) continue
-    if (
-      dlgs.some(
-        (d) =>
-          d.line.toLowerCase().includes(term) || d.speaker.toLowerCase().includes(term)
-      )
-    ) {
-      return true
-    }
-  }
-  return false
+  return getActiveQuestShard(locale)?.dialogues[String(questId)] ?? []
 }

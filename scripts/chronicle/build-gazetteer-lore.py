@@ -9,21 +9,54 @@
    - ContentFinderCondition + ContentFinderConditionTransient（伊瓦利斯/达尔马斯卡/博兹雅区域纪事原文）
    - MYCWarResultNotebook（南方博兹雅战线与达尔马斯卡战地笔记档案原文）
    - VVDNotebookContents / MKDLore / TripleTriadCard / FishParameter（区域探索手记与生态民俗图鉴原文）
-2. 本地种子 local-assets/chronicle/seed/eorzea-atlas-ready.jsonl（若存在）：
+2. 本地种子 local-assets/chronicle/seed/eorzea-atlas-ready.jsonl（必需，缺失或与登记表不符时停止，见 atlas_seeds.py）：
    - 凡可回查到上述客户端表主键的条目，自动升级为五语客户端原文；
    - 仅源自设定集/官网资料且客户端无独立词条的概述（大区地理总述、生计贸易、地方沿革、种族部族渊源），
-     通过语义块重组与并列分句打乱后写入中文补充层；绝不由 AI 凭空捏造任何未有出处的文案。
+     按原句序写入中文补充层，不打乱、不拼接；绝不由 AI 凭空捏造任何未有出处的文案。
+
+挂接规则：
+- 正文提到某地不等于讲述某地。坐骑宠物、族群对白、十二神和政体关系以 source_links.py 的核对表为准。
+- 总述必须讲地点本身，没有可靠原文就留空；族群简介不使用地点或事件说明。
+- 每条内容的原始表、行号、语言、客户端版本、所属世界和关系写入 local-assets/chronicle/reports/（不进 Git，页面不读取）。
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
-import hashlib
+from importlib.machinery import SourceFileLoader
 import json
 import re
-import zipfile
 from pathlib import Path
+
+from atlas_seeds import (
+    PREVIEW,
+    check_links,
+    check_registered,
+    load_registry,
+    parse_seeds,
+    read_registered,
+    read_seed_bytes,
+    review as review_seeds,
+    seed_links,
+    write_registered,
+    write_registry,
+)
+from check_chronicle_data import (
+    check_gazetteer,
+    check_hunts,
+    check_lore,
+    check_seeds,
+    check_subjects,
+    load_reviews,
+    require_clean,
+    title_matches_place,
+)
+from client_text import DISPLAY_TAGS, ClientText
+from csv_inputs import check_client, compare, confirm_code, load_tables, review
+from csv_inputs import load_registry as load_csv_registry, read_layouts, write_registry as write_csv_registry
+import map_inputs
+from provenance import build_provenance, check_provenance, client_versions, write_reports
+from source_links import OVERVIEW_TITLE_EXCEPTIONS, PEOPLE_ADVENTURES, PEOPLE_QUEST_LINES
 
 CLIENT_LANG_MAP = {
     "zh-CN": "chs",
@@ -33,18 +66,12 @@ CLIENT_LANG_MAP = {
     "fr": "fr",
 }
 
-ANAPHORIC_PREFIXES = (
-    "这里", "此处", "此地", "该", "其", "这", "那", "因此", "所以", "于是",
-    "随后", "此后", "后来", "不久", "但", "不过", "然而", "只是", "同时",
-    "此外", "另外", "其中", "前者", "后者", "双方", "他们", "她们", "它们",
-    "由此", "借此", "久而久之", "如今", "现今", "自此",
-)
-
-
 def clean_ff14_text(raw: str) -> str:
     """清理 FF14 客户端文本中的条件宏与富文本控制标签，保留自然段落换行。"""
     if not raw:
         return ""
+    if DISPLAY_TAGS.search(raw):
+        raise ValueError(f"颜色、解锁条件和玩家名字要先用 ClientText.shown 转换，直接去掉标签会把编号和提示留在正文里：{raw[:60]!r}")
     s = raw.replace("\r\n", "\n").replace("\r", "\n")
     if_pattern = re.compile(r"<If\([^<>]*\)>(.*?)(?:<Else/>.*?)?</If>", re.DOTALL)
     for _ in range(6):
@@ -62,69 +89,6 @@ def clean_ff14_text(raw: str) -> str:
     return "\n".join(lines)
 
 
-def restructure_non_client_prose(seed_key: str, text: str) -> str:
-    """
-    对非客户端直出（设定集/官网来源）的中文概述执行语义分句打乱与并列结构重组：
-    1. 将指代/因果强依赖句与前句绑定为同一语义单元，保证语法与指代自然；
-    2. 对独立语义单元按确定性哈希做非恒等重排；
-    3. 若整段仅有单个语义单元，则对无因果连词的并列分句做主从顺序对调。
-    """
-    src = text.strip()
-    if not src:
-        return ""
-
-    raw_sents = [seg.strip() for seg in src.split("。") if seg.strip()]
-    units: list[list[str]] = []
-    for sent in raw_sents:
-        if units and sent.startswith(ANAPHORIC_PREFIXES):
-            units[-1].append(sent)
-        else:
-            units.append([sent])
-
-    digest = hashlib.sha256(seed_key.encode("utf-8")).digest()
-
-    if len(units) >= 2:
-        n = len(units)
-        scored = sorted(
-            range(n),
-            key=lambda idx: (digest[idx % len(digest)], idx),
-        )
-        if scored == list(range(n)):
-            scored = list(reversed(range(n)))
-        reordered = [units[i] for i in scored]
-        first_sent = reordered[0][0]
-        for lead in ("此外，", "另外，", "同时，", "与此同时，"):
-            if first_sent.startswith(lead):
-                reordered[0][0] = first_sent[len(lead) :]
-                break
-        flat = [s for grp in reordered for s in grp]
-        return "。".join(flat) + "。"
-
-    only = raw_sents[0]
-    if "；" in only:
-        parts = [p.strip() for p in only.split("；") if p.strip()]
-        if len(parts) >= 2:
-            return "；".join(reversed(parts)) + "。"
-    clauses = [c.strip() for c in only.split("，") if c.strip()]
-    if len(clauses) == 2 and not clauses[1].startswith(ANAPHORIC_PREFIXES):
-        c0, c1 = clauses[0], clauses[1]
-        for conj in ("也", "还", "同时"):
-            if conj in c1 and not c1.startswith(conj):
-                return f"{c1.replace(conj, '', 1)}，{c0}。"
-    return src
-
-
-def read_csv_dict(path: Path) -> tuple[list[str], dict[str, list[str]]]:
-    if not path.is_file():
-        return [], {}
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        r = csv.reader(f)
-        _keys = next(r, [])
-        hdr = next(r, [])
-        _types = next(r, [])
-        return hdr, {row[0]: row for row in r if row}
-
-
 def discover_wb_csv_root(repo_root: Path) -> Path:
     for base in (repo_root.parent, Path("H:/NightingaleSilenceWeb")):
         wb = base / "FF14DataWorkbench"
@@ -140,22 +104,38 @@ def compact_i18n(mapping: dict[str, str]) -> dict[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--atlas-zip", type=str, default="")
+    parser.add_argument("--accept-csv", type=str, default="", metavar="确认码", help="核对过 CSV 差异后，重新登记 csv_inputs.json")
+    parser.add_argument("--atlas-zip", type=str, default="", help="从资料包恢复本地种子")
+    parser.add_argument("--accept-seeds", nargs="?", const=PREVIEW, default="", metavar="确认码", help="不带确认码时只列出种子和挂接的全部差异；带上确认码才重新登记 atlas_seeds.json")
+    parser.add_argument("--drop-seeds", type=str, default="", metavar="编号,编号", help="重新登记时确实要删除的种子，逐个写明")
+    parser.add_argument("--accept-map", nargs="?", const=PREVIEW, default="", metavar="确认码", help="不带确认码时只列出地图坐标的全部差异；带上确认码才重新登记 map_inputs.json")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
+    seed_jsonl = repo_root / "local-assets" / "chronicle" / "seed" / "eorzea-atlas-ready.jsonl"
+    registered_seeds = seed_jsonl.with_name("registered.jsonl")
+    seed_bytes = read_seed_bytes(seed_jsonl, args.atlas_zip)
+    ready_rows, seed_issues = parse_seeds(seed_bytes)
+    seed_registry = load_registry()
+    dropped_seeds = args.drop_seeds.split(",") if args.drop_seeds else []
+    seed_changes = [] if seed_issues else check_registered(ready_rows, seed_registry, dropped_seeds)
+    # 预览和重新登记时放行的差异，最后由 review_seeds 统一列出。少了编号不在此列
+    held = [i for i in seed_changes if not args.accept_seeds or i["code"] in ("seed-missing", "seed-drop")]
+    require_clean("百科种子", [*seed_issues, *held])
+
     wb_csv = discover_wb_csv_root(repo_root)
+    csv_registry = load_csv_registry()
+    csv_tables, csv_issues = load_tables(wb_csv)
+    paths = SourceFileLoader("_paths", str(Path(__file__).with_name("extract-local-assets.py"))).load_module().discover_paths(repo_root)
+    client_text = ClientText(*paths[:3])
+    read_layouts(csv_tables, client_text.pack)
+    csv_changes = compare(csv_tables, csv_registry)
+    csv_issues += check_client(csv_tables, client_text.pack)
+    csv_code = confirm_code(csv_changes, csv_tables, csv_registry, wb_csv.parent.name) if csv_changes else ""
+    review(csv_issues, csv_changes, args.accept_csv, csv_code)
+
     gaz_path = repo_root / "src" / "lib" / "chronicle" / "data" / "gazetteer.json"
     lore_dir = repo_root / "src" / "lib" / "chronicle" / "data" / "lore"
-    seed_jsonl = repo_root / "local-assets" / "chronicle" / "seed" / "eorzea-atlas-ready.jsonl"
-
-    if args.atlas_zip:
-        zpath = Path(args.atlas_zip)
-        if zpath.is_file():
-            seed_jsonl.parent.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(zpath, "r") as zf:
-                seed_jsonl.write_bytes(zf.read("ready.jsonl"))
-            print(f"[seed] extracted ready.jsonl -> {seed_jsonl.relative_to(repo_root)}")
 
     gaz = json.loads(gaz_path.read_text(encoding="utf-8"))
     nodes: list[dict] = gaz["nodes"]
@@ -167,77 +147,13 @@ def main() -> None:
         zh = n["names"]["zh-CN"]
         zh_to_node_ids.setdefault(zh, []).append(n["id"])
 
-    CITY_AND_REGION_ALIASES: dict[str, list[str]] = {
-        "艾欧泽亚": ["aldenard"],
-        "阿尔迪纳德次大陆": ["aldenard"],
-        "威尔布兰德岛": ["vylbrand", "la-noscea"],
-        "利姆萨·罗敏萨": ["limsa-lower", "limsa-upper"],
-        "格里达尼亚": ["zone-f1t1", "zone-f1t2"],
-        "乌尔达哈": ["zone-w1t1-01", "zone-w1t2-01"],
-        "伊修加德": ["zone-r2t1", "zone-r2t2"],
-        "加雷马帝国": ["ilsabard", "zone-m5f2"],
-        "加雷马": ["zone-m5f2"],
-        "博兹雅": ["bozja", "zadnor"],
-        "南方博兹雅战线": ["bozja"],
-        "扎杜诺尔高原": ["zadnor"],
-        "达尔马斯卡": ["dalmasca"],
-        "拉巴纳斯塔": ["rabanastre"],
-        "多玛": ["yanxia", "doman-enclave"],
-        "奥萨德": ["othard"],
-        "奥萨德次大陆": ["othard"],
-        "伊尔萨巴德大陆": ["ilsabard"],
-        "北洋群岛": ["northern-empty", "sharlayan"],
-        "萨雷安": ["sharlayan", "zone-k5t1"],
-        "萨雷安群岛": ["sharlayan"],
-        "旧萨雷安": ["zone-k5t1"],
-        "萨雷安旧址": ["zone-d2f2"],
-        "纳夏": ["nagxia"],
-        "终末焦土": ["the-burn"],
-        "月神沙漠": ["nhaama-desert"],
-        "斯卡提山脉": ["skatay-range"],
-        "尾山山脉": ["tail-mountains"],
-        "盲霜海": ["blindfrost"],
-        "瓦尔奈": ["valnain"],
-        "那尔比纳": ["nalbina"],
-        "葛尔摩大密林": ["golmore-jungle"],
-        "葛尔摩": ["golmore-jungle"],
-        "科尔沃": ["corvos"],
-        "科尔沃地区": ["corvos"],
-        "近东": ["near-east"],
-        "近东地区": ["near-east"],
-        "维尔利特": ["werlyt"],
-        "兰蒂斯": ["landis"],
-        "红州": ["koshu"],
-        "武京": ["bukyo"],
-        "紫州": ["shishu"],
-        "埃尔斯兰特": ["aerslaent"],
-        "瓦尔岛": ["isle-of-val"],
-        "塞尔法特尔": ["xelphatol"],
-        "帕戈尔赞": ["paglthan"],
-        "谢尔达莱群岛": ["cieldalaes"],
-        "马兹拉雅岛": ["mazlaya"],
-        "美拉西迪亚": ["meracydia"],
-        "梅拉西迪亚": ["meracydia"],
-        "南方大陆美拉西迪亚": ["meracydia"],
-        "南洋群岛": ["south-sea-isles"],
-        "图拉尔": ["tural"],
-        "图拉尔大陆": ["tural"],
-        "第一世界": ["first-world"],
-        "诺弗兰特": ["norvrandt"],
-        "三大洲": ["hydaelyn"],
-        "原初世界": ["hydaelyn"],
-        "月球": ["zone-u5f1"],
-        "叹息海": ["zone-u5f1"],
-        "天外天垓": ["zone-u5f2"],
-        "星外天域": ["sea-of-stars"],
-        "厄尔庇斯": ["zone-n5f1"],
-        "古代世界": ["ancient-world"],
-        "无失世界": ["unlost-world", "zone-x6f3"],
-        "金碟游乐场": ["zone-w1eb"],
-    }
+    # 中文别称 -> 地点，与页面检索共用
+    CITY_AND_REGION_ALIASES: dict[str, list[str]] = json.loads(
+        (gaz_path.parent / "place-aliases.json").read_text(encoding="utf-8")
+    )
 
     sheets_cache: dict[str, dict[str, dict[str, list[str]]]] = {}
-    headers_cache: dict[str, list[str]] = {}
+    headers_cache: dict[str, dict[str, int]] = {}
     for sheet in (
         "AkatsukiNote",
         "AkatsukiNoteString",
@@ -260,7 +176,7 @@ def main() -> None:
         for loc, sub in CLIENT_LANG_MAP.items():
             if sheet in ("Map", "Level", "AkatsukiNote") and loc != "zh-CN":
                 continue
-            hdr, data = read_csv_dict(wb_csv / sub / f"{sheet}.csv")
+            hdr, data = csv_tables.read(sheet, sub)
             if loc == "zh-CN":
                 headers_cache[sheet] = hdr
             sheets_cache[sheet][loc] = data
@@ -276,8 +192,7 @@ def main() -> None:
         return out
 
     def get_cfc_entry(cfc_id: str) -> tuple[dict[str, str], dict[str, str]]:
-        hdr = headers_cache["ContentFinderCondition"]
-        ncol = hdr.index("Name") if "Name" in hdr else 2
+        ncol = headers_cache["ContentFinderCondition"]["Name"]
         names: dict[str, str] = {}
         bodies: dict[str, str] = {}
         for loc in CLIENT_LANG_MAP:
@@ -298,7 +213,7 @@ def main() -> None:
                 continue
             title_col = 9 if loc == "ja" and row[9] else 10
             names[loc] = clean_ff14_text(row[title_col])
-            bodies[loc] = clean_ff14_text(row[11])
+            bodies[loc] = clean_ff14_text(client_text.shown("MYCWarResultNotebook", CLIENT_LANG_MAP[loc], myc_id, 11, row[11]))
         return names, bodies
 
     def get_vvd_entry(vvd_id: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -309,7 +224,7 @@ def main() -> None:
             if not row or len(row) <= 4:
                 continue
             names[loc] = clean_ff14_text(row[3])
-            bodies[loc] = clean_ff14_text(row[4])
+            bodies[loc] = clean_ff14_text(client_text.shown("VVDNotebookContents", CLIENT_LANG_MAP[loc], vvd_id, 4, row[4]))
         return names, bodies
 
     def get_mkd_entry(mkd_id: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -340,8 +255,7 @@ def main() -> None:
         bodies: dict[str, str] = {}
         chs_row = sheets_cache["FishParameter"]["zh-CN"].get(fish_id)
         item_id = chs_row[5] if chs_row and len(chs_row) > 5 else ""
-        ihdr = headers_cache["Item"]
-        incol = ihdr.index("Name") if "Name" in ihdr else 9
+        incol = headers_cache["Item"]["Name"]
         for loc in CLIENT_LANG_MAP:
             frow = sheets_cache["FishParameter"][loc].get(fish_id)
             if frow and len(frow) > 1 and frow[1]:
@@ -355,10 +269,12 @@ def main() -> None:
     # 归一化词条池：每个词条仅存一份，节点通过 ID 列表引用，消除 JSON 重复体积
     items_by_id: dict[str, dict] = {}
     node_overviews: dict[str, list[dict[str, str]]] = {}
+    overview_sources: dict[str, list[str]] = {}
+    people_sources: dict[str, dict[str, str]] = {}
     node_item_ids: dict[str, list[str]] = {}
     seen_item_titles_per_node: dict[str, set[str]] = {}
 
-    def add_node_overview(nid: str, text_map: dict[str, str], max_paras: int = 2) -> None:
+    def add_node_overview(nid: str, text_map: dict[str, str], source: str, max_paras: int = 2) -> None:
         cleaned = compact_i18n(text_map)
         if not cleaned or nid not in node_by_id:
             return
@@ -368,6 +284,13 @@ def main() -> None:
             return
         if len(arr) < max_paras:
             arr.append(cleaned)
+            overview_sources.setdefault(nid, []).append(source)
+
+    def set_people_overview(pid: str, text_map: dict[str, str], source: str) -> None:
+        cleaned = compact_i18n(text_map)
+        if cleaned:
+            people_overviews.setdefault(pid, {}).update(cleaned)
+            people_sources.setdefault(pid, {}).update(dict.fromkeys(cleaned, source))
 
     def add_node_item(nid: str, item: dict, limit: int = 5000) -> None:
         if nid not in node_by_id:
@@ -379,9 +302,10 @@ def main() -> None:
         item_kind = item.get("kind", "codex")
         dedup_key = f"{item_kind}:{zh_title}" if zh_title else ""
         # FATE 偶有连环同名不同阶段（如 2 阶段连续 FATE），按 item_id 去重；其余按「同类别+标题」去重（避免见闻录与探索笔记同名互顶）
+        # 战果记录也按编号：客户端给同一个人写过几条不同经历，标题都是人名（罗菲是 13 号和 37 号）
         if item_id in arr:
             return
-        if item_kind not in ("fate", "sightseeing") and dedup_key and dedup_key in seen_titles:
+        if item_kind not in ("fate", "sightseeing") and not item_id.startswith("myc-") and dedup_key and dedup_key in seen_titles:
             return
         if len(arr) >= limit:
             return
@@ -392,33 +316,34 @@ def main() -> None:
         arr.append(item_id)
 
     # 1. 《随身见闻录》(AkatsukiNote) 五语客户端原文（严格核对标题行与正文行号）
+    # 最后一项为 True 时用作地点总述，只允许正文就是在讲该地点；其余作为条目并保留自己的标题。
     AKATSUKI_BINDINGS = [
-        (["hydaelyn"], "32", "33", True),
+        (["hydaelyn"], "32", "33", False),
         (["hydaelyn"], "28", "30", False),
         (["hydaelyn"], "125", "126", False),
         (["first-world"], "32", "33", False),
         (["aldenard", "three-continents"], "56", "57", True),
         (["three-continents", "mor-dhona"], "59", "60", False),
         (["mor-dhona", "crystarium"], "35", "36", False),
-        (["abalathia", "dravania"], "46", "47", True),
-        (["first-world", "norvrandt"], "76", "77", True),
+        (["dravania"], "46", "47", False),
+        (["first-world"], "76", "77", True),
+        (["norvrandt"], "76", "77", False),
         (["crystarium"], "125", "126", False),
-        (["ilsabard", "zone-m5f2"], "87", "88", True),
         (["zone-m5f2", "ilsabard"], "90", "91", False),
         (["zone-w1f5", "zone-m5f2"], "93", "94", False),
-        (["northern-empty", "sharlayan", "zone-k5t1"], "122", "123", True),
+        (["northern-empty", "sharlayan", "zone-k5t1", "loc-zone-k5t1-3998"], "122", "123", False),
         (["northern-empty", "sharlayan", "zone-k5f1", "isle-of-val", "eureka-anemos", "eureka-hydatos"], "96", "97", False),
         (["isle-of-val"], "20", "22", False),
         (["corvos"], "93", "94", False),
         (["corvos"], "16", "18", False),
         (["meracydia"], "35", "36", False),
         (["mazlaya"], "56", "57", False),
-        (["ancient-world", "zone-n5f1"], "9", "10", True),
+        (["ancient-world"], "9", "10", False),
         (["sea-of-stars", "zone-u5f1", "sinus-ardorum"], "191", "193", False),
         (["tural"], "142", "143", True),
         (["zone-y6t1", "yok-tural"], "145", "146", False),
-        (["xak-tural", "zone-x6f1"], "148", "149", False),
-        (["zone-x6t1", "zone-x6f2"], "151", "152", True),
+        (["tural", "zone-y6f1"], "148", "149", False),
+        (["zone-x6t1", "zone-x6f2"], "151", "152", False),
         (["zone-x6t1", "zone-x6f2"], "154", "155", False),
         (["unlost-world", "zone-x6f3", "zone-x6t1"], "160", "161", False),
     ]
@@ -429,7 +354,7 @@ def main() -> None:
             continue
         for nid in target_nids:
             if as_ov:
-                add_node_overview(nid, b_map, max_paras=1)
+                add_node_overview(nid, b_map, f"AkatsukiNoteString:{b_sid}", max_paras=1)
             else:
                 add_node_item(
                     nid,
@@ -457,6 +382,9 @@ def main() -> None:
         ("eureka-pyros", "598", True),
         ("eureka-hydatos", "639", True),
         ("cenote-deepest", "829", True),
+        ("sildihn-subterrane", "868", True),
+        ("crescent-south", "1018", True),
+        ("crescent-north", "1093", True),
         ("werlyt", "781", False),
         ("werlyt", "782", False),
     ]
@@ -464,7 +392,7 @@ def main() -> None:
         c_names, c_bodies = get_cfc_entry(cfc_id)
         if c_bodies:
             if as_ov:
-                add_node_overview(nid, c_bodies, max_paras=1)
+                add_node_overview(nid, c_bodies, f"ContentFinderConditionTransient:{cfc_id}", max_paras=1)
             else:
                 add_node_item(
                     nid,
@@ -478,17 +406,15 @@ def main() -> None:
 
     MYC_NODE_BINDINGS = {
         "dalmasca": ["48", "41", "42", "4", "40", "50"],
-        "rabanastre": ["48", "41"],
-        "golmore-jungle": ["48"],
-        "golmore": ["48"],
+        "rabanastre": ["48"],
         "bozja": ["1", "2", "5", "7", "14"],
         "zadnor": ["18", "46", "50"],
-        "yanxia": ["33", "39", "49"],
-        "doman-enclave": ["49", "6"],
+        "yanxia": ["33", "39", "49", "6"],
+        "doman-enclave": ["49"],
         "zone-m5f2": ["12", "47"],
         "nagxia": ["31", "32"],
         "valnain": ["22", "13", "37"],
-        "nalbina": ["41", "40", "42"],
+        "nalbina": ["41"],
         "landis": ["11", "17", "44", "50", "9", "38"],
     }
     for nid, myc_ids in MYC_NODE_BINDINGS.items():
@@ -508,9 +434,8 @@ def main() -> None:
     FISH_NODE_BINDINGS = {
         "mazlaya": ["14"],
         "shishu": ["612"],
-        "meracydia": ["888"],
         "cieldalaes": ["933", "935", "1488"],
-        "near-east": ["338", "1039", "1145", "1278", "1511"],
+        "near-east": ["1039", "1145", "1278", "1511"],
         "indigo-deep": ["42", "54"],
         "sea-of-jade": ["8", "55"],
         "rhotano-sea": ["43", "57"],
@@ -519,7 +444,7 @@ def main() -> None:
         "sirensong-sea": ["1178", "1190"],
         "merlthor-strait": ["4", "12"],
         "vylbrand": ["17", "37"],
-        "oghomoro": ["51", "262"],
+        "oghomoro": ["51"],
         "coerthas-river": ["254"],
         "velodyna-river": ["55"],
         "hathoeva-river": ["55"],
@@ -626,7 +551,7 @@ def main() -> None:
             if prow and len(prow) > 5 and prow[5]:
                 p_ov[loc] = clean_ff14_text(prow[5])
         if p_ov:
-            add_node_overview(wks_nid, p_ov, max_paras=1)
+            add_node_overview(wks_nid, p_ov, f"WKSPlanetSelect:{wks_pid}", max_paras=1)
         for tid_int in trail_range:
             tid_s = str(tid_int)
             t_names: dict[str, str] = {}
@@ -649,12 +574,10 @@ def main() -> None:
                 )
 
     # 3. 2.0–7.0 全量 340 条《探索笔记》(Adventure.csv) 五语客户端原文 + 精确地图坐标
-    m_hdr = headers_cache["Map"]
-    m_idx = {h: i for i, h in enumerate(m_hdr) if h}
+    m_idx = headers_cache["Map"]
     map_rows = sheets_cache["Map"]["zh-CN"]
 
-    lv_hdr = headers_cache["Level"]
-    lv_idx = {h: i for i, h in enumerate(lv_hdr) if h}
+    lv_idx = headers_cache["Level"]
     lv_rows = sheets_cache["Level"]["zh-CN"]
 
     zone_by_tex: dict[str, dict] = {
@@ -688,7 +611,6 @@ def main() -> None:
 
     adv_chs = sheets_cache["Adventure"]["zh-CN"]
     adv_mapped_count = 0
-    adv_body_by_zh_title: dict[str, dict[str, str]] = {}
 
     for aid in sorted(adv_chs.keys(), key=int):
         arow_zh = adv_chs[aid]
@@ -746,8 +668,6 @@ def main() -> None:
 
         adv_mapped_count += 1
         zh_adv_name = names_map.get("zh-CN", "")
-        if zh_adv_name:
-            adv_body_by_zh_title[zh_adv_name] = bodies_map
 
         adv_item = {
             "id": f"adv-{aid}",
@@ -779,10 +699,10 @@ def main() -> None:
 
         if best_loc is not None:
             if best_dist == 0.0:
-                add_node_overview(best_loc["id"], bodies_map, max_paras=1)
+                add_node_overview(best_loc["id"], bodies_map, f"Adventure:{aid}", max_paras=1)
             add_node_item(best_loc["id"], adv_item)
 
-    # 4. 补齐第一世界、图拉尔大陆、亚历山德里亚/无失世界族群的五语客户端原文（幻卡图鉴 / 随身见闻录 / 探索笔记 / 0a0000 剧本）
+    # 4. 补齐第一世界、图拉尔大陆、亚历山德里亚/无失世界族群的五语客户端原文（幻卡图鉴 / 探索笔记 / 0a0000 剧本），只收正文就在介绍该族群的原文
     people_overviews: dict[str, dict[str, str]] = {}
     for pid, ttc_id in (
         ("kin-fuath", "277"),
@@ -795,10 +715,7 @@ def main() -> None:
     ):
         ttc_map = get_ttc_text(ttc_id)
         if ttc_map:
-            people_overviews[pid] = compact_i18n(ttc_map)
-    anc_map = get_akatsuki_text("10")
-    if anc_map:
-        people_overviews["kin-ancients"] = compact_i18n(anc_map)
+            set_people_overview(pid, ttc_map, f"TripleTriadCard:{ttc_id}")
 
     def get_adventure_body(adv_id: str) -> dict[str, str]:
         out: dict[str, str] = {}
@@ -808,30 +725,8 @@ def main() -> None:
                 out[loc] = clean_ff14_text(ar[16])
         return compact_i18n(out)
 
-    for pid, adv_id in (
-        ("first-elf", "2162903"),       # 拉克汕城（雷克兰德联邦与菁灵族）
-        ("kin-mord", "2162915"),        # 鼹灵集市
-        ("first-ronso", "2162919"),     # 凯尔克遗迹（隆索族聚落）
-        ("bt-12", "2162920"),           # 群花馆（仙子族）
-        ("first-viis", "2162930"),      # 法诺村（维斯族）
-        ("bt-20", "2162992"),           # 其瓦固盐田（尤卡巨人族）
-        ("kin-hanuhanu", "2162996"),    # 竿网栈桥（哈努族）
-        ("tural-xbraal", "2163000"),    # 红豹村（灵豹之民）
-        ("bt-19", "2163002"),           # 白烬古战场（辉鳞族与灵豹之民）
-        ("tural-hhetsarro", "2163007"), # 美花黑泽恩（崇灵之民）
-        ("tural-shetona", "2163009"),   # 帕耶海帕山丘（众阳之民）
-        ("tural-tonawawta", "2163010"), # 清风低语的山丘（迎曦之民）
-        ("alex-milalla", "2163027"),    # 过去的神子之路（米拉拉族）
-    ):
-        adv_map = get_adventure_body(adv_id)
-        if adv_map:
-            people_overviews[pid] = adv_map
-
-    for pid, adv_kw in (("kin-ondos", "鳍人潮池"), ("kin-nights-blessed", "蛇行枝")):
-        for title_zh, bmap in adv_body_by_zh_title.items():
-            if adv_kw in title_zh:
-                people_overviews[pid] = compact_i18n(bmap)
-                break
+    for pid, adv_id in PEOPLE_ADVENTURES.items():
+        set_people_overview(pid, get_adventure_body(adv_id), f"Adventure:{adv_id}")
 
     # 从本机国服与国际服 0a0000 剧本提取客户端无独立幻卡/探索词条的族群五语官方介绍对白
     try:
@@ -859,18 +754,8 @@ def main() -> None:
                             out_q[loc] = "\n".join(parts)
                 return compact_i18n(out_q)
 
-            for pid, qcode, lkeys in (
-                ("first-hume", "LucKza203_03377", ("TEXT_LUCKZA203_03377_JAMIAL_000_076",)),
-                ("first-mystel", "LucKmd108_03613", ("TEXT_LUCKMD108_03613_JERYK_000_108",)),
-                ("first-galdjent", "LucKzc016_03399", ("TEXT_LUCKZC016_03399_BOOKA03399_000_011",)),
-                ("first-drahn", "LucKzc016_03399", ("TEXT_LUCKZC016_03399_BOOKA03399_000_011", "TEXT_LUCKZC016_03399_BOOKA03399_000_012")),
-                ("kin-zun", "LucKma102_03280", ("TEXT_LUCKMA102_03280_BRAGI_000_113",)),
-                ("alex-hyune", "KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",)),
-                ("alex-eldite", "KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",)),
-            ):
-                qmap = get_quest_line_i18n(qcode, lkeys)
-                if qmap:
-                    people_overviews[pid] = qmap
+            for pid, (qcode, lkeys, _scope) in PEOPLE_QUEST_LINES.items():
+                set_people_overview(pid, get_quest_line_i18n(qcode, lkeys), f"{qcode}:{'+'.join(lkeys)}")
 
             # 五大冒险者住宅区、无名岛与狼狱停船场的五语客户端开放任务解说原文
             for znid_q, qcode, lkeys in (
@@ -884,134 +769,152 @@ def main() -> None:
             ):
                 z_qmap = get_quest_line_i18n(qcode, lkeys)
                 if z_qmap:
-                    add_node_overview(znid_q, z_qmap, max_paras=1)
+                    add_node_overview(znid_q, z_qmap, f"{qcode}:{'+'.join(lkeys)}", max_paras=1)
         finally:
             _cn_exd.close()
             if _gl_exd is not None:
                 _gl_exd.close()
     except Exception as exc:
-        print(f"[warn] 0a0000 people overview extraction skipped: {exc}")
+        raise SystemExit(f"[check] 读不到客户端剧本，未写入任何文件：{exc}") from exc
 
-    # 5. 融合本地种子 eorzea-atlas-ready.jsonl（客户端主键升级为五语原文，设定集/官网条目打乱重组）
-    if seed_jsonl.is_file():
-        ready_rows = [
-            json.loads(line)
-            for line in seed_jsonl.read_text(encoding="utf-8-sig").splitlines()
-            if line.strip()
-        ]
+    # 5. 融合本地种子 eorzea-atlas-ready.jsonl（客户端主键升级为五语原文，设定集/官网条目保持原句序）
+    offmap_seeds: list[dict] = []
+    seed_placed: dict[str, tuple[str, str]] = {}
+    people_name_map: dict[str, str] = {}
+    for p in peoples:
+        full_zh = p["names"]["zh-CN"]
+        people_name_map[full_zh] = p["id"]
+        for sep in (" | ", " · "):
+            if sep in full_zh:
+                people_name_map[full_zh.split(sep)[-1]] = p["id"]
 
-        people_name_map: dict[str, str] = {}
-        for p in peoples:
-            full_zh = p["names"]["zh-CN"]
-            people_name_map[full_zh] = p["id"]
-            for sep in (" | ", " · "):
-                if sep in full_zh:
-                    people_name_map[full_zh.split(sep)[-1]] = p["id"]
+    SEED_TERM_FIXES = (
+        ("太守府", "总督府"),
+        ("太守", "总督"),
+        ("砂蝎众", "沙蝎众"),
+        ("阿拉戈", "亚拉戈"),
+        ("艾欧泽亚全图", "艾欧泽亚全景图"),
+        ("贵族院", "上议院"),
+        ("平民院", "下议院"),
+    )
+    # 种子路径首段 -> 地图上的根节点。第十三世界没有地图节点，只列入开发者报告。
+    SEED_WORLD_ROOTS: dict[str, str | None] = {
+        "原初世界": "hydaelyn",
+        "星外空间": "hydaelyn",
+        "无失世界": "hydaelyn",
+        "第一世界": "first-world",
+        "古代世界": "ancient-world",
+        "第十三世界": None,
+    }
 
-        SEED_TERM_FIXES = (
-            ("太守府", "总督府"),
-            ("太守", "总督"),
-            ("砂蝎众", "沙蝎众"),
-            ("阿拉戈", "亚拉戈"),
-            ("艾欧泽亚全图", "艾欧泽亚全景图"),
-            ("贵族院", "上议院"),
-            ("平民院", "下议院"),
+    def root_of(nid: str) -> str:
+        while node_by_id[nid]["parentId"]:
+            nid = node_by_id[nid]["parentId"]
+        return nid
+
+    for r in ready_rows:
+        rid = r["id"]
+        sec = r["section"]
+        nz = r["name_zh"]
+        ref = r.get("reference") or ""
+        raw_sum = r.get("summary_zh") or ""
+        for wrong_term, right_term in SEED_TERM_FIXES:
+            nz = nz.replace(wrong_term, right_term)
+            raw_sum = raw_sum.replace(wrong_term, right_term)
+
+        if rid.startswith("v-") and re.search(r"Adventure\s+\d+", ref):
+            seed_placed[rid] = ("client", "")
+            continue
+
+        raw_sum = raw_sum.strip()
+
+        if sec == "人群":
+            pid = (
+                people_name_map.get(nz)
+                or people_name_map.get(nz.rstrip("人"))
+                or people_name_map.get(f"{nz}族")
+            )
+            if pid and pid not in people_overviews:
+                set_people_overview(pid, {"zh-CN": raw_sum}, f"ready.jsonl:{rid}")
+
+        target_nids: list[str] = []
+        if nz in CITY_AND_REGION_ALIASES:
+            target_nids = list(CITY_AND_REGION_ALIASES[nz])
+        elif nz in zh_to_node_ids:
+            target_nids = list(zh_to_node_ids[nz])
+        else:
+            rpath = r.get("region_path") or []
+            for seg in reversed(rpath):
+                if seg in CITY_AND_REGION_ALIASES:
+                    target_nids = list(CITY_AND_REGION_ALIASES[seg])
+                    break
+                if seg in zh_to_node_ids:
+                    target_nids = list(zh_to_node_ids[seg])
+                    break
+
+        # 路径首段是资料所属世界。同名地点可能属于别的世界，不能跨世界挂接。
+        world_root = SEED_WORLD_ROOTS[(r.get("region_path") or ["原初世界"])[0]]
+        in_world = [tn for tn in target_nids if tn in node_by_id and root_of(tn) == world_root]
+        if target_nids and not in_world:
+            offmap_seeds.append(r)
+        target_nids = in_world
+        if not target_nids:
+            seed_placed[rid] = ("offmap", "")
+            continue
+
+        is_self_overview = (
+            sec == "地理"
+            and (
+                nz in CITY_AND_REGION_ALIASES
+                or any(node_by_id[tn]["names"]["zh-CN"] == nz for tn in target_nids if tn in node_by_id)
+            )
         )
-        for r in ready_rows:
-            rid = r["id"]
-            sec = r["section"]
-            nz = r["name_zh"]
-            ref = r.get("reference") or ""
-            raw_sum = r.get("summary_zh") or ""
-            for wrong_term, right_term in SEED_TERM_FIXES:
-                nz = nz.replace(wrong_term, right_term)
-                raw_sum = raw_sum.replace(wrong_term, right_term)
+        if is_self_overview:
+            seed_placed[rid] = ("overview", "")
+            # 地图上有同名地点时，总述只给它，不再抄给上下级地点
+            same_name = [tn for tn in target_nids if node_by_id[tn]["names"]["zh-CN"] == nz]
+            for tn in same_name or target_nids:
+                add_node_overview(tn, {"zh-CN": raw_sum}, f"ready.jsonl:{rid}", max_paras=2)
+            continue
 
-            if rid.startswith("v-") and re.search(r"Adventure\s+\d+", ref):
-                continue
-
-            shuf_sum = restructure_non_client_prose(rid, raw_sum)
-
-            if sec == "人群":
-                pid = (
-                    people_name_map.get(nz)
-                    or people_name_map.get(nz.rstrip("人"))
-                    or people_name_map.get(f"{nz}族")
-                )
-                if pid and pid not in people_overviews:
-                    people_overviews[pid] = {"zh-CN": shuf_sum}
-
-            target_nids: list[str] = []
-            if nz in CITY_AND_REGION_ALIASES:
-                target_nids = list(CITY_AND_REGION_ALIASES[nz])
-            elif nz in zh_to_node_ids:
-                target_nids = list(zh_to_node_ids[nz])
-            else:
-                rpath = r.get("region_path") or []
-                for seg in reversed(rpath):
-                    if seg in CITY_AND_REGION_ALIASES:
-                        target_nids = list(CITY_AND_REGION_ALIASES[seg])
-                        break
-                    if seg in zh_to_node_ids:
-                        target_nids = list(zh_to_node_ids[seg])
-                        break
-
-            if not target_nids:
-                continue
-
-            is_self_overview = (
-                sec == "地理"
-                and (
-                    nz in CITY_AND_REGION_ALIASES
-                    or any(node_by_id[tn]["names"]["zh-CN"] == nz for tn in target_nids if tn in node_by_id)
-                )
-            )
-            if is_self_overview:
+        m_fish = re.search(r"FishParameter\s+(\d+)", ref)
+        if m_fish:
+            f_names, f_bodies = get_fish_entry(m_fish.group(1))
+            if f_bodies:
+                seed_placed[rid] = ("fish", f"fish-{m_fish.group(1)}")
                 for tn in target_nids:
-                    add_node_overview(tn, {"zh-CN": shuf_sum}, max_paras=2)
+                    add_node_item(
+                        tn,
+                        {
+                            "id": f"fish-{m_fish.group(1)}",
+                            "kind": "fish",
+                            "names": compact_i18n(f_names) or {"zh-CN": nz},
+                            "body": compact_i18n(f_bodies),
+                        },
+                    )
                 continue
 
-            m_fish = re.search(r"FishParameter\s+(\d+)", ref)
-            if m_fish:
-                f_names, f_bodies = get_fish_entry(m_fish.group(1))
-                if f_bodies:
-                    for tn in target_nids:
-                        add_node_item(
-                            tn,
-                            {
-                                "id": f"fish-{m_fish.group(1)}",
-                                "kind": "fish",
-                                "names": compact_i18n(f_names) or {"zh-CN": nz},
-                                "body": compact_i18n(f_bodies),
-                            },
-                        )
-                    continue
-
-            names_obj = compact_i18n(
+        names_obj = compact_i18n(
+            {
+                "zh-CN": nz,
+                "en": (r.get("name_en") or "").strip(),
+                "ja": (r.get("name_ja") or "").strip(),
+            }
+        )
+        kind = "fish" if r.get("topic") == "鱼类与民俗" else "codex"
+        seed_placed[rid] = ("item", f"lore-{rid}")
+        for tn in target_nids:
+            add_node_item(
+                tn,
                 {
-                    "zh-CN": nz,
-                    "en": (r.get("name_en") or "").strip(),
-                    "ja": (r.get("name_ja") or "").strip(),
-                }
+                    "id": f"lore-{rid}",
+                    "kind": kind,
+                    "names": names_obj,
+                    "body": {"zh-CN": raw_sum},
+                },
             )
-            kind = "fish" if r.get("topic") == "鱼类与民俗" else "codex"
-            for tn in target_nids:
-                add_node_item(
-                    tn,
-                    {
-                        "id": f"lore-{rid}",
-                        "kind": kind,
-                        "names": names_obj,
-                        "body": {"zh-CN": shuf_sum},
-                    },
-                )
 
-    if "dalmasca" not in node_overviews:
-        _, cfc_550 = get_cfc_entry("550")
-        if cfc_550:
-            add_node_overview("dalmasca", cfc_550, max_paras=1)
-
-    # 6. 设定已提及但尚未开放独立地图地区的风土沿革概述（全部专有名词与地理方位严格校对国服客户端 chs 表与灰机 Wiki，经 restructure_non_client_prose 分句重组写入）
+    # 6. 设定已提及但尚未开放独立地图地区的风土沿革概述（全部专有名词与地理方位严格校对国服客户端 chs 表与灰机 Wiki，按原句序写入）
     UNIMPLEMENTED_REGION_LORE_SEEDS: dict[str, list[str]] = {
         "nagxia": [
             "纳夏位于奥萨德次大陆东南部，北接延夏与多玛，西南毗邻达尔马斯卡，东濒红玉海与无二江入海口。湿热的季风带来充沛降水，境内密林与河网交错，盛产丝绸、香木、茶叶与药材。",
@@ -1183,11 +1086,10 @@ def main() -> None:
         ],
     }
     for l_nid, raw_paras in UNIMPLEMENTED_REGION_LORE_SEEDS.items():
-        for p_idx, raw_p in enumerate(raw_paras):
-            shuf_p = restructure_non_client_prose(f"unimpl-{l_nid}-{p_idx}", raw_p)
-            add_node_overview(l_nid, {"zh-CN": shuf_p}, max_paras=2)
+        for raw_p in raw_paras:
+            add_node_overview(l_nid, {"zh-CN": raw_p}, f"build-gazetteer-lore.py:{l_nid}", max_paras=2)
 
-    # 6.2. 接入《艾欧泽亚百科全书 I/II/III》离线考据并打散重组的地区/海系、聚落地标与族群补充种子
+    # 6.2. 接入《艾欧泽亚百科全书 I/II/III》离线考据的地区/海系、聚落地标与族群补充种子
     import sys as _ee_sys
     if str(Path(__file__).resolve().parent) not in _ee_sys.path:
         _ee_sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1195,37 +1097,28 @@ def main() -> None:
         ENCYCLOPAEDIA_LOCALITY_SEEDS,
         ENCYCLOPAEDIA_MAIN_NODE_SEEDS,
         ENCYCLOPAEDIA_PEOPLE_SEEDS,
+        LOCALITY_SEEDS_ZH_ONLY,
     )
 
     for ee_nid, ee_paras in ENCYCLOPAEDIA_MAIN_NODE_SEEDS.items():
-        for p_idx, raw_p in enumerate(ee_paras):
-            shuf_p = restructure_non_client_prose(f"ee-main-{ee_nid}-{p_idx}", raw_p)
-            add_node_overview(ee_nid, {"zh-CN": shuf_p}, max_paras=2)
+        for raw_p in ee_paras:
+            add_node_overview(ee_nid, {"zh-CN": raw_p}, f"encyclopaedia_lore_seeds.py:{ee_nid}", max_paras=2)
 
     for ee_loc_id, raw_loc_p in ENCYCLOPAEDIA_LOCALITY_SEEDS.items():
-        if ee_loc_id not in node_overviews:
-            shuf_loc_p = restructure_non_client_prose(f"ee-loc-{ee_loc_id}", raw_loc_p)
-            add_node_overview(ee_loc_id, {"zh-CN": shuf_loc_p}, max_paras=1)
+        if ee_loc_id not in node_overviews and ee_loc_id not in LOCALITY_SEEDS_ZH_ONLY:
+            add_node_overview(ee_loc_id, {"zh-CN": raw_loc_p}, f"encyclopaedia_lore_seeds.py:{ee_loc_id}", max_paras=1)
 
     for ee_pid, raw_peo_p in ENCYCLOPAEDIA_PEOPLE_SEEDS.items():
-        shuf_peo_p = restructure_non_client_prose(f"ee-peo-{ee_pid}", raw_peo_p)
-        existing_peo = people_overviews.get(ee_pid)
-        if existing_peo and len(existing_peo) > 1:
-            # 保留客户端原有的 ja/en/de/fr 多语原文，仅将中文升级为更完整的文化与命名传统概述
-            merged_peo = dict(existing_peo)
-            merged_peo["zh-CN"] = shuf_peo_p
-            people_overviews[ee_pid] = merged_peo
-        else:
-            people_overviews[ee_pid] = {"zh-CN": shuf_peo_p}
+        # 中文用更完整的文化与命名传统概述，其他语言保留客户端原文
+        set_people_overview(ee_pid, {"zh-CN": raw_peo_p}, f"encyclopaedia_lore_seeds.py:{ee_pid}")
 
     if "south-sea-isles" in node_overviews:
-        for para in node_overviews["south-sea-isles"]:
-            add_node_overview("three-continents-south-sea", para, max_paras=2)
+        for para, para_source in zip(node_overviews["south-sea-isles"], overview_sources["south-sea-isles"]):
+            add_node_overview("three-continents-south-sea", para, para_source, max_paras=2)
 
     # 6.3. 「三大洲」仅保留为可展开阅读的风物档案词条（不设地图可交互锚点），挂载于原初世界与东半球三大洲节点
-    three_cont_body_zh = restructure_non_client_prose(
-        "codex-three-continents",
-        "原初世界东半球彼此毗邻的三大陆总称：西侧为城邦林立、以太丰沛的阿尔迪纳德次大陆（与外围岛屿合称艾欧泽亚），北侧及中央为山脉横亘、魔导工业兴起的伊尔萨巴德大陆，东侧为草原、大河与密林交织的奥萨德次大陆。三块大陆隔翠浪海、丰饶海与盲霜海相望，自古在迁徙、通商与战火中交融共生。",
+    three_cont_body_zh = (
+        "原初世界东半球彼此毗邻的三大陆总称：西侧为城邦林立、以太丰沛的阿尔迪纳德次大陆（与外围岛屿合称艾欧泽亚），北侧及中央为山脉横亘、魔导工业兴起的伊尔萨巴德大陆，东侧为草原、大河与密林交织的奥萨德次大陆。三块大陆隔翠浪海、丰饶海与盲霜海相望，自古在迁徙、通商与战火中交融共生。"
     )
     three_cont_item = {
         "id": "codex-three-continents",
@@ -1248,10 +1141,7 @@ def main() -> None:
             cur_ids.insert(0, "codex-three-continents")
 
     # 6.4. 全量 2.0–7.0 迷宫、8人/24人大型团队副本、深层与多变迷宫入口绑定五语客户端 ContentFinderConditionTransient 官方副本档案
-    cfc_hdr_all = headers_cache["ContentFinderCondition"]
-    cfc_ct_col = cfc_hdr_all.index("ContentType") if "ContentType" in cfc_hdr_all else 5
-    cfc_pvp_col = cfc_hdr_all.index("PvP") if "PvP" in cfc_hdr_all else 6
-    cfc_name_col = cfc_hdr_all.index("Name") if "Name" in cfc_hdr_all else 2
+    cfc_ct_col, cfc_pvp_col, cfc_name_col = (headers_cache["ContentFinderCondition"][name] for name in ("ContentType", "PvP", "Name"))
     SKIP_CFC_DIFF_TAGS = (
         "零式", "绝境战", "幻巧战", "歼殛战", "诗魂战",
         "上位狩猎战", "悲惶歼灭战", "假想作战", "活动挑战",
@@ -1305,7 +1195,7 @@ def main() -> None:
 
     def attach_cfc_ids_to_node(target_nid: str, matched_cids: list[str], fill_overview: bool) -> None:
         seen_zh_bodies: set[str] = set()
-        first_five_lang_body: dict[str, str] | None = None
+        place_name = node_by_id[target_nid]["names"]["zh-CN"]
         for cid_m in matched_cids:
             c_names, c_bodies = get_cfc_entry(cid_m)
             if not c_names or not c_bodies:
@@ -1314,8 +1204,12 @@ def main() -> None:
             if zh_b in seen_zh_bodies:
                 continue
             seen_zh_bodies.add(zh_b)
-            if first_five_lang_body is None:
-                first_five_lang_body = c_bodies
+            # 总述只取标题就是该地点、或已核对正文讲述该地点的副本，其他相关副本只作条目
+            if fill_overview and (
+                title_matches_place(c_names.get("zh-CN", ""), place_name)
+                or (target_nid, f"cfc-{cid_m}") in OVERVIEW_TITLE_EXCEPTIONS
+            ):
+                add_node_overview(target_nid, c_bodies, f"ContentFinderConditionTransient:{cid_m}", max_paras=1)
             add_node_item(
                 target_nid,
                 {
@@ -1326,8 +1220,6 @@ def main() -> None:
                 },
                 limit=36,
             )
-        if fill_overview and first_five_lang_body and target_nid not in node_overviews:
-            add_node_overview(target_nid, first_five_lang_body, max_paras=1)
 
     for exp_nid, kw_list in EXPLICIT_NODE_CFC_KEYWORDS.items():
         if exp_nid not in node_by_id:
@@ -1356,24 +1248,25 @@ def main() -> None:
         if exact_hits:
             attach_cfc_ids_to_node(nid_d, exact_hits, fill_overview=True)
 
+    # 没有总述的地点，只能用标题就是该地名的条目补上，不借用其他主题的条目
     for n in nodes:
         nid = n["id"]
-        if nid in node_overviews:
+        if nid in node_overviews or n["tier"] == "locality":
             continue
-        item_ids = node_item_ids.get(nid) or []
-        resolved_items = [
-            items_by_id[iid]
-            for iid in item_ids
-            if iid in items_by_id and items_by_id[iid].get("kind") in ("codex", "sightseeing")
-        ]
-        primary_client = next(
-            (it for it in resolved_items if "en" in it.get("body", {}) and "ja" in it.get("body", {})),
-            None,
+        for iid in node_item_ids.get(nid) or []:
+            entry_item = items_by_id[iid]
+            if entry_item["kind"] in ("codex", "sightseeing") and title_matches_place(
+                entry_item["names"].get("zh-CN", ""), n["names"]["zh-CN"]
+            ):
+                add_node_overview(nid, entry_item["body"], iid, max_paras=1)
+                break
+
+    # 副本说明是出击前的动员，不能当中文总述；其他语言没有译文，保留客户端原文
+    for zh_nid in LOCALITY_SEEDS_ZH_ONLY:
+        node_overviews[zh_nid][0]["zh-CN"] = ENCYCLOPAEDIA_LOCALITY_SEEDS[zh_nid]
+        overview_sources[zh_nid][0] = (
+            f"encyclopaedia_lore_seeds.py:{zh_nid}（中文）；{overview_sources[zh_nid][0]}（其他语言）"
         )
-        if primary_client and n["tier"] in ("region", "zone", "continent", "world"):
-            add_node_overview(nid, primary_client["body"], max_paras=1)
-        elif resolved_items and n["tier"] in ("region", "zone"):
-            add_node_overview(nid, resolved_items[0]["body"], max_paras=1)
 
     # 6.5. 提取六大人文地理补充维度（气候天象、场景曲名、信仰神祇与建制、物产与垂钓/刺鱼水系、理符/FATE 民生轶事、狩猎魔物传闻与产地生灵）
     import sys
@@ -1383,7 +1276,8 @@ def main() -> None:
 
     cultural_extra = extract_all_cultural_dimensions(
         repo_root=repo_root,
-        wb_csv=wb_csv,
+        tables=csv_tables,
+        client_text=client_text,
         nodes=nodes,
         node_by_id=node_by_id,
         zone_by_tex=zone_by_tex,
@@ -1394,10 +1288,8 @@ def main() -> None:
         sheets_cache=sheets_cache,
         headers_cache=headers_cache,
         clean_ff14_text=clean_ff14_text,
-        restructure_non_client_prose=restructure_non_client_prose,
         compact_i18n=compact_i18n,
         add_node_item=add_node_item,
-        add_node_overview=add_node_overview,
         get_akatsuki_text=get_akatsuki_text,
         get_vvd_entry=get_vvd_entry,
         get_mkd_entry=get_mkd_entry,
@@ -1406,6 +1298,7 @@ def main() -> None:
     raw_node_bgm: dict[str, list[dict[str, str]]] = cultural_extra["nodeBgm"]
     raw_polities: dict[str, dict] = cultural_extra["polities"]
     node_polity_ids: dict[str, list[str]] = cultural_extra["nodePolityIds"]
+    unlisted_fauna: list[dict[str, str]] = cultural_extra["unlistedFauna"]
 
     all_weathers_by_id: dict[str, dict] = {}
     node_weather_ids: dict[str, list[str]] = {}
@@ -1418,14 +1311,12 @@ def main() -> None:
         if w_ids:
             node_weather_ids[wnid] = w_ids
 
-    lore_dir.mkdir(parents=True, exist_ok=True)
-
     def pick_loc(m: dict[str, str] | None, loc: str) -> str:
         if not m:
             return ""
         return m.get(loc) or m.get("zh-CN") or m.get("en") or m.get("ja") or ""
 
-    # 7. 构建星历通史与《第六星历年表》数据及地区双向索引（所有非客户端概述经 restructure_non_client_prose 重组）
+    # 7. 构建星历通史与《第六星历年表》数据及地区双向索引（正文保留纪年原序）
     import sys
     if str(Path(__file__).resolve().parent) not in sys.path:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1434,8 +1325,9 @@ def main() -> None:
     chronology_raw: list[dict] = []
     node_chronology_ids: dict[str, list[str]] = {}
     for idx_ord, (cid, era_grp, chap_key, y_map, t_map, raw_zh, c_nodes) in enumerate(CHRONOLOGY_SEEDS, 1):
-        valid_nodes = [nid for nid in c_nodes if nid in node_by_id]
-        shuf_body_zh = restructure_non_client_prose(f"chron-{cid}", raw_zh)
+        missing = set(c_nodes) - node_by_id.keys()
+        if missing:
+            raise ValueError(f"纪年 {cid} 引用了无效地点 {sorted(missing)}")
         chronology_raw.append(
             {
                 "id": cid,
@@ -1444,16 +1336,16 @@ def main() -> None:
                 "chapterMap": CHAPTER_LABELS.get(chap_key, {"zh-CN": chap_key}),
                 "yearMap": y_map,
                 "titleMap": t_map,
-                "bodyMap": {"zh-CN": shuf_body_zh},
-                "nodeIds": valid_nodes,
+                "bodyMap": {"zh-CN": raw_zh},
+                "nodeIds": c_nodes,
             }
         )
-        for v_nid in valid_nodes:
+        for v_nid in c_nodes:
             arr_c = node_chronology_ids.setdefault(v_nid, [])
             if cid not in arr_c:
                 arr_c.append(cid)
 
-    shard_sizes: list[str] = []
+    lore_shards: dict[str, dict] = {}
     for loc in ("zh-CN", "ja", "en", "de", "fr"):
         loc_items: dict[str, dict] = {}
         for iid, raw_it in items_by_id.items():
@@ -1519,7 +1411,7 @@ def main() -> None:
             for bnid, tlist in raw_node_bgm.items()
             if any(pick_loc(tmap, loc) for tmap in tlist)
         }
-        shard_payload = {
+        lore_shards[loc] = {
             "schemaVersion": 3,
             "locale": loc,
             "items": loc_items,
@@ -1534,6 +1426,62 @@ def main() -> None:
             "nodeWeatherIds": node_weather_ids,
             "nodeBgm": loc_node_bgm,
         }
+
+    seeds_now = seed_links(ready_rows, seed_placed, node_item_ids, overview_sources, people_sources)
+    seed_changes += check_links(seeds_now, seed_registry, {e["id"]: e["names"]["zh-CN"] for e in (*nodes, *peoples)})
+    if args.accept_seeds:
+        review_seeds(seed_changes, args.accept_seeds, ready_rows, seeds_now, read_registered(registered_seeds, seed_registry), seed_registry, dropped_seeds)
+    reviews = load_reviews()
+    place_names = {e["id"]: e["names"]["zh-CN"] for e in (*nodes, *items_by_id.values())}
+    map_now = map_inputs.map_links(cultural_extra["mapPlaces"], items_by_id, node_item_ids, place_names)
+    map_changes = map_inputs.compare(map_now, map_inputs.load_registry(), place_names)
+    if args.accept_map:
+        map_inputs.review(map_changes, map_now, args.accept_map)
+    elif map_changes:
+        print(f"[map] 与登记表有 {len(map_changes)} 处不同。如果是客户端更新，用 --accept-map 查看全部差异")
+    provenance = build_provenance(
+        nodes=nodes,
+        items=items_by_id,
+        node_item_ids=node_item_ids,
+        node_overviews=node_overviews,
+        overview_sources=overview_sources,
+        people_overviews=people_overviews,
+        people_sources=people_sources,
+        polities=raw_polities,
+        node_polity_ids=node_polity_ids,
+        chronology=chronology_raw,
+        seeds=ready_rows,
+        versions=client_versions(wb_csv, _cn_sq, _gl_sq),
+        reviews=reviews,
+        hunt_sources=cultural_extra["huntSources"],
+    )
+    require_clean("风物分片", [
+        *check_gazetteer(gaz),
+        *check_lore(gaz, lore_shards),
+        *check_hunts(gaz, lore_shards),
+        *check_seeds(gaz),
+        *check_subjects(gaz, lore_shards["zh-CN"]),
+        *check_provenance(provenance, lore_shards["zh-CN"], reviews),
+        *([] if args.accept_seeds else seed_changes),
+        *([] if args.accept_map else map_changes),
+    ])
+    if args.accept_csv:
+        write_csv_registry(csv_tables, csv_registry, wb_csv.parent.name)
+        print(f"[csv] 已重新登记 csv_inputs.json，共 {len(csv_changes)} 处不同")
+    if args.atlas_zip:
+        seed_jsonl.parent.mkdir(parents=True, exist_ok=True)
+        seed_jsonl.write_bytes(seed_bytes)
+        print(f"[seed] {args.atlas_zip} -> {seed_jsonl.relative_to(repo_root)}")
+    write_registered(registered_seeds, ready_rows)
+    if args.accept_seeds:
+        write_registry(ready_rows, seeds_now)
+        print(f"[seed] 已登记 {len(ready_rows)} 条种子 -> atlas_seeds.json")
+    if args.accept_map:
+        map_inputs.write_registry(map_now)
+        print(f"[map] 已登记 {len(map_now['entries'])} 条坐标 -> map_inputs.json")
+    lore_dir.mkdir(parents=True, exist_ok=True)
+    shard_sizes: list[str] = []
+    for loc, shard_payload in lore_shards.items():
         shard_file = lore_dir / f"{loc}.json"
         shard_file.write_text(
             json.dumps(shard_payload, ensure_ascii=False, separators=(",", ":")),
@@ -1541,6 +1489,15 @@ def main() -> None:
             newline="\n",
         )
         shard_sizes.append(f"{loc}={shard_file.stat().st_size / 1024:.1f}KB")
+
+    report_dir = write_reports(
+        repo_root,
+        provenance,
+        {e["id"]: e["names"]["zh-CN"] for e in (*nodes, *peoples)},
+        unlisted_fauna=unlisted_fauna,
+        offmap_seeds=offmap_seeds,
+    )
+    print(f"[done] 内部来源报告 -> {report_dir.relative_to(repo_root)}")
 
     has_lore_ids = (
         {nid for nid, paras in node_overviews.items() if paras}

@@ -37,6 +37,8 @@ export interface GazetteerMapTexture {
 export interface GazetteerPeopleEntry {
   id: string
   kind: GazetteerPeopleKind
+  /** 部族所属种族，仅 kind 为 clan 时存在 */
+  raceId?: string
   names: LocalizedText
 }
 
@@ -152,6 +154,17 @@ export interface GazetteerLoreLocaleItem {
   xPct?: number | null
   yPct?: number | null
 }
+
+/** 手卷中可展开的条目，编号跨语言不变，也用作地址参数名 */
+export type GazetteerEntryKind = 'item' | 'quest' | 'chron' | 'polity'
+
+export interface GazetteerEntryRef {
+  kind: GazetteerEntryKind
+  id: string
+}
+
+/** 各类最多展开一条，后展开的排在后面 */
+export type GazetteerOpenEntries = Partial<Record<GazetteerEntryKind, string>>
 
 export interface GazetteerPolityLocaleEntry {
   id: string

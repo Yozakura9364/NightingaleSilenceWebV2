@@ -41,7 +41,7 @@ for (const node of gazetteerDataset.nodes) {
 
 export function getChronicleAssetUrl(relativePath: string | null | undefined): string {
   if (!relativePath) return ''
-  const base = (import.meta.env.VITE_LOCAL_ASSET_BASE as string | undefined) || '/local-assets'
+  const base = import.meta.env.VITE_LOCAL_ASSET_BASE || import.meta.env.VITE_CHRONICLE_ASSET_BASE || '/atlas-assets'
   return `${base.replace(/\/$/, '')}/chronicle/${relativePath.replace(/^\//, '')}`
 }
 
@@ -457,13 +457,27 @@ export function getQuestsForNode(node: GazetteerPlaceNode): GazetteerQuestEntry[
     .filter((q): q is GazetteerQuestEntry => Boolean(q))
 }
 
+// 接取区不一定记载该任务。只打开已有任务条目的节点，不把记载地点当作接取区。
+export function getQuestReadingNode(quest: GazetteerQuestEntry): GazetteerPlaceNode | undefined {
+  const zone = quest.zoneId ? getNodeById(quest.zoneId) : undefined
+  if (zone && !zone.jumpNodeId && zone.questIds.includes(quest.id)) return zone
+  return gazetteerDataset.nodes.find((node) =>
+    !node.jumpNodeId && node.questIds.includes(quest.id) && isNodeInteractive(node)
+  )
+}
+
+// 种族汇总自身与所属部族的地点，部族只查自己。从属关系以数据中的 raceId 为准，不按名称推断。
 export function getPlacesForPeople(peopleId: string): GazetteerPlaceNode[] {
+  const ids = new Set([peopleId])
+  for (const person of gazetteerDataset.peoples) {
+    if (person.raceId === peopleId) ids.add(person.id)
+  }
   return gazetteerDataset.nodes.filter(
     (n) =>
       n.tier !== 'world' &&
       !n.jumpNodeId &&
       isNodeInteractive(n) &&
-      n.peoples.includes(peopleId)
+      n.peoples.some((id) => ids.has(id))
   )
 }
 
@@ -544,47 +558,4 @@ export function resolveCustomNoteField(
   if (!raw) return fallback
   if (typeof raw === 'string') return raw.trim() || fallback
   return raw[locale] || raw['zh-CN'] || raw.en || fallback
-}
-
-export interface GazetteerSearchResults {
-  places: GazetteerPlaceNode[]
-  peoples: GazetteerPeopleEntry[]
-  quests: GazetteerQuestEntry[]
-}
-
-export function searchGazetteer(
-  rawQuery: string,
-  extraQuestMatch?: (questId: number, term: string) => boolean
-): GazetteerSearchResults {
-  const term = rawQuery.trim().toLowerCase()
-  if (!term) {
-    return {
-      places: gazetteerDataset.nodes.filter(
-        (n) => n.tier !== 'locality' && !n.jumpNodeId && isNodeInteractive(n)
-      ),
-      peoples: gazetteerDataset.peoples,
-      quests: gazetteerDataset.quests
-    }
-  }
-
-  const places = gazetteerDataset.nodes.filter(
-    (n) =>
-      !n.jumpNodeId &&
-      isNodeInteractive(n) &&
-      Object.values(n.names).some((v) => v.toLowerCase().includes(term))
-  )
-  const peoples = gazetteerDataset.peoples.filter((p) =>
-    Object.values(p.names).some((v) => v.toLowerCase().includes(term))
-  )
-  const quests = gazetteerDataset.quests.filter(
-    (q) =>
-      Object.values(q.names).some((v) => v.toLowerCase().includes(term)) ||
-      Boolean(
-        q.dialogues?.some((d) =>
-          Object.values(d.lines).some((l) => l.toLowerCase().includes(term))
-        )
-      ) ||
-      Boolean(extraQuestMatch?.(q.id, term))
-  )
-  return { places, peoples, quests }
 }

@@ -5,7 +5,6 @@ import { createV2SnapshotHashRoute } from './legacySnapshotRoute'
 import { formatDocumentTitle, getCategory, getFfxivTool, siteMeta, siteRoutes } from '@/config/site'
 import {
   areInternalRoutesEnabled,
-  isChronicleEnabled,
   isContentStudioEnabled,
   isFittingRoomEnabled,
   isSilenceEnabled
@@ -156,14 +155,8 @@ const router = createRouter({
       name: 'home',
       meta: { titleKey: siteMeta.zhNameKey, showTaskbar: true },
       component: loadLocalizedPage(
-        // 桌面工具列表含 housing / gearCoffer / island 入口（启用幻想时含 chronicle），标题文案需随页加载。
-        [
-          'ffxiv',
-          'housing',
-          'island',
-          'gearCoffer',
-          ...(isChronicleEnabled ? (['chronicle'] as const) : [])
-        ],
+        // 桌面工具列表含 housing / gearCoffer / island 入口，标题文案需随页加载。
+        ['ffxiv', 'housing', 'island', 'gearCoffer'],
         () => import('@/pages/style-lab/OsShellPrototype.vue')
       )
     },
@@ -345,7 +338,9 @@ const router = createRouter({
       component: () => import('@/pages/settings/SettingsPage.vue')
     },
     ...internalRoutes,
-    ...(isChronicleEnabled
+    // Fold this branch before Vite visits the import. Tree-shaking the page later
+    // still emits its JSON ?url assets in public builds.
+    ...(import.meta.env.VITE_ENABLE_CHRONICLE === 'true'
       ? [
           {
             path: '/ffxiv/atlas',

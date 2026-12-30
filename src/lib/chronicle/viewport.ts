@@ -104,6 +104,67 @@ export function focusPercentPoint(
 }
 
 /**
+ * 视口向外扩 margin 像素后碰到的瓦片（`列_行`），离视口中心近的在前。
+ */
+export function tilesInView(
+  grid: { cols: number; rows: number },
+  { scale, tx, ty }: ViewportTransform,
+  stageWidth: number,
+  stageHeight: number,
+  planeWidth: number,
+  planeHeight: number,
+  margin: number
+): string[] {
+  const tileWidth = (planeWidth * scale) / grid.cols
+  const tileHeight = (planeHeight * scale) / grid.rows
+  if (tileWidth <= 0 || tileHeight <= 0) return []
+  // 视口中心在瓦片网格里的位置，单位是块
+  const centerCol = grid.cols / 2 - tx / tileWidth
+  const centerRow = grid.rows / 2 - ty / tileHeight
+  const reachCols = (stageWidth / 2 + margin) / tileWidth
+  const reachRows = (stageHeight / 2 + margin) / tileHeight
+  const tiles: { coord: string; distance: number }[] = []
+  for (let row = 0; row < grid.rows; row++) {
+    if (row + 1 <= centerRow - reachRows || row >= centerRow + reachRows) continue
+    for (let col = 0; col < grid.cols; col++) {
+      if (col + 1 <= centerCol - reachCols || col >= centerCol + reachCols) continue
+      const distance = Math.hypot(
+        (col + 0.5 - centerCol) * tileWidth,
+        (row + 0.5 - centerRow) * tileHeight
+      )
+      tiles.push({ coord: `${col}_${row}`, distance })
+    }
+  }
+  return tiles.sort((a, b) => a.distance - b.distance).map(({ coord }) => coord)
+}
+
+export interface IconHitBox<T> {
+  target: T
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/**
+ * 标记的图标和文字会互相叠放。手指点在某个图标上时返回图标中心最近的那个，
+ * 没有点中任何图标时返回 null，由最上层标记自行处理。
+ */
+export function pickIconAtPoint<T>(x: number, y: number, boxes: readonly IconHitBox<T>[]): T | null {
+  let best: T | null = null
+  let bestDistance = Infinity
+  for (const { target, left, top, width, height } of boxes) {
+    if (x < left || x > left + width || y < top || y > top + height) continue
+    const distance = Math.hypot(x - (left + width / 2), y - (top + height / 2))
+    if (distance < bestDistance) {
+      best = target
+      bestDistance = distance
+    }
+  }
+  return best
+}
+
+/**
  * 计算适合在 stage 内完整容纳海图的基准尺寸（保持原图宽高比）。
  */
 export function computeFittedPlaneSize(
@@ -113,8 +174,9 @@ export function computeFittedPlaneSize(
   stageHeight: number,
   paddingPx = 0
 ): { width: number; height: number } {
-  const availW = Math.max(240, stageWidth - paddingPx * 2)
-  const availH = Math.max(200, stageHeight - paddingPx * 2)
+  // 只防零值。设最小尺寸会让矮视口（手机横屏）的海图超出画布而被裁切。
+  const availW = Math.max(1, stageWidth - paddingPx * 2)
+  const availH = Math.max(1, stageHeight - paddingPx * 2)
   const aspect = imageWidth / Math.max(1, imageHeight)
   let width = availW
   let height = width / aspect

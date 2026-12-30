@@ -5,6 +5,8 @@
     :class="{ 'ff14-stage--dragging': dragging }"
     role="region"
     :aria-label="nodeTitle"
+    @error.capture="onImageError"
+    @pointerdown.capture="tappedThroughKey = null"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
@@ -26,7 +28,6 @@
         :alt="nodeTitle"
         draggable="false"
         @load="imageError = false"
-        @error="imageError = true"
       />
 
       <!-- 8K / 4K 超分按需视口瓦片叠层：全览零额外请求，放大时仅懒加载当前视口可见瓦片并无损按物理像素渲染 -->
@@ -38,14 +39,16 @@
         <img
           v-for="tile in renderedTiles"
           :key="tile.key"
+          v-release-tile
           class="ff14-stage__tile"
-          :class="{ 'ff14-stage__tile--ready': readyTileKeys.has(tile.key) }"
+          :class="{ 'ff14-stage__tile--ready': tile.ready }"
           :src="tile.src"
           :style="tile.style"
           alt=""
           draggable="false"
           decoding="async"
-          @load="onTileLoaded(tile.key)"
+          @load="onTileSettled(tile, 'ready')"
+          @error="onTileSettled(tile, 'failed')"
         />
       </div>
 
@@ -65,14 +68,16 @@
               'ff14-marker--dungeon': effectiveMarkerKind(item) === 'dungeon',
               'ff14-marker--raid': effectiveMarkerKind(item) === 'raid',
               'ff14-marker--muted': !item.isPrimary,
-              'ff14-marker--selected': item.isSelected
+              'ff14-marker--selected': item.isSelected,
+              'ff14-marker--through': tappedThroughKey === item.key
             }"
             :style="{ left: `${item.xPct}%`, top: `${item.yPct}%` }"
             :title="pinLabelOf(item)"
             :aria-label="pinLabelOf(item)"
             :aria-pressed="item.isSelected"
-            @pointerdown.stop
-            @click.stop="emit('selectNode', item.node.jumpNodeId || item.node.id)"
+            :data-target="item.node.jumpNodeId || item.node.id"
+            @pointerdown.stop="markerPointerType = $event.pointerType"
+            @click.stop="onMarkerClick($event, item.key)"
           >
             <img
               class="ff14-marker__icon"
@@ -119,11 +124,13 @@
           :key="exit.id"
           type="button"
           class="ff14-marker ff14-marker--exit"
+          :class="{ 'ff14-marker--through': tappedThroughKey === exit.id }"
           :style="{ left: `${exit.xPct}%`, top: `${exit.yPct}%` }"
           :title="pickLocalized(exit.names, locale)"
           :aria-label="pickLocalized(exit.names, locale)"
-          @pointerdown.stop
-          @click.stop="emit('selectNode', exit.targetNodeId)"
+          :data-target="exit.targetNodeId"
+          @pointerdown.stop="markerPointerType = $event.pointerType"
+          @click.stop="onMarkerClick($event, exit.id)"
         >
           <img
             class="ff14-marker__icon"
@@ -176,7 +183,7 @@
         class="ff14-toolbtn"
         :title="t(chronicleTextKeys.resetView)"
         :aria-label="t(chronicleTextKeys.resetView)"
-        @click="applyNodeCamera(false)"
+        @click="resetCamera"
       >
         <img :src="uiUrl('ui/btn-map-reset.png')" alt="" draggable="false" />
       </button>
@@ -197,8 +204,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
+import { useImageRecovery } from '@/lib/chronicle/imageRecovery'
 import { useLocale } from '@/stores/locale'
 import {
   getChronicleAssetUrl,
@@ -219,12 +227,19 @@ import {
   clampPan,
   computeFittedPlaneSize,
   focusPercentPoint,
+  pickIconAtPoint,
+  tilesInView,
   zoomAroundPoint,
   type ViewportTransform
 } from '@/lib/chronicle/viewport'
 
+type TileState = 'loading' | 'ready' | 'failed'
+
 interface RenderedTileItem {
   key: string
+  mapId: string
+  coord: string
+  ready: boolean
   src: string
   style: Record<string, string>
 }
@@ -238,6 +253,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   selectNode: [nodeId: string]
+  leaveLocated: []
 }>()
 
 const { t, current: locale } = useLocale()
@@ -248,20 +264,42 @@ const transform = ref<ViewportTransform>({ scale: 1, tx: 0, ty: 0 })
 const targetTransform = ref<ViewportTransform>({ scale: 1, tx: 0, ty: 0 })
 const dragging = ref(false)
 const imageError = ref(false)
+const onImageError = useImageRecovery((image) => {
+  if (image.classList.contains('ff14-stage__img')) imageError.value = true
+})
+
+function retryFailedMap() {
+  imageError.value = false
+}
+
 const showLabels = ref(true)
+// 触摸后浏览器会让最上层标记停留在悬停样式，实际选中的是它下面的标记时须去掉
+const tappedThroughKey = ref<string | null>(null)
 const userAdjustedCamera = ref(false)
 
-// 当前地图已进入视口触发请求的高清瓦片集合 & 已完成解码加载的瓦片集合
-const activatedTileCoords = ref<Set<string>>(new Set())
-const readyTileKeys = ref<Set<string>>(new Set())
+/**
+ * 用真实瓦片实测后定的上限（每块 0.3～1.2 MB，解码后 16 MB 以上）：
+ * - 同时下载 3 块时总时长与 6 块基本持平，视口中央的第一块却早出现约四成，移开后浪费也更少。
+ * - 从浏览器缓存重新取回一块约 50 毫秒，预载 96px 已能遮住，保留范围只多 32px，避免在边缘反复释放。
+ *   手机竖屏放大到 3.5 倍时，保留 192px 会比 128px 平均多占约四分之一。
+ */
+const TILE_MAX_LOADING = 3
+const TILE_LOAD_MARGIN = 96
+const TILE_KEEP_MARGIN = 128
+
+// 当前地图已开始下载的高清瓦片，以及排队等待的瓦片
+const tiles = shallowRef<ReadonlyMap<string, TileState>>(new Map())
+let tileQueue: string[] = []
 
 let pointerStartX = 0
 let pointerStartY = 0
 let resizeObserver: ResizeObserver | null = null
 let animRafId: number | null = null
 let suppressNextNodeCameraId: string | null = null
+let markerPointerType = ''
 
 function syncZoomOutLevel(nextScale: number) {
+  if (nextScale <= CHRONICLE_MIN_SCALE) emit('leaveLocated')
   const outTarget = getSameMapZoomOutTarget(props.activeNode, nextScale)
   if (outTarget && outTarget.id !== props.activeNode.id) {
     suppressNextNodeCameraId = outTarget.id
@@ -271,6 +309,30 @@ function syncZoomOutLevel(nextScale: number) {
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
+}
+
+/**
+ * 手机上标记常互相压住，触摸时改选手指下的图标。鼠标和键盘仍以原按钮为准。
+ */
+function onMarkerClick(event: MouseEvent, ownKey: string) {
+  const own = event.currentTarget as HTMLElement
+  let marker = own
+  const byTouch = markerPointerType === 'touch' || markerPointerType === 'pen'
+  if (byTouch && event.detail > 0) {
+    const { clientX, clientY } = event
+    const boxes = document
+      .elementsFromPoint(clientX, clientY)
+      .flatMap((el) => el.closest<HTMLElement>('.ff14-marker[data-target]') ?? [])
+      .map((target) => {
+        const { left, top, width, height } = target
+          .querySelector('.ff14-marker__icon')!
+          .getBoundingClientRect()
+        return { target, left, top, width, height }
+      })
+    marker = pickIconAtPoint(clientX, clientY, boxes) ?? own
+    if (marker !== own) tappedThroughKey.value = ownKey
+  }
+  emit('selectNode', marker.dataset.target!)
 }
 
 const nodeTitle = computed(() => pickLocalized(props.activeNode.names, locale.value))
@@ -361,7 +423,7 @@ function animateToTransform(next: ViewportTransform, durationMs = 380) {
   }
   const t0 = performance.now()
   const tick = (now: number) => {
-    const raw = Math.min(1, (now - t0) / durationMs)
+    const raw = Math.max(0, Math.min(1, (now - t0) / durationMs))
     const ease = 1 - Math.pow(1 - raw, 3)
     transform.value = {
       scale: start.scale + dScale * ease,
@@ -378,51 +440,63 @@ function animateToTransform(next: ViewportTransform, durationMs = 380) {
   animRafId = requestAnimationFrame(tick)
 }
 
+/**
+ * 只保留视口附近的瓦片：移出视口的立即释放，未下载完的同时取消，其余按离视口中心的远近排队下载。
+ */
 function syncViewportTiles() {
   const grid = props.mapTexture.tiles
   if (!grid) return
-  const activeCam = animRafId !== null ? targetTransform.value : transform.value
-  const minScale = grid.minScale ?? 1.28
-  if (activeCam.scale < minScale) {
-    if (activeCam.scale <= 1.05 && activatedTileCoords.value.size > 0) {
-      activatedTileCoords.value = new Set()
+  const target = animRafId !== null ? targetTransform.value : transform.value
+  const next = new Map(tiles.value)
+  tileQueue = []
+  if (target.scale <= 1.05) {
+    next.clear()
+  } else if (target.scale >= (grid.minScale ?? 1.28)) {
+    const inView = (view: ViewportTransform, margin: number) =>
+      tilesInView(
+        grid,
+        view,
+        stageSize.value.width,
+        stageSize.value.height,
+        fittedPlane.value.width,
+        fittedPlane.value.height,
+        margin
+      )
+    // 动画途中画面还停在起点附近，起点的瓦片要留到动画结束
+    const keep = new Set([
+      ...inView(target, TILE_KEEP_MARGIN),
+      ...inView(transform.value, TILE_KEEP_MARGIN)
+    ])
+    for (const coord of next.keys()) {
+      if (!keep.has(coord)) next.delete(coord)
     }
-    return
+    tileQueue = inView(target, TILE_LOAD_MARGIN).filter((coord) => !next.has(coord))
   }
+  startQueuedTiles(next)
+}
 
-  const sw = stageSize.value.width
-  const sh = stageSize.value.height
-  const pw = fittedPlane.value.width * activeCam.scale
-  const ph = fittedPlane.value.height * activeCam.scale
-  if (pw <= 0 || ph <= 0) return
-
-  const planeLeft = sw / 2 + activeCam.tx - pw / 2
-  const planeTop = sh / 2 + activeCam.ty - ph / 2
-  const margin = 96
-  const u0 = Math.max(0, (-margin - planeLeft) / pw)
-  const u1 = Math.min(1, (sw + margin - planeLeft) / pw)
-  const v0 = Math.max(0, (-margin - planeTop) / ph)
-  const v1 = Math.min(1, (sh + margin - planeTop) / ph)
-  if (u1 <= u0 || v1 <= v0) return
-
-  const c0 = Math.max(0, Math.floor(u0 * grid.cols))
-  const c1 = Math.min(grid.cols - 1, Math.floor(Math.max(0, u1 - 1e-6) * grid.cols))
-  const r0 = Math.max(0, Math.floor(v0 * grid.rows))
-  const r1 = Math.min(grid.rows - 1, Math.floor(Math.max(0, v1 - 1e-6) * grid.rows))
-
-  let added = false
-  const nextSet = new Set(activatedTileCoords.value)
-  for (let r = r0; r <= r1; r++) {
-    for (let c = c0; c <= c1; c++) {
-      const coord = `${c}_${r}`
-      if (!nextSet.has(coord)) {
-        nextSet.add(coord)
-        added = true
-      }
-    }
+function startQueuedTiles(next: Map<string, TileState>) {
+  let loading = [...next.values()].filter((state) => state === 'loading').length
+  while (loading < TILE_MAX_LOADING && tileQueue.length > 0) {
+    next.set(tileQueue.shift()!, 'loading')
+    loading += 1
   }
-  if (added) {
-    activatedTileCoords.value = nextSet
+  const current = tiles.value
+  const changed =
+    next.size !== current.size ||
+    [...next].some(([coord, state]) => current.get(coord) !== state)
+  if (changed) tiles.value = next
+}
+
+function onTileSettled(tile: RenderedTileItem, state: TileState) {
+  if (tile.mapId !== props.mapTexture.id || !tiles.value.has(tile.coord)) return
+  startQueuedTiles(new Map(tiles.value).set(tile.coord, state))
+}
+
+// 图片移出页面后浏览器仍会继续下载。去掉地址才会取消，且不触发 error。
+const vReleaseTile = {
+  beforeUnmount(image: HTMLImageElement) {
+    image.removeAttribute('src')
   }
 }
 
@@ -433,37 +507,35 @@ watch(
   }
 )
 
-function onTileLoaded(tileKey: string) {
-  if (readyTileKeys.value.has(tileKey)) return
-  const next = new Set(readyTileKeys.value)
-  next.add(tileKey)
-  readyTileKeys.value = next
-}
-
 const renderedTiles = computed<RenderedTileItem[]>(() => {
   const grid = props.mapTexture.tiles
-  if (!grid || activatedTileCoords.value.size === 0) return []
+  if (!grid || tiles.value.size === 0) return []
   const minScale = grid.minScale ?? 1.28
   if (transform.value.scale < Math.min(1.08, minScale)) return []
 
   const wPct = 100 / grid.cols
   const hPct = 100 / grid.rows
   const items: RenderedTileItem[] = []
-  for (const coord of activatedTileCoords.value) {
-    const [cs, rs] = coord.split('_')
-    const c = Number(cs)
-    const r = Number(rs)
-    const key = `${props.mapTexture.id}:${coord}`
-    items.push({
-      key,
-      src: getChronicleAssetUrl(`${grid.dir}/${coord}.webp`),
-      style: {
-        left: `${c * wPct}%`,
-        top: `${r * hPct}%`,
-        width: c < grid.cols - 1 ? `calc(${wPct}% + 0.6px)` : `${wPct}%`,
-        height: r < grid.rows - 1 ? `calc(${hPct}% + 0.6px)` : `${hPct}%`
-      }
-    })
+  // 相邻瓦片有 0.6px 重叠，固定按行列顺序叠放，接缝才不随下载先后变化
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      const coord = `${c}_${r}`
+      const state = tiles.value.get(coord)
+      if (!state) continue
+      items.push({
+        key: `${props.mapTexture.id}:${coord}`,
+        mapId: props.mapTexture.id,
+        coord,
+        ready: state === 'ready',
+        src: getChronicleAssetUrl(`${grid.dir}/${coord}.webp`),
+        style: {
+          left: `${c * wPct}%`,
+          top: `${r * hPct}%`,
+          width: c < grid.cols - 1 ? `calc(${wPct}% + 0.6px)` : `${wPct}%`,
+          height: r < grid.rows - 1 ? `calc(${hPct}% + 0.6px)` : `${hPct}%`
+        }
+      })
+    }
   }
   return items
 })
@@ -499,6 +571,11 @@ function applyNodeCamera(instant = false) {
     animateToTransform(next, 380)
   }
   syncViewportTiles()
+}
+
+function resetCamera() {
+  applyNodeCamera(false)
+  emit('leaveLocated')
 }
 
 function focusCustomPoint(xPct: number, yPct: number, minScale = 2.0) {
@@ -597,23 +674,27 @@ function onWheel(event: WheelEvent) {
   }
 }
 
+// Clear the previous grid before rendering the new map, even when tile coordinates overlap.
+watch(() => props.mapTexture.id, () => {
+  imageError.value = false
+  tiles.value = new Map()
+  tileQueue = []
+})
+
 watch(
   () => [props.activeNode.id, props.mapTexture.id] as const,
-  async ([newNodeId, newMapId], prev) => {
+  ([newNodeId, newMapId], prev) => {
     const mapChanged = !prev || prev[1] !== newMapId
     if (!mapChanged && suppressNextNodeCameraId === newNodeId) {
       suppressNextNodeCameraId = null
       return
     }
     suppressNextNodeCameraId = null
-    if (mapChanged) {
-      imageError.value = false
-      activatedTileCoords.value = new Set()
-    }
-    await nextTick()
+    // Set the default camera after layout, before the parent focuses a quest in nextTick.
     measureStage()
     applyNodeCamera(mapChanged)
-  }
+  },
+  { flush: 'post' }
 )
 
 defineExpose({
@@ -622,6 +703,7 @@ defineExpose({
 })
 
 onMounted(() => {
+  window.addEventListener('online', retryFailedMap)
   measureStage()
   applyNodeCamera(true)
   if (typeof ResizeObserver !== 'undefined' && stageRef.value) {
@@ -633,19 +715,21 @@ onMounted(() => {
         applyNodeCamera(true)
         return
       }
+      // 布局变化会中断定位动画，按目标视角重新约束，避免停在过渡帧。
+      const view = animRafId === null ? transform.value : targetTransform.value
       const scaleX = prevPlaneW > 0 ? fittedPlane.value.width / prevPlaneW : 1
       const scaleY = prevPlaneH > 0 ? fittedPlane.value.height / prevPlaneH : 1
       const clamped = clampPan(
-        transform.value.tx * scaleX,
-        transform.value.ty * scaleY,
-        transform.value.scale,
+        view.tx * scaleX,
+        view.ty * scaleY,
+        view.scale,
         stageSize.value.width,
         stageSize.value.height,
         fittedPlane.value.width,
         fittedPlane.value.height
       )
       setTransformImmediate({
-        scale: transform.value.scale,
+        scale: view.scale,
         tx: clamped.tx,
         ty: clamped.ty
       })
@@ -655,6 +739,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('online', retryFailedMap)
   cancelCameraAnimation()
   resizeObserver?.disconnect()
 })
@@ -886,7 +971,7 @@ onBeforeUnmount(() => {
   z-index: 4;
 }
 
-.ff14-marker:not(.ff14-marker--static):hover {
+.ff14-marker:not(.ff14-marker--static, .ff14-marker--through):hover {
   opacity: 1;
   border-color: rgba(226, 186, 110, 0.72);
   background: rgba(24, 17, 11, 0.74);
@@ -895,7 +980,7 @@ onBeforeUnmount(() => {
   z-index: 10;
 }
 
-.ff14-marker:not(.ff14-marker--static):hover .ff14-marker__icon {
+.ff14-marker:not(.ff14-marker--static, .ff14-marker--through):hover .ff14-marker__icon {
   transform: scale(1.12);
 }
 
@@ -919,9 +1004,12 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 5px;
   z-index: 16;
+  /* 按钮之间的空隙不拦截下方标记 */
+  pointer-events: none;
 }
 
 .ff14-toolbtn {
+  pointer-events: auto;
   width: 34px;
   height: 34px;
   padding: 0;

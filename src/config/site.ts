@@ -1,3 +1,4 @@
+import { isChronicleEnabled } from '@/config/features'
 import type { Locale } from '@/locales/types'
 import { coreUiMessages } from '@/locales/modules/core'
 import { coreTextKeys as textKeys } from '@/locales/keys/core'
@@ -137,7 +138,7 @@ export const siteRoutes = {
   fashionCheck: '/ffxiv/fashioncheck',
   fashionCheckTags: '/ffxiv/fashioncheck/tags',
   fashionCheckSources: '/ffxiv/fashioncheck/sources',
-  atlas: '/ffxiv/atlas',
+  atlas: isChronicleEnabled ? '/ffxiv/atlas' : '/',
   silence: '/silence',
   silenceAngel: '/silence/angel',
   silenceGlitch: '/silence/glitch',

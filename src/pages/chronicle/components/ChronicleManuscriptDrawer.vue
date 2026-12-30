@@ -7,7 +7,13 @@
     <div class="ff14-codex__tassel" aria-hidden="true"></div>
     <div class="ff14-codex__vine-corner" aria-hidden="true"></div>
 
-    <div class="ff14-codex__scroll ns-scroll-area--plain">
+    <div
+      ref="scrollRef"
+      class="ff14-codex__scroll ns-scroll-area--plain"
+      @wheel.passive="followReveal = false"
+      @pointerdown="followReveal = false"
+      @keydown="followReveal = false"
+    >
       <!-- 1. 地域纹章 + 题名 + 右上角地域插画入口 + 《随身见闻录》原生藤蔓水晶卷首花纹 -->
       <header class="ff14-codex__head">
         <div class="ff14-codex__toprow">
@@ -87,9 +93,10 @@
             :key="pol.id"
             type="button"
             class="ff14-codex__people-chip ff14-codex__polity-chip"
-            :class="{ 'ff14-codex__polity-chip--open': expandedPolityId === pol.id }"
-            :aria-expanded="expandedPolityId === pol.id"
-            @click="togglePolity(pol.id)"
+            :class="{ 'ff14-codex__polity-chip--open': isOpen('polity', pol.id) }"
+            :aria-expanded="isOpen('polity', pol.id)"
+            :data-entry="`polity:${pol.id}`"
+            @click="toggle('polity', pol.id)"
           >
             <img
               v-if="pol.kind === 'deity'"
@@ -225,13 +232,14 @@
             v-for="item in filteredLoreItems"
             :key="item.id"
             class="ff14-codex__quest"
-            :class="{ 'ff14-codex__quest--open': expandedLoreId === item.id }"
+            :class="{ 'ff14-codex__quest--open': isOpen('item', item.id) }"
           >
             <button
               type="button"
               class="ff14-codex__lore-head"
-              :aria-expanded="expandedLoreId === item.id"
-              @click="toggleLore(item.id)"
+              :aria-expanded="isOpen('item', item.id)"
+              :data-entry="`item:${item.id}`"
+              @click="toggle('item', item.id)"
             >
               <img
                 class="ff14-codex__quest-icon"
@@ -242,13 +250,13 @@
               <strong class="ff14-codex__quest-title">{{ item.name }}</strong>
             </button>
 
-            <div v-if="expandedLoreId === item.id" class="ff14-codex__quest-detail">
+            <div v-if="isOpen('item', item.id)" class="ff14-codex__quest-detail">
               <button
                 v-if="item.zoneId && item.xPct != null && item.yPct != null"
                 type="button"
                 class="ff14-codex__locate"
                 :title="t(chronicleTextKeys.locateOnMap)"
-                @click="emit('locatePoint', item.zoneId, item.xPct, item.yPct)"
+                @click="emit('locateItem', item)"
               >
                 <img :src="uiUrl('ui/icon-pin-link.png')" alt="" draggable="false" />
                 <span>{{ zoneLabel(item.zoneId) }}</span>
@@ -274,13 +282,14 @@
             v-for="chron in chronologyEntries"
             :key="chron.id"
             class="ff14-codex__quest"
-            :class="{ 'ff14-codex__quest--open': expandedChronologyId === chron.id }"
+            :class="{ 'ff14-codex__quest--open': isOpen('chron', chron.id) }"
           >
             <button
               type="button"
               class="ff14-codex__chron-head"
-              :aria-expanded="expandedChronologyId === chron.id"
-              @click="toggleChronology(chron.id)"
+              :aria-expanded="isOpen('chron', chron.id)"
+              :data-entry="`chron:${chron.id}`"
+              @click="toggle('chron', chron.id)"
             >
               <img
                 class="ff14-codex__quest-icon"
@@ -300,7 +309,7 @@
               <strong class="ff14-codex__quest-title">{{ chron.title }}</strong>
             </button>
 
-            <div v-if="expandedChronologyId === chron.id" class="ff14-codex__quest-detail">
+            <div v-if="isOpen('chron', chron.id)" class="ff14-codex__quest-detail">
               <p class="ff14-codex__lore-body">{{ chron.body }}</p>
             </div>
           </li>
@@ -320,13 +329,14 @@
             v-for="quest in quests"
             :key="quest.id"
             class="ff14-codex__quest"
-            :class="{ 'ff14-codex__quest--open': expandedQuestId === quest.id }"
+            :class="{ 'ff14-codex__quest--open': isOpen('quest', quest.id) }"
           >
             <button
               type="button"
               class="ff14-codex__quest-head"
-              :aria-expanded="expandedQuestId === quest.id"
-              @click="toggleQuest(quest)"
+              :aria-expanded="isOpen('quest', quest.id)"
+              :data-entry="`quest:${quest.id}`"
+              @click="toggle('quest', quest.id)"
             >
               <img
                 class="ff14-codex__quest-icon"
@@ -340,7 +350,7 @@
               </strong>
             </button>
 
-            <div v-if="expandedQuestId === quest.id" class="ff14-codex__quest-detail">
+            <div v-if="isOpen('quest', quest.id)" class="ff14-codex__quest-detail">
               <button
                 v-if="quest.zoneId && quest.xPct !== null && quest.yPct !== null"
                 type="button"
@@ -371,7 +381,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
@@ -386,6 +396,8 @@ import {
   pickLocalized
 } from '@/lib/chronicle/catalog'
 import {
+  getActiveQuestShard,
+  getActiveShard,
   getNodeBgmTracks,
   getNodeChronologyEntries,
   getNodeLoreItems,
@@ -395,8 +407,11 @@ import {
   getQuestDialogues
 } from '@/lib/chronicle/lore'
 import type {
+  GazetteerEntryKind,
+  GazetteerEntryRef,
   GazetteerLoreIconKind,
   GazetteerLoreLocaleItem,
+  GazetteerOpenEntries,
   GazetteerPlaceNode,
   GazetteerQuestEntry,
   GazetteerQuestLocaleDialogue,
@@ -405,14 +420,17 @@ import type {
 
 const props = defineProps<{
   activeNode: GazetteerPlaceNode
-  focusedQuestId?: number | null
+  openEntries: GazetteerOpenEntries
+  /** 需要滚动到眼前的条目，每次传入新对象都会重新对齐 */
+  reveal: GazetteerEntryRef | null
 }>()
 
 const emit = defineEmits<{
   selectNode: [nodeId: string]
   inspectPeople: [peopleId: string]
   locateQuest: [quest: GazetteerQuestEntry]
-  locatePoint: [zoneId: string, xPct: number, yPct: number]
+  locateItem: [item: GazetteerLoreLocaleItem]
+  setEntry: [kind: GazetteerEntryKind, id: string | null]
   openArtwork: []
 }>()
 
@@ -427,10 +445,7 @@ type LoreFilterGroupId =
   | 'bestiary'
 
 const { t, current: locale } = useLocale()
-const expandedQuestId = ref<number | null>(null)
-const expandedLoreId = ref<string | null>(null)
-const expandedChronologyId = ref<string | null>(null)
-const expandedPolityId = ref<string | null>(null)
+const scrollRef = ref<HTMLElement | null>(null)
 const selectedLoreGroup = ref<LoreFilterGroupId | null>(null)
 
 function uiUrl(relPath: string): string {
@@ -478,26 +493,13 @@ function groupOfLoreKind(kind: GazetteerLoreIconKind): Exclude<LoreFilterGroupId
   return 'codex'
 }
 
-watch(
-  () => props.activeNode.id,
-  () => {
-    expandedQuestId.value = props.focusedQuestId ?? null
-    expandedLoreId.value = null
-    expandedChronologyId.value = null
-    expandedPolityId.value = null
-    selectedLoreGroup.value = null
-  }
-)
+function isOpen(kind: GazetteerEntryKind, id: string | number): boolean {
+  return props.openEntries[kind] === String(id)
+}
 
-watch(
-  () => props.focusedQuestId,
-  (nextQuestId) => {
-    if (typeof nextQuestId === 'number') {
-      expandedQuestId.value = nextQuestId
-    }
-  },
-  { immediate: true }
-)
+function toggle(kind: GazetteerEntryKind, id: string | number) {
+  emit('setEntry', kind, isOpen(kind, id) ? null : String(id))
+}
 
 const crestUrl = computed(() => getCrestUrlForNode(props.activeNode.id))
 const loadingImageUrl = computed(() => getLoadingImageUrlForNode(props.activeNode))
@@ -512,7 +514,7 @@ const polities = computed(() =>
   getNodePolityEntries(props.activeNode.id, locale.value)
 )
 const activePolity = computed(
-  () => polities.value.find((p) => p.id === expandedPolityId.value) ?? null
+  () => polities.value.find((p) => isOpen('polity', p.id)) ?? null
 )
 const weathers = computed(() =>
   getNodeWeatherEntries(props.activeNode.id, locale.value)
@@ -612,20 +614,40 @@ const filteredLoreItems = computed(() => {
 
 function selectLoreGroup(groupId: LoreFilterGroupId) {
   selectedLoreGroup.value = groupId
-  expandedLoreId.value = null
+  if (props.openEntries.item) emit('setEntry', 'item', null)
 }
 
-function togglePolity(polityId: string) {
-  expandedPolityId.value = expandedPolityId.value === polityId ? null : polityId
-}
+watch(
+  [() => props.activeNode.id, () => props.openEntries.item, loreItems],
+  ([nodeId, , items], [prevNodeId]) => {
+    if (nodeId !== prevNodeId) selectedLoreGroup.value = null
+    // 从检索或地址打开的条目可能不在默认分类里，切到它所在的分类
+    const opened = items.find((item) => isOpen('item', item.id))
+    if (opened && !filteredLoreItems.value.includes(opened)) {
+      selectedLoreGroup.value = groupOfLoreKind(opened.kind)
+    }
+  }
+)
 
-function toggleLore(itemId: string) {
-  expandedLoreId.value = expandedLoreId.value === itemId ? null : itemId
-}
+// 正文、对白后到会把条目往下推，读者自己动过手卷之前都重新对齐
+let followReveal = false
 
-function toggleChronology(chronId: string) {
-  expandedChronologyId.value = expandedChronologyId.value === chronId ? null : chronId
-}
+watch(
+  [
+    () => props.reveal,
+    () => getActiveShard(locale.value),
+    () => getActiveQuestShard(locale.value)
+  ],
+  async ([reveal], [prevReveal]) => {
+    if (reveal !== prevReveal) followReveal = true
+    if (!reveal || !followReveal) return
+    await nextTick()
+    if (props.reveal !== reveal) return
+    const key = `${reveal.kind}:${reveal.id}`
+    const rows = scrollRef.value?.querySelectorAll<HTMLElement>('[data-entry]') ?? []
+    ;[...rows].find((el) => el.dataset.entry === key)?.scrollIntoView({ block: 'start' })
+  }
+)
 
 function splitChronYearLines(year: string): string[] {
   const s = year.trim()
@@ -677,10 +699,6 @@ function questDialoguesOf(quest: GazetteerQuestEntry): GazetteerQuestLocaleDialo
 function zoneLabel(zoneId: string): string {
   const z = getNodeById(zoneId)
   return z ? pickLocalized(z.names, locale.value) : ''
-}
-
-function toggleQuest(quest: GazetteerQuestEntry) {
-  expandedQuestId.value = expandedQuestId.value === quest.id ? null : quest.id
 }
 </script>
 
@@ -867,7 +885,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   text-shadow: 0 1px 0 rgba(255, 245, 222, 0.52);
 }
 
-:global(:root:lang(ja)) .ff14-codex__title {
+.ff14-codex__title:lang(ja) {
   font-family:
     'NS Codex Serif Heavy', 'Palatino Linotype', Georgia,
     'Source Han Serif JP Heavy', 'Noto Serif JP Black', 'NotoSerifJP-Heavy',
@@ -875,7 +893,7 @@ function toggleQuest(quest: GazetteerQuestEntry) {
     'Yu Mincho Demibold', 'Yu Mincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
 }
 
-:global(:root:lang(ko)) .ff14-codex__title {
+.ff14-codex__title:lang(ko) {
   font-family:
     'Palatino Linotype', Georgia, 'Noto Serif KR', 'AppleMyungjo', Batang, serif;
 }
@@ -1271,11 +1289,11 @@ function toggleQuest(quest: GazetteerQuestEntry) {
   white-space: nowrap;
 }
 
-:global(:root:lang(en)) .ff14-codex__chron-year {
+.ff14-codex__chron-year:lang(en) {
   max-width: 112px;
 }
 
-:global(:root:lang(en)) .ff14-codex__chron-year-line {
+.ff14-codex__chron-year-line:lang(en) {
   white-space: normal;
 }
 

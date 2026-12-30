@@ -1,10 +1,12 @@
 <template>
   <div
     v-if="open && imageUrl"
+    ref="dialogRef"
     class="ff14-artmodal-mask"
     role="dialog"
     aria-modal="true"
     :aria-label="placeName || t(chronicleTextKeys.viewArtwork)"
+    @error.capture="onImageError"
     @click.self="emit('close')"
   >
     <figure class="ff14-artmodal">
@@ -28,10 +30,12 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, watch } from 'vue'
+import { ref } from 'vue'
 import { getChronicleAssetUrl } from '@/lib/chronicle/catalog'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
+import { useImageRecovery } from '@/lib/chronicle/imageRecovery'
 import { useLocale } from '@/stores/locale'
+import { useDialogFocus } from '../composables/useDialogFocus'
 
 const props = defineProps<{
   open: boolean
@@ -44,36 +48,14 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocale()
+const onImageError = useImageRecovery()
 
 function uiUrl(relPath: string): string {
   return getChronicleAssetUrl(relPath)
 }
 
-function onWindowKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    emit('close')
-  }
-}
-
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (typeof window === 'undefined') return
-    if (isOpen) {
-      window.addEventListener('keydown', onWindowKeydown)
-    } else {
-      window.removeEventListener('keydown', onWindowKeydown)
-    }
-  },
-  { immediate: true }
-)
-
-onBeforeUnmount(() => {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('keydown', onWindowKeydown)
-  }
-})
+const dialogRef = ref<HTMLElement | null>(null)
+useDialogFocus(dialogRef, () => props.open && Boolean(props.imageUrl), () => emit('close'))
 </script>
 
 <style scoped>

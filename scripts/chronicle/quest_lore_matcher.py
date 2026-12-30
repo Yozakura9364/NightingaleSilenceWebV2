@@ -16,17 +16,23 @@
 
 from __future__ import annotations
 
-import csv
 import math
 import re
 import struct
+import typing
 import zlib
 from pathlib import Path
+
+from source_links import QUEST_LINKS, SHARED_NAME_PENDING, shown
+
+if typing.TYPE_CHECKING:
+    from csv_inputs import CsvTables
 
 GENERIC_SHORT_NAMES = {
     "外环", "中环", "内环", "上层", "下层", "新街", "旧街", "市场", "广场",
     "港口", "码头", "神殿", "王宫", "农庄", "牧场", "大桥", "栈桥", "灯塔",
     "矿山", "温泉", "遗迹", "聚落", "村落", "营地", "前哨", "高地", "低地",
+    "青磷泉",
 }
 
 # 覆盖全文化圈（艾欧泽亚、奥萨德/草原、诺弗兰特、古代世界/厄尔庇斯、萨雷安/萨维奈/天外天垓、图拉尔/亚历山德里亚）的风物词库
@@ -157,7 +163,8 @@ NODE_DIALOGUE_ALIASES: dict[str, tuple[str, ...]] = {
     "zone-g3t1": ("神拳痕",),
     "othard": ("奥萨德",),
     "yanxia": ("延夏", "多玛", "无二江"),
-    "doman-enclave": ("多玛飞地", "多玛城"),
+    "loc-yanxia-2755": ("多玛", "多玛城"),
+    "doman-enclave": ("多玛飞地",),
     "azim-steppe": ("太阳神草原", "大草原", "晨曦王座", "重逢集市"),
     "ruby-sea": ("红玉海", "碧玉水", "紫水宫"),
     "hingashi": ("远东之国",),
@@ -356,92 +363,20 @@ def decode_sestring_bytes(
     raw_bytes: bytes,
     lang: str,
     sheet_lookup: dict[tuple[str, str], str] | None = None,
+    sqpack_dir: Path | None = None,
 ) -> tuple[str, bool]:
-    """
-    解析 EXD 二进制 SeString，还原自然文本：
-    - CJK 语言（chs/ja）软换行无缝拼接，西文（en/de/fr）以空格拼接；
-    - 支持通过 `sheet_lookup` 还原 0x28 `<Sheet(...)>` 物品/地物/魔物/地名动态名词；
-    - 返回 `(text, has_unresolved_or_player_macro)`，供优选无残缺宏的自然风物句。
-    """
-    segments: list[str] = []
-    cur = bytearray()
-    has_macro = False
-    i = 0
-    n = len(raw_bytes)
-    while i < n:
-        b = raw_bytes[i]
-        if b != 0x02:
-            cur.append(b)
-            i += 1
-            continue
-        if i + 2 >= n:
-            break
-        tag = raw_bytes[i + 1]
-        lb = raw_bytes[i + 2]
-        if lb < 0xF0:
-            plen = lb - 1
-            pstart = i + 3
-        elif lb == 0xF0 and i + 3 < n:
-            plen = raw_bytes[i + 3]
-            pstart = i + 4
-        elif lb == 0xF1 and i + 4 < n:
-            plen = (raw_bytes[i + 3] << 8) | raw_bytes[i + 4]
-            pstart = i + 5
-        elif lb == 0xF2 and i + 5 < n:
-            plen = (raw_bytes[i + 3] << 16) | (raw_bytes[i + 4] << 8) | raw_bytes[i + 5]
-            pstart = i + 6
-        else:
-            end3 = raw_bytes.find(b"\x03", i + 2)
-            i = (end3 + 1) if end3 != -1 else n
-            continue
-        pend = min(n, pstart + plen)
-        payload = raw_bytes[pstart:pend]
+    """委托 quest_sestring.decode_quest_sestring 完整还原五语客户端二进制 SeString。"""
+    from quest_sestring import decode_quest_sestring, get_sestring_helper
 
-        if tag == 0x10:  # NewLine
-            if cur:
-                segments.append(cur.decode("utf-8", errors="replace").strip(" \t\u3000"))
-                cur.clear()
-        elif tag == 0x28:  # <Sheet(TableName, RowId)>
-            ref = parse_sestring_sheet_ref(payload)
-            resolved = sheet_lookup.get(ref, "") if (ref and sheet_lookup) else ""
-            if resolved:
-                cur.extend(resolved.encode("utf-8"))
-            else:
-                has_macro = True
-        elif tag in (0x22, 0x29):  # Player/Object name macro
-            has_macro = True
-            loc_key = "zh-CN" if lang == "chs" else lang
-            cur.extend(PLAYER_PLACEHOLDER.get(loc_key, "adventurer").encode("utf-8"))
-        elif tag == 0x08:  # Conditional <If> macro
-            has_macro = True
-            m = re.search(rb"[\x20-\x7e\xc2-\xf4][\x20-\x7e\x80-\xf4]{0,24}", payload)
-            if m:
-                cand = m.group(0).decode("utf-8", errors="ignore").strip()
-                if cand and cand.isprintable():
-                    cur.extend(cand.encode("utf-8"))
-
-        i = pend + (1 if pend < n and raw_bytes[pend] == 0x03 else 0)
-
-    if cur:
-        segments.append(cur.decode("utf-8", errors="replace").strip(" \t\u3000"))
-
-    segments = [s for s in segments if s]
-    if not segments:
-        return "", has_macro
-
-    if lang in ("chs", "ja"):
-        joined = "".join(segments)
-    else:
-        joined = " ".join(segments)
-    joined = re.sub(r"[\ue000-\uf8ff]", "", joined)
-    joined = re.sub(r"\s{2,}", " ", joined).strip()
-    return joined, has_macro
+    helper = get_sestring_helper(sqpack_dir) if lang in ("de", "fr") else None
+    return decode_quest_sestring(raw_bytes, lang, sheet_lookup=sheet_lookup, helper=helper)
 
 
 class FastExdSqPack:
     """轻量只读 0a0000 EXD 读取器（支持 ffxiv + ex1..ex5 全资料片索引）。"""
 
     def __init__(self, sqpack_dir: Path):
+        self.sqpack_dir = sqpack_dir
         self.entries: dict[int, tuple[Path, int]] = {}
         self.fps: dict[Path, object] = {}
         for sub in ("ffxiv", "ex1", "ex2", "ex3", "ex4", "ex5"):
@@ -522,60 +457,51 @@ class FastExdSqPack:
                 exd[p1 : (e1 if e1 != -1 else limit)],
                 lang_suffix,
                 sheet_lookup=sheet_lookup,
+                sqpack_dir=self.sqpack_dir,
             )
             if v:
                 out.append((k, v, has_macro))
         return out
 
 
-def _read_simple_csv(path: Path) -> tuple[list[str], list[list[str]]]:
-    if not path.is_file():
-        return [], []
-    with path.open("r", encoding="utf-8-sig", newline="") as fp:
-        reader = csv.reader(fp)
-        _keys = next(reader, [])
-        headers = next(reader, [])
-        _types = next(reader, [])
-        if headers and not any(h and not h.isdigit() for h in headers[1:6]):
-            # 某些 datamining 快照首行为列名、次行为类型
-            headers = _keys
-        rows = [r for r in reader if r and r[0].isdigit()]
-    return headers, rows
-
-
 def _load_sheet_lookup_for_lang(
-    wb_csv_root: Path,
-    dm_root: Path,
+    csv_tables: CsvTables,
     lang_code: str,
+    *,
+    event_item_singular: bool = True,
 ) -> dict[tuple[str, str], str]:
-    """加载指定语种的动态名词表（EObjName / EventItem / Item / BNpcName / ENpcResident / PlaceName）。"""
+    """从已校验的 CsvTables 按声明列号加载指定语种的动态名词表。"""
     lookup: dict[tuple[str, str], str] = {}
-    for table in ("EObjName", "EventItem", "Item", "BNpcName", "ENpcResident", "PlaceName"):
-        candidates = [
-            wb_csv_root / lang_code / f"{table}.csv",
-            dm_root / lang_code / f"{table}.csv",
-        ]
-        if lang_code == "en":
-            candidates.append(dm_root / f"{table}.csv")
-        csv_p = next((p for p in candidates if p.is_file()), None)
-        if csv_p is None:
+    for table in ("EObjName", "BNpcName", "ENpcResident", "Companion", "Mount"):
+        cols, rows = csv_tables.read(table, lang_code)
+        col = cols["Singular"]
+        for key, row in rows.items():
+            if key.isdigit() and len(row) > col and row[col]:
+                val = re.sub(r"[\ue000-\uf8ff]", "", row[col]).strip()
+                if val and "未使用" not in val:
+                    lookup[(table, key)] = val
+    for table in ("Item", "PlaceName"):
+        cols, rows = csv_tables.read(table, lang_code)
+        col = cols["Name"]
+        for key, row in rows.items():
+            if key.isdigit() and len(row) > col and row[col]:
+                val = re.sub(r"[\ue000-\uf8ff]", "", row[col]).strip()
+                if val and "未使用" not in val:
+                    lookup[(table, key)] = val
+    ei_cols, ei_rows = csv_tables.read("EventItem", lang_code)
+    ei_sing, ei_name = ei_cols["Singular"], ei_cols["Name"]
+    for key, row in ei_rows.items():
+        if not key.isdigit():
             continue
-        with csv_p.open("r", encoding="utf-8-sig", newline="") as fp:
-            reader = csv.reader(fp)
-            r0 = next(reader, [])
-            r1 = next(reader, [])
-            _r2 = next(reader, [])
-            headers = r1 if any(x in r1 for x in ("Name", "Singular")) else r0
-            col = 1
-            if "Name" in headers:
-                col = headers.index("Name")
-            elif "Singular" in headers:
-                col = headers.index("Singular")
-            for row in reader:
-                if row and len(row) > col and row[0].isdigit() and row[col]:
-                    val = re.sub(r"[\ue000-\uf8ff]", "", row[col]).strip()
-                    if val and "未使用" not in val:
-                        lookup[(table, row[0])] = val
+        raw_val = (
+            ((row[ei_sing] if len(row) > ei_sing else "") or (row[ei_name] if len(row) > ei_name else ""))
+            if event_item_singular
+            else (row[ei_name] if len(row) > ei_name else "")
+        )
+        if raw_val:
+            val = re.sub(r"[\ue000-\uf8ff]", "", raw_val).strip()
+            if val and "未使用" not in val:
+                lookup[("EventItem", key)] = val
     return lookup
 
 
@@ -597,19 +523,22 @@ def extract_speaker_token(line_key: str) -> str:
     return tok
 
 
+def shared_settlement_names(targets: list[tuple[str, str, str | None, tuple[str, ...]]]) -> set[str]:
+    """两个以上地区都有的聚落叫法，如以太之光广场、冒险者行会。单凭这种叫法分不清指哪一处。"""
+    zones: dict[str, set[str | None]] = {}
+    for _nid, tier, owner_zone, aliases in targets:
+        if tier == "locality":
+            for al in aliases:
+                zones.setdefault(al, set()).add(owner_zone)
+    return {al for al, owners in zones.items() if len(owners) > 1}
+
+
 def match_place_descriptive_quests(
     *,
     cn_sqpack_dir: Path,
     global_sqpack_dir: Path | None,
-    wb_csv_root: Path,
-    dm_root: Path,
-    q_rows_raw: list[list[str]],
-    q_idx: dict[str, int],
+    csv_tables: CsvTables,
     enpc_i18n: dict[str, dict[str, str]],
-    level_by_id: dict[str, list[str]],
-    lv_idx: dict[str, int],
-    map_by_row: dict[str, list[str]],
-    m_idx: dict[str, int],
     map_row_to_zone_node: dict[str, str],
     nodes_meta: list[dict],
     locales: tuple[str, ...],
@@ -618,10 +547,20 @@ def match_place_descriptive_quests(
     扫描全量任务剧本，按「精选人文风物档（单图约 10~22 条）」返回：
       (node_quest_ids: dict[nodeId, list[questIdStr]], final_quest_meta: dict[questIdStr, (item_meta, dlg_blocks)])
     """
-    # 1. 构建全局英文 NPC 名称 -> ENpcId 索引，用于说话人 Token 还原
+    from csv_inputs import BASE as CSV_BASE, QUEST_PREV_COLUMNS, QUEST_TAIL_COLUMNS
+
+    q_cols, q_rows_map = csv_tables.read("Quest", CSV_BASE)
+    lv_cols, level_by_id = csv_tables.read("Level", CSV_BASE)
+    m_cols, map_by_row = csv_tables.read("Map", CSV_BASE)
+    q_rows_raw = list(q_rows_map.values())
+
+    # 1. 构建全局英文 NPC 名称 -> ENpcId 索引（按 ENpcResident 行号确定性排序），仅作阶段一扫描期候选估算
     global_token_to_enpc: dict[str, str] = {}
     suffix_token_to_enpc: dict[str, str] = {}
-    for eid, names in enpc_i18n.items():
+    for eid, names in sorted(
+        enpc_i18n.items(),
+        key=lambda kv: (0, int(kv[0])) if kv[0].isdigit() else (1, kv[0]),
+    ):
         en_name = names.get("en", "")
         if not en_name:
             continue
@@ -638,40 +577,44 @@ def match_place_descriptive_quests(
         if words and len(words[0]) >= 4 and words[0] not in global_token_to_enpc:
             global_token_to_enpc[words[0]] = eid
 
-    # 2. 读取 JournalGenre / JournalCategory / JournalSection 与 PlaceName，校准 7.x Quest.csv 列索引
-    _, jg_rows = _read_simple_csv(wb_csv_root / "chs" / "JournalGenre.csv")
-    _, jc_rows = _read_simple_csv(wb_csv_root / "chs" / "JournalCategory.csv")
-    _, js_rows = _read_simple_csv(wb_csv_root / "chs" / "JournalSection.csv")
-    _, pn_rows = _read_simple_csv(wb_csv_root / "chs" / "PlaceName.csv")
+    # 2. 从已校验的 CsvTables 按声明列号读取 JournalGenre / JournalCategory / JournalSection / PlaceName 与 Quest 尾部列
+    jg_cols, jg_rows = csv_tables.read("JournalGenre", CSV_BASE)
+    jc_cols, jc_rows = csv_tables.read("JournalCategory", CSV_BASE)
+    js_cols, js_rows = csv_tables.read("JournalSection", CSV_BASE)
+    pn_cols, pn_rows = csv_tables.read("PlaceName", CSV_BASE)
 
-    js_by_id = {r[0]: r[1] for r in js_rows if len(r) > 1}
-    jc_by_id = {r[0]: (r[1], js_by_id.get(r[4], ""), r[4]) for r in jc_rows if len(r) > 4}
-    jg_by_id = {
-        r[0]: (
-            r[4],
-            jc_by_id.get(r[2], ("", "", "255"))[0],
-            jc_by_id.get(r[2], ("", "", "255"))[2],
-            r[2],
-        )
-        for r in jg_rows
-        if len(r) > 4
+    js_name_col = js_cols["Name"]
+    jc_name_col, jc_sec_col = jc_cols["Name"], jc_cols["JournalSection"]
+    jg_name_col, jg_cat_col = jg_cols["Name"], jg_cols["JournalCategory"]
+    pn_name_col = pn_cols["Name"]
+
+    js_by_id = {k: r[js_name_col] for k, r in js_rows.items() if len(r) > js_name_col}
+    jc_by_id = {
+        k: (r[jc_name_col], js_by_id.get(r[jc_sec_col], ""), r[jc_sec_col])
+        for k, r in jc_rows.items()
+        if len(r) > max(jc_name_col, jc_sec_col)
     }
-    pname_by_id = {r[0]: r[1] for r in pn_rows if len(r) > 1 and r[1]}
+    jg_by_id = {
+        k: (
+            r[jg_name_col],
+            jc_by_id.get(r[jg_cat_col], ("", "", "255"))[0],
+            jc_by_id.get(r[jg_cat_col], ("", "", "255"))[2],
+            r[jg_cat_col],
+        )
+        for k, r in jg_rows.items()
+        if len(r) > max(jg_name_col, jg_cat_col)
+    }
+    pname_by_id = {k: r[pn_name_col] for k, r in pn_rows.items() if len(r) > pn_name_col and r[pn_name_col]}
 
-    # 检测 7.x Quest.csv 尾部偏移（69812: PlaceName=1642, JournalGenre=1643, EventIconType=1649, SortKey=1651）
-    sample_7x = next((r for r in q_rows_raw if r and r[0] == "69812"), None)
-    use_7x_tail = bool(
-        sample_7x
-        and len(sample_7x) >= 1652
-        and sample_7x[q_idx.get("JournalGenre", 0)] == "0"
-        and sample_7x[1643] != "0"
-    )
-    col_placename = 1642 if use_7x_tail else q_idx["PlaceName"]
-    col_jgenre = 1643 if use_7x_tail else q_idx["JournalGenre"]
-    col_eit = 1649 if use_7x_tail else q_idx.get("EventIconType", -5)
-    col_sort = 1651 if use_7x_tail else q_idx.get("SortKey", -3)
-    col_festival = q_idx["Festival"]
-    prev_cols = [q_idx[f"PreviousQuest[{k}]"] for k in range(3) if f"PreviousQuest[{k}]" in q_idx]
+    col_placename = QUEST_TAIL_COLUMNS["PlaceName"]
+    col_jgenre = QUEST_TAIL_COLUMNS["JournalGenre"]
+    col_eit = QUEST_TAIL_COLUMNS["EventIconType"]
+    col_sort = QUEST_TAIL_COLUMNS["SortKey"]
+    col_festival = q_cols["Festival"]
+    q_name_col = q_cols["Name"]
+    q_id_col = q_cols["Id"]
+    q_lvl_col = q_cols["ClassJobLevel[0]"]
+    prev_cols = list(QUEST_PREV_COLUMNS)
 
     # 3. 补齐室内子地图到主区域节点的归属，并记录哪些 map_row 是真实室外底图（仅室外底图可换算 0..100 坐标）
     node_by_id = {n["id"]: n for n in nodes_meta}
@@ -694,11 +637,16 @@ def match_place_descriptive_quests(
 
     full_map_row_to_zone = dict(map_row_to_zone_node)
     indoor_map_place_zh: dict[str, str] = {}
+    m_id_col = m_cols["Id"]
+    m_pn_col = m_cols["PlaceName"]
+    m_sf_col = m_cols["SizeFactor"]
+    m_ox_col = m_cols["Offset{X}"]
+    m_oy_col = m_cols["Offset{Y}"]
     for mrow_id, mrow in map_by_row.items():
-        if len(mrow) <= m_idx["Id"] or not mrow[m_idx["Id"]]:
+        if len(mrow) <= m_id_col or not mrow[m_id_col]:
             continue
-        rc = mrow[m_idx["Id"]]
-        mpn = pname_by_id.get(mrow[m_idx["PlaceName"]], "")
+        rc = mrow[m_id_col]
+        mpn = pname_by_id.get(mrow[m_pn_col], "")
         if mpn:
             indoor_map_place_zh[mrow_id] = mpn
         if mrow_id in full_map_row_to_zone:
@@ -712,9 +660,9 @@ def match_place_descriptive_quests(
     valid_s3_ids: set[str] = set()
     s3_prev_map: dict[str, list[str]] = {}
     for r in q_rows_raw:
-        if len(r) <= max(col_jgenre, col_festival) or not r[q_idx["Name"]].strip():
+        if len(r) <= max(col_jgenre, col_festival) or not r[q_name_col].strip():
             continue
-        if r[col_festival] not in ("", "0") or "\ue0bf" in r[q_idx["Name"]]:
+        if r[col_festival] not in ("", "0") or "\ue0bf" in r[q_name_col]:
             continue
         _jg_n, _jc_n, js_id, jc_id = jg_by_id.get(r[col_jgenre], ("", "", "255", "0"))
         if js_id == "3" and jc_id not in ("55", "56"):
@@ -771,8 +719,29 @@ def match_place_descriptive_quests(
             stack.extend(children_by_parent.get(c, []))
         regional_family_ids[nid] = fam
 
+    def get_world_root_id(nid: str | None) -> str:
+        cur = nid
+        while cur and cur in node_by_id:
+            nd = node_by_id[cur]
+            p = nd.get("parentId")
+            if not p or p not in node_by_id:
+                return cur
+            cur = p
+        return ""
+
+    def is_lineage_related(nid_a: str, nid_b: str) -> bool:
+        for child, anc in ((nid_a, nid_b), (nid_b, nid_a)):
+            cur = child
+            while cur and cur in node_by_id:
+                if cur == anc:
+                    return True
+                cur = node_by_id[cur].get("parentId")
+        return False
+
     match_targets: list[tuple[str, str, str | None, tuple[str, ...]]] = []
     node_non_generic_aliases: dict[str, set[str]] = {}
+    org_sub_aliases: set[tuple[str, str]] = set()
+    facility_sub_aliases: set[tuple[str, str]] = set()
     for n in nodes_meta:
         nid = n["id"]
         tier = n["tier"]
@@ -788,10 +757,17 @@ def match_place_descriptive_quests(
                 main_part, sub_part = al.split("（", 1)
                 main_part = main_part.rstrip("前").strip()
                 sub_part = sub_part.rstrip("）").strip()
-                for seg in [main_part] + sub_part.split("/"):
+                if len(main_part) >= 2 and main_part not in clean_aliases:
+                    clean_aliases.append(main_part)
+                for seg in sub_part.split("/"):
                     seg = seg.strip()
                     if len(seg) >= 2 and seg not in clean_aliases:
                         clean_aliases.append(seg)
+                        if tier == "locality":
+                            if seg.endswith(("团", "党", "队", "行会")):
+                                org_sub_aliases.add((nid, seg))
+                            else:
+                                facility_sub_aliases.add((nid, seg))
             else:
                 base_al = al.rstrip("前") if (tier == "locality" and len(al) >= 5 and al.endswith("前")) else al
                 if len(base_al) >= 2 and base_al not in clean_aliases:
@@ -799,7 +775,12 @@ def match_place_descriptive_quests(
         if not clean_aliases:
             continue
         node_non_generic_aliases[nid] = {
-            a for a in clean_aliases if len(a) > 2 and a not in GENERIC_SHORT_NAMES
+            a
+            for a in clean_aliases
+            if len(a) > 2
+            and a not in GENERIC_SHORT_NAMES
+            and (nid, a) not in org_sub_aliases
+            and (nid, a) not in facility_sub_aliases
         } | {
             a for a in clean_aliases if len(a) == 2 and a not in GENERIC_SHORT_NAMES and tier in ("region", "zone")
         }
@@ -815,10 +796,16 @@ def match_place_descriptive_quests(
             kws.add("萨雷安")
         regional_family_keywords[nid] = kws
 
+    shared_names = shared_settlement_names(match_targets)
     kw_to_targets: dict[str, list[tuple[str, str, str | None, bool]]] = {}
     for nid, tier, owner_zone, aliases in match_targets:
         for al in aliases:
-            req_same_zone = len(al) <= 2 and (al in GENERIC_SHORT_NAMES or tier == "locality") or al in GENERIC_SHORT_NAMES
+            req_same_zone = (
+                (len(al) <= 2 and tier == "locality")
+                or al in GENERIC_SHORT_NAMES
+                or (tier == "locality" and al in shared_names)
+                or (nid, al) in org_sub_aliases
+            )
             kw_to_targets.setdefault(al, []).append((nid, tier, owner_zone, req_same_zone))
     all_keywords = tuple(kw_to_targets.keys())
 
@@ -828,30 +815,35 @@ def match_place_descriptive_quests(
     )
 
     script_actor_pairs = [
-        (q_idx[f"Script{{Instruction}}[{k}]"], q_idx[f"Script{{Arg}}[{k}]"])
+        (q_cols[f"Script{{Instruction}}[{k}]"], q_cols[f"Script{{Arg}}[{k}]"])
         for k in range(50)
-        if f"Script{{Instruction}}[{k}]" in q_idx and f"Script{{Arg}}[{k}]" in q_idx
     ]
     script_arg_cols = [a for _, a in script_actor_pairs]
-    issuer_start_col = q_idx.get("Issuer{Start}", -1)
-    target_end_col = q_idx.get("Target{End}", -1)
-    issuer_loc_col = q_idx["Issuer{Location}"]
+    issuer_start_col = q_cols["Issuer{Start}"]
+    target_end_col = q_cols["Target{End}"]
+    issuer_loc_col = q_cols["Issuer{Location}"]
+    lv_map_col = lv_cols["Map"]
+    lv_x_col = lv_cols["X"]
+    lv_z_col = lv_cols["Z"]
 
-    chs_sheet_lookup = _load_sheet_lookup_for_lang(wb_csv_root, dm_root, "chs")
+    # 阶段一扫描使用原版 EventItem 口径保持 1029 基线任务池零抖动，阶段九与窗口精修使用完整 Singular 还原
+    chs_scan_lookup = _load_sheet_lookup_for_lang(csv_tables, CSV_BASE, event_item_singular=False)
+    chs_sheet_lookup = _load_sheet_lookup_for_lang(csv_tables, CSV_BASE, event_item_singular=True)
     cn_sq = FastExdSqPack(cn_sqpack_dir)
     gl_sq = FastExdSqPack(global_sqpack_dir) if (global_sqpack_dir and global_sqpack_dir.is_dir()) else None
 
     # zone_pool[znode] 保存接取自该地图的候选任务，cross_node_candidates[nid] 保存跨区点名/聚落点名候选
     zone_pool: dict[str, list[dict]] = {}
     cross_node_candidates: dict[str, list[dict]] = {}
+    all_scanned_entries: dict[str, dict] = {}
 
     try:
         for r in q_rows_raw:
             if len(r) <= max(issuer_loc_col, col_jgenre, col_eit, col_sort):
                 continue
             qid = r[0]
-            raw_qname = r[q_idx["Name"]].strip()
-            qcode = r[q_idx["Id"]].strip()
+            raw_qname = r[q_name_col].strip()
+            qcode = r[q_id_col].strip()
             if not raw_qname or not qcode:
                 continue
             if r[col_festival] not in ("", "0") or "\ue0bf" in raw_qname:
@@ -868,7 +860,7 @@ def match_place_descriptive_quests(
             if js_id in ("6", "255") or jc_id in ("55", "56") or jg_name == "日常任务":
                 continue
 
-            lines_chs = cn_sq.read_quest_lines(qcode, "chs", sheet_lookup=chs_sheet_lookup)
+            lines_chs = cn_sq.read_quest_lines(qcode, "chs", sheet_lookup=chs_scan_lookup)
             if not lines_chs:
                 continue
             if any("未使用" in v or "削除予定" in v for _, v, _ in lines_chs):
@@ -901,7 +893,7 @@ def match_place_descriptive_quests(
                 continue
 
             qkind = "msq" if eit_val == "3" else ("plus" if eit_val in ("8", "10", "33", "34") else "side")
-            qlvl = int(r[q_idx["ClassJobLevel[0]"]] or "1")
+            qlvl = int(r[q_lvl_col] or "1")
             sort_key = int(r[col_sort] or "0") if r[col_sort].isdigit() else 0
 
             loc_id = r[issuer_loc_col]
@@ -911,15 +903,15 @@ def match_place_descriptive_quests(
             yp: float | None = None
             is_outdoor_coord = False
             if lv_row:
-                mrow_id = lv_row[lv_idx["Map"]]
+                mrow_id = lv_row[lv_map_col]
                 quest_zone = full_map_row_to_zone.get(mrow_id)
                 if quest_zone and mrow_id in outdoor_map_rows and mrow_id in map_by_row:
                     mrow = map_by_row[mrow_id]
-                    sf = float(mrow[m_idx["SizeFactor"]] or "100") / 100.0
-                    ox = float(mrow[m_idx["Offset{X}"]] or "0")
-                    oy = float(mrow[m_idx["Offset{Y}"]] or "0")
-                    wx = float(lv_row[lv_idx["X"]])
-                    wz = float(lv_row[lv_idx["Z"]])
+                    sf = float(mrow[m_sf_col] or "100") / 100.0
+                    ox = float(mrow[m_ox_col] or "0")
+                    oy = float(mrow[m_oy_col] or "0")
+                    wx = float(lv_row[lv_x_col])
+                    wz = float(lv_row[lv_z_col])
                     xp = round(max(2.0, min(98.0, ((1024.0 + (wx + ox) * sf) / 2048.0) * 100.0)), 2)
                     yp = round(max(2.0, min(98.0, ((1024.0 + (wz + oy) * sf) / 2048.0) * 100.0)), 2)
                     is_outdoor_coord = True
@@ -1091,12 +1083,39 @@ def match_place_descriptive_quests(
                             if kw not in passage_with_title:
                                 continue
                             for nid, tier, owner_zone, req_same_zone in kw_to_targets[kw]:
-                                if req_same_zone and owner_zone != quest_zone:
+                                if req_same_zone and owner_zone != quest_zone and (qid, nid) not in SHARED_NAME_PENDING:
+                                    continue
+                                if (
+                                    (nid, kw) in facility_sub_aliases
+                                    and owner_zone
+                                    and quest_zone not in regional_family_ids.get(owner_zone, set())
+                                    and (qid, nid) not in SHARED_NAME_PENDING
+                                ):
                                     continue
                                 if nid == "zone-k5t1" and kw == "萨雷安" and qlvl < 80 and quest_zone != "zone-k5t1":
                                     continue
+                                quest_world = get_world_root_id(quest_zone)
+                                if nid == "loc-zone-l1f1-01-420" and (
+                                    quest_world == "first-world"
+                                    or ("第一世界" in full_blob and "摩杜纳" not in full_blob and "银泪湖" not in full_blob)
+                                ):
+                                    continue
+                                # 若短地名仅作为异域非上下级更长地名的一部分出现（如“谢申内青磷泉”中的“青磷泉”），禁止误挂
+                                longer_unrelated = [
+                                    lkw
+                                    for lkw in present_kws
+                                    if len(lkw) > len(kw)
+                                    and kw in lkw
+                                    and lkw in passage_with_title
+                                    and not any(is_lineage_related(nid, lnid) for lnid, _, _, _ in kw_to_targets[lkw])
+                                ]
+                                eff_text = passage_with_title
+                                for lkw in sorted(longer_unrelated, key=len, reverse=True):
+                                    eff_text = eff_text.replace(lkw, "")
+                                if kw not in eff_text:
+                                    continue
                                 # 若关键词仅出现在任务标题而不在当前台词窗口内，仅允许非通用的专属区域/城邦名（如“紫州六根山”“封闭圣塔”）命中
-                                in_body = kw in passage
+                                in_body = kw in passage and kw in eff_text.split("\n", 1)[-1]
                                 if not in_body and (tier == "locality" or len(kw) < 2):
                                     continue
                                 other_major_hits = sum(
@@ -1104,7 +1123,7 @@ def match_place_descriptive_quests(
                                     for mp in mentioned_majors
                                     if mp != kw and mp not in passage_with_title[:12]
                                 )
-                                kw_hits = passage_with_title.count(kw)
+                                kw_hits = eff_text.count(kw)
                                 if other_major_hits >= kw_hits + 2:
                                     continue
                                 same_zone_bonus = 4 if (owner_zone and owner_zone == quest_zone) else 0
@@ -1141,13 +1160,15 @@ def match_place_descriptive_quests(
                 "tokToEnpc": quest_tok_to_enpc,
             }
 
+            all_scanned_entries[qid] = base_entry
+            dline_by_key = {lk: lv for lk, _s, lv, _m in dlines}
+            gen_text_blob = f"{clean_qname}\n" + "\n".join(
+                dline_by_key.get(k, "") for k in best_general_keys
+            )
+
             if quest_zone:
                 # 若任务仅因飞空艇坪/联络据点设在 quest_zone 接取，但标题与入选台词完全在讲述另一处异域地区（无任何本区域家族地名，且命中异域重镇地名与跨区目标），
                 # 则只将其归入所讲述的目标地域（如达尔马斯卡/紫州/南洋群岛/科尔沃等），不再误挂到接取港（如黄金港/远东之国/旧萨雷安）。
-                dline_by_key = {lk: lv for lk, _s, lv, _m in dlines}
-                gen_text_blob = f"{clean_qname}\n" + "\n".join(
-                    dline_by_key.get(k, "") for k in best_general_keys
-                )
                 fam_ids = regional_family_ids.get(quest_zone, {quest_zone})
                 fam_kws = regional_family_keywords.get(quest_zone, set())
                 has_local_mention = any(fk in gen_text_blob for fk in fam_kws)
@@ -1314,6 +1335,24 @@ def match_place_descriptive_quests(
                     if len(seen_r) >= 6:
                         break
 
+        # 8. 核对过的任务按核对表挂接，不由同名或打分决定
+        for qid, (quest_name, links) in QUEST_LINKS.items():
+            shown_nodes = [nid for nid, (relation, _) in links.items() if shown(relation)]
+            entries = [
+                e
+                for pool in (*(cross_node_candidates.get(nid, []) for nid in shown_nodes), *zone_pool.values())
+                for e in pool
+                if e["qid"] == qid
+            ]
+            if not entries and qid in all_scanned_entries:
+                entries = [all_scanned_entries[qid]]
+            if not entries:
+                raise SystemExit(f"[quest] 核对表里的任务 {qid} {quest_name} 没有可用对白，请重新核对")
+            for picked in picked_per_node.values():
+                picked[:] = [e for e in picked if e["qid"] != qid]
+            for nid in shown_nodes:
+                register_choice(nid, max(entries, key=lambda e: e["score"]))
+
         # 对每个节点的任务列表按「主线 -> 蓝+ -> 支线，同级按等级、SortKey、ID」自然顺序排列
         kind_rank = {"msq": 0, "plus": 1, "side": 2}
         for nid, arr in picked_per_node.items():
@@ -1326,11 +1365,24 @@ def match_place_descriptive_quests(
                 )
             )
 
-        # 8. 为最终入选的 ~1,100 条任务加载多语种动态名词表并提取五语官方台词与说话人译名
+        from quest_sestring import refine_selected_quest_windows
+
+        refine_selected_quest_windows(
+            needed_quests=needed_quests,
+            picked_per_node=picked_per_node,
+            cn_sq=cn_sq,
+            chs_sheet_lookup=chs_sheet_lookup,
+            match_targets=match_targets,
+            trim_errands=LINE_TRIM_ERRANDS,
+            lore_indicators=LORE_INDICATORS,
+            errand_penalties=ERRAND_PENALTIES,
+        )
+
+        # 9. 为最终入选的 ~1,100 条任务加载多语种动态名词表并提取五语官方台词与说话人译名
         other_sheet_lookups: dict[str, dict[tuple[str, str], str]] = {}
         if gl_sq is not None:
             for lsuf in ("ja", "en", "de", "fr"):
-                other_sheet_lookups[lsuf] = _load_sheet_lookup_for_lang(wb_csv_root, dm_root, lsuf)
+                other_sheet_lookups[lsuf] = _load_sheet_lookup_for_lang(csv_tables, lsuf)
 
         journal_speaker_i18n = {
             "zh-CN": "冒险录",
@@ -1341,107 +1393,92 @@ def match_place_descriptive_quests(
             "ko": "모험록",
         }
 
-        def clean_enpc_dict(raw_map: dict[str, str]) -> dict[str, str]:
-            return {
-                k: re.sub(r"\[[A-Za-z]+\]", "", v).strip()
-                for k, v in raw_map.items()
-            }
+        from quest_speaker_resolver import (
+            UNKNOWN_SPEAKER_I18N,
+            QuestSpeakerResolver,
+            parse_inline_speaker,
+        )
 
-        def resolve_speaker_names(
-            spk_tok: str,
-            quest_enpcs: list[str],
-            tok_to_enpc: dict[str, str],
-        ) -> dict[str, str]:
-            if spk_tok == "JOURNAL":
-                return {loc: journal_speaker_i18n.get(loc, "Journal") for loc in locales}
-            clean_tok = re.sub(r"\d+$", "", spk_tok)
-            # 1. 优先按名字匹配本任务演员表、标志性角色表与全局具名 ENpc 表
-            for cand_tok in (spk_tok, clean_tok):
-                if not cand_tok:
-                    continue
-                for eid in quest_enpcs:
-                    en_n = normalize_ascii_token(enpc_i18n[eid].get("en", ""))
-                    if en_n and (
-                        en_n == cand_tok
-                        or (len(cand_tok) >= 4 and (en_n.startswith(cand_tok) or cand_tok in en_n))
-                    ):
-                        return clean_enpc_dict(enpc_i18n[eid])
-                if cand_tok in ICONIC_SPEAKER_FALLBACK:
-                    base = ICONIC_SPEAKER_FALLBACK[cand_tok]
-                    return {loc: base.get(loc) or base["en"] for loc in locales}
-                if cand_tok in global_token_to_enpc:
-                    return clean_enpc_dict(enpc_i18n[global_token_to_enpc[cand_tok]])
-                if cand_tok in suffix_token_to_enpc:
-                    return clean_enpc_dict(enpc_i18n[suffix_token_to_enpc[cand_tok]])
-            # 2. 仅通用占位 Token 回退到未被具名角色占用的任务演员映射
-            for cand_tok in (spk_tok, clean_tok):
-                if cand_tok and cand_tok in tok_to_enpc and tok_to_enpc[cand_tok] in enpc_i18n:
-                    return clean_enpc_dict(enpc_i18n[tok_to_enpc[cand_tok]])
-            unclaimed = [eid for eid in quest_enpcs if eid in enpc_i18n]
-            if unclaimed:
-                return clean_enpc_dict(enpc_i18n[unclaimed[0]])
-            return {loc: "" for loc in locales}
-
-        inline_spk_re = re.compile(r"^\(-([^-]{1,48})-\)\s*")
+        _eo_cols, eobj_rows = csv_tables.read("EObjName", CSV_BASE)
+        _bn_cols, bnpc_rows = csv_tables.read("BNpcName", CSV_BASE)
+        speaker_resolver = QuestSpeakerResolver(
+            cn_sqpack_dir=cn_sqpack_dir,
+            global_sqpack_dir=global_sqpack_dir,
+            enpc_i18n=enpc_i18n,
+            eobj_ids=set(eobj_rows.keys()),
+            bnpc_ids=set(bnpc_rows.keys()),
+            level_by_id=level_by_id,
+            lv_cols=lv_cols,
+            q_cols=q_cols,
+            iconic_fallback=ICONIC_SPEAKER_FALLBACK,
+            locales=locales,
+        )
 
         built_dialogues_by_qid: dict[str, list[dict]] = {}
-        for qid, entry in needed_quests.items():
-            qcode = entry["qcode"]
-            base_speaker_i18n = resolve_speaker_names(
-                entry["spkTok"],
-                entry["enpcs"],
-                entry.get("tokToEnpc", {}),
-            )
+        try:
+            for qid, entry in sorted(needed_quests.items(), key=lambda kv: int(kv[0])):
+                qcode = entry["qcode"]
+                q_analysis = speaker_resolver.analyze_quest(qid, qcode, q_rows_map.get(qid, []))
 
-            lang_line_maps: dict[str, dict[str, str]] = {
-                "zh-CN": {
-                    k: re.sub(r"^特殊规则：\s*等级调整\s*", "", v).strip()
-                    for (k, v, _) in cn_sq.read_quest_lines(qcode, "chs", sheet_lookup=chs_sheet_lookup)
+                lang_line_maps: dict[str, dict[str, str]] = {
+                    "zh-CN": {
+                        k: re.sub(r"^特殊规则：\s*等级调整\s*", "", v).strip()
+                        for (k, v, _) in cn_sq.read_quest_lines(qcode, "chs", sheet_lookup=chs_sheet_lookup)
+                    }
                 }
-            }
-            if gl_sq is not None:
-                for loc, lsuf in (("ja", "ja"), ("en", "en"), ("de", "de"), ("fr", "fr")):
-                    lmap = {
-                        k: v
-                        for (k, v, _) in gl_sq.read_quest_lines(
-                            qcode,
-                            lsuf,
-                            sheet_lookup=other_sheet_lookups.get(lsuf),
-                        )
-                    }
-                    if lmap:
-                        lang_line_maps[loc] = lmap
+                if gl_sq is not None:
+                    for loc, lsuf in (("ja", "ja"), ("en", "en"), ("de", "de"), ("fr", "fr")):
+                        lmap = {
+                            k: v
+                            for (k, v, _) in gl_sq.read_quest_lines(
+                                qcode,
+                                lsuf,
+                                sheet_lookup=other_sheet_lookups.get(lsuf),
+                            )
+                        }
+                        if lmap:
+                            lang_line_maps[loc] = lmap
 
-            dlg_blocks: list[dict] = []
-            for lk in entry["lineKeys"]:
-                zh_line = lang_line_maps["zh-CN"].get(lk, "")
-                if not zh_line:
-                    continue
-                speaker_override: dict[str, str] = {}
-                lines_obj: dict[str, str] = {}
-                for loc in locales:
-                    raw_l = (
-                        lang_line_maps.get(loc, {}).get(lk)
-                        or lang_line_maps.get("en", {}).get(lk)
-                        or zh_line
+                dlg_blocks: list[dict] = []
+                for lk in entry["lineKeys"]:
+                    zh_line = lang_line_maps["zh-CN"].get(lk, "")
+                    if not zh_line:
+                        continue
+                    base_line_spk = speaker_resolver.resolve_line_speaker(
+                        q_analysis, lk, journal_speaker_i18n
                     )
-                    m_spk = inline_spk_re.match(raw_l)
-                    if m_spk:
-                        speaker_override[loc] = m_spk.group(1).strip()
-                        raw_l = raw_l[m_spk.end() :].strip()
-                    lines_obj[loc] = raw_l
-                if not lines_obj.get("zh-CN"):
-                    continue
-                eff_speaker = dict(base_speaker_i18n)
-                eff_speaker.update(speaker_override)
-                dlg_blocks.append(
-                    {
-                        "speaker": eff_speaker,
-                        "lines": lines_obj,
-                    }
-                )
-            if dlg_blocks:
-                built_dialogues_by_qid[qid] = dlg_blocks
+                    speaker_override: dict[str, str] = {}
+                    lines_obj: dict[str, str] = {}
+                    for loc in locales:
+                        raw_l = (
+                            lang_line_maps.get(loc, {}).get(lk)
+                            or lang_line_maps.get("en", {}).get(lk)
+                            or zh_line
+                        )
+                        tag, cleaned = parse_inline_speaker(raw_l)
+                        if tag is not None:
+                            raw_l = cleaned
+                            speaker_override[loc] = (
+                                UNKNOWN_SPEAKER_I18N.get(loc, "????") if tag == "" else tag
+                            )
+                        lines_obj[loc] = raw_l
+                    if not lines_obj.get("zh-CN"):
+                        continue
+                    eff_speaker = dict(base_line_spk)
+                    eff_speaker.update(speaker_override)
+                    for loc in locales:
+                        if not eff_speaker.get(loc):
+                            eff_speaker[loc] = UNKNOWN_SPEAKER_I18N.get(loc, "????")
+                    dlg_blocks.append(
+                        {
+                            "speaker": eff_speaker,
+                            "lines": lines_obj,
+                        }
+                    )
+                if dlg_blocks:
+                    built_dialogues_by_qid[qid] = dlg_blocks
+        finally:
+            speaker_resolver.close()
 
     finally:
         cn_sq.close()

@@ -61,6 +61,7 @@
     "check:plate-static:render": "node scripts/check-nsplate-static-manifest.mjs --expect-preview --expect-render --check-remote --check-preview-remote --check-render-remote --check-cors",
     "check:plate-regression": "node scripts/check-nsplate-regression.mjs",
     "check:nsglamour-contract": "node scripts/check-nsglamour-contract.mjs",
+    "check:chronicle-data": "python scripts/chronicle/check_chronicle_data.py",
     "check:release": "node scripts/check-release-readiness.mjs",
     "typecheck": "vue-tsc -b",
     "build": "vue-tsc -b && vite build",

@@ -15,13 +15,30 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
 import re
 import struct
 import zlib
 from pathlib import Path
+from typing import Iterable
+
+from check_chronicle_data import check_gazetteer, check_quests, require_clean
+from client_text import ClientText
+from csv_inputs import (
+    BASE as CSV_BASE,
+    LOADING_IMAGE_FILE_COLUMN,
+    CsvTables,
+    check_client,
+    compare,
+    confirm_code,
+    load_optional_locale_tables,
+    load_registry as load_csv_registry,
+    load_tables,
+    read_layouts,
+    review,
+    write_registry as write_csv_registry,
+)
 
 LOCALES = ("zh-CN", "en", "ja", "ko", "fr", "de")
 CSV_LANG_MAP = {
@@ -436,7 +453,7 @@ def apply_rounded_corner_mask(cw: int, ch: int, buf: bytearray, radius: float = 
 
 def extract_ff14_loading_images(
     sq: MinimalSqPack,
-    li_rows: list[list[str]],
+    li_rows: Iterable[list[str]],
     loading_dir: Path,
     force: bool = False,
     target_width: int = 2560,
@@ -452,13 +469,14 @@ def extract_ff14_loading_images(
 
     loading_dir.mkdir(parents=True, exist_ok=True)
     written = 0
+    file_col = LOADING_IMAGE_FILE_COLUMN
     for row in li_rows:
         if not row or not row[0].isdigit():
             continue
         lid = int(row[0])
-        if lid <= 1 or len(row) <= 1 or not row[1]:
+        if lid <= 1 or len(row) <= file_col or not row[file_col]:
             continue
-        tex_base = row[1].strip()
+        tex_base = row[file_col].strip()
         dst = loading_dir / f"loading-{lid:02d}.webp"
         if dst.is_file() and not force:
             continue
@@ -588,17 +606,18 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
 
 def extract_ff14_weather_icons(
     sq: MinimalSqPack,
-    wb_csv_root: Path,
+    csv_tables: CsvTables,
     ui_dir: Path,
     force: bool = False,
 ) -> int:
-    """从客户端提取 Weather.csv 涉及的全部原生天气小图标（ui/weather-<iconId>.png）。"""
-    _wh, w_rows = read_csv_rows(wb_csv_root / "chs" / "Weather.csv")
+    """从客户端提取 Weather 表涉及的全部原生天气小图标（ui/weather-<iconId>.png）。"""
+    w_cols, w_rows = csv_tables.read("Weather", CSV_BASE)
+    ic_col, name_col = w_cols["Icon"], w_cols["Name"]
     icon_ids = sorted(
         {
-            int(r[1])
-            for r in w_rows
-            if r and len(r) > 2 and r[1].isdigit() and int(r[1]) > 0 and r[2].strip()
+            int(r[ic_col])
+            for r in w_rows.values()
+            if r and len(r) > max(ic_col, name_col) and r[ic_col].isdigit() and int(r[ic_col]) > 0 and r[name_col].strip()
         }
     )
     written = 0
@@ -619,50 +638,37 @@ def extract_ff14_weather_icons(
     return written
 
 
-def read_csv_rows(csv_path: Path) -> tuple[list[str], list[list[str]]]:
-    with csv_path.open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.reader(f)
-        _keys = next(reader)
-        headers = next(reader)
-        _types = next(reader)
-        return headers, list(reader)
-
-
-def get_sheet_sources(wb_csv_root: Path, dm_root: Path, sheet: str) -> list[tuple[str, Path]]:
-    sources: list[tuple[str, Path]] = []
-    for loc, sub in CSV_LANG_MAP.items():
-        p = wb_csv_root / sub / f"{sheet}.csv"
-        if not p.is_file():
-            p = dm_root / "mixed" / sub / f"{sheet}.csv"
-        if p.is_file():
-            sources.append((loc, p))
-    ko_p = dm_root / "ko" / f"{sheet}.csv"
-    if ko_p.is_file():
-        sources.append(("ko", ko_p))
-    return sources
+def _clean_i18n_cell(raw_val: str) -> str:
+    val = re.sub(r"[\ue000-\uf8ff]", "", raw_val)
+    val = val.replace("<SoftHyphen/>", "").replace("<Indent/>", " ")
+    val = re.sub(r"<[^<>]+>", "", val)
+    return val.replace("\r\n", " ").replace("\n", " ").strip()
 
 
 def load_multilang_by_col(
-    wb_csv_root: Path,
-    dm_root: Path,
+    csv_tables: CsvTables,
+    ko_tables: dict[str, dict[str, list[str]]],
     sheet: str,
-    col_selector: str | int,
+    col_name: str,
     target_ids: set[str],
 ) -> dict[str, dict[str, str]]:
-    result: dict[str, dict[str, str]] = {tid: {} for tid in target_ids}
-    for loc, path in get_sheet_sources(wb_csv_root, dm_root, sheet):
-        headers, rows = read_csv_rows(path)
-        if isinstance(col_selector, int):
-            col_idx = col_selector
-        else:
-            col_idx = headers.index(col_selector) if col_selector in headers else 1
-        for row in rows:
-            if row and row[0] in target_ids and len(row) > col_idx and row[col_idx]:
-                val = re.sub(r"[\ue000-\uf8ff]", "", row[col_idx])
-                val = val.replace("<SoftHyphen/>", "").replace("<Indent/>", " ")
-                val = re.sub(r"<[^<>]+>", "", val)
-                val = val.replace("\r\n", " ").replace("\n", " ").strip()
-                result[row[0]][loc] = val
+    sorted_tids = sorted(target_ids, key=lambda x: (0, int(x)) if x.isdigit() else (1, x))
+    result: dict[str, dict[str, str]] = {tid: {} for tid in sorted_tids}
+    for loc, sub in CSV_LANG_MAP.items():
+        cols, rows = csv_tables.read(sheet, sub)
+        col_idx = cols[col_name]
+        for tid in sorted_tids:
+            row = rows.get(tid)
+            if row and len(row) > col_idx and row[col_idx]:
+                result[tid][loc] = _clean_i18n_cell(row[col_idx])
+    ko_rows = ko_tables.get(sheet)
+    if ko_rows:
+        base_cols, _ = csv_tables.read(sheet, CSV_BASE)
+        col_idx = base_cols[col_name]
+        for tid in sorted_tids:
+            row = ko_rows.get(tid)
+            if row and len(row) > col_idx and row[col_idx]:
+                result[tid]["ko"] = _clean_i18n_cell(row[col_idx])
 
     for _tid, names in result.items():
         fallback = names.get("zh-CN") or names.get("en") or names.get("ja") or ""
@@ -786,6 +792,7 @@ def main() -> None:
     parser.add_argument("--skip-images", action="store_true")
     parser.add_argument("--force-images", action="store_true")
     parser.add_argument("--ui-only", action="store_true")
+    parser.add_argument("--accept-csv", type=str, default="", metavar="确认码", help="核对过 CSV 差异后，重新登记 csv_inputs.json")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
@@ -793,52 +800,64 @@ def main() -> None:
     local_out = repo_root / "local-assets" / "chronicle"
     data_out = repo_root / "src" / "lib" / "chronicle" / "data" / "gazetteer.json"
 
+    csv_registry = load_csv_registry()
+    csv_tables, csv_issues = load_tables(wb_csv_root)
+    ko_tables, ko_issues = load_optional_locale_tables(
+        dm_root / "ko",
+        ("PlaceName", "Race", "Tribe", "BeastTribe", "ENpcResident", "Quest"),
+    )
+    csv_issues += ko_issues
+    client_text = ClientText(sqpack_dir, gl_sqpack_dir, wb_csv_root)
+    read_layouts(csv_tables, client_text.pack)
+    csv_changes = compare(csv_tables, csv_registry)
+    csv_issues += check_client(csv_tables, client_text.pack)
+    csv_code = confirm_code(csv_changes, csv_tables, csv_registry, wb_csv_root.parent.name) if csv_changes else ""
+    review(csv_issues, csv_changes, args.accept_csv, csv_code)
+
     if args.ui_only:
+        if args.accept_csv:
+            write_csv_registry(csv_tables, csv_registry, wb_csv_root.parent.name)
+            print(f"[csv] 已重新登记 csv_inputs.json，共 {len(csv_changes)} 处不同")
         sq = MinimalSqPack(sqpack_dir)
         ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
-        w_cnt = extract_ff14_weather_icons(sq, wb_csv_root, local_out / "ui", force=args.force_images)
+        w_cnt = extract_ff14_weather_icons(sq, csv_tables, local_out / "ui", force=args.force_images)
         print(f"[ui-only] ui_sprites={ui_cnt}, weather_icons={w_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
         return
 
-    map_headers, map_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Map.csv")
-    m_idx = {h: i for i, h in enumerate(map_headers) if h}
-    map_by_row: dict[str, list[str]] = {r[0]: r for r in map_rows_raw if r}
+    m_idx, map_by_row = csv_tables.read("Map", CSV_BASE)
     map_row_by_code: dict[str, str] = {}
-    for r in map_rows_raw:
+    for r in map_by_row.values():
         if r and len(r) > m_idx["Id"] and r[m_idx["Id"]] and r[m_idx["Id"]] not in map_row_by_code:
             map_row_by_code[r[m_idx["Id"]]] = r[0]
 
-    _ph, prows_chs = read_csv_rows(wb_csv_root / "chs" / "PlaceName.csv")
+    pn_idx, prows_chs_map = csv_tables.read("PlaceName", CSV_BASE)
+    prows_chs = list(prows_chs_map.values())
+    pn_name_col = pn_idx["Name"]
     zh_to_place_id: dict[str, str] = {}
     for r in prows_chs:
-        if r and len(r) > 1 and r[1] and r[1] not in zh_to_place_id:
-            zh_to_place_id[r[1]] = r[0]
+        if r and len(r) > pn_name_col and r[pn_name_col] and r[pn_name_col] not in zh_to_place_id:
+            zh_to_place_id[r[pn_name_col]] = r[0]
 
-    mm_headers, mm_rows_raw = read_csv_rows(wb_csv_root / "chs" / "MapMarker.csv")
-    mm_idx = {h: i for i, h in enumerate(mm_headers) if h}
+    mm_idx, mm_rows_map = csv_tables.read("MapMarker", CSV_BASE)
     markers_by_range: dict[str, list[list[str]]] = {}
-    for mm in mm_rows_raw:
+    for mm in mm_rows_map.values():
         if mm and "." in mm[0]:
             rng = mm[0].split(".", 1)[0]
             markers_by_range.setdefault(rng, []).append(mm)
 
-    lv_headers, lv_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Level.csv")
-    lv_idx = {h: i for i, h in enumerate(lv_headers) if h}
-    level_by_id: dict[str, list[str]] = {r[0]: r for r in lv_rows_raw if r}
+    ae_idx, aetheryte_by_id = csv_tables.read("Aetheryte", CSV_BASE)
 
-    ae_headers, ae_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Aetheryte.csv")
-    ae_idx = {h: i for i, h in enumerate(ae_headers) if h}
-    aetheryte_by_id: dict[str, list[str]] = {r[0]: r for r in ae_rows_raw if r}
-
-    _lih, li_rows_raw = read_csv_rows(wb_csv_root / "chs" / "LoadingImage.csv")
+    _li_idx, li_rows_map = csv_tables.read("LoadingImage", CSV_BASE)
+    li_rows_raw = list(li_rows_map.values())
+    li_file_col = LOADING_IMAGE_FILE_COLUMN
     valid_loading_ids: set[int] = {
         int(r[0])
         for r in li_rows_raw
-        if r and r[0].isdigit() and int(r[0]) > 1 and len(r) > 1 and r[1].strip()
+        if r and r[0].isdigit() and int(r[0]) > 1 and len(r) > li_file_col and r[li_file_col].strip()
     }
-    tt_headers, tt_rows_raw = read_csv_rows(wb_csv_root / "chs" / "TerritoryType.csv")
-    tt_idx = {h: i for i, h in enumerate(tt_headers) if h}
-    tt_use_col = tt_idx.get("TerritoryIntendedUse", -1)
+    tt_idx, tt_rows_map = csv_tables.read("TerritoryType", CSV_BASE)
+    tt_rows_raw = list(tt_rows_map.values())
+    tt_use_col = tt_idx["TerritoryIntendedUse"]
     map_row_to_loading_id: dict[str, int] = {}
     place_id_to_loading_id: dict[str, int] = {}
     sorted_tt_rows = sorted(
@@ -897,23 +916,26 @@ def main() -> None:
     tribe_ids = {str(i) for i in range(1, 17)}
     bt_ids = {str(i) for i in range(1, 21)}
 
-    races_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Race", "Masculine", race_ids)
-    tribes_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Tribe", "Masculine", tribe_ids)
+    races_i18n = load_multilang_by_col(csv_tables, ko_tables, "Race", "Masculine", race_ids)
+    tribes_i18n = load_multilang_by_col(csv_tables, ko_tables, "Tribe", "Masculine", tribe_ids)
 
-    bt_i18n: dict[str, dict[str, str]] = {bid: {} for bid in bt_ids}
-    for loc, path in get_sheet_sources(wb_csv_root, dm_root, "BeastTribe"):
-        _bh, brows = read_csv_rows(path)
-        sample_row = next((r for r in brows if r and r[0] == "12"), None)
-        text_col = 12
-        if sample_row:
-            for ci, cell in enumerate(sample_row):
-                if ci > 0 and cell and cell not in ("True", "False") and not cell.isdigit():
-                    text_col = ci
-                    break
-        for row in brows:
-            if row and row[0] in bt_ids and len(row) > text_col and row[text_col]:
-                val = row[text_col].split("：")[0].split(":")[0].strip()
-                bt_i18n[row[0]][loc] = val
+    sorted_bt_ids = sorted(bt_ids, key=int)
+    bt_i18n: dict[str, dict[str, str]] = {bid: {} for bid in sorted_bt_ids}
+    for loc, sub in CSV_LANG_MAP.items():
+        bt_cols, brows = csv_tables.read("BeastTribe", sub)
+        text_col = bt_cols["Adjective"]
+        for bid in sorted_bt_ids:
+            row = brows.get(bid)
+            if row and len(row) > text_col and row[text_col]:
+                bt_i18n[bid][loc] = row[text_col].split("：")[0].split(":")[0].strip()
+    ko_bt_rows = ko_tables.get("BeastTribe")
+    if ko_bt_rows:
+        bt_cols, _ = csv_tables.read("BeastTribe", CSV_BASE)
+        text_col = bt_cols["Adjective"]
+        for bid in sorted_bt_ids:
+            row = ko_bt_rows.get(bid)
+            if row and len(row) > text_col and row[text_col]:
+                bt_i18n[bid]["ko"] = row[text_col].split("：")[0].split(":")[0].strip()
     for _bid, names in bt_i18n.items():
         fb = names.get("zh-CN") or names.get("en") or ""
         for loc in LOCALES:
@@ -921,6 +943,7 @@ def main() -> None:
                 names[loc] = fb
 
     peoples_dict: dict[str, dict] = {}
+    # 种族与部族的从属关系，与客户端 CharaMakeType 表一致
     race_to_tribes = {
         "1": ("1", "2"),
         "2": ("3", "4"),
@@ -938,7 +961,9 @@ def main() -> None:
                 loc: f"{races_i18n[rid][loc]} | {tribes_i18n[tid][loc]}"
                 for loc in LOCALES
             }
-            peoples_dict[f"tribe-{tid}"] = {"id": f"tribe-{tid}", "kind": "clan", "names": combined}
+            peoples_dict[f"tribe-{tid}"] = {
+                "id": f"tribe-{tid}", "kind": "clan", "raceId": f"race-{rid}", "names": combined,
+            }
 
     for bid in sorted(bt_ids, key=int):
         peoples_dict[f"bt-{bid}"] = {"id": f"bt-{bid}", "kind": "kin", "names": bt_i18n[bid]}
@@ -1197,7 +1222,8 @@ def main() -> None:
             seen_zone_map_rows.add(child_mrow_id)
             z_tex_id = register_texture(child_mrow_id, (0, 2048))
             z_node_id = KNOWN_ZONE_NODE_IDS.get(child_mrow_id, f"zone-{z_tex_id.replace('_', '-')}")
-            z_peoples = ZONE_PEOPLE_OVERRIDES.get(z_node_id, r_peoples[:4])
+            # 族群按本级单列的来源挂接，父级列表不代表此区或聚落的居民。
+            z_peoples = ZONE_PEOPLE_OVERRIDES.get(z_node_id, [])
             region_child_zones.append(
                 {
                     "nodeId": z_node_id,
@@ -1253,7 +1279,7 @@ def main() -> None:
                         "texId": ex_tex,
                         "mapRowId": ex_mrow_id,
                         "pin": ex_pin,
-                        "peoples": ZONE_PEOPLE_OVERRIDES.get(ex_id, r_peoples[:3]),
+                        "peoples": ZONE_PEOPLE_OVERRIDES.get(ex_id, []),
                     }
                 )
 
@@ -1308,7 +1334,7 @@ def main() -> None:
     if not args.skip_images:
         sq = MinimalSqPack(sqpack_dir)
         ui_cnt = extract_ff14_ui_sprites(sq, local_out / "ui", force=args.force_images)
-        w_cnt = extract_ff14_weather_icons(sq, wb_csv_root, local_out / "ui", force=args.force_images)
+        w_cnt = extract_ff14_weather_icons(sq, csv_tables, local_out / "ui", force=args.force_images)
         print(f"[ui-sprites] newly extracted={ui_cnt}, weather={w_cnt} -> {(local_out / 'ui').relative_to(repo_root)}")
         loading_cnt = extract_ff14_loading_images(
             sq, li_rows_raw, local_out / "loading", force=args.force_images
@@ -1564,7 +1590,7 @@ def main() -> None:
         return "dot"
 
     zh_by_place_id: dict[str, str] = {
-        r[0]: r[1] for r in prows_chs if r and len(r) > 1 and r[1]
+        r[0]: r[pn_name_col] for r in prows_chs if r and len(r) > pn_name_col and r[pn_name_col]
     }
 
     LOCALITY_PEOPLE_OVERRIDES: dict[tuple[str, str], list[str]] = {
@@ -1599,7 +1625,7 @@ def main() -> None:
     # 5. 提取全部详细区域内部的聚落/大水晶/主城小水晶（L5 locality）与相邻地图过图出入口（mapLinks）
     zone_localities: dict[str, list[dict]] = {}
     zone_exit_links: dict[str, list[dict]] = {}
-    for node_id, _parent_id, tex_id, mrow_id, _pin, zone_peoples in zone_configs:
+    for node_id, _parent_id, tex_id, mrow_id, _pin, _zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         if mrow[m_idx["PlaceName"]] != "0":
             needed_place_ids.add(mrow[m_idx["PlaceName"]])
@@ -1733,7 +1759,7 @@ def main() -> None:
                 y_pct = max(2.8, min(97.2, y_pct))
                 needed_place_ids.add(pid)
                 loc_zh_name = zh_by_place_id.get(pid, "")
-                loc_peoples = LOCALITY_PEOPLE_OVERRIDES.get((node_id, loc_zh_name), zone_peoples[:2])
+                loc_peoples = LOCALITY_PEOPLE_OVERRIDES.get((node_id, loc_zh_name), [])
                 raw_locs.append(
                     (
                         prio,
@@ -1774,7 +1800,7 @@ def main() -> None:
         zone_localities[node_id] = deduped_locs
         zone_exit_links[node_id] = [v[1] for v in exits_by_target.values()]
 
-    place_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "PlaceName", "Name", needed_place_ids)
+    place_names_i18n = load_multilang_by_col(csv_tables, ko_tables, "PlaceName", "Name", needed_place_ids)
 
     def place_i18n_or(zh_key: str, fallback: dict[str, str]) -> dict[str, str]:
         pid = zh_to_place_id.get(zh_key)
@@ -2555,6 +2581,8 @@ def main() -> None:
 
         loc_nodes_for_zone: list[dict] = []
         for loc in zone_localities.get(node_id, []):
+            if not any(name.strip() for name in place_names_i18n[loc["placeId"]].values()):
+                continue
             loc_nodes_for_zone.append(
                 {
                     "id": loc["id"],
@@ -2617,32 +2645,32 @@ def main() -> None:
     # 7. 扫描全量任务剧本（0a0000 exd/quest/*），仅收录真正包含该地地理/历史/风土描述的任务与五语台词
     from quest_lore_matcher import match_place_descriptive_quests
 
-    q_headers, q_rows_raw = read_csv_rows(wb_csv_root / "chs" / "Quest.csv")
-    q_idx = {h: i for i, h in enumerate(q_headers) if h}
-
-    _eh, erows_chs = read_csv_rows(wb_csv_root / "chs" / "ENpcResident.csv")
-    all_enpc_ids = {r[0] for r in erows_chs if r and len(r) > 1 and r[1]}
-    enpc_i18n = load_multilang_by_col(wb_csv_root, dm_root, "ENpcResident", 1, all_enpc_ids)
+    enpc_cols, erows_chs_map = csv_tables.read("ENpcResident", CSV_BASE)
+    enpc_sing_col = enpc_cols["Singular"]
+    all_enpc_ids = set(
+        sorted(
+            {
+                r[0]
+                for r in erows_chs_map.values()
+                if r and len(r) > enpc_sing_col and r[enpc_sing_col]
+            },
+            key=int,
+        )
+    )
+    enpc_i18n = load_multilang_by_col(csv_tables, ko_tables, "ENpcResident", "Singular", all_enpc_ids)
 
     node_quest_ids, final_quest_meta = match_place_descriptive_quests(
         cn_sqpack_dir=sqpack_dir,
         global_sqpack_dir=gl_sqpack_dir,
-        wb_csv_root=wb_csv_root,
-        dm_root=dm_root,
-        q_rows_raw=q_rows_raw,
-        q_idx=q_idx,
+        csv_tables=csv_tables,
         enpc_i18n=enpc_i18n,
-        level_by_id=level_by_id,
-        lv_idx=lv_idx,
-        map_by_row=map_by_row,
-        m_idx=m_idx,
         map_row_to_zone_node=map_row_to_zone_node,
         nodes_meta=nodes_out,
         locales=LOCALES,
     )
 
     selected_quest_ids = set(final_quest_meta.keys())
-    quest_names_i18n = load_multilang_by_col(wb_csv_root, dm_root, "Quest", "Name", selected_quest_ids)
+    quest_names_i18n = load_multilang_by_col(csv_tables, ko_tables, "Quest", "Name", selected_quest_ids)
     quests_dict: dict[str, dict] = {}
     quest_shard_locales = ("zh-CN", "ja", "en", "de", "fr")
     quest_dialogues_by_locale: dict[str, dict[str, list[dict[str, str]]]] = {
@@ -2686,19 +2714,14 @@ def main() -> None:
             if loc_dlgs:
                 quest_dialogues_by_locale[loc][qid] = loc_dlgs
 
-    quests_shard_dir = data_out.parent / "quests"
-    quests_shard_dir.mkdir(parents=True, exist_ok=True)
-    for loc in quest_shard_locales:
-        shard_payload = {
+    quest_shards = {
+        loc: {
             "schemaVersion": 1,
             "locale": loc,
             "dialogues": quest_dialogues_by_locale[loc],
         }
-        (quests_shard_dir / f"{loc}.json").write_text(
-            json.dumps(shard_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
+        for loc in quest_shard_locales
+    }
 
     zh_lore_path = repo_root / "src" / "lib" / "chronicle" / "data" / "lore" / "zh-CN.json"
     existing_has_lore_ids: set[str] = set()
@@ -3075,7 +3098,18 @@ def main() -> None:
         "nodes": nodes_out,
         "quests": list(quests_dict.values()),
     }
-    data_out.parent.mkdir(parents=True, exist_ok=True)
+    require_clean("地域目录与任务对白", [*check_gazetteer(payload), *check_quests(payload, quest_shards)])
+    if args.accept_csv:
+        write_csv_registry(csv_tables, csv_registry, wb_csv_root.parent.name)
+        print(f"[csv] 已重新登记 csv_inputs.json，共 {len(csv_changes)} 处不同")
+    quests_shard_dir = data_out.parent / "quests"
+    quests_shard_dir.mkdir(parents=True, exist_ok=True)
+    for loc, shard_payload in quest_shards.items():
+        (quests_shard_dir / f"{loc}.json").write_text(
+            json.dumps(shard_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
     data_out.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
