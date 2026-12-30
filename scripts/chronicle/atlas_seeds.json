@@ -502,7 +502,7 @@
   "w-tide": {"name": "满潮港", "hash": "e3ef68f93b2b", "use": "item", "item": "lore-w-tide", "nodes": ["loc-zone-y6t1-4518"]},
   "w-tomra": {"name": "图姆拉村", "hash": "6c26c5ae3c26", "use": "overview", "nodes": ["loc-kholusia-3105"]},
   "w-tour": {"name": "佩鲁佩鲁族的观光业", "hash": "e3c43a9c009c", "use": "item", "item": "lore-w-tour", "nodes": ["tural"]},
-  "w-triangle": {"name": "死亡三角区", "hash": "312eb1c78ca0", "use": "item", "item": "lore-w-triangle", "nodes": ["hydaelyn"]},
+  "w-triangle": {"name": "死亡三角区", "hash": "312eb1c78ca0", "use": "overview", "nodes": ["shades-triangle"]},
   "w-troia": {"name": "特罗亚宫廷", "hash": "e89d08401a6f", "use": "offmap"},
   "w-tuli": {"name": "图莱尤拉", "hash": "30e70a4a5c3b", "use": "overview", "nodes": ["zone-y6t1"]},
   "w-tural": {"name": "图拉尔大陆", "hash": "ec93cc9f3b3e", "use": "overview", "nodes": ["tural"]},

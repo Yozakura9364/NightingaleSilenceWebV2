@@ -6,10 +6,26 @@ export interface ViewportTransform {
 
 export const CHRONICLE_MIN_SCALE = 1
 export const CHRONICLE_MAX_SCALE = 6.0
+export const CHRONICLE_HARD_MAX_SCALE = 18.0
 
-export function clampScale(value: number): number {
+/**
+ * 按当前底图（含 8K/4K 瓦片层）真实像素宽度与视口贴合宽度计算最大放大倍率，
+ * 确保手机窄视口也能放大到原图 1:1 清晰度，桌面端至少保持 6x。
+ */
+export function computeMaxScale(mapFullWidth: number, planeWidth: number): number {
+  if (!Number.isFinite(mapFullWidth) || !Number.isFinite(planeWidth) || planeWidth <= 0) {
+    return CHRONICLE_MAX_SCALE
+  }
+  return Math.min(
+    CHRONICLE_HARD_MAX_SCALE,
+    Math.max(CHRONICLE_MAX_SCALE, Number((mapFullWidth / planeWidth).toFixed(2)))
+  )
+}
+
+export function clampScale(value: number, maxScale = CHRONICLE_MAX_SCALE): number {
   if (!Number.isFinite(value)) return 1
-  return Math.min(CHRONICLE_MAX_SCALE, Math.max(CHRONICLE_MIN_SCALE, value))
+  const cap = Number.isFinite(maxScale) && maxScale >= CHRONICLE_MIN_SCALE ? maxScale : CHRONICLE_MAX_SCALE
+  return Math.min(cap, Math.max(CHRONICLE_MIN_SCALE, value))
 }
 
 /**
@@ -46,9 +62,10 @@ export function zoomAroundPoint(
   stageWidth: number,
   stageHeight: number,
   planeWidth = stageWidth,
-  planeHeight = stageHeight
+  planeHeight = stageHeight,
+  maxScale = CHRONICLE_MAX_SCALE
 ): ViewportTransform {
-  const nextScale = clampScale(targetScale)
+  const nextScale = clampScale(targetScale, maxScale)
   if (nextScale === current.scale) {
     return current
   }
@@ -82,9 +99,10 @@ export function focusPercentPoint(
   mapPixelHeight: number,
   stageWidth: number,
   stageHeight: number,
-  drawerOffsetPx = 0
+  drawerOffsetPx = 0,
+  maxScale = CHRONICLE_MAX_SCALE
 ): ViewportTransform {
-  const scale = clampScale(targetScale)
+  const scale = clampScale(targetScale, maxScale)
   const dxFromCenter = (0.5 - xPct / 100) * mapPixelWidth * scale - drawerOffsetPx / 2
   const dyFromCenter = (0.5 - yPct / 100) * mapPixelHeight * scale
   const clamped = clampPan(

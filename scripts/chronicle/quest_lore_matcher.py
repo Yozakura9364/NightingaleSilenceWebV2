@@ -183,7 +183,7 @@ NODE_DIALOGUE_ALIASES: dict[str, tuple[str, ...]] = {
     "sharlayan": ("萨雷安",),
     "zone-k5t1": ("旧萨雷安", "萨雷安魔法大学", "哲学家议会", "知识神海港"),
     "zone-k5f1": ("迷津",),
-    "aerslaent": ("埃尔斯兰特",),
+    "aerslaent": ("原初岛",),
     "isle-of-val": ("瓦尔岛", "禁地优雷卡"),
     "nagxia": ("纳夏",),
     "the-burn": ("终末焦土",),

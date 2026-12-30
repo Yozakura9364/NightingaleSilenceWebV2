@@ -1017,7 +1017,7 @@ def main() -> None:
         ("abalathia", "aldenard", "258", WORLD01_CROP, "137", ["bt-6", "tribe-3"]),
         ("dravania", "aldenard", "259", WORLD01_CROP, "137", ["bt-7", "bt-8", "tribe-1", "tribe-3"]),
         ("gyr-abania", "aldenard", "385", WORLD01_CROP, "137", ["tribe-2", "tribe-7", "bt-10"]),
-        # === 北洋地域下辖萨雷安群岛（保留官方 region11 羊皮纸海图，同时让北洋地域在 8K world01 上承载埃尔斯兰特与瓦尔岛） ===
+        # === 北洋地域下辖萨雷安群岛（保留官方 region11 羊皮纸海图，同时让北洋地域在 8K world01 上承载原初岛与瓦尔岛） ===
         ("sharlayan", "northern-empty", "732", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-9"]),
         # === 三大洲其余拥有独立 region 羊皮纸详图的地域 ===
         ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["tribe-1", "tribe-11", "tribe-5"]),
@@ -1800,6 +1800,24 @@ def main() -> None:
         zone_localities[node_id] = deduped_locs
         zone_exit_links[node_id] = [v[1] for v in exits_by_target.values()]
 
+    # 补充客户端采用渡船交互（Data{Type}=2 / icon=60456 码头标记）连接的延夏 <-> 多玛飞地无二江两岸渡口
+    EXTRA_FERRY_EXIT_LINKS: list[tuple[str, str, str, float, float]] = [
+        ("yanxia", "doman-enclave", "boat", 25.88, 76.51),
+        ("doman-enclave", "yanxia", "boat", 67.14, 50.78),
+    ]
+    for src_nid, dst_nid, f_icon, fx_pct, fy_pct in EXTRA_FERRY_EXIT_LINKS:
+        if src_nid in zone_exit_links and any(cfg[0] == dst_nid for cfg in zone_configs):
+            if not any(ex["targetNodeId"] == dst_nid for ex in zone_exit_links[src_nid]):
+                zone_exit_links[src_nid].append(
+                    {
+                        "id": f"exit-{src_nid}-{dst_nid}",
+                        "targetNodeId": dst_nid,
+                        "iconKind": f_icon,
+                        "placeId": "",
+                        "pin": {"xPct": fx_pct, "yPct": fy_pct},
+                    }
+                )
+
     place_names_i18n = load_multilang_by_col(csv_tables, ko_tables, "PlaceName", "Name", needed_place_ids)
 
     def place_i18n_or(zh_key: str, fallback: dict[str, str]) -> dict[str, str]:
@@ -2126,11 +2144,11 @@ def main() -> None:
             i18n_lit("紫州", "Shishu", "紫州", "자주", "Shishu", "Shishu"),
             ["tribe-1", "tribe-11", "tribe-5"],
         ),
-        # === 北洋地域（world01） ===
+        # === 北洋地域（world01 / world04） ===
         (
             "aerslaent", "northern-empty", "region", "world01",
             22.3, 17.6, 3.9,
-            i18n_lit("埃尔斯兰特", "Aerslaent", "アースラント", "아슬란트", "Aerslaent", "Aerslaent"),
+            i18n_lit("原初岛", "Aerslaent", "エルスレント島", "아슬란트", "Aerslaent", "Aerslaent"),
             ["tribe-9", "tribe-10"],
         ),
         (
@@ -2138,6 +2156,13 @@ def main() -> None:
             21.2, 34.8, 4.15,
             i18n_lit("瓦尔岛", "Isle of Val", "バル島", "발 섬", "Île de Val", "Insel Val"),
             ["tribe-1", "tribe-3", "tribe-5"],
+        ),
+        (
+            "origin-isle", "northern-empty", "region", "world04",
+            41.3, 30.2, 4.0,
+            i18n_lit("始源岛", "Origin", "オリジン島", "오리진 섬", "Origine", "Ursprungsinsel"),
+            [],
+            False, 1.45,
         ),
         # === 阿尔迪纳德次大陆周边（world01） ===
         (
@@ -2173,16 +2198,16 @@ def main() -> None:
             False, 1.45,
         ),
         (
-            "loazenikwe", "tural", "region", "world04",
+            "loazeniheta", "tural", "region", "world04",
             19.8, 39.6, 3.8,
-            i18n_lit("劳泽尼萧塔", "Loazenikwe", "ロアゼニクウェ", "로아제니크웨", "Loazenikwe", "Loazenikwe"),
-            [],
+            i18n_lit("洛泽尼黑塔", "Loazeniheta", "ローデニヘタ", "로아제니헤타", "Loazeniheta", "Loazeniheta"),
+            ["tural-hhetsarro"],
             False, 1.45,
         ),
         (
-            "tyak-tural", "tural", "region", "world04",
+            "tyak-taka", "tural", "region", "world04",
             23.0, 65.2, 3.6,
-            i18n_lit("提亚克泰寞", "Tyak Tural", "ティヤク・トラル", "티야크 투랄", "Tyak Tural", "Tyak Tural"),
+            i18n_lit("提亚克泰克", "Tyak'taka", "ティヤク・タカ", "티야크 타카", "Tyak'taka", "Tyak'taka"),
             [],
             False, 1.45,
         ),
@@ -2337,7 +2362,7 @@ def main() -> None:
         (
             "deep-trench-sea", "tural", "region", "world04",
             7.2, 51.6, 3.4,
-            i18n_lit("幽深海", "The Deep", "幽深海", "유심해", "Mer des Abysses", "Tiefsee"),
+            i18n_lit("幽深海", "Fathomless Sea", "幽深海", "유심해", "Mer sans fond", "Bodenloses Meer"),
             [],
             True, 1.45,
         ),
@@ -2349,9 +2374,9 @@ def main() -> None:
             True, 1.45,
         ),
         (
-            "windless-triangle", "hydaelyn", "region", "world04",
+            "shades-triangle", "hydaelyn", "region", "world04",
             25.8, 49.0, 3.2,
-            i18n_lit("死风三角区", "The Windless Triangle", "無風三角海域", "무풍 삼각해역", "Triangle sans vent", "Windstilles Dreieck"),
+            i18n_lit("死亡三角区", "Shades' Triangle", "死の三角海域", "죽음의 삼각해역", "Triangle de la mort", "Dreieck des Todes"),
             [],
             True, 1.35,
         ),
@@ -2775,7 +2800,7 @@ def main() -> None:
         "ridorana": (68.8, 51.8),
         "valnain": (74.8, 51.2),
         "nalbina": (69.8, 49.2),
-        "doman-enclave": (76.8, 39.1),
+        "doman-enclave": (76.0, 41.2),
         "yanxia": (77.6, 37.5),
         "azim-steppe": (74.8, 32.5),
         "ruby-sea": (79.6, 41.2),
@@ -2789,12 +2814,13 @@ def main() -> None:
         "near-east": (57.6, 42.6),
         "werlyt": (48.4, 40.4),
         "landis": (58.7, 35.3),
-        "aerslaent": (40.0, 20.4),
-        "isle-of-val": (41.8, 30.4),
-        "eureka-pagos": (40.8, 29.4),
-        "eureka-pyros": (42.8, 29.4),
-        "eureka-anemos": (40.8, 31.4),
-        "eureka-hydatos": (42.8, 31.4),
+        "aerslaent": (40.4, 20.3),
+        "isle-of-val": (41.1, 27.0),
+        "eureka-pagos": (40.3, 26.2),
+        "eureka-pyros": (41.9, 26.2),
+        "eureka-anemos": (40.3, 27.8),
+        "eureka-hydatos": (41.9, 27.8),
+        "origin-isle": (41.3, 30.2),
         "isle-of-haam": (31.8, 25.2),
         "isle-of-yorn": (31.4, 34.4),
         "xelphatol": (43.8, 41.4),
@@ -2983,25 +3009,26 @@ def main() -> None:
             build_dp("world04", "blindfrost", 73.4, 22.8, 1.0),
             build_dp("world04", "othard", 73.0, 36.6, 1.0),
             build_dp("world04", "dalmasca", 68.8, 45.2, 1.0),
-            build_dp("world04", "doman-enclave", 76.8, 39.1, 1.0, "aetheryte"),
+            build_dp("world04", "doman-enclave", 76.0, 41.2, 1.0, "aetheryte"),
             build_dp("world04", "hingashi", 79.6, 28.8, 1.0),
             build_dp("world04", "kugane", 81.0, 43.2, 1.0, "aetheryte"),
             build_dp("world04", "koshu", 85.5, 36.2, 1.0),
             build_dp("world04", "glass-ocean", 86.8, 51.5, 1.0),
             # === 放大至 >= 1.35x ~ 1.65x 自动浮现：次级区域、葛尔摩大密林、阿拉米格、海湾海峡与未开放岛屿/荒原 ===
             build_dp("world04", "yyasulani", 15.0, 40.4, 1.45),
-            build_dp("world04", "loazenikwe", 19.8, 39.6, 1.45),
+            build_dp("world04", "loazeniheta", 19.8, 39.6, 1.45),
             build_dp("world04", "zone-x6f1", 16.0, 43.2, 1.45),
             build_dp("world04", "zone-y6f1", 15.0, 51.0, 1.45),
             build_dp("world04", "zone-y6f2", 18.2, 52.6, 1.45),
             build_dp("world04", "zone-y6f3", 22.0, 56.6, 1.45),
-            build_dp("world04", "tyak-tural", 23.0, 65.2, 1.45),
+            build_dp("world04", "tyak-taka", 23.0, 65.2, 1.45),
             build_dp("world04", "deep-trench-sea", 7.2, 51.6, 1.45),
             build_dp("world04", "great-shallows", 26.6, 59.5, 1.45),
-            build_dp("world04", "aerslaent", 40.0, 20.4, 1.45),
+            build_dp("world04", "aerslaent", 40.4, 20.3, 1.45),
             build_dp("world04", "isle-of-haam", 31.8, 25.2, 1.45),
             build_dp("world04", "isle-of-yorn", 31.4, 34.4, 1.45),
-            build_dp("world04", "isle-of-val", 41.8, 30.4, 1.45),
+            build_dp("world04", "isle-of-val", 41.1, 27.0, 1.45),
+            build_dp("world04", "origin-isle", 41.3, 30.2, 1.45),
             build_dp("world04", "bloodbrine-sea", 32.8, 36.2, 1.45),
             build_dp("world04", "dravania", 35.5, 41.0, 1.45),
             build_dp("world04", "zone-d2f2", 32.4, 42.2, 1.65, None, ruin_sharlayan_names),

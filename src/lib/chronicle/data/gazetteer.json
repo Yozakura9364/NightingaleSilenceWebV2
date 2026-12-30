@@ -201,8 +201,8 @@
         {
           "id": "dp-world04-doman-enclave",
           "targetNodeId": "doman-enclave",
-          "xPct": 76.8,
-          "yPct": 39.1,
+          "xPct": 76.0,
+          "yPct": 41.2,
           "markerKind": "aetheryte"
         },
         {
@@ -239,8 +239,8 @@
           "minScale": 1.45
         },
         {
-          "id": "dp-world04-loazenikwe",
-          "targetNodeId": "loazenikwe",
+          "id": "dp-world04-loazeniheta",
+          "targetNodeId": "loazeniheta",
           "xPct": 19.8,
           "yPct": 39.6,
           "minScale": 1.45
@@ -274,8 +274,8 @@
           "minScale": 1.45
         },
         {
-          "id": "dp-world04-tyak-tural",
-          "targetNodeId": "tyak-tural",
+          "id": "dp-world04-tyak-taka",
+          "targetNodeId": "tyak-taka",
           "xPct": 23.0,
           "yPct": 65.2,
           "minScale": 1.45
@@ -299,8 +299,8 @@
         {
           "id": "dp-world04-aerslaent",
           "targetNodeId": "aerslaent",
-          "xPct": 40.0,
-          "yPct": 20.4,
+          "xPct": 40.4,
+          "yPct": 20.3,
           "minScale": 1.45
         },
         {
@@ -320,8 +320,15 @@
         {
           "id": "dp-world04-isle-of-val",
           "targetNodeId": "isle-of-val",
-          "xPct": 41.8,
-          "yPct": 30.4,
+          "xPct": 41.1,
+          "yPct": 27.0,
+          "minScale": 1.45
+        },
+        {
+          "id": "dp-world04-origin-isle",
+          "targetNodeId": "origin-isle",
+          "xPct": 41.3,
+          "yPct": 30.2,
           "minScale": 1.45
         },
         {
@@ -4112,19 +4119,19 @@
       "tier": "region",
       "mapId": "world04",
       "pin": {
-        "xPct": 40.0,
-        "yPct": 20.4
+        "xPct": 40.4,
+        "yPct": 20.3
       },
       "focus": {
-        "xPct": 40.0,
-        "yPct": 20.4,
+        "xPct": 40.4,
+        "yPct": 20.3,
         "scale": 3.9
       },
       "markerKind": "pin",
       "names": {
-        "zh-CN": "埃尔斯兰特",
+        "zh-CN": "原初岛",
         "en": "Aerslaent",
-        "ja": "アースラント",
+        "ja": "エルスレント島",
         "ko": "아슬란트",
         "fr": "Aerslaent",
         "de": "Aerslaent"
@@ -4142,12 +4149,12 @@
       "tier": "region",
       "mapId": "world04",
       "pin": {
-        "xPct": 41.8,
-        "yPct": 30.4
+        "xPct": 41.1,
+        "yPct": 27.0
       },
       "focus": {
-        "xPct": 41.8,
-        "yPct": 30.4,
+        "xPct": 41.1,
+        "yPct": 27.0,
         "scale": 4.15
       },
       "markerKind": "pin",
@@ -4166,6 +4173,33 @@
       ],
       "questIds": [],
       "hasLore": true
+    },
+    {
+      "id": "origin-isle",
+      "parentId": "northern-empty",
+      "tier": "region",
+      "mapId": "world04",
+      "pin": {
+        "xPct": 41.3,
+        "yPct": 30.2
+      },
+      "focus": {
+        "xPct": 41.3,
+        "yPct": 30.2,
+        "scale": 4.0
+      },
+      "markerKind": "pin",
+      "names": {
+        "zh-CN": "始源岛",
+        "en": "Origin",
+        "ja": "オリジン島",
+        "ko": "오리진 섬",
+        "fr": "Origine",
+        "de": "Ursprungsinsel"
+      },
+      "peoples": [],
+      "questIds": [],
+      "pinMinScale": 1.45
     },
     {
       "id": "xelphatol",
@@ -4326,7 +4360,7 @@
       "hasLore": true
     },
     {
-      "id": "loazenikwe",
+      "id": "loazeniheta",
       "parentId": "tural",
       "tier": "region",
       "mapId": "world04",
@@ -4341,19 +4375,24 @@
       },
       "markerKind": "pin",
       "names": {
-        "zh-CN": "劳泽尼萧塔",
-        "en": "Loazenikwe",
-        "ja": "ロアゼニクウェ",
-        "ko": "로아제니크웨",
-        "fr": "Loazenikwe",
-        "de": "Loazenikwe"
+        "zh-CN": "洛泽尼黑塔",
+        "en": "Loazeniheta",
+        "ja": "ローデニヘタ",
+        "ko": "로아제니헤타",
+        "fr": "Loazeniheta",
+        "de": "Loazeniheta"
       },
-      "peoples": [],
-      "questIds": [],
-      "pinMinScale": 1.45
+      "peoples": [
+        "tural-hhetsarro"
+      ],
+      "questIds": [
+        71010
+      ],
+      "pinMinScale": 1.45,
+      "hasLore": true
     },
     {
-      "id": "tyak-tural",
+      "id": "tyak-taka",
       "parentId": "tural",
       "tier": "region",
       "mapId": "world04",
@@ -4368,12 +4407,12 @@
       },
       "markerKind": "pin",
       "names": {
-        "zh-CN": "提亚克泰寞",
-        "en": "Tyak Tural",
-        "ja": "ティヤク・トラル",
-        "ko": "티야크 투랄",
-        "fr": "Tyak Tural",
-        "de": "Tyak Tural"
+        "zh-CN": "提亚克泰克",
+        "en": "Tyak'taka",
+        "ja": "ティヤク・タカ",
+        "ko": "티야크 타카",
+        "fr": "Tyak'taka",
+        "de": "Tyak'taka"
       },
       "peoples": [],
       "questIds": [],
@@ -5029,11 +5068,11 @@
       "markerKind": "pin",
       "names": {
         "zh-CN": "幽深海",
-        "en": "The Deep",
+        "en": "Fathomless Sea",
         "ja": "幽深海",
         "ko": "유심해",
-        "fr": "Mer des Abysses",
-        "de": "Tiefsee"
+        "fr": "Mer sans fond",
+        "de": "Bodenloses Meer"
       },
       "peoples": [],
       "questIds": [],
@@ -5069,7 +5108,7 @@
       "pinMinScale": 1.45
     },
     {
-      "id": "windless-triangle",
+      "id": "shades-triangle",
       "parentId": "hydaelyn",
       "tier": "region",
       "mapId": "world04",
@@ -5084,17 +5123,18 @@
       },
       "markerKind": "pin",
       "names": {
-        "zh-CN": "死风三角区",
-        "en": "The Windless Triangle",
-        "ja": "無風三角海域",
-        "ko": "무풍 삼각해역",
-        "fr": "Triangle sans vent",
-        "de": "Windstilles Dreieck"
+        "zh-CN": "死亡三角区",
+        "en": "Shades' Triangle",
+        "ja": "死の三角海域",
+        "ko": "죽음의 삼각해역",
+        "fr": "Triangle de la mort",
+        "de": "Dreieck des Todes"
       },
       "peoples": [],
       "questIds": [],
       "isWaterway": true,
-      "pinMinScale": 1.35
+      "pinMinScale": 1.35,
+      "hasLore": true
     },
     {
       "id": "bloodbrine-sea",
@@ -32525,6 +32565,21 @@
             "de": "Rubinsee",
             "ko": "홍옥해"
           }
+        },
+        {
+          "id": "exit-yanxia-doman-enclave",
+          "targetNodeId": "doman-enclave",
+          "iconKind": "boat",
+          "xPct": 25.88,
+          "yPct": 76.51,
+          "names": {
+            "zh-CN": "多玛飞地",
+            "en": "The Doman Enclave",
+            "ja": "ドマ町人地",
+            "fr": "Quartier enclavé de Doma",
+            "de": "Domanische Enklave",
+            "ko": "도마 도읍지"
+          }
         }
       ],
       "loadingImage": "loading/loading-10.webp",
@@ -32883,8 +32938,8 @@
       "tier": "zone",
       "mapId": "e3ea",
       "pin": {
-        "xPct": 76.8,
-        "yPct": 39.1
+        "xPct": 76.0,
+        "yPct": 41.2
       },
       "focus": {
         "xPct": 50.0,
@@ -32908,7 +32963,23 @@
         68677,
         68689
       ],
-      "mapLinks": [],
+      "mapLinks": [
+        {
+          "id": "exit-doman-enclave-yanxia",
+          "targetNodeId": "yanxia",
+          "iconKind": "boat",
+          "xPct": 67.14,
+          "yPct": 50.78,
+          "names": {
+            "zh-CN": "延夏",
+            "en": "Yanxia",
+            "ja": "ヤンサ",
+            "fr": "Yanxia",
+            "de": "Yanxia",
+            "ko": "얀샤"
+          }
+        }
+      ],
       "loadingImage": "loading/loading-10.webp",
       "hasLore": true
     },
@@ -35171,8 +35242,8 @@
       "tier": "zone",
       "mapId": "z3fa",
       "pin": {
-        "xPct": 40.8,
-        "yPct": 31.4
+        "xPct": 40.3,
+        "yPct": 27.8
       },
       "focus": {
         "xPct": 50.0,
@@ -35506,8 +35577,8 @@
       "tier": "zone",
       "mapId": "z3fb",
       "pin": {
-        "xPct": 40.8,
-        "yPct": 29.4
+        "xPct": 40.3,
+        "yPct": 26.2
       },
       "focus": {
         "xPct": 50.0,
@@ -35756,8 +35827,8 @@
       "tier": "zone",
       "mapId": "z3fc",
       "pin": {
-        "xPct": 42.8,
-        "yPct": 29.4
+        "xPct": 41.9,
+        "yPct": 26.2
       },
       "focus": {
         "xPct": 50.0,
@@ -36033,8 +36104,8 @@
       "tier": "zone",
       "mapId": "z3fd_01",
       "pin": {
-        "xPct": 42.8,
-        "yPct": 31.4
+        "xPct": 41.9,
+        "yPct": 27.8
       },
       "focus": {
         "xPct": 50.0,

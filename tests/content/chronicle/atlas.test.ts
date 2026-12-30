@@ -9,7 +9,13 @@ import {
   getQuestReadingNode,
   resolveInteractiveNodeId
 } from '@/lib/chronicle/catalog'
-import { computeFittedPlaneSize, pickIconAtPoint, tilesInView } from '@/lib/chronicle/viewport'
+import {
+  computeFittedPlaneSize,
+  computeMaxScale,
+  pickIconAtPoint,
+  tilesInView,
+  zoomAroundPoint
+} from '@/lib/chronicle/viewport'
 
 const fixture = (path: string) =>
   JSON.parse(readFileSync('src/lib/chronicle/data/' + path + '.json', 'utf8'))
@@ -94,6 +100,63 @@ describe('手机地图', () => {
     expect(pickIconAtPoint(19, 13, boxes)).toBe('旧街')
     expect(pickIconAtPoint(9, 9, boxes)).toBe('以太之光广场')
     expect(pickIconAtPoint(60, 9, boxes)).toBeNull()
+  })
+
+  it('手机窄视口按底图与瓦片真实像素放宽最大缩放倍率，支持高倍双指缩放', () => {
+    expect(computeMaxScale(8192, 361)).toBe(18)
+    expect(computeMaxScale(4096, 361)).toBe(11.35)
+    expect(computeMaxScale(2048, 361)).toBe(6)
+    expect(computeMaxScale(8192, 960)).toBe(8.53)
+    expect(computeMaxScale(2048, 960)).toBe(6)
+
+    const zoomed = zoomAroundPoint({ scale: 6, tx: 0, ty: 0 }, 12, 20, -15, 361, 361, 361, 198, 18)
+    expect(zoomed.scale).toBe(12)
+    const capped = zoomAroundPoint({ scale: 12, tx: 0, ty: 0 }, 25, 0, 0, 361, 361, 361, 198, 18)
+    expect(capped.scale).toBe(18)
+  })
+
+  it('7.0 总图官方译名、无二江渡口跨图跳转及旧错译清零', () => {
+    const byId = new Map(gazetteerDataset.nodes.map((n) => [n.id, n]))
+    expect(byId.get('shades-triangle')?.names).toMatchObject({
+      'zh-CN': '死亡三角区',
+      en: "Shades' Triangle",
+      ja: '死の三角海域'
+    })
+    expect(byId.get('loazeniheta')?.names).toMatchObject({
+      'zh-CN': '洛泽尼黑塔',
+      en: 'Loazeniheta',
+      ja: 'ローデニヘタ'
+    })
+    expect(byId.get('aerslaent')?.names).toMatchObject({
+      'zh-CN': '原初岛',
+      en: 'Aerslaent',
+      ja: 'エルスレント島'
+    })
+    expect(byId.get('tyak-taka')?.names).toMatchObject({
+      'zh-CN': '提亚克泰克',
+      en: "Tyak'taka"
+    })
+    expect(byId.get('origin-isle')?.names).toMatchObject({
+      'zh-CN': '始源岛',
+      en: 'Origin'
+    })
+    expect(byId.get('deep-trench-sea')?.names).toMatchObject({
+      'zh-CN': '幽深海',
+      en: 'Fathomless Sea'
+    })
+
+    const yanxiaExits = byId.get('yanxia')?.mapLinks ?? []
+    const enclaveExits = byId.get('doman-enclave')?.mapLinks ?? []
+    expect(yanxiaExits.some((e) => e.targetNodeId === 'doman-enclave' && e.iconKind === 'boat')).toBe(true)
+    expect(enclaveExits.some((e) => e.targetNodeId === 'yanxia' && e.iconKind === 'boat')).toBe(true)
+
+    const rawAll =
+      readFileSync('src/lib/chronicle/data/gazetteer.json', 'utf8') +
+      readFileSync('src/lib/chronicle/data/place-aliases.json', 'utf8') +
+      readFileSync('src/lib/chronicle/data/lore/zh-CN.json', 'utf8')
+    for (const wrong of ['埃尔斯兰特', '死风三角区', '劳泽尼萧塔', '提亚克泰寞']) {
+      expect(rawAll).not.toContain(wrong)
+    }
   })
 })
 

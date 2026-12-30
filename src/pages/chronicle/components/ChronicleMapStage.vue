@@ -6,11 +6,13 @@
     role="region"
     :aria-label="nodeTitle"
     @error.capture="onImageError"
+    @click.capture="onStageClickCapture"
     @pointerdown.capture="tappedThroughKey = null"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
     @pointercancel="onPointerUp"
+    @lostpointercapture="onPointerUp"
     @wheel.prevent="onWheel"
   >
     <div v-if="imageError" class="ff14-stage__fallback" role="status">
@@ -76,7 +78,7 @@
             :aria-label="pinLabelOf(item)"
             :aria-pressed="item.isSelected"
             :data-target="item.node.jumpNodeId || item.node.id"
-            @pointerdown.stop="markerPointerType = $event.pointerType"
+            @pointerdown="markerPointerType = $event.pointerType"
             @click.stop="onMarkerClick($event, item.key)"
           >
             <img
@@ -129,7 +131,7 @@
           :title="pickLocalized(exit.names, locale)"
           :aria-label="pickLocalized(exit.names, locale)"
           :data-target="exit.targetNodeId"
-          @pointerdown.stop="markerPointerType = $event.pointerType"
+          @pointerdown="markerPointerType = $event.pointerType"
           @click.stop="onMarkerClick($event, exit.id)"
         >
           <img
@@ -159,7 +161,7 @@
       <button
         type="button"
         class="ff14-toolbtn ff14-toolbtn--zoom"
-        :disabled="targetTransform.scale >= CHRONICLE_MAX_SCALE"
+        :disabled="targetTransform.scale >= maxScale - 0.01"
         :title="t(chronicleTextKeys.zoomIn)"
         :aria-label="t(chronicleTextKeys.zoomIn)"
         @click="stepZoom(1.35)"
@@ -222,10 +224,10 @@ import type {
   GazetteerPlaceNode
 } from '@/lib/chronicle/types'
 import {
-  CHRONICLE_MAX_SCALE,
   CHRONICLE_MIN_SCALE,
   clampPan,
   computeFittedPlaneSize,
+  computeMaxScale,
   focusPercentPoint,
   pickIconAtPoint,
   tilesInView,
@@ -291,8 +293,15 @@ const TILE_KEEP_MARGIN = 128
 const tiles = shallowRef<ReadonlyMap<string, TileState>>(new Map())
 let tileQueue: string[] = []
 
+const DRAG_CLICK_SUPPRESS_PX = 6
+
+const activePointers = new Map<number, { x: number; y: number; downX: number; downY: number }>()
 let pointerStartX = 0
 let pointerStartY = 0
+let pinchPrevDist = 0
+let pinchPrevMidX = 0
+let pinchPrevMidY = 0
+let suppressNextClick = false
 let resizeObserver: ResizeObserver | null = null
 let animRafId: number | null = null
 let suppressNextNodeCameraId: string | null = null
@@ -345,6 +354,13 @@ const fittedPlane = computed(() =>
     stageSize.value.width,
     stageSize.value.height,
     0
+  )
+)
+
+const maxScale = computed(() =>
+  computeMaxScale(
+    props.mapTexture.tiles?.fullWidth ?? props.mapTexture.width,
+    fittedPlane.value.width
   )
 )
 
@@ -563,7 +579,8 @@ function applyNodeCamera(instant = false) {
           fittedPlane.value.height,
           stageSize.value.width,
           stageSize.value.height,
-          0
+          0,
+          maxScale.value
         )
   if (instant) {
     setTransformImmediate(next)
@@ -588,7 +605,8 @@ function focusCustomPoint(xPct: number, yPct: number, minScale = 2.0) {
     fittedPlane.value.height,
     stageSize.value.width,
     stageSize.value.height,
-    0
+    0,
+    maxScale.value
   )
   animateToTransform(next, 360)
   syncViewportTiles()
@@ -604,7 +622,8 @@ function stepZoom(factor: number) {
     stageSize.value.width,
     stageSize.value.height,
     fittedPlane.value.width,
-    fittedPlane.value.height
+    fittedPlane.value.height,
+    maxScale.value
   )
   animateToTransform(next, 240)
   syncViewportTiles()
@@ -613,18 +632,131 @@ function stepZoom(factor: number) {
   }
 }
 
+function capturePointerOnStage(pointerId: number) {
+  const el = stageRef.value
+  if (!el) return
+  try {
+    if (!el.hasPointerCapture(pointerId)) {
+      el.setPointerCapture(pointerId)
+    }
+  } catch {
+    // 合成事件或已释放的 pointerId 忽略即可
+  }
+}
+
+function syncPinchBaseline() {
+  const pts = [...activePointers.values()]
+  if (pts.length < 2) return
+  const p1 = pts[0]!
+  const p2 = pts[1]!
+  pinchPrevDist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+  pinchPrevMidX = (p1.x + p2.x) / 2
+  pinchPrevMidY = (p1.y + p2.y) / 2
+}
+
+function onStageClickCapture(event: MouseEvent) {
+  if (!suppressNextClick) return
+  suppressNextClick = false
+  event.stopPropagation()
+  event.preventDefault()
+}
+
 function onPointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
+  if (event.pointerType === 'mouse' && event.button !== 0) return
   cancelCameraAnimation()
   targetTransform.value = { ...transform.value }
+  if (activePointers.size === 0) {
+    suppressNextClick = false
+  }
+  activePointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY,
+    downX: event.clientX,
+    downY: event.clientY
+  })
   dragging.value = true
+
+  const onMarkerButton = (event.target as HTMLElement | null)?.closest('button.ff14-marker') !== null
+  if (activePointers.size >= 2) {
+    suppressNextClick = true
+    for (const pid of activePointers.keys()) {
+      capturePointerOnStage(pid)
+    }
+    syncPinchBaseline()
+    return
+  }
+
   pointerStartX = event.clientX
   pointerStartY = event.clientY
-  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  // 轻点地标按钮前暂不抢占 capture，确保不拖拽时原生 click 仍落在按钮上
+  if (!onMarkerButton) {
+    capturePointerOnStage(event.pointerId)
+  }
 }
 
 function onPointerMove(event: PointerEvent) {
-  if (!dragging.value) return
+  const tracked = activePointers.get(event.pointerId)
+  if (!tracked || !dragging.value) return
+  tracked.x = event.clientX
+  tracked.y = event.clientY
+
+  if (!suppressNextClick) {
+    const moved = Math.hypot(event.clientX - tracked.downX, event.clientY - tracked.downY)
+    if (moved > DRAG_CLICK_SUPPRESS_PX) {
+      suppressNextClick = true
+      capturePointerOnStage(event.pointerId)
+    }
+  }
+
+  if (activePointers.size >= 2) {
+    const el = stageRef.value
+    if (!el) return
+    const pts = [...activePointers.values()]
+    const p1 = pts[0]!
+    const p2 = pts[1]!
+    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+    const midX = (p1.x + p2.x) / 2
+    const midY = (p1.y + p2.y) / 2
+
+    if (pinchPrevDist > 4 && dist > 4) {
+      userAdjustedCamera.value = true
+      const panDx = midX - pinchPrevMidX
+      const panDy = midY - pinchPrevMidY
+      const panned = clampPan(
+        transform.value.tx + panDx,
+        transform.value.ty + panDy,
+        transform.value.scale,
+        stageSize.value.width,
+        stageSize.value.height,
+        fittedPlane.value.width,
+        fittedPlane.value.height
+      )
+      const rect = el.getBoundingClientRect()
+      const mx = midX - rect.left - rect.width / 2
+      const my = midY - rect.top - rect.height / 2
+      const factor = dist / pinchPrevDist
+      const next = zoomAroundPoint(
+        { scale: transform.value.scale, tx: panned.tx, ty: panned.ty },
+        transform.value.scale * factor,
+        mx,
+        my,
+        stageSize.value.width,
+        stageSize.value.height,
+        fittedPlane.value.width,
+        fittedPlane.value.height,
+        maxScale.value
+      )
+      setTransformImmediate(next)
+      if (factor < 0.995) {
+        syncZoomOutLevel(next.scale)
+      }
+    }
+    pinchPrevDist = dist
+    pinchPrevMidX = midX
+    pinchPrevMidY = midY
+    return
+  }
+
   userAdjustedCamera.value = true
   const dx = event.clientX - pointerStartX
   const dy = event.clientY - pointerStartY
@@ -646,7 +778,20 @@ function onPointerMove(event: PointerEvent) {
   })
 }
 
-function onPointerUp() {
+function onPointerUp(event: PointerEvent) {
+  activePointers.delete(event.pointerId)
+  if (activePointers.size >= 2) {
+    syncPinchBaseline()
+    return
+  }
+  if (activePointers.size === 1) {
+    const remaining = activePointers.values().next().value!
+    pointerStartX = remaining.x
+    pointerStartY = remaining.y
+    pinchPrevDist = 0
+    return
+  }
+  pinchPrevDist = 0
   dragging.value = false
 }
 
@@ -666,7 +811,8 @@ function onWheel(event: WheelEvent) {
     stageSize.value.width,
     stageSize.value.height,
     fittedPlane.value.width,
-    fittedPlane.value.height
+    fittedPlane.value.height,
+    maxScale.value
   )
   setTransformImmediate(next)
   if (factor < 1) {
@@ -679,6 +825,10 @@ watch(() => props.mapTexture.id, () => {
   imageError.value = false
   tiles.value = new Map()
   tileQueue = []
+  activePointers.clear()
+  pinchPrevDist = 0
+  suppressNextClick = false
+  dragging.value = false
 })
 
 watch(
