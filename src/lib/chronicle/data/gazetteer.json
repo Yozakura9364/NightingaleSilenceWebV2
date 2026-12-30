@@ -2563,6 +2563,18 @@
       }
     },
     {
+      "id": "garlean",
+      "kind": "race",
+      "names": {
+        "zh-CN": "加雷马族",
+        "en": "Garlean",
+        "ja": "ガレアン族",
+        "ko": "갈레안족",
+        "fr": "Garlemaldais",
+        "de": "Garlear"
+      }
+    },
+    {
       "id": "kin-ancients",
       "kind": "kin",
       "names": {
@@ -2767,11 +2779,12 @@
         "de": "Ilsabard"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-13",
-        "tribe-14",
-        "tribe-7",
-        "tribe-8",
+        "garlean",
+        "race-1",
+        "race-7",
+        "race-4",
+        "race-5",
+        "race-6",
         "bt-15"
       ],
       "questIds": [
@@ -2809,10 +2822,12 @@
         "de": "Othard"
       },
       "peoples": [
+        "race-1",
+        "race-5",
         "tribe-12",
         "tribe-11",
-        "tribe-1",
         "tribe-15",
+        "tribe-16",
         "bt-9",
         "bt-11"
       ],
@@ -2845,10 +2860,7 @@
         "ko": "북해 지역"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-9",
-        "tribe-10"
+        "tribe-9"
       ],
       "questIds": [
         67191,
@@ -2926,11 +2938,7 @@
         "fr": "Méracydia",
         "de": "Meracydia"
       },
-      "peoples": [
-        "race-1",
-        "race-4",
-        "race-6"
-      ],
+      "peoples": [],
       "questIds": [
         69597,
         67930,
@@ -2962,8 +2970,7 @@
         "de": "Südsee-Inseln"
       },
       "peoples": [
-        "tribe-5",
-        "alex-milalla"
+        "tribe-5"
       ],
       "questIds": [
         65645,
@@ -3121,7 +3128,7 @@
         "ko": "커르다스"
       },
       "peoples": [
-        "tribe-3",
+        "race-2",
         "tribe-1",
         "bt-5"
       ],
@@ -3195,7 +3202,7 @@
       },
       "peoples": [
         "bt-6",
-        "tribe-3"
+        "race-2"
       ],
       "questIds": [
         67181,
@@ -3231,8 +3238,8 @@
       "peoples": [
         "bt-7",
         "bt-8",
-        "tribe-1",
-        "tribe-3"
+        "race-1",
+        "race-2"
       ],
       "questIds": [
         69895,
@@ -3305,11 +3312,7 @@
         "fr": "Sharlayan",
         "de": "Sharlayan"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-9"
-      ],
+      "peoples": [],
       "questIds": [
         65965,
         67191,
@@ -3344,9 +3347,9 @@
         "ko": "동쪽 나라"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-11",
-        "tribe-5"
+        "race-1",
+        "race-5",
+        "tribe-11"
       ],
       "questIds": [
         68003,
@@ -3594,7 +3597,7 @@
         "de": "Dalmasca"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
         "tribe-15",
         "tribe-16"
       ],
@@ -3630,9 +3633,8 @@
         "de": "Nagxia"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-11",
-        "tribe-9"
+        "race-1",
+        "tribe-11"
       ],
       "questIds": [
         68716,
@@ -3663,9 +3665,7 @@
         "de": "Kargland",
         "ko": "영구 초토지대"
       },
-      "peoples": [
-        "tribe-12"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -3722,8 +3722,7 @@
         "de": "Skatay-Gebirge"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-15"
+        "tribe-16"
       ],
       "questIds": [],
       "hasLore": true
@@ -3751,10 +3750,7 @@
         "de": "Das Schwanzende",
         "ko": "꼬리 산맥"
       },
-      "peoples": [
-        "tribe-12",
-        "tribe-11"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -3781,10 +3777,7 @@
         "fr": "Gel aveugle",
         "de": "Blindfrost"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-12"
-      ],
+      "peoples": [],
       "questIds": [],
       "isWaterway": true,
       "hasLore": true
@@ -3813,8 +3806,7 @@
         "de": "Valnain"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-7",
+        "race-1",
         "tribe-15"
       ],
       "questIds": [],
@@ -3844,8 +3836,7 @@
         "de": "Nalbina"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-6",
+        "race-1",
         "tribe-15"
       ],
       "questIds": [],
@@ -3907,9 +3898,8 @@
         "de": "Corvos"
       },
       "peoples": [
-        "tribe-7",
-        "tribe-8",
-        "tribe-1"
+        "race-4",
+        "race-1"
       ],
       "questIds": [
         69895,
@@ -3942,8 +3932,8 @@
         "de": "Naher Osten"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-11",
+        "race-1",
+        "race-6",
         "bt-15"
       ],
       "questIds": [],
@@ -3973,9 +3963,8 @@
         "de": "Werlyt"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-2",
-        "tribe-11"
+        "race-1",
+        "race-6"
       ],
       "questIds": [
         69568,
@@ -4007,8 +3996,7 @@
         "de": "Landis"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-3"
+        "race-1"
       ],
       "questIds": [],
       "hasLore": true
@@ -4037,7 +4025,8 @@
         "de": "Koshu"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
+        "race-5",
         "tribe-11"
       ],
       "questIds": [],
@@ -4067,7 +4056,8 @@
         "de": "Bukyo"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
+        "race-5",
         "tribe-11"
       ],
       "questIds": [],
@@ -4097,9 +4087,9 @@
         "de": "Shishu"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-11",
-        "tribe-5"
+        "race-1",
+        "race-5",
+        "tribe-11"
       ],
       "questIds": [
         70269
@@ -4130,8 +4120,7 @@
         "de": "Aerslaent"
       },
       "peoples": [
-        "tribe-9",
-        "tribe-10"
+        "tribe-9"
       ],
       "questIds": [],
       "hasLore": true
@@ -4214,8 +4203,7 @@
         "de": "Xelphatol"
       },
       "peoples": [
-        "bt-2",
-        "tribe-2"
+        "bt-5"
       ],
       "questIds": [],
       "hasLore": true
@@ -4244,8 +4232,7 @@
         "ko": "파글단"
       },
       "peoples": [
-        "bt-1",
-        "tribe-6"
+        "bt-1"
       ],
       "questIds": [
         69598,
@@ -4276,10 +4263,7 @@
         "de": "Inseln der Cieldaläen",
         "ko": "시엘달레 제도"
       },
-      "peoples": [
-        "tribe-9",
-        "tribe-1"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -4306,10 +4290,7 @@
         "fr": "Mazlaya",
         "de": "Mazlaya"
       },
-      "peoples": [
-        "tribe-9",
-        "tribe-3"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -4430,11 +4411,7 @@
         "de": "Haam",
         "ko": "함 섬"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-9"
-      ],
+      "peoples": [],
       "questIds": [],
       "pinMinScale": 1.45,
       "hasLore": true
@@ -4462,10 +4439,7 @@
         "fr": "Île de Yorn",
         "de": "Insel Yorn"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3"
-      ],
+      "peoples": [],
       "questIds": [],
       "pinMinScale": 1.45,
       "hasLore": true
@@ -4521,10 +4495,9 @@
         "de": "Abalathisches Rückgrat"
       },
       "peoples": [
-        "tribe-2",
-        "tribe-3",
         "tribe-10",
-        "bt-2"
+        "bt-5",
+        "bt-6"
       ],
       "questIds": [],
       "pinMinScale": 1.65,
@@ -4554,7 +4527,7 @@
         "de": "O'Ghomoro"
       },
       "peoples": [
-        "bt-4"
+        "bt-3"
       ],
       "questIds": [
         66393,
@@ -4588,10 +4561,11 @@
       },
       "peoples": [
         "tribe-9",
-        "tribe-1",
         "tribe-5",
-        "bt-4",
-        "bt-5"
+        "tribe-7",
+        "tribe-1",
+        "bt-3",
+        "bt-4"
       ],
       "questIds": [
         65952,
@@ -4623,10 +4597,7 @@
         "de": "Yafaem-Regenmoor",
         "ko": "야펨 습지"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-6"
-      ],
+      "peoples": [],
       "questIds": [
         70852
       ],
@@ -4656,9 +4627,7 @@
         "fr": "Plaines de Carteneau",
         "de": "Carteneau-Ebene"
       },
-      "peoples": [
-        "tribe-1"
-      ],
+      "peoples": [],
       "questIds": [
         66043,
         66082,
@@ -4776,10 +4745,7 @@
         "fr": "Île d'Uznair",
         "de": "Insel Uznair"
       },
-      "peoples": [
-        "tribe-1",
-        "bt-15"
-      ],
+      "peoples": [],
       "questIds": [],
       "pinMinScale": 1.55,
       "hasLore": true
@@ -5005,10 +4971,7 @@
         "fr": "Mont Daitenzan",
         "de": "Daitenzan"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-11"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -8552,11 +8515,7 @@
         "de": "Einsame Insel",
         "ko": "이름 없는 섬"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-9",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         70181,
         70265,
@@ -14446,11 +14405,7 @@
         "de": "Unterstadt von Sil'dih",
         "ko": "실디하 지하수도"
       },
-      "peoples": [
-        "tribe-6",
-        "tribe-2",
-        "tribe-1"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [],
       "loadingImage": "loading/loading-04.webp",
@@ -16579,7 +16534,7 @@
         "ko": "창천 거리"
       },
       "peoples": [
-        "tribe-3",
+        "race-2",
         "tribe-1"
       ],
       "questIds": [
@@ -17878,10 +17833,7 @@
         "de": "Das Diadem",
         "ko": "디아뎀 제도"
       },
-      "peoples": [
-        "tribe-3",
-        "bt-6"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [],
       "loadingImage": "loading/loading-07.webp",
@@ -22630,10 +22582,7 @@
         "de": "Rokkon",
         "ko": "육근산"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-11"
-      ],
+      "peoples": [],
       "questIds": [
         70269
       ],
@@ -23305,11 +23254,7 @@
         "de": "Sinus Ardorum",
         "ko": "동경의 만"
       },
-      "peoples": [
-        "bt-17",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         70790,
         70945,
@@ -23505,11 +23450,7 @@
         "de": "Phaenna",
         "ko": "행성 파엔나"
       },
-      "peoples": [
-        "bt-17",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         70946,
         70984,
@@ -23759,11 +23700,7 @@
         "de": "Oizys",
         "ko": "행성 오이지스"
       },
-      "peoples": [
-        "bt-17",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         70985,
         71019,
@@ -24075,11 +24012,7 @@
         "de": "Auxesia",
         "ko": "행성 아욱세시아"
       },
-      "peoples": [
-        "bt-17",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         71019,
         71021,
@@ -25879,10 +25812,7 @@
         "de": "Aschenfront von Xobr'it",
         "ko": "쇼브리트 숯전쟁터"
       },
-      "peoples": [
-        "tural-xbraal",
-        "bt-19"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -25967,11 +25897,7 @@
         "de": "Nördliches Kreszentia",
         "ko": "초승달 섬 북부"
       },
-      "peoples": [
-        "tural-tonawawta",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         71049,
         71054
@@ -26246,11 +26172,7 @@
         "de": "Trugstadt",
         "ko": "신기루 마을"
       },
-      "peoples": [
-        "tural-tonawawta",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         70846,
         70847,
@@ -26282,11 +26204,7 @@
         "de": "Südliches Kreszentia",
         "ko": "초승달 섬 남부"
       },
-      "peoples": [
-        "tural-tonawawta",
-        "tribe-1",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [
         70848,
         70849,
@@ -27594,11 +27512,7 @@
         "de": "Archa-Alexandria",
         "ko": "구 알렉산드리아"
       },
-      "peoples": [
-        "alex-hyune",
-        "alex-eldite",
-        "alex-milalla"
-      ],
+      "peoples": [],
       "questIds": [
         70476
       ],
@@ -28002,11 +27916,7 @@
         "de": "Tiefste Tiefen des Himmelstiefen Cenote",
         "ko": "하늘심연 세노테 최심부"
       },
-      "peoples": [
-        "bt-20",
-        "bt-19",
-        "tural-xbraal"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [
         {
@@ -29553,9 +29463,7 @@
         "de": "Nabaath Areng",
         "ko": "나바스아렝 폐허"
       },
-      "peoples": [
-        "first-hume"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -29754,8 +29662,7 @@
       "peoples": [
         "bt-12",
         "kin-nu-mou",
-        "kin-fuath",
-        "kin-amaro"
+        "kin-fuath"
       ],
       "questIds": [
         68846,
@@ -30010,11 +29917,7 @@
         "de": "Voeburtenburg",
         "ko": "푀부텐부르크"
       },
-      "peoples": [
-        "first-drahn",
-        "first-galdjent",
-        "bt-12"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -30635,8 +30538,7 @@
         "ko": "템페스트"
       },
       "peoples": [
-        "kin-ondos",
-        "kin-ancients"
+        "kin-ondos"
       ],
       "questIds": [
         69185,
@@ -31121,11 +31023,7 @@
         "de": "Amaro-Flugsteig",
         "ko": "아마로 승강장"
       },
-      "peoples": [
-        "kin-zun",
-        "kin-amaro",
-        "first-hume"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -31356,9 +31254,11 @@
       },
       "peoples": [
         "first-hume",
-        "first-elf",
         "first-mystel",
-        "first-galdjent"
+        "first-drahn",
+        "first-galdjent",
+        "first-elf",
+        "first-viis"
       ],
       "questIds": [
         69214,
@@ -31579,7 +31479,9 @@
         "de": "Elpis",
         "ko": "엘피스"
       },
-      "peoples": [],
+      "peoples": [
+        "kin-ancients"
+      ],
       "questIds": [
         69959,
         69964,
@@ -32504,7 +32406,8 @@
         "ko": "얀샤"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
+        "race-5",
         "tribe-11",
         "bt-11"
       ],
@@ -32944,7 +32847,8 @@
         "ko": "도마 도읍지"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
+        "race-5",
         "tribe-11"
       ],
       "questIds": [
@@ -32995,7 +32899,8 @@
         "ko": "홍옥해"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
+        "race-5",
         "tribe-11",
         "bt-9"
       ],
@@ -33413,7 +33318,7 @@
         "ko": "왕도 라바나스터"
       },
       "peoples": [
-        "tribe-1",
+        "race-1",
         "tribe-15",
         "tribe-16"
       ],
@@ -33500,10 +33405,7 @@
         "de": "Kloster von Orbonne",
         "ko": "오본느 수도원"
       },
-      "peoples": [
-        "tribe-15",
-        "tribe-16"
-      ],
+      "peoples": [],
       "questIds": [
         68723
       ],
@@ -33564,9 +33466,7 @@
         "de": "Richtfeuer von Ridorana",
         "ko": "리도르아나 대등대"
       },
-      "peoples": [
-        "tribe-1"
-      ],
+      "peoples": [],
       "questIds": [
         68628,
         68723
@@ -33626,8 +33526,7 @@
         "ko": "갈레말드"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-2"
+        "garlean"
       ],
       "questIds": [
         69921,
@@ -34031,8 +33930,8 @@
         "ko": "라자한"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-11",
+        "race-1",
+        "race-6",
         "bt-15"
       ],
       "questIds": [
@@ -34480,8 +34379,8 @@
         "ko": "사베네어 섬"
       },
       "peoples": [
-        "tribe-1",
-        "tribe-11",
+        "race-1",
+        "race-6",
         "bt-15"
       ],
       "questIds": [
@@ -34881,7 +34780,8 @@
       "peoples": [
         "tribe-13",
         "tribe-14",
-        "tribe-1"
+        "race-1",
+        "race-5"
       ],
       "questIds": [],
       "mapLinks": [],
@@ -35023,7 +34923,8 @@
       "peoples": [
         "tribe-13",
         "tribe-14",
-        "tribe-1"
+        "race-1",
+        "race-5"
       ],
       "questIds": [],
       "mapLinks": [],
@@ -35135,11 +35036,7 @@
         "de": "Delubrum Reginae",
         "ko": "군힐드 사원"
       },
-      "peoples": [
-        "tribe-13",
-        "tribe-14",
-        "tribe-1"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [],
       "hasLore": true
@@ -36266,10 +36163,7 @@
         "de": "Aloalo",
         "ko": "알로알로 섬"
       },
-      "peoples": [
-        "tribe-5",
-        "alex-milalla"
-      ],
+      "peoples": [],
       "questIds": [
         70325
       ],

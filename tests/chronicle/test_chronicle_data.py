@@ -33,10 +33,15 @@ class ChronicleDataTests(unittest.TestCase):
 
     def test_local_people_require_explicit_links(self):
         self.assertEqual(self.nodes["loc-kholusia-3105"]["peoples"], ["bt-14"])
-        self.assertEqual(self.nodes["zone-m5f1"]["peoples"], ["tribe-1", "tribe-11", "bt-15"])
-        for nid in ("yugram-river", "loc-zone-w1f3-308", "loc-tempest-3194", "zone-w1f4-01", "isle-of-val", "eureka-anemos"):
+        self.assertEqual(self.nodes["zone-m5f1"]["peoples"], ["race-1", "race-6", "bt-15"])
+        self.assertEqual(self.nodes["zone-m5f2"]["peoples"], ["garlean"])
+        self.assertEqual(self.nodes["zone-n5f1"]["peoples"], ["kin-ancients"])
+        self.assertEqual(self.nodes["hingashi"]["peoples"], ["race-1", "race-5", "tribe-11"])
+        self.assertEqual(self.nodes["oghomoro"]["peoples"], ["bt-3"])
+        self.assertEqual(self.nodes["xelphatol"]["peoples"], ["bt-5"])
+        for nid in ("yugram-river", "loc-zone-w1f3-308", "loc-tempest-3194", "zone-w1f4-01", "isle-of-val", "eureka-anemos", "sharlayan", "unnamed-island"):
             self.assertEqual(self.nodes[nid]["peoples"], [])
-        for tier, count in (("locality", 26), ("zone", 49)):
+        for tier, count in (("locality", 21), ("zone", 33)):
             self.assertEqual(sum(n["tier"] == tier and bool(n["peoples"]) for n in self.nodes.values()), count)
 
     def test_chronology_preserves_seed_order_and_links(self):

@@ -69,7 +69,9 @@ describe('种族与部族反查', () => {
         expect([`race-${race}`, ...clans.map((p) => p.id)].some((p) => peoples.includes(p))).toBe(true)
       }
     }
-    expect(['race-2', 'tribe-3', 'tribe-4'].map((id) => ids(id).length)).toEqual([15, 15, 2])
+    expect(['race-2', 'tribe-3', 'tribe-4'].map((id) => ids(id).length)).toEqual([7, 3, 2])
+    expect(ids('garlean')).toEqual(['ilsabard', 'zone-m5f2'])
+    expect(ids('kin-ancients')).toContain('zone-n5f1')
   })
 
   it('各世界的族群互不混入，父级背景不当作居民', () => {
