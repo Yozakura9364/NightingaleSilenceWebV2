@@ -495,6 +495,7 @@ const REGION_CREST_MAP: Record<string, string | null> = {
   coerthas: 'ui/crest-coerthas.png',
   'gyr-abania': 'ui/crest-gyrabania.png',
   hingashi: 'ui/crest-hingashi.png',
+  'isle-of-val': null,
   sharlayan: 'ui/crest-sharlayan.png',
   'zone-m5t1': 'ui/crest-radzathan.png',
   'zone-m5f1': 'ui/crest-radzathan.png',

@@ -34,9 +34,9 @@ class ChronicleDataTests(unittest.TestCase):
     def test_local_people_require_explicit_links(self):
         self.assertEqual(self.nodes["loc-kholusia-3105"]["peoples"], ["bt-14"])
         self.assertEqual(self.nodes["zone-m5f1"]["peoples"], ["tribe-1", "tribe-11", "bt-15"])
-        for nid in ("yugram-river", "loc-zone-w1f3-308", "loc-tempest-3194", "zone-w1f4-01"):
+        for nid in ("yugram-river", "loc-zone-w1f3-308", "loc-tempest-3194", "zone-w1f4-01", "isle-of-val", "eureka-anemos"):
             self.assertEqual(self.nodes[nid]["peoples"], [])
-        for tier, count in (("locality", 26), ("zone", 53)):
+        for tier, count in (("locality", 26), ("zone", 49)):
             self.assertEqual(sum(n["tier"] == tier and bool(n["peoples"]) for n in self.nodes.values()), count)
 
     def test_chronology_preserves_seed_order_and_links(self):

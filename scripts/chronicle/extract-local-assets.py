@@ -1017,7 +1017,7 @@ def main() -> None:
         ("abalathia", "aldenard", "258", WORLD01_CROP, "137", ["bt-6", "tribe-3"]),
         ("dravania", "aldenard", "259", WORLD01_CROP, "137", ["bt-7", "bt-8", "tribe-1", "tribe-3"]),
         ("gyr-abania", "aldenard", "385", WORLD01_CROP, "137", ["tribe-2", "tribe-7", "bt-10"]),
-        # === 北洋地域下辖萨雷安群岛（保留官方 region11 羊皮纸海图，同时让北洋地域在 8K world01 上承载原初岛与瓦尔岛） ===
+        # === 北洋地域下辖萨雷安群岛（保留官方 region11 羊皮纸海图，同时让北洋地域在 8K 总图上承载原初岛、哈姆岛、约恩岛与始源岛） ===
         ("sharlayan", "northern-empty", "732", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-9"]),
         # === 三大洲其余拥有独立 region 羊皮纸详图的地域 ===
         ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["tribe-1", "tribe-11", "tribe-5"]),
@@ -1122,10 +1122,10 @@ def main() -> None:
         "phaenna": ["bt-17", "tribe-1", "tribe-5"],
         "oizys": ["bt-17", "tribe-1", "tribe-5"],
         "auxesia": ["bt-17", "tribe-1", "tribe-5"],
-        "eureka-anemos": ["tribe-1", "tribe-3", "tribe-5"],
-        "eureka-pagos": ["tribe-1", "tribe-3", "tribe-5"],
-        "eureka-pyros": ["tribe-1", "tribe-3", "tribe-5"],
-        "eureka-hydatos": ["tribe-1", "tribe-3", "tribe-5"],
+        "eureka-anemos": [],
+        "eureka-pagos": [],
+        "eureka-pyros": [],
+        "eureka-hydatos": [],
         "unnamed-island": ["tribe-1", "tribe-9", "tribe-5"],
         "firmament": ["tribe-3", "tribe-1"],
         "diadem": ["tribe-3", "bt-6"],
@@ -1308,11 +1308,11 @@ def main() -> None:
         ("n4b4/01", "bozja", "ilsabard", {"xPct": 58.5, "yPct": 55.2}, ZONE_PEOPLE_OVERRIDES["bozja"]),
         ("n4b6/01", "zadnor", "ilsabard", {"xPct": 60.2, "yPct": 50.2}, ZONE_PEOPLE_OVERRIDES["zadnor"]),
         ("n4b5/01", "delubrum-reginae", "ilsabard", {"xPct": 56.2, "yPct": 52.0}, ZONE_PEOPLE_OVERRIDES["delubrum-reginae"]),
-        # 瓦尔岛 -> 禁地优雷卡四象限区域（world01）
-        ("z3fa/00", "eureka-anemos", "isle-of-val", {"xPct": 19.3, "yPct": 36.4}, ZONE_PEOPLE_OVERRIDES["eureka-anemos"]),
-        ("z3fb/00", "eureka-pagos", "isle-of-val", {"xPct": 18.9, "yPct": 33.1}, ZONE_PEOPLE_OVERRIDES["eureka-pagos"]),
-        ("z3fc/00", "eureka-pyros", "isle-of-val", {"xPct": 23.1, "yPct": 33.1}, ZONE_PEOPLE_OVERRIDES["eureka-pyros"]),
-        ("z3fd/01", "eureka-hydatos", "isle-of-val", {"xPct": 23.5, "yPct": 36.4}, ZONE_PEOPLE_OVERRIDES["eureka-hydatos"]),
+        # 瓦尔岛（禁地优雷卡，海图未记载漂流孤岛，从黄金港第一防波堤乘船登岛） -> 四象限区域详图
+        ("z3fa/00", "eureka-anemos", "isle-of-val", None, ZONE_PEOPLE_OVERRIDES["eureka-anemos"]),
+        ("z3fb/00", "eureka-pagos", "isle-of-val", None, ZONE_PEOPLE_OVERRIDES["eureka-pagos"]),
+        ("z3fc/00", "eureka-pyros", "isle-of-val", None, ZONE_PEOPLE_OVERRIDES["eureka-pyros"]),
+        ("z3fd/01", "eureka-hydatos", "isle-of-val", None, ZONE_PEOPLE_OVERRIDES["eureka-hydatos"]),
         # 南洋群岛 -> 阿罗阿罗岛（world04）
         ("o5d1/01", "aloalo-island", "south-sea-isles", {"xPct": 63.2, "yPct": 56.8}, ZONE_PEOPLE_OVERRIDES["aloalo-island"]),
     )
@@ -1321,7 +1321,7 @@ def main() -> None:
         if d_mrow_id and d_mrow_id not in seen_zone_map_rows:
             seen_zone_map_rows.add(d_mrow_id)
             d_tex = register_texture(d_mrow_id, (0, 2048))
-            zone_configs.append((d_id, d_parent, d_tex, d_mrow_id, dict(d_pin), d_peo))
+            zone_configs.append((d_id, d_parent, d_tex, d_mrow_id, dict(d_pin) if d_pin is not None else None, d_peo))
 
     # 3. 解码全部地图纹理与原生 FF14 UI 雪碧图切片至 local-assets/chronicle/
     #    - Region 总图（region/00..17）：合成 MapMarker 063xxx 官方地域图版层（补全星外天域/古代世界/无失世界及各区海陆图版）
@@ -1800,10 +1800,11 @@ def main() -> None:
         zone_localities[node_id] = deduped_locs
         zone_exit_links[node_id] = [v[1] for v in exits_by_target.values()]
 
-    # 补充客户端采用渡船交互（Data{Type}=2 / icon=60456 码头标记）连接的延夏 <-> 多玛飞地无二江两岸渡口
+    # 补充客户端采用渡船交互连接的延夏 <-> 多玛飞地无二江两岸渡口，以及优雷卡常风之地萨盖特港 -> 黄金港回程渡船
     EXTRA_FERRY_EXIT_LINKS: list[tuple[str, str, str, float, float]] = [
         ("yanxia", "doman-enclave", "boat", 25.88, 76.51),
         ("doman-enclave", "yanxia", "boat", 67.14, 50.78),
+        ("eureka-anemos", "kugane", "boat", 43.85, 81.20),
     ]
     for src_nid, dst_nid, f_icon, fx_pct, fy_pct in EXTRA_FERRY_EXIT_LINKS:
         if src_nid in zone_exit_links and any(cfg[0] == dst_nid for cfg in zone_configs):
@@ -2151,11 +2152,12 @@ def main() -> None:
             i18n_lit("原初岛", "Aerslaent", "エルスレント島", "아슬란트", "Aerslaent", "Aerslaent"),
             ["tribe-9", "tribe-10"],
         ),
+        # === 黄金港第一防波堤出海口 -> 瓦尔岛（禁地优雷卡，海图未记载漂流孤岛） ===
         (
-            "isle-of-val", "northern-empty", "region", "world01",
-            21.2, 34.8, 4.15,
+            "isle-of-val", "kugane", "region", "e3t1",
+            33.25, 73.80, 2.15,
             i18n_lit("瓦尔岛", "Isle of Val", "バル島", "발 섬", "Île de Val", "Insel Val"),
-            ["tribe-1", "tribe-3", "tribe-5"],
+            [],
         ),
         (
             "origin-isle", "northern-empty", "region", "world04",
@@ -2815,11 +2817,6 @@ def main() -> None:
         "werlyt": (48.4, 40.4),
         "landis": (58.7, 35.3),
         "aerslaent": (40.4, 20.3),
-        "isle-of-val": (41.1, 27.0),
-        "eureka-pagos": (40.3, 26.2),
-        "eureka-pyros": (41.9, 26.2),
-        "eureka-anemos": (40.3, 27.8),
-        "eureka-hydatos": (41.9, 27.8),
         "origin-isle": (41.3, 30.2),
         "isle-of-haam": (31.8, 25.2),
         "isle-of-yorn": (31.4, 34.4),
@@ -3027,7 +3024,6 @@ def main() -> None:
             build_dp("world04", "aerslaent", 40.4, 20.3, 1.45),
             build_dp("world04", "isle-of-haam", 31.8, 25.2, 1.45),
             build_dp("world04", "isle-of-yorn", 31.4, 34.4, 1.45),
-            build_dp("world04", "isle-of-val", 41.1, 27.0, 1.45),
             build_dp("world04", "origin-isle", 41.3, 30.2, 1.45),
             build_dp("world04", "bloodbrine-sea", 32.8, 36.2, 1.45),
             build_dp("world04", "dravania", 35.5, 41.0, 1.45),

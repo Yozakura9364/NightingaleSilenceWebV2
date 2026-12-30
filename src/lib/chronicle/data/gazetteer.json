@@ -318,13 +318,6 @@
           "minScale": 1.45
         },
         {
-          "id": "dp-world04-isle-of-val",
-          "targetNodeId": "isle-of-val",
-          "xPct": 41.1,
-          "yPct": 27.0,
-          "minScale": 1.45
-        },
-        {
           "id": "dp-world04-origin-isle",
           "targetNodeId": "origin-isle",
           "xPct": 41.3,
@@ -4145,17 +4138,17 @@
     },
     {
       "id": "isle-of-val",
-      "parentId": "northern-empty",
+      "parentId": "kugane",
       "tier": "region",
-      "mapId": "world04",
+      "mapId": "e3t1",
       "pin": {
-        "xPct": 41.1,
-        "yPct": 27.0
+        "xPct": 33.25,
+        "yPct": 73.8
       },
       "focus": {
-        "xPct": 41.1,
-        "yPct": 27.0,
-        "scale": 4.15
+        "xPct": 33.25,
+        "yPct": 73.8,
+        "scale": 2.15
       },
       "markerKind": "pin",
       "names": {
@@ -4166,11 +4159,7 @@
         "fr": "Île de Val",
         "de": "Insel Val"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -35241,10 +35230,7 @@
       "parentId": "isle-of-val",
       "tier": "zone",
       "mapId": "z3fa",
-      "pin": {
-        "xPct": 40.3,
-        "yPct": 27.8
-      },
+      "pin": null,
       "focus": {
         "xPct": 50.0,
         "yPct": 50.0,
@@ -35258,13 +35244,25 @@
         "de": "Eureka Anemos",
         "ko": "에우레카: 아네모스 지대"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [],
-      "mapLinks": [],
+      "mapLinks": [
+        {
+          "id": "exit-eureka-anemos-kugane",
+          "targetNodeId": "kugane",
+          "iconKind": "boat",
+          "xPct": 43.85,
+          "yPct": 82.0,
+          "names": {
+            "zh-CN": "黄金港",
+            "en": "Kugane",
+            "ja": "クガネ",
+            "fr": "Kugane",
+            "de": "Kugane",
+            "ko": "쿠가네"
+          }
+        }
+      ],
       "hasLore": true
     },
     {
@@ -35274,11 +35272,11 @@
       "mapId": "z3fa",
       "pin": {
         "xPct": 41.89,
-        "yPct": 79.69
+        "yPct": 78.89
       },
       "focus": {
         "xPct": 41.89,
-        "yPct": 79.69,
+        "yPct": 78.89,
         "scale": 2.15
       },
       "markerKind": "pin",
@@ -35576,10 +35574,7 @@
       "parentId": "isle-of-val",
       "tier": "zone",
       "mapId": "z3fb",
-      "pin": {
-        "xPct": 40.3,
-        "yPct": 26.2
-      },
+      "pin": null,
       "focus": {
         "xPct": 50.0,
         "yPct": 50.0,
@@ -35593,11 +35588,7 @@
         "de": "Eureka Pagos",
         "ko": "에우레카: 파고스 지대"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [],
       "hasLore": true
@@ -35826,10 +35817,7 @@
       "parentId": "isle-of-val",
       "tier": "zone",
       "mapId": "z3fc",
-      "pin": {
-        "xPct": 41.9,
-        "yPct": 26.2
-      },
+      "pin": null,
       "focus": {
         "xPct": 50.0,
         "yPct": 50.0,
@@ -35843,11 +35831,7 @@
         "de": "Eureka Pyros",
         "ko": "에우레카: 피로스 지대"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [],
       "hasLore": true
@@ -36103,10 +36087,7 @@
       "parentId": "isle-of-val",
       "tier": "zone",
       "mapId": "z3fd_01",
-      "pin": {
-        "xPct": 41.9,
-        "yPct": 27.8
-      },
+      "pin": null,
       "focus": {
         "xPct": 50.0,
         "yPct": 50.0,
@@ -36120,11 +36101,7 @@
         "de": "Eureka Hydatos",
         "ko": "에우레카: 히다토스 지대"
       },
-      "peoples": [
-        "tribe-1",
-        "tribe-3",
-        "tribe-5"
-      ],
+      "peoples": [],
       "questIds": [],
       "mapLinks": [],
       "hasLore": true

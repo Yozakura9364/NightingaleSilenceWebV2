@@ -4,6 +4,7 @@ import { compileStyle, parse } from 'vue/compiler-sfc'
 import {
   gazetteerDataset,
   getAncestorChain,
+  getCrestUrlForNode,
   getPeopleById,
   getPlacesForPeople,
   getQuestReadingNode,
@@ -68,7 +69,7 @@ describe('种族与部族反查', () => {
         expect([`race-${race}`, ...clans.map((p) => p.id)].some((p) => peoples.includes(p))).toBe(true)
       }
     }
-    expect(['race-2', 'tribe-3', 'tribe-4'].map((id) => ids(id).length)).toEqual([20, 20, 2])
+    expect(['race-2', 'tribe-3', 'tribe-4'].map((id) => ids(id).length)).toEqual([15, 15, 2])
   })
 
   it('各世界的族群互不混入，父级背景不当作居民', () => {
@@ -149,6 +150,22 @@ describe('手机地图', () => {
     const enclaveExits = byId.get('doman-enclave')?.mapLinks ?? []
     expect(yanxiaExits.some((e) => e.targetNodeId === 'doman-enclave' && e.iconKind === 'boat')).toBe(true)
     expect(enclaveExits.some((e) => e.targetNodeId === 'yanxia' && e.iconKind === 'boat')).toBe(true)
+
+    const isleOfVal = byId.get('isle-of-val')!
+    expect(isleOfVal.parentId).toBe('kugane')
+    expect(isleOfVal.mapId).toBe('e3t1')
+    expect(isleOfVal.peoples).toEqual([])
+    expect(getCrestUrlForNode('isle-of-val')).toBe('')
+    const world04 = gazetteerDataset.maps.find((m) => m.id === 'world04')!
+    expect((world04.directPins ?? []).some((p) => p.targetNodeId === 'isle-of-val')).toBe(false)
+    for (const eid of ['eureka-anemos', 'eureka-pagos', 'eureka-pyros', 'eureka-hydatos']) {
+      expect(byId.get(eid)?.parentId).toBe('isle-of-val')
+      expect(byId.get(eid)?.pin).toBeNull()
+      expect(byId.get(eid)?.peoples).toEqual([])
+      expect(getCrestUrlForNode(eid)).toBe('')
+    }
+    const anemosExits = byId.get('eureka-anemos')?.mapLinks ?? []
+    expect(anemosExits.some((e) => e.targetNodeId === 'kugane' && e.iconKind === 'boat')).toBe(true)
 
     const rawAll =
       readFileSync('src/lib/chronicle/data/gazetteer.json', 'utf8') +
