@@ -111,14 +111,14 @@ class ChronicleSourceTests(unittest.TestCase):
         base["polities"]["polity-doma"]["body"] = base["nodeOverviews"]["zone-f1t1"][0]
         sight = next(i for i in items.values() if i["kind"] == "sightseeing")
         base["peopleOverviews"]["tural-shetona"] = sight["body"]
-        base["peopleOverviews"]["bt-19"] = base["nodeOverviews"]["zone-f1t1"][0]
+        base["peopleOverviews"]["bt-14"] = base["nodeOverviews"]["zone-f1t1"][0]
         base["nodeItemIds"]["thanalan"].append("mount-32")
         base["nodePolityIds"]["aldenard"] = [*base["nodePolityIds"].get("aldenard", []), "deity-12"]
         found = self.codes(base)
         self.assertTrue({
             ("overview-subject", "hydaelyn"), ("overview-shared", "abalathia dravania"),
             ("polity-subject", "polity-tuliyollal"), ("polity-subject", "polity-doma"),
-            ("people-subject", "tural-shetona"), ("people-subject", "bt-19"),
+            ("people-subject", "tural-shetona"), ("people-subject", "bt-14"),
             ("fauna-link", "mount-32"), ("deity-link", "deity-12"),
         } <= found, found)
 

@@ -57,7 +57,15 @@ describe('风物志原版界面和任务定位', () => {
 describe('种族与部族反查', () => {
   const ids = (peopleId: string) => getPlacesForPeople(peopleId).map((node) => node.id)
 
-  it('八个种族汇总自身和两个部族的地点，去重且不缺漏', () => {
+  it('八个种族汇总自身和两个部族的地点，去重且不缺漏，且人种表收敛为41个人类系种族/部族（含矮人族）', () => {
+    expect(gazetteerDataset.peoples).toHaveLength(41)
+    expect(gazetteerDataset.peoples.filter((p) => p.id.startsWith('bt-')).map((p) => p.id)).toEqual(['bt-14'])
+    expect(gazetteerDataset.peoples.filter((p) => p.id.startsWith('kin-')).map((p) => p.id)).toEqual(['kin-ancients'])
+    expect(getPeopleById('bt-14')).toMatchObject({
+      id: 'bt-14',
+      kind: 'race',
+      names: { 'zh-CN': '矮人族', en: 'Dwarves', ja: 'ドワーフ族' }
+    })
     for (let race = 1; race <= 8; race++) {
       const clans = gazetteerDataset.peoples.filter((p) => p.raceId === `race-${race}`)
       expect(clans.map((p) => p.id)).toEqual([`tribe-${race * 2 - 1}`, `tribe-${race * 2}`])
@@ -70,6 +78,7 @@ describe('种族与部族反查', () => {
       }
     }
     expect(['race-2', 'tribe-3', 'tribe-4'].map((id) => ids(id).length)).toEqual([7, 3, 2])
+    expect(ids('bt-14')).toEqual(['norvrandt', 'kholusia', 'loc-kholusia-3105', 'loc-kholusia-3073'])
     expect(ids('garlean')).toEqual(['ilsabard', 'zone-m5f2'])
     expect(ids('kin-ancients')).toContain('zone-n5f1')
   })

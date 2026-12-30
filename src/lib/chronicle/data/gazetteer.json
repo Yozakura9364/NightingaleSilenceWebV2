@@ -2047,246 +2047,6 @@
       }
     },
     {
-      "id": "bt-1",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "蜥蜴人族",
-        "en": "Amalj'aa",
-        "ja": "アマルジャ族",
-        "fr": "Amalj'aa",
-        "de": "Amalj'aa",
-        "ko": "蜥蜴人族"
-      }
-    },
-    {
-      "id": "bt-2",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "妖精族",
-        "en": "sylphs",
-        "ja": "シルフ族",
-        "fr": "Sylphes",
-        "de": "Sylphe",
-        "ko": "妖精族"
-      }
-    },
-    {
-      "id": "bt-3",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "地灵族",
-        "en": "kobolds",
-        "ja": "コボルド族",
-        "fr": "Kobolds",
-        "de": "Kobold",
-        "ko": "地灵族"
-      }
-    },
-    {
-      "id": "bt-4",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "鱼人族",
-        "en": "Sahagin",
-        "ja": "サハギン族",
-        "fr": "Sahuagins",
-        "de": "Sahagin",
-        "ko": "鱼人族"
-      }
-    },
-    {
-      "id": "bt-5",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "鸟人族",
-        "en": "Ixal",
-        "ja": "イクサル族",
-        "fr": "Ixali",
-        "de": "Ixal",
-        "ko": "鸟人族"
-      }
-    },
-    {
-      "id": "bt-6",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "瓦努族",
-        "en": "Vanu Vanu",
-        "ja": "バヌバヌ族",
-        "fr": "Vanu Vanu",
-        "de": "Vanu Vanu",
-        "ko": "瓦努族"
-      }
-    },
-    {
-      "id": "bt-7",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "骨颌族",
-        "en": "Vath",
-        "ja": "グナース族",
-        "fr": "Gnathes",
-        "de": "Gnath",
-        "ko": "骨颌族"
-      }
-    },
-    {
-      "id": "bt-8",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "莫古力族",
-        "en": "moogles",
-        "ja": "モーグリ族",
-        "fr": "Mogs célestes",
-        "de": "Mogry",
-        "ko": "莫古力族"
-      }
-    },
-    {
-      "id": "bt-9",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "甲人族",
-        "en": "Kojin",
-        "ja": "コウジン族",
-        "fr": "Kojin verts",
-        "de": "Kojin",
-        "ko": "甲人族"
-      }
-    },
-    {
-      "id": "bt-10",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "阿难陀族",
-        "en": "Ananta",
-        "ja": "アナンタ族",
-        "fr": "Anantas",
-        "de": "Ananta",
-        "ko": "阿难陀族"
-      }
-    },
-    {
-      "id": "bt-11",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "鲶鱼精族",
-        "en": "Namazu",
-        "ja": "ナマズオ族",
-        "fr": "Namazu",
-        "de": "Namazuo",
-        "ko": "鲶鱼精族"
-      }
-    },
-    {
-      "id": "bt-12",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "仙子族",
-        "en": "pixies",
-        "ja": "ピクシー族",
-        "fr": "Pixies",
-        "de": "Pixie",
-        "ko": "仙子族"
-      }
-    },
-    {
-      "id": "bt-13",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "奇塔利族",
-        "en": "Qitari",
-        "ja": "キタリ族",
-        "fr": "Qitari",
-        "de": "Qitari",
-        "ko": "奇塔利族"
-      }
-    },
-    {
-      "id": "bt-14",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "矮人族",
-        "en": "dwarves",
-        "ja": "ドワーフ族",
-        "fr": "Nains",
-        "de": "Zwerg",
-        "ko": "矮人族"
-      }
-    },
-    {
-      "id": "bt-15",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "悌阳象族",
-        "en": "Arkasodara",
-        "ja": "アルカソーダラ族",
-        "fr": "Arkasodaras",
-        "de": "Arkasodara",
-        "ko": "悌阳象族"
-      }
-    },
-    {
-      "id": "bt-16",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "奥密克戎族",
-        "en": "Omicrons",
-        "ja": "オミクロン族",
-        "fr": "Omicrons",
-        "de": "Omikron",
-        "ko": "奥密克戎族"
-      }
-    },
-    {
-      "id": "bt-17",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "兔兔族",
-        "en": "Loporrits",
-        "ja": "レポリット族",
-        "fr": "Loporrites",
-        "de": "Loporrit",
-        "ko": "兔兔族"
-      }
-    },
-    {
-      "id": "bt-18",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "佩鲁佩鲁族",
-        "en": "Pelupelu",
-        "ja": "ペルペル族",
-        "fr": "Pelupelu",
-        "de": "Pelupelu",
-        "ko": "佩鲁佩鲁族"
-      }
-    },
-    {
-      "id": "bt-19",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "辉鳞族",
-        "en": "Mamool Ja",
-        "ja": "マムージャ族",
-        "fr": "Mamool Ja",
-        "de": "Mamool Ja",
-        "ko": "辉鳞族"
-      }
-    },
-    {
-      "id": "bt-20",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "尤卡巨人族",
-        "en": "Yok Huy",
-        "ja": "ヨカフイ族",
-        "fr": "Yok Huy",
-        "de": "Yok Huy",
-        "ko": "尤卡巨人族"
-      }
-    },
-    {
       "id": "first-hume",
       "kind": "race",
       "names": {
@@ -2308,6 +2068,18 @@
         "ko": "엘프족",
         "fr": "Elfe",
         "de": "Elf"
+      }
+    },
+    {
+      "id": "bt-14",
+      "kind": "race",
+      "names": {
+        "zh-CN": "矮人族",
+        "en": "Dwarves",
+        "ja": "ドワーフ族",
+        "fr": "Nains",
+        "de": "Zwerg",
+        "ko": "드워프족"
       }
     },
     {
@@ -2371,90 +2143,6 @@
       }
     },
     {
-      "id": "kin-mord",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "鼹灵族",
-        "en": "Mord",
-        "ja": "モルド族",
-        "ko": "모르드족",
-        "fr": "Mord",
-        "de": "Mordh"
-      }
-    },
-    {
-      "id": "kin-zun",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "勇人族",
-        "en": "Zun",
-        "ja": "ズン族",
-        "ko": "즌족",
-        "fr": "Zun",
-        "de": "Zun"
-      }
-    },
-    {
-      "id": "kin-nights-blessed",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "夜之民",
-        "en": "The Night's Blessed",
-        "ja": "夜の民",
-        "ko": "밤의 주민",
-        "fr": "The Night's Blessed",
-        "de": "The Night's Blessed"
-      }
-    },
-    {
-      "id": "kin-nu-mou",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "恩莫族",
-        "en": "Nu Mou",
-        "ja": "ン・モゥ族",
-        "ko": "은모우족",
-        "fr": "Nu Mou",
-        "de": "Nu Mou"
-      }
-    },
-    {
-      "id": "kin-fuath",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "水妖族",
-        "en": "Fuath",
-        "ja": "フーア族",
-        "ko": "푸아족",
-        "fr": "Fuath",
-        "de": "Fuath"
-      }
-    },
-    {
-      "id": "kin-amaro",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "阿马罗",
-        "en": "Amaro",
-        "ja": "アマロ",
-        "ko": "아마로",
-        "fr": "Amaro",
-        "de": "Amaro"
-      }
-    },
-    {
-      "id": "kin-ondos",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "鳍人族",
-        "en": "Ondo",
-        "ja": "オンド族",
-        "ko": "온도족",
-        "fr": "Ondo",
-        "de": "Ondo"
-      }
-    },
-    {
       "id": "tural-tonawawta",
       "kind": "race",
       "names": {
@@ -2500,30 +2188,6 @@
         "ko": "셔토나족",
         "fr": "Shetona",
         "de": "Shetona"
-      }
-    },
-    {
-      "id": "kin-hanuhanu",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "哈努族",
-        "en": "Hanuhanu",
-        "ja": "ハヌハヌ族",
-        "ko": "하누하누족",
-        "fr": "Hanu Hanu",
-        "de": "Hanuhanu"
-      }
-    },
-    {
-      "id": "kin-moblins",
-      "kind": "kin",
-      "names": {
-        "zh-CN": "莫布林族",
-        "en": "Moblins",
-        "ja": "モブリン族",
-        "ko": "모블린족",
-        "fr": "Mobelins",
-        "de": "Moblins"
       }
     },
     {
@@ -2654,11 +2318,7 @@
         "first-galdjent",
         "first-drahn",
         "first-ronso",
-        "first-viis",
-        "bt-12",
-        "kin-nu-mou",
-        "bt-13",
-        "kin-mord"
+        "first-viis"
       ],
       "questIds": [
         68815,
@@ -2784,8 +2444,7 @@
         "race-7",
         "race-4",
         "race-5",
-        "race-6",
-        "bt-15"
+        "race-6"
       ],
       "questIds": [
         66043,
@@ -2827,9 +2486,7 @@
         "tribe-12",
         "tribe-11",
         "tribe-15",
-        "tribe-16",
-        "bt-9",
-        "bt-11"
+        "tribe-16"
       ],
       "questIds": [
         69718
@@ -2895,12 +2552,7 @@
         "tural-tonawawta",
         "tural-xbraal",
         "tural-hhetsarro",
-        "tural-shetona",
-        "bt-19",
-        "bt-18",
-        "bt-20",
-        "kin-hanuhanu",
-        "kin-moblins"
+        "tural-shetona"
       ],
       "questIds": [
         70396,
@@ -3005,9 +2657,7 @@
         "tribe-9",
         "tribe-1",
         "tribe-5",
-        "tribe-7",
-        "bt-3",
-        "bt-4"
+        "tribe-7"
       ],
       "questIds": [
         66911,
@@ -3048,9 +2698,7 @@
         "tribe-3",
         "tribe-4",
         "tribe-1",
-        "tribe-8",
-        "bt-2",
-        "bt-5"
+        "tribe-8"
       ],
       "questIds": [
         65621,
@@ -3091,8 +2739,7 @@
         "tribe-6",
         "tribe-2",
         "tribe-1",
-        "tribe-10",
-        "bt-1"
+        "tribe-10"
       ],
       "questIds": [
         66979,
@@ -3129,8 +2776,7 @@
       },
       "peoples": [
         "race-2",
-        "tribe-1",
-        "bt-5"
+        "tribe-1"
       ],
       "questIds": [
         66420,
@@ -3201,7 +2847,6 @@
         "ko": "아발라시아"
       },
       "peoples": [
-        "bt-6",
         "race-2"
       ],
       "questIds": [
@@ -3236,8 +2881,6 @@
         "ko": "드라바니아"
       },
       "peoples": [
-        "bt-7",
-        "bt-8",
         "race-1",
         "race-2"
       ],
@@ -3276,8 +2919,7 @@
       },
       "peoples": [
         "tribe-2",
-        "tribe-7",
-        "bt-10"
+        "tribe-7"
       ],
       "questIds": [
         66298,
@@ -3383,8 +3025,6 @@
         "ko": "외계 우주"
       },
       "peoples": [
-        "bt-16",
-        "bt-17",
         "kin-ancients"
       ],
       "questIds": [
@@ -3422,12 +3062,7 @@
         "ko": "요카 투랄"
       },
       "peoples": [
-        "bt-19",
         "tural-xbraal",
-        "bt-18",
-        "kin-hanuhanu",
-        "kin-moblins",
-        "bt-20",
         "tural-tonawawta"
       ],
       "questIds": [
@@ -3553,11 +3188,7 @@
         "first-galdjent",
         "first-drahn",
         "first-ronso",
-        "first-viis",
-        "bt-12",
-        "kin-nu-mou",
-        "bt-13",
-        "kin-mord"
+        "first-viis"
       ],
       "questIds": [
         68815,
@@ -3933,8 +3564,7 @@
       },
       "peoples": [
         "race-1",
-        "race-6",
-        "bt-15"
+        "race-6"
       ],
       "questIds": [],
       "hasLore": true
@@ -4202,9 +3832,7 @@
         "fr": "Xelphatol",
         "de": "Xelphatol"
       },
-      "peoples": [
-        "bt-5"
-      ],
+      "peoples": [],
       "questIds": [],
       "hasLore": true
     },
@@ -4231,9 +3859,7 @@
         "de": "Paglth'an",
         "ko": "파글단"
       },
-      "peoples": [
-        "bt-1"
-      ],
+      "peoples": [],
       "questIds": [
         69598,
         66754
@@ -4495,9 +4121,7 @@
         "de": "Abalathisches Rückgrat"
       },
       "peoples": [
-        "tribe-10",
-        "bt-5",
-        "bt-6"
+        "tribe-10"
       ],
       "questIds": [],
       "pinMinScale": 1.65,
@@ -4526,9 +4150,7 @@
         "fr": "Mont O'Ghomoro",
         "de": "O'Ghomoro"
       },
-      "peoples": [
-        "bt-3"
-      ],
+      "peoples": [],
       "questIds": [
         66393,
         66015
@@ -4563,9 +4185,7 @@
         "tribe-9",
         "tribe-5",
         "tribe-7",
-        "tribe-1",
-        "bt-3",
-        "bt-4"
+        "tribe-1"
       ],
       "questIds": [
         65952,
@@ -24290,11 +23910,7 @@
         "ko": "툴라이욜라"
       },
       "peoples": [
-        "bt-19",
         "tural-xbraal",
-        "bt-18",
-        "kin-hanuhanu",
-        "kin-moblins",
         "tural-tonawawta",
         "tural-hhetsarro",
         "tural-shetona"
@@ -24817,10 +24433,7 @@
         "de": "Urqopacha",
         "ko": "오르코 파차"
       },
-      "peoples": [
-        "bt-18",
-        "bt-20"
-      ],
+      "peoples": [],
       "questIds": [
         70409,
         70412,
@@ -24903,9 +24516,7 @@
         "de": "Wachunpelo",
         "ko": "와춘 펠로"
       },
-      "peoples": [
-        "bt-18"
-      ],
+      "peoples": [],
       "questIds": [
         70412,
         70587,
@@ -24940,9 +24551,7 @@
         "de": "Worlars Echo",
         "ko": "워라의 잔향"
       },
-      "peoples": [
-        "bt-20"
-      ],
+      "peoples": [],
       "questIds": [
         70591,
         70592,
@@ -25196,10 +24805,7 @@
         "de": "Kozama'uka",
         "ko": "코자말루 카"
       },
-      "peoples": [
-        "kin-hanuhanu",
-        "kin-moblins"
-      ],
+      "peoples": [],
       "questIds": [
         70403,
         70404,
@@ -25283,9 +24889,7 @@
         "de": "Ok'hanu",
         "ko": "오크 하누"
       },
-      "peoples": [
-        "kin-hanuhanu"
-      ],
+      "peoples": [],
       "questIds": [
         70403,
         70596,
@@ -25350,7 +24954,6 @@
         "ko": "어슨샤이어"
       },
       "peoples": [
-        "kin-moblins",
         "tural-hhetsarro"
       ],
       "questIds": [
@@ -25585,8 +25188,7 @@
         "ko": "야크텔 밀림"
       },
       "peoples": [
-        "tural-xbraal",
-        "bt-19"
+        "tural-xbraal"
       ],
       "questIds": [
         70435,
@@ -25690,9 +25292,7 @@
         "de": "Mamook",
         "ko": "마무크"
       },
-      "peoples": [
-        "bt-19"
-      ],
+      "peoples": [],
       "questIds": [
         70440,
         70791,
@@ -29073,7 +28673,6 @@
       },
       "peoples": [
         "first-hume",
-        "kin-mord",
         "first-mystel",
         "first-ronso"
       ],
@@ -29161,7 +28760,6 @@
         "ko": "모르드 수크"
       },
       "peoples": [
-        "kin-mord",
         "first-hume"
       ],
       "questIds": [
@@ -29659,11 +29257,7 @@
         "de": "Il Mheg",
         "ko": "일 메그"
       },
-      "peoples": [
-        "bt-12",
-        "kin-nu-mou",
-        "kin-fuath"
-      ],
+      "peoples": [],
       "questIds": [
         68846,
         68848,
@@ -29729,9 +29323,7 @@
         "de": "Lydha Lran",
         "ko": "리다 란"
       },
-      "peoples": [
-        "bt-12"
-      ],
+      "peoples": [],
       "questIds": [
         68848,
         68931,
@@ -29764,9 +29356,7 @@
         "de": "Pla Enni",
         "ko": "플라 엔니 버섯굴"
       },
-      "peoples": [
-        "kin-nu-mou"
-      ],
+      "peoples": [],
       "questIds": [
         68851,
         68950,
@@ -30091,8 +29681,6 @@
       },
       "peoples": [
         "first-viis",
-        "kin-nights-blessed",
-        "bt-13",
         "first-ronso"
       ],
       "questIds": [
@@ -30164,7 +29752,6 @@
         "ko": "똬리가지 마을"
       },
       "peoples": [
-        "kin-nights-blessed",
         "first-hume",
         "first-mystel"
       ],
@@ -30537,9 +30124,7 @@
         "de": "Tempest",
         "ko": "템페스트"
       },
-      "peoples": [
-        "kin-ondos"
-      ],
+      "peoples": [],
       "questIds": [
         69185,
         69187,
@@ -30812,8 +30397,7 @@
         "first-galdjent",
         "first-drahn",
         "first-ronso",
-        "first-viis",
-        "kin-zun"
+        "first-viis"
       ],
       "questIds": [
         68815,
@@ -30937,8 +30521,6 @@
         "ko": "성스러운 군생지 목장"
       },
       "peoples": [
-        "kin-zun",
-        "kin-amaro",
         "first-hume"
       ],
       "questIds": [],
@@ -32408,8 +31990,7 @@
       "peoples": [
         "race-1",
         "race-5",
-        "tribe-11",
-        "bt-11"
+        "tribe-11"
       ],
       "questIds": [
         68166,
@@ -32901,8 +32482,7 @@
       "peoples": [
         "race-1",
         "race-5",
-        "tribe-11",
-        "bt-9"
+        "tribe-11"
       ],
       "questIds": [
         68021,
@@ -33931,8 +33511,7 @@
       },
       "peoples": [
         "race-1",
-        "race-6",
-        "bt-15"
+        "race-6"
       ],
       "questIds": [
         69946,
@@ -34380,8 +33959,7 @@
       },
       "peoples": [
         "race-1",
-        "race-6",
-        "bt-15"
+        "race-6"
       ],
       "questIds": [
         69904,

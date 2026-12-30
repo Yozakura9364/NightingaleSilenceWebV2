@@ -705,13 +705,7 @@ def main() -> None:
     # 4. 补齐第一世界、图拉尔大陆、亚历山德里亚/无失世界族群的五语客户端原文（幻卡图鉴 / 探索笔记 / 0a0000 剧本），只收正文就在介绍该族群的原文
     people_overviews: dict[str, dict[str, str]] = {}
     for pid, ttc_id in (
-        ("kin-fuath", "277"),
-        ("kin-amaro", "253"),
-        ("kin-nu-mou", "276"),
-        ("bt-13", "284"),
         ("bt-14", "294"),
-        ("bt-18", "406"),
-        ("kin-moblins", "408"),
     ):
         ttc_map = get_ttc_text(ttc_id)
         if ttc_map:

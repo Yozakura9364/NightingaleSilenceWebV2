@@ -305,16 +305,10 @@ PEOPLE_QUEST_LINES: dict[str, tuple[str, tuple[str, ...], str]] = {
         "foreign",
     ),
     "first-ronso": ("LucKzg016_03501", ("TEXT_LUCKZG016_03501_RONSO03501_000_031",), "foreign"),
-    "bt-12": ("LucKmb109_03310", ("TEXT_LUCKMB109_03310_RYNE_000_006",), "foreign"),
-    "kin-ondos": ("LucKzj016_03579", ("TEXT_LUCKZJ016_03579_SORASHSKOAL_000_013",), "foreign"),
-    "kin-zun": ("LucKma102_03280", ("TEXT_LUCKMA102_03280_BRAGI_000_113",), "foreign"),
     "tural-tonawawta": ("KinGma103_04862", ("TEXT_KINGMA103_04862_WUKLAMAT_000_060",), "all"),
     "tural-shetona": ("KinGma103_04862", ("TEXT_KINGMA103_04862_WUKLAMAT_000_060",), "all"),
     "tural-hhetsarro": ("KinGma101_04860", ("TEXT_KINGMA101_04860_GIGIMOLU_000_143",), "all"),
     "tural-xbraal": ("KinGma101_04860", ("TEXT_KINGMA101_04860_GIGIMOLU_000_143",), "all"),
-    "kin-hanuhanu": ("KinGma105_04864", ("TEXT_KINGMA105_04864_WUKLAMAT_000_087",), "all"),
-    "bt-19": ("KinGmc103_04899", ("TEXT_KINGMC103_04899_WUKEVU_000_093",), "all"),
-    "bt-20": ("KinGma118_04877", ("TEXT_KINGMA118_04877_MABLU_000_069",), "all"),
     "alex-hyune": ("KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",), "all"),
     "alex-eldite": ("KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",), "all"),
     "alex-milalla": ("KinGme103_04934", ("TEXT_KINGME103_04934_SPHENE_000_122",), "all"),
@@ -322,7 +316,6 @@ PEOPLE_QUEST_LINES: dict[str, tuple[str, tuple[str, ...], str]] = {
 
 # 正文主语就是该族群的探索笔记
 PEOPLE_ADVENTURES: dict[str, str] = {
-    "kin-mord": "2162915",
     "first-viis": "2162930",
 }
 
