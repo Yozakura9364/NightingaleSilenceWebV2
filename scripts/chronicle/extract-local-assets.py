@@ -1664,7 +1664,7 @@ def main() -> None:
                     )
                     continue
 
-                # B. 区内大以太之光(60453) / 主城小水晶(60430) / 迷宫与团本入口(60414/60428) / 聚落营地(60448) / 主要分区与古迹地标(0/60442)
+                # B. 区内大以太之光(60453) / 主城小水晶(60430) / 迷宫与团本入口(60414/60428) / 聚落营地(60448) / 主要分区与古迹地标(0/60442) / 部族要塞与建筑地标
                 RAID_LANDMARK_NAMES = {
                     "卫月爪痕",
                     "阿思珑遗迹",
@@ -1698,9 +1698,26 @@ def main() -> None:
                     "卡辽扎神殿",
                     "永护塔",
                 }
+                STRONGHOLD_AND_CAMP_ICONS = {
+                    60449, 60450, 60451, 60554, 60555, 60600, 60601, 60603, 60604,
+                    60959,
+                }
+                GUILD_AND_FACILITY_ICONS = {
+                    60314,
+                    60567, 60568, 60569,
+                    60318, 60319, 60320, 60321, 60322, 60326, 60330, 60331, 60333, 60335, 60337,
+                    60342, 60344, 60345, 60346, 60347, 60348, 60362, 60363, 60364,
+                    60436, 60412,
+                    60352, 60339, 60456, 60467,
+                }
+                EXCLUDE_NPC_ICONS = {60311, 60768, 60459}
                 loc_zh_raw = zh_by_place_id.get(pid, "").strip() if (pid and pid != "0") else ""
+                if icon in EXCLUDE_NPC_ICONS or loc_zh_raw.endswith("领路人") or loc_zh_raw == "望海天石":
+                    continue
                 marker_kind = ""
                 prio = 9
+                is_extended = False
+                pin_min_scale: float | None = None
                 if dtype == "3" or icon == 60453:
                     marker_kind = "aetheryte"
                     prio = 0
@@ -1726,6 +1743,8 @@ def main() -> None:
                     if loc_zh_raw.isdigit():
                         continue
                     marker_kind = "pin"
+                    if not (3.2 <= x_pct <= 96.8 and 3.2 <= y_pct <= 96.8):
+                        is_extended = True
                     prio = 4
                 elif icon == 60442 and (
                     loc_zh_raw in CURATED_60442_NAMES
@@ -1734,16 +1753,26 @@ def main() -> None:
                 ):
                     marker_kind = "pin"
                     prio = 5
+                elif icon in STRONGHOLD_AND_CAMP_ICONS:
+                    marker_kind = "pin"
+                    prio = 6
+                    is_extended = True
+                elif icon == 60442 or icon in GUILD_AND_FACILITY_ICONS:
+                    marker_kind = "pin"
+                    prio = 7
+                    is_extended = True
+                    pin_min_scale = 1.02
                 else:
                     continue
 
                 if not pid or pid == "0":
                     continue
-                margin_pct = 1.5 if prio <= 2 else 3.2
+                margin_pct = 1.2 if (prio <= 2 or is_extended) else 3.2
                 if not (margin_pct <= x_pct <= (100.0 - margin_pct) and margin_pct <= y_pct <= (100.0 - margin_pct)):
                     continue
-                x_pct = max(2.8, min(97.2, x_pct))
-                y_pct = max(2.8, min(97.2, y_pct))
+                clamp_edge = 1.8 if is_extended else 2.8
+                x_pct = max(clamp_edge, min(100.0 - clamp_edge, x_pct))
+                y_pct = max(clamp_edge, min(100.0 - clamp_edge, y_pct))
                 needed_place_ids.add(pid)
                 loc_zh_name = zh_by_place_id.get(pid, "")
                 loc_peoples = LOCALITY_PEOPLE_OVERRIDES.get((node_id, loc_zh_name), [])
@@ -1761,6 +1790,8 @@ def main() -> None:
                             "markerKind": marker_kind,
                             "isSettlement": marker_kind == "aetheryte",
                             "peoples": loc_peoples,
+                            "isExtended": is_extended,
+                            "pinMinScale": pin_min_scale,
                         },
                     )
                 )
@@ -1770,6 +1801,7 @@ def main() -> None:
         deduped_locs: list[dict] = []
         seen_zh_labels: set[str] = set()
         seen_final_pids: set[str] = set()
+        baseline_count = 0
         for prio, _oidx, loc_item in raw_locs:
             f_pid = loc_item["placeId"]
             if f_pid in seen_final_pids:
@@ -1777,8 +1809,15 @@ def main() -> None:
             zh_lbl = zh_by_place_id.get(f_pid, "")
             if zh_lbl and zh_lbl in seen_zh_labels:
                 continue
-            if prio >= 4 and len(deduped_locs) >= 26:
-                continue
+            if not loc_item.get("isExtended"):
+                if prio >= 4 and baseline_count >= 26:
+                    # 原先因单图 26 上限被截断的客户端原生地标转为扩展细分地标保留
+                    loc_item = dict(loc_item)
+                    loc_item["isExtended"] = True
+                    if prio >= 5:
+                        loc_item["pinMinScale"] = 1.02
+                else:
+                    baseline_count += 1
             seen_final_pids.add(f_pid)
             if zh_lbl:
                 seen_zh_labels.add(zh_lbl)
@@ -2570,6 +2609,7 @@ def main() -> None:
         cfg[0]: map_by_row[cfg[3]][m_idx["PlaceName"]]
         for cfg in zone_configs
     }
+    all_extended_loc_ids: set[str] = set()
     for node_id, parent_id, tex_id, mrow_id, pin_dict, zone_peoples in zone_configs:
         mrow = map_by_row[mrow_id]
         pid = mrow[m_idx["PlaceName"]]
@@ -2591,32 +2631,78 @@ def main() -> None:
                 }
             )
 
+        exit_zh_names_on_zone = {
+            ex["names"].get("zh-CN", "").strip()
+            for ex in z_exits_built
+            if ex["names"].get("zh-CN", "").strip()
+        }
         loc_nodes_for_zone: list[dict] = []
+        baseline_loc_nodes_for_zone: list[dict] = []
         for loc in zone_localities.get(node_id, []):
-            if not any(name.strip() for name in place_names_i18n[loc["placeId"]].values()):
+            loc_names = place_names_i18n[loc["placeId"]]
+            if not any(name.strip() for name in loc_names.values()):
                 continue
-            loc_nodes_for_zone.append(
-                {
-                    "id": loc["id"],
-                    "parentId": node_id,
-                    "tier": "locality",
-                    "mapId": tex_id,
-                    "pin": {"xPct": loc["xPct"], "yPct": loc["yPct"]},
-                    "focus": {"xPct": loc["xPct"], "yPct": loc["yPct"], "scale": 2.15},
-                    "markerKind": loc["markerKind"],
-                    "isSettlement": loc["isSettlement"],
-                    "names": place_names_i18n[loc["placeId"]],
-                    "peoples": loc["peoples"],
-                    "questIds": [],
-                }
-            )
+            if loc.get("isExtended") and loc_names.get("zh-CN", "").strip() in exit_zh_names_on_zone:
+                continue
+            loc_obj: dict = {
+                "id": loc["id"],
+                "parentId": node_id,
+                "tier": "locality",
+                "mapId": tex_id,
+                "pin": {"xPct": loc["xPct"], "yPct": loc["yPct"]},
+                "focus": {"xPct": loc["xPct"], "yPct": loc["yPct"], "scale": 2.15},
+                "markerKind": loc["markerKind"],
+                "isSettlement": loc["isSettlement"],
+                "names": loc_names,
+                "peoples": loc["peoples"],
+                "questIds": [],
+            }
+            if loc.get("pinMinScale"):
+                loc_obj["pinMinScale"] = loc["pinMinScale"]
+            loc_nodes_for_zone.append(loc_obj)
+            if loc.get("isExtended"):
+                all_extended_loc_ids.add(loc["id"])
+            else:
+                baseline_loc_nodes_for_zone.append(loc_obj)
 
-        combined_pins = loc_nodes_for_zone + z_exits_built
+        # 仅对原有基线一级地标与出口做 1.0x 防重叠松弛（保证既有坐标与手机工具栏避让零变化）；新增细分地标严格锁定客户端原始像素坐标叠合艾欧泽亚字
+        combined_pins = baseline_loc_nodes_for_zone + z_exits_built
         combined_labels = {
             it["id"]: it["names"].get("zh-CN", "")
             for it in combined_pins
         }
         nudge_overlapping_pins(combined_pins, combined_labels)
+
+        # 对锁定原始坐标的扩展细分地标：若在桌面 1.0x 下与高优先级地标（水晶/小水晶/迷宫/原有一级分区/出入口）或在前的同级地标发生包围盒重叠，
+        # 按实际分离所需的最小放大倍率自动抬升其 pinMinScale（无冲突地标如玛托雅的洞穴仍保持 1.02 桌面首屏直显）
+        placed_boxes: list[tuple[float, float, float, float]] = []
+        for fixed_it in combined_pins:
+            fx = fixed_it["pin"]["xPct"]
+            fy = fixed_it["pin"]["yPct"]
+            flbl = fixed_it["names"].get("zh-CN", "")
+            fw = min(7.5, 1.3 + max(3, len(flbl)) * 0.68)
+            placed_boxes.append((fx, fy, fw, 1.25))
+        for ext_it in loc_nodes_for_zone:
+            if ext_it["id"] not in all_extended_loc_ids:
+                continue
+            ex_x = ext_it["pin"]["xPct"]
+            ex_y = ext_it["pin"]["yPct"]
+            elbl = ext_it["names"].get("zh-CN", "")
+            ew = min(7.5, 1.3 + max(3, len(elbl)) * 0.68)
+            eh = 1.25
+            req_sc = float(ext_it.get("pinMinScale") or 1.0)
+            for px, py, pw, ph in placed_boxes:
+                dx = abs(ex_x - px)
+                dy = abs(ex_y - py)
+                need_x = (ew + pw) / max(dx, 0.35)
+                need_y = (eh + ph) / max(dy, 0.35)
+                sep = min(need_x, need_y)
+                if sep > req_sc:
+                    req_sc = sep
+            req_sc = round(min(2.6, req_sc), 2)
+            if req_sc > 1.0:
+                ext_it["pinMinScale"] = req_sc
+            placed_boxes.append((ex_x, ex_y, ew, eh))
 
         map_links_out = [
             {
@@ -2677,7 +2763,7 @@ def main() -> None:
         csv_tables=csv_tables,
         enpc_i18n=enpc_i18n,
         map_row_to_zone_node=map_row_to_zone_node,
-        nodes_meta=nodes_out,
+        nodes_meta=[nd for nd in nodes_out if nd["id"] not in all_extended_loc_ids],
         locales=LOCALES,
     )
 

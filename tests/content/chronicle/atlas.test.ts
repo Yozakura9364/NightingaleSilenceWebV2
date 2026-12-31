@@ -185,6 +185,18 @@ describe('手机地图', () => {
     for (const wrong of ['埃尔斯兰特', '死风三角区', '劳泽尼萧塔', '提亚克泰寞']) {
       expect(rawAll).not.toContain(wrong)
     }
+
+    const matoyaCave = byId.get('loc-zone-d2f2-2036')!
+    expect(matoyaCave.names).toMatchObject({ 'zh-CN': '玛托雅的洞穴', en: "Matoya's Cave" })
+    expect(matoyaCave.pin).toEqual({ xPct: 27.25, yPct: 84.28 })
+    expect(matoyaCave.pinMinScale).toBe(1.02)
+    expect(byId.get('loc-zone-f1f2-77')?.names['zh-CN']).toBe('妖精领')
+    expect(byId.get('loc-ruby-sea-2786')?.names['zh-CN']).toBe('绝鬼岛')
+    expect(byId.get('loc-lakeland-3043')?.names['zh-CN']).toBe('千山')
+    for (const n of gazetteerDataset.nodes) {
+      expect(['陆行鸟栏', '望海天石', '房屋管理人']).not.toContain(n.names['zh-CN'])
+      expect(n.names['zh-CN'].endsWith('领路人')).toBe(false)
+    }
   })
 })
 
