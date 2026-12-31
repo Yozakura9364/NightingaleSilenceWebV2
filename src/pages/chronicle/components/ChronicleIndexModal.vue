@@ -110,8 +110,8 @@
           </ul>
         </template>
 
-        <!-- 2. 人种与栖息地域 -->
-        <template v-else-if="activeTab === 'peoples'">
+        <!-- 2. 人种 / 友好部族与栖息地域 -->
+        <template v-else-if="activeTab === 'peoples' || activeTab === 'allied'">
           <p v-if="peopleHits.rows.length === 0" class="ff14-modal__empty">
             {{ t(chronicleTextKeys.noMatches) }}
           </p>
@@ -129,7 +129,7 @@
               >
                 <img
                   class="ff14-modal__row-icon"
-                  :src="uiUrl('ui/codex-tab-people.png')"
+                  :src="peopleIconOf(person)"
                   alt=""
                   draggable="false"
                 />
@@ -263,7 +263,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import { useDialogFocus } from '../composables/useDialogFocus'
@@ -271,6 +271,7 @@ import {
   getAncestorChain,
   getChronicleAssetUrl,
   getNodeById,
+  getPeopleById,
   getPlaceMarkerIconUrl,
   getPlacesForPeople,
   getQuestReadingNode,
@@ -291,11 +292,12 @@ import type {
   GazetteerChronologyEraGroup,
   GazetteerChronologyLocaleEntry,
   GazetteerEntryRef,
+  GazetteerPeopleEntry,
   GazetteerPlaceNode,
   GazetteerQuestEntry
 } from '@/lib/chronicle/types'
 
-type IndexTabId = 'places' | 'peoples' | 'quests' | 'chronology'
+type IndexTabId = 'places' | 'peoples' | 'allied' | 'quests' | 'chronology'
 type EraFilterId = 'all' | GazetteerChronologyEraGroup
 
 const props = defineProps<{
@@ -327,6 +329,13 @@ function placeIconOf(node: GazetteerPlaceNode): string {
   return getPlaceMarkerIconUrl(node)
 }
 
+function peopleIconOf(person: GazetteerPeopleEntry): string {
+  if (person.kind === 'allied') {
+    return uiUrl(person.icon || 'ui/icon/061000/061827_hr1.png')
+  }
+  return uiUrl('ui/codex-tab-people.png')
+}
+
 function questIconOf(quest: GazetteerQuestEntry): string {
   if (quest.kind === 'msq') return uiUrl('ui/icon-quest-msq.png')
   if (quest.kind === 'plus') return uiUrl('ui/icon-quest-plus.png')
@@ -335,12 +344,17 @@ function questIconOf(quest: GazetteerQuestEntry): string {
 
 watch(
   () => [props.open, props.focusedPeopleId, props.initialTab] as const,
-  ([isOpen, peopleId, initTab]) => {
+  async ([isOpen, peopleId, initTab]) => {
     if (!isOpen) return
     if (peopleId) {
       query.value = ''
-      activeTab.value = 'peoples'
+      const target = getPeopleById(peopleId)
+      activeTab.value = target?.kind === 'allied' ? 'allied' : 'peoples'
       expandedPeopleId.value = peopleId
+      await nextTick()
+      dialogRef.value
+        ?.querySelector<HTMLElement>('.ff14-modal__people-head[aria-expanded="true"]')
+        ?.scrollIntoView({ block: 'nearest' })
       return
     }
     if (initTab) {
@@ -357,7 +371,13 @@ watch([() => props.open, activeTab], ([open]) => {
 })
 
 const placeHits = computed(() => searchPlaces(query.value, locale.value))
-const peopleHits = computed(() => searchPeoples(query.value, locale.value))
+const peopleHits = computed(() =>
+  searchPeoples(
+    query.value,
+    locale.value,
+    activeTab.value === 'allied' ? 'allied' : 'humanoid'
+  )
+)
 const questHits = computed(() => searchQuests(query.value, locale.value))
 
 // 长列表随滚动分批渲染，不加查询时地域可一次显示完
@@ -389,6 +409,11 @@ const tabs = computed(() => [
     id: 'peoples' as const,
     label: t(chronicleTextKeys.tabPeoples),
     icon: uiUrl('ui/codex-tab-people.png')
+  },
+  {
+    id: 'allied' as const,
+    label: t(chronicleTextKeys.tabAlliedSocieties),
+    icon: uiUrl('ui/icon/061000/061827_hr1.png')
   },
   {
     id: 'quests' as const,
@@ -557,6 +582,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 6px 10px 6px 14px;
   background: linear-gradient(180deg, #3a3530 0%, #221f1c 62%, #191614 100%);
   border-bottom: 1px solid #9d783f;
@@ -566,15 +592,17 @@ function onPickQuest(quest: GazetteerQuestEntry) {
 .ff14-modal__tabs {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
 }
 
 .ff14-modal__tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 28px;
-  padding: 0 12px 0 8px;
+  padding: 0 10px 0 7px;
   border: 1px solid rgba(178, 142, 82, 0.38);
   border-radius: 4px;
   background: rgba(18, 15, 12, 0.6);
@@ -582,6 +610,7 @@ function onPickQuest(quest: GazetteerQuestEntry) {
   font-family: var(--ns-font-ui);
   font-size: 12.5px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.14s ease;
 }
@@ -604,11 +633,13 @@ function onPickQuest(quest: GazetteerQuestEntry) {
 }
 
 .ff14-modal__close {
+  flex: 0 0 28px;
   width: 28px;
   height: 28px;
   padding: 0;
   border: 0;
   background: transparent;
+  align-self: flex-start;
   display: grid;
   place-items: center;
   cursor: pointer;

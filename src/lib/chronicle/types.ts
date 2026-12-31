@@ -3,7 +3,7 @@ import type { Locale } from '@/locales/types'
 export type LocalizedText = Record<Locale, string>
 
 export type GazetteerNodeTier = 'world' | 'continent' | 'region' | 'zone' | 'locality'
-export type GazetteerPeopleKind = 'race' | 'clan' | 'kin'
+export type GazetteerPeopleKind = 'race' | 'clan' | 'kin' | 'allied'
 
 export interface GazetteerMapTileGrid {
   dir: string
@@ -39,6 +39,8 @@ export interface GazetteerPeopleEntry {
   kind: GazetteerPeopleKind
   /** 部族所属种族，仅 kind 为 clan 时存在 */
   raceId?: string
+  /** 友好部族原生银框徽章，仅拥有客户端声望族徽的 allied 条目存在 */
+  icon?: string
   names: LocalizedText
 }
 

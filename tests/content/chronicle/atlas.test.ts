@@ -3,9 +3,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { compileStyle, parse } from 'vue/compiler-sfc'
 import {
   gazetteerDataset,
+  getAlliedSocietiesForNode,
   getAncestorChain,
+  getChronicleAssetUrl,
   getCrestUrlForNode,
+  getNodeById,
   getPeopleById,
+  getPeoplesForNode,
   getPlacesForPeople,
   getQuestReadingNode,
   resolveInteractiveNodeId
@@ -57,15 +61,43 @@ describe('风物志原版界面和任务定位', () => {
 describe('种族与部族反查', () => {
   const ids = (peopleId: string) => getPlacesForPeople(peopleId).map((node) => node.id)
 
-  it('八个种族汇总自身和两个部族的地点，去重且不缺漏，且人种表收敛为41个人类系种族/部族（含矮人族）', () => {
-    expect(gazetteerDataset.peoples).toHaveLength(41)
-    expect(gazetteerDataset.peoples.filter((p) => p.id.startsWith('bt-')).map((p) => p.id)).toEqual(['bt-14'])
-    expect(gazetteerDataset.peoples.filter((p) => p.id.startsWith('kin-')).map((p) => p.id)).toEqual(['kin-ancients'])
+  it('八个种族汇总自身和两个部族的地点，去重且不缺漏，且41个人类系（含矮人族）与35支友好部族严格分排', () => {
+    const humanoids = gazetteerDataset.peoples.filter((p) => p.kind !== 'allied')
+    const allied = gazetteerDataset.peoples.filter((p) => p.kind === 'allied')
+    expect(gazetteerDataset.peoples).toHaveLength(76)
+    expect(humanoids).toHaveLength(41)
+    expect(allied).toHaveLength(35)
+    expect(humanoids.filter((p) => p.id.startsWith('bt-')).map((p) => p.id)).toEqual(['bt-14'])
+    expect(humanoids.filter((p) => p.id.startsWith('kin-')).map((p) => p.id)).toEqual(['kin-ancients'])
     expect(getPeopleById('bt-14')).toMatchObject({
       id: 'bt-14',
       kind: 'race',
       names: { 'zh-CN': '矮人族', en: 'Dwarves', ja: 'ドワーフ族' }
     })
+    expect(getPeopleById('bt-11')).toMatchObject({
+      id: 'bt-11',
+      kind: 'allied',
+      icon: 'ui/icon/065000/065063_hr1.png',
+      names: { 'zh-CN': '鲶鱼精族', en: 'Namazu', ja: 'ナマズオ族' }
+    })
+    expect(getPeoplesForNode(getNodeById('kholusia')!).map((p) => p.id)).toEqual([
+      'first-hume',
+      'bt-14',
+      'first-mystel'
+    ])
+    expect(getAlliedSocietiesForNode(getNodeById('kholusia')!).map((p) => p.id)).toEqual([
+      'allied-hobgoblins'
+    ])
+    expect(getPeoplesForNode(getNodeById('yanxia')!).map((p) => p.id)).toEqual([
+      'race-1',
+      'race-5',
+      'tribe-11'
+    ])
+    expect(getAlliedSocietiesForNode(getNodeById('yanxia')!).map((p) => p.id)).toEqual([
+      'bt-11',
+      'allied-lupin'
+    ])
+    expect(getChronicleAssetUrl('ui/icon/061000/061827_hr1.png')).toMatch(/061827_hr1\.png$/)
     for (let race = 1; race <= 8; race++) {
       const clans = gazetteerDataset.peoples.filter((p) => p.raceId === `race-${race}`)
       expect(clans.map((p) => p.id)).toEqual([`tribe-${race * 2 - 1}`, `tribe-${race * 2}`])
@@ -341,6 +373,8 @@ describe('索引检索范围', () => {
     expect(ids('ＳＡＶＮＡＩＲ')).toEqual(ids('savnair'))
     expect(search.searchPlaces('', 'zh-CN').every((hit) => !hit.entry && hit.node.tier !== 'locality')).toBe(true)
     expect(search.searchPeoples('', 'zh-CN').rows).toEqual(gazetteerDataset.peoples)
+    expect(search.searchPeoples('', 'zh-CN', 'humanoid').rows).toHaveLength(41)
+    expect(search.searchPeoples('', 'zh-CN', 'allied').rows).toHaveLength(35)
     expect(search.searchQuests('', 'zh-CN')).toHaveLength(1034)
     expect(search.searchChronology('', 'zh-CN')).toHaveLength(67)
   })

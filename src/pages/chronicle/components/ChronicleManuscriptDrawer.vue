@@ -75,6 +75,36 @@
         </button>
       </section>
 
+      <!-- 2.1. 友好部族（独立成排，客户端原生友好部族握手徽章 061827_hr1 引领，无冗余文字前缀） -->
+      <section
+        v-if="alliedSocieties.length > 0"
+        class="ff14-codex__peoples"
+        :aria-label="t(chronicleTextKeys.sectionAlliedSocieties)"
+      >
+        <img
+          class="ff14-codex__people-badge"
+          :src="uiUrl('ui/icon/061000/061827_hr1.png')"
+          alt=""
+          draggable="false"
+        />
+        <button
+          v-for="society in alliedSocieties"
+          :key="society.id"
+          type="button"
+          class="ff14-codex__people-chip ff14-codex__allied-chip"
+          @click="emit('inspectPeople', society.id)"
+        >
+          <img
+            v-if="society.icon"
+            class="ff14-codex__deity-icon"
+            :src="uiUrl(society.icon)"
+            alt=""
+            draggable="false"
+          />
+          <span>{{ pickLocalized(society.names, locale) }}</span>
+        </button>
+      </section>
+
       <!-- 2.2. 信仰神祇与管辖建制（原生城邦旗徽 + 十二神圣徽胶囊，点击内联展开神话或政体沿革） -->
       <section
         v-if="polities.length > 0"
@@ -385,6 +415,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { chronicleTextKeys } from '@/locales/keys/chronicle'
 import { useLocale } from '@/stores/locale'
 import {
+  getAlliedSocietiesForNode,
   getChronicleAssetUrl,
   getCrestUrlForNode,
   getInteractiveChildNodes,
@@ -505,6 +536,7 @@ const crestUrl = computed(() => getCrestUrlForNode(props.activeNode.id))
 const loadingImageUrl = computed(() => getLoadingImageUrlForNode(props.activeNode))
 const childNodes = computed(() => getInteractiveChildNodes(props.activeNode.id))
 const peoples = computed(() => getPeoplesForNode(props.activeNode))
+const alliedSocieties = computed(() => getAlliedSocietiesForNode(props.activeNode))
 const quests = computed(() => getQuestsForNode(props.activeNode))
 
 const authoredParagraphs = computed(() =>
@@ -950,6 +982,7 @@ function zoneLabel(zoneId: string): string {
   gap: 6px;
 }
 
+.ff14-codex__allied-chip,
 .ff14-codex__polity-chip {
   display: inline-flex;
   align-items: center;

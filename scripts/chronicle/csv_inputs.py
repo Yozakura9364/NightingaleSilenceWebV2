@@ -78,7 +78,7 @@ SHEETS: dict[str, Sheet] = {
     "Adventure": Sheet("探索笔记", {1: "Level:Level", 14: "Description:str", 15: ":str", 16: ":str"}, links={1: "Level"}, langs=LANGS),
     "AkatsukiNoteString": Sheet("随身见闻录正文", {1: ":str"}, langs=LANGS),
     "BNpcName": Sheet("怪物名称，核对狩猎传闻与任务动态名词", {1: "Singular:str"}, langs=LANGS),
-    "BeastTribe": Sheet("友好部族名称", {12: "Adjective:str"}, langs=LANGS),
+    "BeastTribe": Sheet("友好部族名称与徽章图标", {12: "Adjective:str"}, {5: "Icon:Image"}, langs=LANGS),
     "Companion": Sheet("宠物名称", {1: "Singular:str"}, links={0: "CompanionTransient"}, langs=LANGS),
     "CompanionTransient": Sheet("宠物介绍", {2: "Description{Enhanced}:str", 3: "Tooltip:str"}, links={0: "Companion"}, langs=LANGS),
     "ContentFinderCondition": Sheet("副本名称", {44: "Name:str"}, {5: "PvP:bit&01", 46: "ContentType:ContentType"}, links={0: "ContentFinderConditionTransient"}, langs=LANGS),

@@ -305,6 +305,7 @@ PEOPLE_QUEST_LINES: dict[str, tuple[str, tuple[str, ...], str]] = {
         "foreign",
     ),
     "first-ronso": ("LucKzg016_03501", ("TEXT_LUCKZG016_03501_RONSO03501_000_031",), "foreign"),
+    "allied-zun": ("LucKma102_03280", ("TEXT_LUCKMA102_03280_BRAGI_000_113",), "foreign"),
     "tural-tonawawta": ("KinGma103_04862", ("TEXT_KINGMA103_04862_WUKLAMAT_000_060",), "all"),
     "tural-shetona": ("KinGma103_04862", ("TEXT_KINGMA103_04862_WUKLAMAT_000_060",), "all"),
     "tural-hhetsarro": ("KinGma101_04860", ("TEXT_KINGMA101_04860_GIGIMOLU_000_143",), "all"),

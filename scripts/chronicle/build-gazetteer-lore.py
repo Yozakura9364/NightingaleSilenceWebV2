@@ -705,7 +705,29 @@ def main() -> None:
     # 4. 补齐第一世界、图拉尔大陆、亚历山德里亚/无失世界族群的五语客户端原文（幻卡图鉴 / 探索笔记 / 0a0000 剧本），只收正文就在介绍该族群的原文
     people_overviews: dict[str, dict[str, str]] = {}
     for pid, ttc_id in (
+        ("bt-1", "14"),
+        ("bt-2", "16"),
+        ("bt-3", "17"),
+        ("bt-4", "18"),
+        ("bt-5", "15"),
+        ("bt-6", "82"),
+        ("bt-7", "83"),
+        ("bt-8", "20"),
+        ("bt-9", "184"),
+        ("bt-10", "185"),
+        ("bt-11", "183"),
+        ("bt-13", "284"),
         ("bt-14", "294"),
+        ("bt-15", "330"),
+        ("bt-17", "331"),
+        ("bt-18", "406"),
+        ("allied-qiqirn", "205"),
+        ("allied-lupin", "218"),
+        ("allied-hobgoblins", "273"),
+        ("allied-nu-mou", "276"),
+        ("allied-fuath", "277"),
+        ("allied-ea", "329"),
+        ("allied-moblins", "408"),
     ):
         ttc_map = get_ttc_text(ttc_id)
         if ttc_map:
@@ -1095,8 +1117,9 @@ def main() -> None:
     )
 
     for ee_nid, ee_paras in ENCYCLOPAEDIA_MAIN_NODE_SEEDS.items():
+        ee_max_paras = 3 if ee_nid == "yanxia" else 2
         for raw_p in ee_paras:
-            add_node_overview(ee_nid, {"zh-CN": raw_p}, f"encyclopaedia_lore_seeds.py:{ee_nid}", max_paras=2)
+            add_node_overview(ee_nid, {"zh-CN": raw_p}, f"encyclopaedia_lore_seeds.py:{ee_nid}", max_paras=ee_max_paras)
 
     for ee_loc_id, raw_loc_p in ENCYCLOPAEDIA_LOCALITY_SEEDS.items():
         if ee_loc_id not in node_overviews and ee_loc_id not in LOCALITY_SEEDS_ZH_ONLY:

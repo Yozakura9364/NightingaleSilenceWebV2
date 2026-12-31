@@ -32,28 +32,58 @@ class ChronicleDataTests(unittest.TestCase):
         self.assertEqual([i["code"] for i in broken], ["alias-node-missing", "alias-empty"])
 
     def test_local_people_require_explicit_links(self):
-        people_ids = [p["id"] for p in self.catalog["peoples"]]
-        self.assertEqual(len(people_ids), 41)
-        self.assertEqual([pid for pid in people_ids if pid.startswith("bt-")], ["bt-14"])
-        self.assertEqual([pid for pid in people_ids if pid.startswith("kin-")], ["kin-ancients"])
-        bt14 = next(p for p in self.catalog["peoples"] if p["id"] == "bt-14")
+        humanoids = [p for p in self.catalog["peoples"] if p["kind"] != "allied"]
+        allied = [p for p in self.catalog["peoples"] if p["kind"] == "allied"]
+        humanoid_ids = {p["id"] for p in humanoids}
+        self.assertEqual(len(self.catalog["peoples"]), 76)
+        self.assertEqual(len(humanoids), 41)
+        self.assertEqual(len(allied), 35)
+        self.assertEqual([p["id"] for p in humanoids if p["id"].startswith("bt-")], ["bt-14"])
+        self.assertEqual([p["id"] for p in humanoids if p["id"].startswith("kin-")], ["kin-ancients"])
+        bt14 = next(p for p in humanoids if p["id"] == "bt-14")
         self.assertEqual((bt14["kind"], bt14["names"]["zh-CN"], bt14["names"]["en"]), ("race", "矮人族", "Dwarves"))
+        self.assertNotIn("icon", bt14)
 
-        self.assertEqual(self.nodes["kholusia"]["peoples"], ["first-hume", "bt-14", "first-mystel"])
+        bt_allied = [p for p in allied if p["id"].startswith("bt-")]
+        tier_b_allied = [p for p in allied if p["id"].startswith("allied-")]
+        self.assertEqual((len(bt_allied), len(tier_b_allied)), (19, 16))
+        self.assertTrue(all(p.get("icon", "").startswith("ui/icon/065000/") for p in bt_allied))
+        for lang, shard in self.shards.items():
+            self.assertEqual(set(shard["peopleOverviews"].keys()), {p["id"] for p in self.catalog["peoples"]}, lang)
+
+        def humanoids_of(nid: str) -> list[str]:
+            return [pid for pid in self.nodes[nid]["peoples"] if pid in humanoid_ids]
+
+        self.assertEqual(humanoids_of("kholusia"), ["first-hume", "bt-14", "first-mystel"])
+        self.assertEqual(self.nodes["kholusia"]["peoples"], ["first-hume", "bt-14", "first-mystel", "allied-hobgoblins"])
         self.assertEqual(self.nodes["loc-kholusia-3105"]["peoples"], ["bt-14"])
         self.assertEqual(self.nodes["loc-kholusia-3073"]["peoples"], ["bt-14"])
-        self.assertEqual(self.nodes["zone-m5f1"]["peoples"], ["race-1", "race-6"])
+        self.assertEqual(humanoids_of("zone-m5f1"), ["race-1", "race-6"])
+        self.assertIn("bt-15", self.nodes["zone-m5f1"]["peoples"])
         self.assertEqual(self.nodes["zone-m5f2"]["peoples"], ["garlean"])
         self.assertEqual(self.nodes["zone-n5f1"]["peoples"], ["kin-ancients"])
-        self.assertEqual(self.nodes["hingashi"]["peoples"], ["race-1", "race-5", "tribe-11"])
+        self.assertEqual(humanoids_of("hingashi"), ["race-1", "race-5", "tribe-11"])
+        self.assertIn("allied-tengu", self.nodes["hingashi"]["peoples"])
         for nid in (
             "oghomoro", "xelphatol", "il-mheg", "tempest",
             "yugram-river", "loc-zone-w1f3-308", "loc-tempest-3194", "zone-w1f4-01",
             "isle-of-val", "eureka-anemos", "sharlayan", "unnamed-island",
         ):
+            self.assertEqual(humanoids_of(nid), [], nid)
+        for nid in ("yugram-river", "loc-zone-w1f3-308", "loc-tempest-3194", "isle-of-val", "eureka-anemos", "sharlayan", "unnamed-island"):
             self.assertEqual(self.nodes[nid]["peoples"], [], nid)
         for tier, count in (("locality", 15), ("zone", 29)):
-            self.assertEqual(sum(n["tier"] == tier and bool(n["peoples"]) for n in self.nodes.values()), count)
+            self.assertEqual(sum(n["tier"] == tier and bool(humanoids_of(n["id"])) for n in self.nodes.values()), count)
+        for nid in (
+            "zone-w1f4-01", "zone-f1f2", "loc-zone-f1f2-77", "zone-f1f4", "loc-zone-r1f1-393",
+            "outer-la-noscea", "upper-la-noscea", "western-la-noscea", "loc-western-la-noscea-363",
+            "zone-d2f2", "zone-a2f1", "zone-d2f1", "zone-d2f3",
+            "ruby-sea", "zone-g3f1", "zone-g3f2", "yanxia", "azim-steppe",
+            "il-mheg", "raktika", "amh-araeng", "tempest",
+            "zone-u5f1", "zone-u5f2", "zone-y6t1", "zone-y6f1", "zone-y6f2", "zone-y6f3",
+        ):
+            expected_min = 1 if nid.startswith("loc-") else (3 if nid == "yanxia" else 2)
+            self.assertGreaterEqual(len(self.zh["nodeOverviews"].get(nid, [])), expected_min, nid)
 
     def test_chronology_preserves_seed_order_and_links(self):
         self.assertEqual(len(CHRONOLOGY_SEEDS), 67)

@@ -223,7 +223,7 @@ const revealEntry = shallowRef<GazetteerEntryRef | null>(null)
 /** 地图当前定位到的任务或风物编号 */
 const locatedId = ref('')
 const indexModalOpen = ref<boolean>(false)
-const initialIndexTab = ref<'places' | 'peoples' | 'quests' | 'chronology'>('places')
+const initialIndexTab = ref<'places' | 'peoples' | 'allied' | 'quests' | 'chronology'>('places')
 const focusedPeopleId = ref<string | null>(null)
 const artworkModalOpen = ref<boolean>(false)
 

@@ -41,8 +41,16 @@ for (const node of gazetteerDataset.nodes) {
 
 export function getChronicleAssetUrl(relativePath: string | null | undefined): string {
   if (!relativePath) return ''
-  const base = import.meta.env.VITE_LOCAL_ASSET_BASE || import.meta.env.VITE_CHRONICLE_ASSET_BASE || '/atlas-assets'
-  return `${base.replace(/\/$/, '')}/chronicle/${relativePath.replace(/^\//, '')}`
+  const clean = relativePath.replace(/^\//, '')
+  const localBase = import.meta.env.VITE_LOCAL_ASSET_BASE
+  if (localBase) {
+    return `${localBase.replace(/\/$/, '')}/chronicle/${clean}`
+  }
+  const remoteBase = (import.meta.env.VITE_CHRONICLE_ASSET_BASE || '/atlas-assets').replace(/\/$/, '')
+  if (/^ui\/icon\/\d{6}\//.test(clean) && /^https?:\/\//.test(remoteBase)) {
+    return `${remoteBase}/${clean}`
+  }
+  return `${remoteBase}/chronicle/${clean}`
 }
 
 export function getPlaceMarkerIconUrl(
@@ -448,7 +456,13 @@ export function getPinsForActiveNode(activeNode: GazetteerPlaceNode): MapPinRend
 export function getPeoplesForNode(node: GazetteerPlaceNode): GazetteerPeopleEntry[] {
   return node.peoples
     .map((pid) => peopleById.get(pid))
-    .filter((p): p is GazetteerPeopleEntry => Boolean(p))
+    .filter((p): p is GazetteerPeopleEntry => Boolean(p && p.kind !== 'allied'))
+}
+
+export function getAlliedSocietiesForNode(node: GazetteerPlaceNode): GazetteerPeopleEntry[] {
+  return node.peoples
+    .map((pid) => peopleById.get(pid))
+    .filter((p): p is GazetteerPeopleEntry => Boolean(p && p.kind === 'allied'))
 }
 
 export function getQuestsForNode(node: GazetteerPlaceNode): GazetteerQuestEntry[] {

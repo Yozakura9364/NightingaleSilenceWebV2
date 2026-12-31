@@ -68,6 +68,12 @@ export const chronicleUiMessages: UiMessageMap = {
     ja: '人種 | 部族',
     ko: '인종 | 부족'
   }),
+  'chronicle.sectionAlliedSocieties': msg({
+    zh: '友好部族',
+    en: 'Allied Societies',
+    ja: '友好部族',
+    ko: '우호 부족'
+  }),
   'chronicle.sectionPolities': msg({
     zh: '信仰与建制',
     en: 'Faiths & Polities',
@@ -145,6 +151,12 @@ export const chronicleUiMessages: UiMessageMap = {
     en: 'Peoples',
     ja: '人種',
     ko: '인종'
+  }),
+  'chronicle.tabAlliedSocieties': msg({
+    zh: '友好部族',
+    en: 'Allied Societies',
+    ja: '友好部族',
+    ko: '우호 부족'
   }),
   'chronicle.tabQuests': msg({
     zh: '任务',

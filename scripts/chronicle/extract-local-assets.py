@@ -568,6 +568,7 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
         "ui/icon/061000/061812_hr1.tex": [("icon-polity.png", None)],
         "ui/icon/061000/061813_hr1.tex": [("icon-fauna.png", None)],
         "ui/icon/061000/061825_hr1.tex": [("icon-chronology.png", None)],
+        "ui/icon/061000/061827_hr1.tex": [("icon/061000/061827_hr1.png", None)],
         "ui/icon/061000/061832_hr1.tex": [("icon-hunt.png", None)],
         "ui/icon/061000/061838_hr1.tex": [("icon-sightseeing.png", None)],
         "ui/icon/071000/071201_hr1.tex": [("icon-quest-msq.png", None)],
@@ -578,6 +579,18 @@ def extract_ff14_ui_sprites(sq: MinimalSqPack, ui_dir: Path, force: bool = False
         ic_deity = 61600 + idx_deity
         sheet_slices[f"ui/icon/061000/{ic_deity:06d}_hr1.tex"] = [
             (f"deity-{idx_deity:02d}.png", None)
+        ]
+    for ic_bt in (
+        65016, 65017, 65018, 65019, 65020,
+        65036, 65037, 65039,
+        65047, 65048, 65063,
+        65072, 65076,
+        65092, 65093, 65101,
+        65113, 65115, 65131,
+    ):
+        folder_bt = f"{(ic_bt // 1000) * 1000:06d}"
+        sheet_slices[f"ui/icon/{folder_bt}/{ic_bt:06d}_hr1.tex"] = [
+            (f"icon/{folder_bt}/{ic_bt:06d}_hr1.png", None)
         ]
 
     written = 0
@@ -911,23 +924,27 @@ def main() -> None:
         "unlost-world": 34,
     }
 
-    # 1. 提取官方人类系八大种族 + 十六部族 + 第一世界同源矮人族（BeastTribe #14）六语词典
+    # 1. 提取官方人类系八大种族 + 十六部族 + 第一世界同源矮人族（BeastTribe #14）+ 35 支非人类智慧友好部族六语词典
     race_ids = {str(i) for i in range(1, 9)}
     tribe_ids = {str(i) for i in range(1, 17)}
-    bt_ids = {"14"}
+    bt_ids = {str(i) for i in range(1, 21)}
 
     races_i18n = load_multilang_by_col(csv_tables, ko_tables, "Race", "Masculine", race_ids)
     tribes_i18n = load_multilang_by_col(csv_tables, ko_tables, "Tribe", "Masculine", tribe_ids)
 
     sorted_bt_ids = sorted(bt_ids, key=int)
     bt_i18n: dict[str, dict[str, str]] = {bid: {} for bid in sorted_bt_ids}
+    bt_icon_by_id: dict[str, int] = {}
     for loc, sub in CSV_LANG_MAP.items():
         bt_cols, brows = csv_tables.read("BeastTribe", sub)
         text_col = bt_cols["Adjective"]
+        icon_col = bt_cols["Icon"]
         for bid in sorted_bt_ids:
             row = brows.get(bid)
             if row and len(row) > text_col and row[text_col]:
                 bt_i18n[bid][loc] = row[text_col].split("：")[0].split(":")[0].strip()
+            if loc == "zh-CN" and row and len(row) > icon_col and row[icon_col].isdigit():
+                bt_icon_by_id[bid] = int(row[icon_col])
     ko_bt_rows = ko_tables.get("BeastTribe")
     if ko_bt_rows:
         bt_cols, _ = csv_tables.read("BeastTribe", CSV_BASE)
@@ -936,11 +953,44 @@ def main() -> None:
             row = ko_bt_rows.get(bid)
             if row and len(row) > text_col and row[text_col]:
                 bt_i18n[bid]["ko"] = row[text_col].split("：")[0].split(":")[0].strip()
+    BT_KO_FALLBACKS: dict[str, str] = {
+        "1": "아말쟈족",
+        "2": "실프족",
+        "3": "코볼드족",
+        "4": "사하긴족",
+        "5": "익살족",
+        "6": "바누바누족",
+        "7": "그나스족",
+        "8": "모그리족",
+        "9": "코우진족",
+        "10": "아난타족",
+        "11": "나마즈오족",
+        "12": "픽시족",
+        "13": "키타리족",
+        "14": "드워프족",
+        "15": "아르카소다라족",
+        "16": "오미크론족",
+        "17": "레포릿족",
+        "18": "펠루펠루족",
+        "19": "마무쟈족",
+        "20": "요카후이족",
+    }
+    BT_LANG_NORMALIZATIONS: dict[tuple[str, str], str] = {
+        ("2", "en"): "Sylphs",
+        ("3", "en"): "Kobolds",
+        ("7", "en"): "Gnath",
+        ("8", "en"): "Moogles",
+        ("8", "fr"): "Mogs",
+        ("9", "fr"): "Kojin",
+        ("12", "en"): "Pixies",
+        ("14", "en"): "Dwarves",
+    }
     for _bid, names in bt_i18n.items():
-        if names.get("en") == "dwarves":
-            names["en"] = "Dwarves"
-        if not names.get("ko"):
-            names["ko"] = "드워프족"
+        for (_nbid, _nloc), _nval in BT_LANG_NORMALIZATIONS.items():
+            if _nbid == _bid:
+                names[_nloc] = _nval
+        if not names.get("ko") and _bid in BT_KO_FALLBACKS:
+            names["ko"] = BT_KO_FALLBACKS[_bid]
         fb = names.get("zh-CN") or names.get("en") or ""
         for loc in LOCALES:
             if not names.get(loc):
@@ -995,6 +1045,39 @@ def main() -> None:
     for pid, (pkind, pnames) in extra_peoples.items():
         peoples_dict[pid] = {"id": pid, "kind": pkind, "names": pnames}
 
+    # === 独立第二排：35 支非人类智慧友好部族（19 支 BeastTribe 声望部族带原生徽章 + 16 支百科/客户端定居智慧部族；矮人族 bt-14 已归入上方人类系） ===
+    for bid in sorted_bt_ids:
+        if bid == "14":
+            continue
+        ic_id = bt_icon_by_id[bid]
+        folder_ic = f"{(ic_id // 1000) * 1000:06d}"
+        peoples_dict[f"bt-{bid}"] = {
+            "id": f"bt-{bid}",
+            "kind": "allied",
+            "icon": f"ui/icon/{folder_ic}/{ic_id:06d}_hr1.png",
+            "names": bt_i18n[bid],
+        }
+    tier_b_allied_societies: dict[str, dict[str, str]] = {
+        "allied-goblins": i18n_lit("哥布林族", "Goblins", "ゴブリン族", "고블린족", "Gobelins", "Goblins"),
+        "allied-qiqirn": i18n_lit("卢恩族", "Qiqirn", "キキルン族", "키키룬족", "Qiqirns", "Qiqirn"),
+        "allied-gigants": i18n_lit("巨人族", "Gigants", "ギガント族", "기간트족", "Géants", "Giganten"),
+        "allied-lupin": i18n_lit("狼人族", "Lupin", "人狼族", "늑대인간족", "Lupins", "Wolfsleute"),
+        "allied-tengu": i18n_lit("天狗族", "Tengu", "天狗族", "텐구족", "Tengu", "Tengu"),
+        "allied-bangaa": i18n_lit("邦加族", "Bangaa", "バンガ族", "방가족", "Bangaas", "Bangaa"),
+        "allied-seeq": i18n_lit("席克族", "Seeq", "シーク族", "시크족", "Seeqs", "Seek"),
+        "allied-zun": i18n_lit("勇人族", "Zun", "ズン族", "준족", "Zuns", "Zun"),
+        "allied-mord": i18n_lit("鼹灵族", "Mord", "モルド族", "모르드족", "Mords", "Mordh"),
+        "allied-ondos": i18n_lit("鳍人族", "Ondo", "オンド族", "온도족", "Ondos", "Ondo"),
+        "allied-nu-mou": i18n_lit("恩莫族", "Nu Mou", "ン・モゥ族", "은모우족", "Nu Mou", "Nu Mou"),
+        "allied-fuath": i18n_lit("水妖族", "Fuath", "フーア族", "푸아족", "Fuaths", "Fuath"),
+        "allied-hobgoblins": i18n_lit("大哥布林族", "Hobgoblins", "ホブゴブリン族", "홉고블린족", "Hobgobelins", "Hobgoblins"),
+        "allied-hanuhanu": i18n_lit("哈努族", "Hanuhanu", "ハヌハヌ族", "하누하누족", "Hanu Hanu", "Hanuhanu"),
+        "allied-moblins": i18n_lit("莫布林族", "Moblins", "モブリン族", "모블린족", "Mobelins", "Moblins"),
+        "allied-ea": i18n_lit("异亚族", "Ea", "イーア族", "이아족", "Éas", "Ea"),
+    }
+    for apid, anames in tier_b_allied_societies.items():
+        peoples_dict[apid] = {"id": apid, "kind": "allied", "names": anames}
+
     # 2. 定义 18 大官方 Region（每个 Region 拥有独立 2048x2048 羊皮纸区域总图 region00..region17）
     # (nodeId, parentId, mapRowId, parentMapCrop(y0,y1), parentMarkerRange, peoples)
     WORLD01_CROP = (587, 1459)   # height = 872
@@ -1003,25 +1086,25 @@ def main() -> None:
 
     region_specs = [
         # === 阿尔迪纳德次大陆（艾欧泽亚）下辖 8 大已实装地区 ===
-        ("la-noscea", "aldenard", "87", WORLD01_CROP, "137", ["tribe-9", "tribe-1", "tribe-5", "tribe-7"]),
-        ("black-shroud", "aldenard", "89", WORLD01_CROP, "137", ["tribe-3", "tribe-4", "tribe-1", "tribe-8"]),
-        ("thanalan", "aldenard", "88", WORLD01_CROP, "137", ["tribe-6", "tribe-2", "tribe-1", "tribe-10"]),
-        ("coerthas", "aldenard", "90", WORLD01_CROP, "137", ["race-2", "tribe-1"]),
-        ("mor-dhona", "aldenard", "91", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-6", "tribe-7"]),
-        ("abalathia", "aldenard", "258", WORLD01_CROP, "137", ["race-2"]),
-        ("dravania", "aldenard", "259", WORLD01_CROP, "137", ["race-1", "race-2"]),
-        ("gyr-abania", "aldenard", "385", WORLD01_CROP, "137", ["tribe-2", "tribe-7"]),
+        ("la-noscea", "aldenard", "87", WORLD01_CROP, "137", ["tribe-9", "tribe-1", "tribe-5", "tribe-7", "bt-3", "bt-4", "allied-qiqirn"]),
+        ("black-shroud", "aldenard", "89", WORLD01_CROP, "137", ["tribe-3", "tribe-4", "tribe-1", "tribe-8", "bt-2", "bt-8", "bt-5"]),
+        ("thanalan", "aldenard", "88", WORLD01_CROP, "137", ["tribe-6", "tribe-2", "tribe-1", "tribe-10", "bt-1", "allied-gigants"]),
+        ("coerthas", "aldenard", "90", WORLD01_CROP, "137", ["race-2", "tribe-1", "bt-5"]),
+        ("mor-dhona", "aldenard", "91", WORLD01_CROP, "137", ["tribe-1", "tribe-3", "tribe-6", "tribe-7", "allied-gigants"]),
+        ("abalathia", "aldenard", "258", WORLD01_CROP, "137", ["race-2", "bt-6"]),
+        ("dravania", "aldenard", "259", WORLD01_CROP, "137", ["race-1", "race-2", "bt-7", "bt-8", "allied-goblins"]),
+        ("gyr-abania", "aldenard", "385", WORLD01_CROP, "137", ["tribe-2", "tribe-7", "bt-10", "allied-qiqirn"]),
         # === 北洋地域下辖萨雷安群岛（百科 I 官方写明萨雷安“种族构成：不明”，故保持为空） ===
         ("sharlayan", "northern-empty", "732", WORLD01_CROP, "137", []),
         # === 三大洲其余拥有独立 region 羊皮纸详图的地域（百科 II 远东之国：东方系人族 50%、东方系鲁加族 15%、敖龙族晨曦之民 10%） ===
-        ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["race-1", "race-5", "tribe-11"]),
-        ("sea-of-stars", "three-continents", "734", WORLD01_CROP, "137", ["kin-ancients"]),
+        ("hingashi", "three-continents", "387", WORLD01_CROP, "137", ["race-1", "race-5", "tribe-11", "allied-tengu"]),
+        ("sea-of-stars", "three-continents", "734", WORLD01_CROP, "137", ["kin-ancients", "bt-17", "bt-16", "allied-ea"]),
         # === 海德林（world04）-> 图拉尔大陆 & 无失世界 ===
-        ("yok-tural", "tural", "920", WORLD04_CROP, "605", ["tural-xbraal", "tural-tonawawta"]),
+        ("yok-tural", "tural", "920", WORLD04_CROP, "605", ["tural-xbraal", "tural-tonawawta", "bt-19", "bt-18", "bt-20", "allied-hanuhanu", "allied-moblins"]),
         ("xak-tural", "tural", "921", WORLD04_CROP, "605", ["tural-tonawawta", "tural-hhetsarro", "tural-shetona", "alex-hyune", "alex-eldite", "alex-milalla"]),
         ("unlost-world", "hydaelyn", "922", WORLD04_CROP, "605", ["alex-hyune", "alex-eldite", "alex-milalla"]),
         # === 第一世界（world02）-> 诺弗兰特 ===
-        ("norvrandt", "first-world", "543", WORLD02_CROP, "382", ["first-hume", "first-elf", "bt-14", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis"]),
+        ("norvrandt", "first-world", "543", WORLD02_CROP, "382", ["first-hume", "first-elf", "bt-14", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis", "bt-12", "bt-13", "allied-zun", "allied-mord", "allied-ondos", "allied-nu-mou", "allied-fuath", "allied-hobgoblins"]),
         # === 独立顶层世界图卷：古代世界（region14，未分割世界，与原初世界 / 第一世界并列） ===
         ("ancient-world", None, "735", (0, 2048), "", ["kin-ancients"]),
     ]
@@ -1086,37 +1169,56 @@ def main() -> None:
     }
 
     ZONE_PEOPLE_OVERRIDES = {
-        "azim-steppe": ["tribe-12"],
-        "yanxia": ["race-1", "race-5", "tribe-11"],
-        "ruby-sea": ["race-1", "race-5", "tribe-11"],
-        "doman-enclave": ["race-1", "race-5", "tribe-11"],
-        "rabanastre": ["race-1", "tribe-15", "tribe-16"],
+        "outer-la-noscea": ["bt-3"],
+        "upper-la-noscea": ["bt-3", "bt-19", "allied-qiqirn"],
+        "western-la-noscea": ["bt-4"],
+        "zone-f1f2": ["bt-2", "bt-8"],
+        "zone-f1f4": ["bt-5"],
+        "zone-w1f1": ["allied-gigants"],
+        "zone-w1f3": ["bt-1"],
+        "zone-w1f4-01": ["bt-1"],
+        "zone-l1f1-01": ["allied-gigants"],
+        "zone-r1f1": ["bt-5"],
+        "zone-a2f1": ["bt-6"],
+        "zone-d2f1": ["bt-7"],
+        "zone-d2f2": ["allied-goblins"],
+        "zone-d2t1": ["allied-goblins"],
+        "zone-d2f3": ["bt-8"],
+        "zone-g3f1": ["bt-10"],
+        "zone-g3f2": ["bt-10", "allied-qiqirn"],
+        "azim-steppe": ["tribe-12", "bt-11"],
+        "yanxia": ["race-1", "race-5", "tribe-11", "bt-11", "allied-lupin"],
+        "ruby-sea": ["race-1", "race-5", "tribe-11", "bt-9"],
+        "doman-enclave": ["race-1", "race-5", "tribe-11", "allied-lupin"],
+        "rabanastre": ["race-1", "tribe-15", "tribe-16", "allied-bangaa", "allied-seeq"],
         "golmore": [],
         "ridorana": [],
         "zone-m5f2": ["garlean"],
-        "zone-m5t1": ["race-1", "race-6"],
-        "zone-m5f1": ["race-1", "race-6"],
+        "zone-m5t1": ["race-1", "race-6", "bt-15"],
+        "zone-m5f1": ["race-1", "race-6", "bt-15"],
         "bozja": ["tribe-13", "tribe-14", "race-1", "race-5"],
         "zadnor": ["tribe-13", "tribe-14", "race-1", "race-5"],
         "delubrum-reginae": [],
-        "crystarium": ["first-hume", "first-elf", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis"],
+        "crystarium": ["first-hume", "first-elf", "first-mystel", "first-galdjent", "first-drahn", "first-ronso", "first-viis", "allied-zun"],
         "eulmore": ["first-hume", "first-mystel", "first-drahn", "first-galdjent", "first-elf", "first-viis"],
-        "lakeland": ["first-elf", "first-hume"],
-        "kholusia": ["first-hume", "bt-14", "first-mystel"],
-        "amh-araeng": ["first-hume", "first-mystel", "first-ronso"],
-        "il-mheg": [],
-        "raktika": ["first-viis", "first-ronso"],
-        "tempest": [],
+        "lakeland": ["first-elf", "first-hume", "allied-hobgoblins"],
+        "kholusia": ["first-hume", "bt-14", "first-mystel", "allied-hobgoblins"],
+        "amh-araeng": ["first-hume", "first-mystel", "first-ronso", "allied-mord", "allied-zun"],
+        "il-mheg": ["bt-12", "allied-nu-mou", "allied-fuath"],
+        "raktika": ["first-viis", "first-ronso", "bt-13"],
+        "tempest": ["allied-ondos"],
         "zone-n5f1": ["kin-ancients"],
-        "zone-y6t1": ["tural-xbraal", "tural-tonawawta", "tural-hhetsarro", "tural-shetona"],
-        "zone-y6f1": [],
-        "zone-y6f2": [],
-        "zone-y6f3": ["tural-xbraal"],
+        "zone-u5f1": ["bt-17"],
+        "zone-u5f2": ["bt-16", "allied-ea"],
+        "zone-y6t1": ["tural-xbraal", "tural-tonawawta", "tural-hhetsarro", "tural-shetona", "bt-19", "bt-18", "allied-hanuhanu", "allied-moblins", "bt-20"],
+        "zone-y6f1": ["bt-18", "bt-20"],
+        "zone-y6f2": ["allied-hanuhanu", "allied-moblins"],
+        "zone-y6f3": ["tural-xbraal", "bt-19"],
         "zone-x6t1": ["alex-hyune", "alex-eldite", "alex-milalla", "tural-shetona", "tural-tonawawta"],
         "zone-x6f1": ["tural-tonawawta", "tural-hhetsarro", "tural-shetona"],
         "zone-x6f2": ["tural-shetona", "alex-hyune", "alex-eldite", "alex-milalla"],
         "zone-x6f3": ["alex-hyune", "alex-eldite", "alex-milalla"],
-        "sinus-ardorum": [],
+        "sinus-ardorum": ["bt-17"],
         "phaenna": [],
         "oizys": [],
         "auxesia": [],
@@ -1128,7 +1230,7 @@ def main() -> None:
         "firmament": ["race-2", "tribe-1"],
         "diadem": [],
         "sildihn-subterrane": [],
-        "mount-rokkon": [],
+        "mount-rokkon": ["allied-tengu"],
         "aloalo-island": [],
         "phantom-village": [],
         "crescent-south": [],
@@ -1592,17 +1694,70 @@ def main() -> None:
     }
 
     LOCALITY_PEOPLE_OVERRIDES: dict[tuple[str, str], list[str]] = {
-        ("crystarium", "圣林牧场"): ["first-hume"],
+        ("western-la-noscea", "萨普沙产卵地"): ["bt-4"],
+        ("western-la-noscea", "海蛇巢穴"): ["bt-4"],
+        ("western-la-noscea", "诺布养育场"): ["bt-4"],
+        ("upper-la-noscea", "梅梅卢恩交易站"): ["allied-qiqirn"],
+        ("upper-la-noscea", "吉吉卢恩交易站"): ["allied-qiqirn"],
+        ("outer-la-noscea", "武伽玛罗武装矿山"): ["bt-3"],
+        ("outer-la-noscea", "第789洞穴团采矿地"): ["bt-3"],
+        ("zone-f1f2", "妖精领"): ["bt-2"],
+        ("zone-f1f2", "妖精暂留地"): ["bt-2"],
+        ("zone-f1f4", "长风实验场"): ["bt-5"],
+        ("zone-r1f1", "风扬殖民地"): ["bt-5"],
+        ("zone-w1f1", "铜铃铜山"): ["allied-gigants"],
+        ("zone-w1f3", "蜥蜴人军阵地"): ["bt-1"],
+        ("zone-w1f4-01", "不悔战阵"): ["bt-1"],
+        ("zone-w1f4-01", "赞拉克"): ["bt-1"],
+        ("zone-w1f4-01", "赞拉克祭场"): ["bt-1"],
+        ("zone-w1f4-01", "赞拉克侧翼阵"): ["bt-1"],
+        ("zone-a2f1", "瓦纳温杜集落"): ["bt-6"],
+        ("zone-a2f1", "莫克温杜集落"): ["bt-6"],
+        ("zone-a2f1", "温杜属本杜集落"): ["bt-6"],
+        ("zone-a2f1", "尊杜集落"): ["bt-6"],
+        ("zone-a2f1", "衮杜集落"): ["bt-6"],
+        ("zone-d2f1", "唯一脑窟穴"): ["bt-7"],
+        ("zone-d2f1", "自由脑窟穴"): ["bt-7"],
+        ("zone-d2f2", "游击野营地"): ["allied-goblins"],
+        ("zone-d2f3", "莫古力之家"): ["bt-8"],
+        ("zone-d2f3", "忆念广场"): ["bt-8"],
+        ("ruby-sea", "碧玉水"): ["bt-9"],
+        ("ruby-sea", "绝鬼岛"): ["bt-9"],
+        ("zone-g3f1", "天母寝宫"): ["bt-10"],
+        ("zone-g3f1", "勇巢"): ["bt-10"],
+        ("zone-g3f1", "善巢"): ["bt-10"],
+        ("azim-steppe", "朵洛衣楼"): ["bt-11"],
+        ("zone-m5f1", "波洛伽护法村"): ["bt-15"],
+        ("zone-m5f1", "众僧林园"): ["bt-15"],
+        ("crystarium", "圣林牧场"): ["first-hume", "allied-zun"],
         ("kholusia", "图姆拉村"): ["bt-14"],
         ("kholusia", "侏儒山脉"): ["bt-14"],
         ("kholusia", "滞潮村"): ["first-hume", "first-mystel"],
         ("kholusia", "工匠村"): ["first-hume", "first-mystel"],
-        ("amh-araeng", "鼹灵集市"): ["first-hume"],
+        ("amh-araeng", "鼹灵集市"): ["first-hume", "allied-mord"],
         ("amh-araeng", "络尾聚落"): ["first-ronso", "first-mystel"],
+        ("il-mheg", "群花馆"): ["bt-12"],
+        ("il-mheg", "普拉恩尼茸洞"): ["allied-nu-mou"],
+        ("il-mheg", "手镜湖"): ["allied-fuath"],
         ("raktika", "法诺村"): ["first-viis"],
         ("raktika", "蛇行枝"): ["first-hume", "first-mystel"],
-        ("zone-y6f2", "土陶郡"): ["tural-hhetsarro"],
+        ("raktika", "霍啪栌古盘"): ["bt-13"],
+        ("tempest", "鳍人潮池"): ["allied-ondos"],
+        ("tempest", "鳎沙地窖"): ["allied-ondos"],
+        ("zone-u5f1", "最佳威兔洞"): ["bt-17"],
+        ("zone-u5f1", "胡萝卜所"): ["bt-17"],
+        ("zone-u5f2", "奥密克戎基地"): ["bt-16"],
+        ("zone-u5f2", "背世咖啡厅"): ["bt-16"],
+        ("zone-u5f2", "异亚村落"): ["allied-ea"],
+        ("zone-y6f1", "瓦丘恩佩洛"): ["bt-18"],
+        ("zone-y6f1", "帕纳克佩鲁休养所"): ["bt-18"],
+        ("zone-y6f1", "沃拉的回响"): ["bt-20"],
+        ("zone-y6f1", "其瓦固盐田"): ["bt-20"],
+        ("zone-y6f2", "哈努聚落"): ["allied-hanuhanu"],
+        ("zone-y6f2", "土陶郡"): ["tural-hhetsarro", "allied-moblins"],
         ("zone-y6f3", "红豹村"): ["tural-xbraal"],
+        ("zone-y6f3", "玛穆克"): ["bt-19"],
+        ("zone-y6f3", "恒彩农园"): ["bt-19"],
         ("zone-x6f1", "美花黑泽恩"): ["tural-hhetsarro"],
         ("zone-x6f2", "边郊镇"): ["tural-shetona", "tural-tonawawta"],
         ("zone-x6f3", "地场节点·火"): ["alex-milalla", "alex-hyune"],
@@ -1950,7 +2105,7 @@ def main() -> None:
             "pin": {"xPct": 76.8, "yPct": 33.0},
             "focus": {"xPct": 71.5, "yPct": 56.5, "scale": 2.25},
             "names": i18n_lit("奥萨德次大陆", "Othard", "オサード小大陸", "오사드 소대륙"),
-            "peoples": ["race-1", "race-5", "tribe-12", "tribe-11", "tribe-15", "tribe-16"],
+            "peoples": ["race-1", "race-5", "tribe-12", "tribe-11", "tribe-15", "tribe-16", "bt-9", "bt-11", "allied-lupin", "allied-bangaa", "allied-seeq"],
             "questIds": [],
         },
         {
@@ -1986,6 +2141,7 @@ def main() -> None:
             "names": place_i18n_or("图拉尔", i18n_lit("图拉尔大陆", "Tural", "トラル大陸", "투랄 대륙")),
             "peoples": [
                 "tural-tonawawta", "tural-xbraal", "tural-hhetsarro", "tural-shetona",
+                "bt-19", "bt-18", "bt-20", "allied-hanuhanu", "allied-moblins",
             ],
             "questIds": [],
         },
@@ -2061,7 +2217,7 @@ def main() -> None:
             "pin": {"xPct": 65.6, "yPct": 66.5},
             "focus": {"xPct": 67.8, "yPct": 73.5, "scale": 3.45},
             "names": place_i18n_or("达尔马斯卡", i18n_lit("达尔马斯卡", "Dalmasca", "ダルマスカ", "달마스카")),
-            "peoples": ["race-1", "tribe-15", "tribe-16"],
+            "peoples": ["race-1", "tribe-15", "tribe-16", "allied-bangaa", "allied-seeq"],
             "questIds": [],
         }
     )
@@ -2110,13 +2266,13 @@ def main() -> None:
             "valnain", "dalmasca", "zone", "world01",
             73.8, 78.2, 4.1,
             i18n_lit("瓦尔奈", "Valnain", "ヴァルナイン", "발나인", "Valnain", "Valnain"),
-            ["race-1", "tribe-15"],
+            ["race-1", "tribe-15", "allied-bangaa"],
         ),
         (
             "nalbina", "dalmasca", "zone", "world01",
             67.5, 74.8, 4.0,
             i18n_lit("那尔比纳", "Nalbina", "ナルビナ", "날비나", "Nalbina", "Nalbina"),
-            ["race-1", "tribe-15"],
+            ["race-1", "tribe-15", "allied-seeq"],
         ),
         (
             "golmore-jungle", "dalmasca", "region", "world04",
@@ -2136,7 +2292,7 @@ def main() -> None:
             "near-east", "ilsabard", "region", "world01",
             48.0, 60.5, 3.4,
             i18n_lit("近东地区", "The Near East", "近東地域", "근동 지역", "Proche-Orient", "Naher Osten"),
-            ["race-1", "race-6"],
+            ["race-1", "race-6", "bt-15"],
         ),
         (
             "werlyt", "ilsabard", "region", "world01",
@@ -2195,13 +2351,13 @@ def main() -> None:
             "xelphatol", "aldenard", "region", "world01",
             27.6, 57.2, 3.9,
             i18n_lit("塞尔法特尔", "Xelphatol", "ゼルファトル", "젤파톨", "Xelphatol", "Xelphatol"),
-            [],
+            ["bt-5"],
         ),
         (
             "paglthan", "aldenard", "region", "world01",
             26.2, 80.6, 3.9,
             place_names_i18n.get("2936") or i18n_lit("帕戈尔赞", "Paglth'an", "パガルザン", "파갈잔"),
-            [],
+            ["bt-1"],
         ),
         (
             "cieldalaes", "aldenard", "region", "world01",
@@ -2269,14 +2425,14 @@ def main() -> None:
             "oghomoro", "aldenard", "region", "world01",
             14.2, 69.2, 4.0,
             i18n_lit("奥·哥摩罗火山", "O'Ghomoro", "オ・ゴモロ山", "오 고모로 산", "Mont O'Ghomoro", "O'Ghomoro"),
-            [],
+            ["bt-3"],
             False, 1.55,
         ),
         (
             "vylbrand", "aldenard", "region", "world01",
             13.4, 72.6, 3.8,
             i18n_lit("威尔布兰德岛", "Vylbrand", "バイルブランド島", "바일브랜드 섬", "Île de Vylbrand", "Vylbrand"),
-            ["tribe-9", "tribe-5", "tribe-7", "tribe-1"],
+            ["tribe-9", "tribe-5", "tribe-7", "tribe-1", "bt-3", "bt-4"],
             False, 1.55,
         ),
         (
@@ -2374,7 +2530,7 @@ def main() -> None:
             "daitenzan", "hingashi", "zone", "region09",
             62.4, 51.8, 3.2,
             i18n_lit("大天山", "Daitenzan", "大天山", "대천산", "Mont Daitenzan", "Daitenzan"),
-            [],
+            ["allied-tengu"],
             False, 1.0,
         ),
         # === 原图全量海域、海峡与大河水系题记（world04 / world01 / region09） ===

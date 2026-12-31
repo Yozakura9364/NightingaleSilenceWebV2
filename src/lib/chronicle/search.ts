@@ -182,12 +182,20 @@ function namesFirst<T>(
 
 export function searchPeoples(
   query: string,
-  locale: Locale
+  locale: Locale,
+  group?: 'humanoid' | 'allied'
 ): { rows: GazetteerPeopleEntry[]; nameCount: number } {
   const term = normalize(query.trim())
   const bios = term ? loreIndex(locale)?.peoples : undefined
+  const pool = nameIndex().peoples.filter(({ people }) =>
+    group === 'allied'
+      ? people.kind === 'allied'
+      : group === 'humanoid'
+        ? people.kind !== 'allied'
+        : true
+  )
   return namesFirst(
-    nameIndex().peoples.map(({ people, text }) => ({ row: people, text })),
+    pool.map(({ people, text }) => ({ row: people, text })),
     term,
     (people) => bios?.get(people.id)
   )
